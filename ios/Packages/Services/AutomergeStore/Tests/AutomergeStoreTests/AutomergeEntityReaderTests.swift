@@ -60,11 +60,7 @@ final class AutomergeEntityReaderTests: XCTestCase {
     func testStoreFetchAll_SkipsBrokenEntities() async throws {
         let fileURL = tempDirectory.appendingPathComponent("broken.\(AutomergeDocumentFileNaming.fileExtension)")
         try makeDocumentWithBrokenAccounts().save().write(to: fileURL)
-        let store = AutomergeStoreImpl(
-            fileURLOverride: fileURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage()),
-            documentFileManager: DocumentFileManager(fileManager: .default)
-        )
+        let store = AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: fileURL))
         try await store.configure()
 
         let accounts: [Account] = try await store.fetchAll(type: Account.self)

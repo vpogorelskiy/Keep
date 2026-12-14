@@ -1,48 +1,10 @@
-import Automerge
-@testable import AutomergeStore
+@testable import AppleFileStorage
+import AutomergeStoreApi
 import StorageApi
 import XCTest
 
-/// What the inspector reports for files handed to the app, and the document format version.
+/// What the inspector reports for files handed to the app.
 final class SpaceFileInspectorTests: XCTestCase {
-    // MARK: - Content
-
-    func testContent_NewDocument_IsReadableAndCarriesTheCurrentVersion() throws {
-        let document = DocumentSchema.makeEmptyDocument()
-
-        XCTAssertEqual(DocumentSchema.formatVersion(of: document), DocumentSchema.currentFormatVersion)
-        XCTAssertEqual(SpaceFileInspector.content(of: try document.save()), .readable)
-    }
-
-    func testContent_DocumentWithoutVersion_IsVersionOne() throws {
-        let document = Document()
-
-        XCTAssertEqual(DocumentSchema.formatVersion(of: document), 1)
-        XCTAssertEqual(SpaceFileInspector.content(of: try document.save()), .readable)
-    }
-
-    func testContent_NewerVersion_IsNewerFormat() throws {
-        let document = DocumentSchema.makeEmptyDocument()
-        try document.put(obj: .ROOT, key: DocumentSchema.formatVersionKey, value: .Int(DocumentSchema.currentFormatVersion + 1))
-
-        XCTAssertEqual(SpaceFileInspector.content(of: try document.save()), .newerFormat)
-    }
-
-    func testContent_NotADocument_IsUnreadable() {
-        XCTAssertEqual(SpaceFileInspector.content(of: Data("not a space".utf8)), .unreadable)
-    }
-
-    func testFormatVersionChange_IsNotReportedAsAChangedDocument() throws {
-        let base = Document()
-        let receiver = base.fork()
-        let sender = base.fork()
-        try sender.put(obj: .ROOT, key: DocumentSchema.formatVersionKey, value: .Int(1))
-
-        let patches = try receiver.mergeWithPatches(other: sender)
-
-        XCTAssertEqual(DocumentChangeExtractor.changes(from: patches), .entities([:]))
-    }
-
     // MARK: - iCloud details
 
     func testInspect_SharedViewOnlyFileOfSomeoneElse_ReportsRoleOwnerAndPermission() async throws {
@@ -142,13 +104,33 @@ final class SpaceFileInspectorTests: XCTestCase {
         let sut = SpaceFileInspector(
             bookmarks: FakeBookmarks(url: nil),
             fileAccessor: PassThroughFileAccessor(downloads: true),
-            resources: FakeResources(snapshots: [url.path: FileResourceSnapshot()])
+            resources: FakeResources(snapshots: [url.path: FileResourceSnapshot()]),
+            contentCheck: { _ in .readable }
         )
         let downloading = DownloadFlag()
 
         _ = try await sut.inspect(url: url) { downloading.set() }
 
         XCTAssertTrue(downloading.value)
+    }
+
+    func testInspect_ReportsTheContentCheckOfTheFileBytes() async throws {
+        let url = URL(fileURLWithPath: "/tmp/Family space.keep")
+        let checked = CheckedBytes()
+        let sut = SpaceFileInspector(
+            bookmarks: FakeBookmarks(url: nil),
+            fileAccessor: PassThroughFileAccessor(),
+            resources: FakeResources(snapshots: [url.path: FileResourceSnapshot()]),
+            contentCheck: { data in
+                checked.set(data)
+                return .newerFormat
+            }
+        )
+
+        let facts = try await sut.inspect(url: url) {}
+
+        XCTAssertEqual(facts.content, .newerFormat)
+        XCTAssertEqual(checked.value, FakeResources.contents)
     }
 
     func testLinkedFileFacts_WithoutLink_IsNil() async {
@@ -167,7 +149,8 @@ private extension SpaceFileInspectorTests {
         SpaceFileInspector(
             bookmarks: FakeBookmarks(url: linked),
             fileAccessor: PassThroughFileAccessor(),
-            resources: resources
+            resources: resources,
+            contentCheck: { _ in .readable }
         )
     }
 }
@@ -210,8 +193,8 @@ private final class PassThroughFileAccessor: DocumentFileAccessing {
         return nil
     }
 
-    func checkOpenFile(at url: URL, knownModificationDate: Date?) async -> OpenFileCheck {
-        .fine(modificationDate: knownModificationDate)
+    func checkOpenFile(at url: URL, knownVersion: SpaceFileVersion?) async -> SpaceFileRecheck {
+        .unchanged
     }
 
     // MARK: - Private Variables
@@ -226,7 +209,16 @@ private final class DownloadFlag: @unchecked Sendable {
     func set() { value = true }
 }
 
+/// The bytes a `@Sendable` content check received.
+private final class CheckedBytes: @unchecked Sendable {
+    private(set) var value: Data?
+
+    func set(_ data: Data) { value = data }
+}
+
 private struct FakeResources: FileResourceReading {
+    static let contents = Data("space file bytes".utf8)
+
     let snapshots: [String: FileResourceSnapshot]
 
     func snapshot(of url: URL) throws -> FileResourceSnapshot {
@@ -235,6 +227,6 @@ private struct FakeResources: FileResourceReading {
     }
 
     func contents(of url: URL) throws -> Data {
-        try DocumentSchema.makeEmptyDocument().save()
+        Self.contents
     }
 }

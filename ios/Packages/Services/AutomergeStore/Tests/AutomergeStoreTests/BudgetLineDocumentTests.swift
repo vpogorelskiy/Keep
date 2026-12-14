@@ -328,10 +328,7 @@ final class BudgetLineDocumentTests: XCTestCase {
 
 private extension BudgetLineDocumentTests {
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
-            fileURLOverride: url,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage())
-        )
+        AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
     }
 
     func read(

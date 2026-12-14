@@ -5,12 +5,14 @@ Runs on the whole codebase, as part of `fastlane lint`:
   1. A `.package(path:)` edge of a Package.swift that the table below forbids.
   2. The same rule on `import` lines: Xcode can compile an import the manifest doesn't declare.
   3. SwiftUI, UIKit or CoreUI imported by a file under a `Sources/…/Domain/` folder.
+  4. The storage-provider seam (ADR 0067): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
+     Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
 | `App/Integration`                         | everything                                          |
 | `App/AppUI`, feature implementations      | `*Api`, Core, the platform services                 |
-| Storage (`SQLiteStore`, `AutomergeStore`) | `StorageApi`, `AutomergeStoreApi`, Core             |
+| Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
 | `*Api`                                    | other `*Api`, Core, a platform service's `*Api` product |
 | Core                                      | Core                                                |
@@ -41,10 +43,23 @@ IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePacka
 
 # Services whose sheets, views and prompts the features and the shell use directly.
 PLATFORM_SERVICES = {"AppLock", "AppReview", "Monetization"}
-STORAGE = {"SQLiteStore", "AutomergeStore"}
+STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage"}
 STORAGE_APIS = {"StorageApi", "AutomergeStoreApi"}
 SUPPORT_KINDS = {"TestSupport": "test-support", "PreviewMocks": "previews", "DevTools": "dev-tools"}
 UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
+# Storage providers move bytes; the document core stays platform-neutral (ADR 0067).
+# Package → (modules it may not import, folders checked).
+FORBIDDEN_IMPORTS = {
+    "AppleFileStorage": ({"Automerge", "AutomergeStore"}, {"Sources", "Tests"}),
+    "AutomergeStore": ({"AppleFileStorage", "UIKit", "SwiftUI", "os"}, {"Sources"}),
+}
+# Package → Apple file APIs its Sources/ may not use, outside comments.
+FORBIDDEN_APIS = {
+    "AutomergeStore": re.compile(
+        r"\b(UIDocument|NSFileVersion|NSFileCoordinator|NSFilePresenter|bookmarkData|"
+        r"startAccessingSecurityScopedResource|\w*[Uu]biquit\w*)\b"
+    ),
+}
 
 ALLOWED = {
     "shell": {"api", "core", "platform", "previews"},
@@ -141,12 +156,23 @@ def check_sources(package: Package, modules: dict[str, Package], root: Path) -> 
         if parts[0] not in {"Sources", "Tests"}:
             continue
         in_domain = parts[0] == "Sources" and "Domain" in parts[1:-1]
+        api_pattern = FORBIDDEN_APIS.get(package.name) if parts[0] == "Sources" else None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if api_pattern is not None:
+                api = api_pattern.search(line.split("//", 1)[0])
+                if api is not None:
+                    findings.append(
+                        f"{path.relative_to(root)}:{number}: {package.name} may not use {api.group(1)}; "
+                        "file access belongs to a storage provider (ADR 0067)"
+                    )
             match = IMPORT.match(line)
             if match is None:
                 continue
             module = match.group(1)
             place = f"{path.relative_to(root)}:{number}"
+            banned, folders = FORBIDDEN_IMPORTS.get(package.name, (set(), set()))
+            if module in banned and parts[0] in folders:
+                findings.append(f"{place}: {package.name} may not import {module} (ADR 0067)")
             if in_domain and module in UI_MODULES:
                 findings.append(f"{place}: a Domain/ folder may not import {module}")
             target = modules.get(module)

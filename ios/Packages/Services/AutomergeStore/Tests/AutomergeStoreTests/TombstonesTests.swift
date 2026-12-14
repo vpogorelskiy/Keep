@@ -192,10 +192,7 @@ final class TombstonesTests: XCTestCase {
 
 private extension TombstonesTests {
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
-            fileURLOverride: url,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage())
-        )
+        AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
     }
 
     func makeTransaction(notes: String? = nil) -> Transaction {

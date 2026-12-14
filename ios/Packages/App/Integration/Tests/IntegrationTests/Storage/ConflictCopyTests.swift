@@ -1,4 +1,5 @@
 import Automerge
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
 import Combine
@@ -6,7 +7,8 @@ import CoreDomain
 import StorageApi
 import XCTest
 
-final class DocumentConflictResolverTests: XCTestCase {
+/// iCloud conflict copies (`NSFileVersion`, faked) merged by the store when it opens the file.
+final class ConflictCopyTests: XCTestCase {
     var tempDirectory: URL!
     var provider: FakeConflictVersionProvider!
     var cancellables: Set<AnyCancellable> = []
@@ -25,55 +27,29 @@ final class DocumentConflictResolverTests: XCTestCase {
         super.tearDown()
     }
 
-    func testResolveConflicts_MergesOfflineAdditionsFromBothVersions() throws {
+    func testConfigure_UnreadableConflictVersion_OpensAndKeepsEveryVersion() async throws {
+        let fileURL = tempDirectory.appendingPathComponent("store.\(AutomergeDocumentFileNaming.fileExtension)")
         let base = DocumentSchema.makeEmptyDocument()
-        let local = base.fork()
-        let remote = base.fork()
-        try AutomergeEncoder(doc: local).encode(makeAccount(id: "local"), at: accountPath("local"))
-        try AutomergeEncoder(doc: remote).encode(makeAccount(id: "remote"), at: accountPath("remote"))
-
-        let fileURL = tempDirectory.appendingPathComponent("doc.keep")
-        let version = try provider.addVersion(of: fileURL, document: remote, in: tempDirectory)
-
-        let merged = try DocumentConflictResolver(versionProvider: provider)
-            .resolveConflicts(of: fileURL, into: local)
-
-        XCTAssertTrue(merged)
-        XCTAssertEqual(try accountIds(in: local), ["local", "remote"])
-        XCTAssertTrue(version.isResolved)
-        XCTAssertEqual(provider.removedURLs, [fileURL])
-    }
-
-    func testEnsureCollections_CreatesMissingMapsOnce() throws {
-        let document = Document()
-
-        XCTAssertTrue(try DocumentSchema.ensureCollections(in: document))
-        XCTAssertFalse(try DocumentSchema.ensureCollections(in: document))
-        XCTAssertEqual(document.keys(obj: .ROOT).sorted(), (DocumentCollection.allCases.map(\.rawValue) + [Tombstones.mapKey]).sorted())
-    }
-
-    func testResolveConflicts_NoVersions_ReturnsFalseAndRemovesNothing() throws {
-        let fileURL = tempDirectory.appendingPathComponent("doc.keep")
-
-        let merged = try DocumentConflictResolver(versionProvider: provider)
-            .resolveConflicts(of: fileURL, into: Document())
-
-        XCTAssertFalse(merged)
-        XCTAssertTrue(provider.removedURLs.isEmpty)
-    }
-
-    func testResolveConflicts_UnreadableVersion_ThrowsAndKeepsVersions() throws {
-        let fileURL = tempDirectory.appendingPathComponent("doc.keep")
-        let corruptURL = tempDirectory.appendingPathComponent("corrupt.keep")
-        try Data("not automerge".utf8).write(to: corruptURL)
-        let version = FakeConflictVersion(url: corruptURL)
-        provider.versions[fileURL] = [version]
-
-        XCTAssertThrowsError(
-            try DocumentConflictResolver(versionProvider: provider).resolveConflicts(of: fileURL, into: Document())
+        try AutomergeEncoder(doc: base).encode(makeAccount(id: "current"), at: accountPath("current"))
+        try base.save().write(to: fileURL)
+        let readable = base.fork()
+        try AutomergeEncoder(doc: readable).encode(makeAccount(id: "offline"), at: accountPath("offline"))
+        let readableVersion = try provider.addVersion(of: fileURL, contents: readable.save(), in: tempDirectory)
+        let corruptVersion = try provider.addVersion(of: fileURL, contents: Data("not automerge".utf8), in: tempDirectory)
+        let sut = AutomergeStoreImpl.appleFiles(
+            fileURLOverride: fileURL,
+            bookmarks: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage()),
+            conflictVersions: provider,
+            reflectedHeadsStore: ReflectedHeadsStore(userDefaultsStorage: MockUserDefaultsStorage())
         )
-        XCTAssertFalse(version.isResolved)
+
+        try await sut.configure()
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["current"], "a copy that can't be read merges nothing")
         XCTAssertTrue(provider.removedURLs.isEmpty)
+        XCTAssertFalse(readableVersion.isResolved)
+        XCTAssertFalse(corruptVersion.isResolved)
     }
 
     func testConfigure_WithConflictVersion_MergesItAndReportsTheChange() async throws {
@@ -84,12 +60,12 @@ final class DocumentConflictResolverTests: XCTestCase {
 
         let offline = base.fork()
         try AutomergeEncoder(doc: offline).encode(makeAccount(id: "offline"), at: accountPath("offline"))
-        _ = try provider.addVersion(of: fileURL, document: offline, in: tempDirectory)
+        let version = try provider.addVersion(of: fileURL, contents: offline.save(), in: tempDirectory)
 
-        let sut = AutomergeStoreImpl(
+        let sut = AutomergeStoreImpl.appleFiles(
             fileURLOverride: fileURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage()),
-            conflictResolver: DocumentConflictResolver(versionProvider: provider),
+            bookmarks: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage()),
+            conflictVersions: provider,
             reflectedHeadsStore: ReflectedHeadsStore(userDefaultsStorage: MockUserDefaultsStorage())
         )
         sut.markReflected(base.heads().raw())
@@ -100,6 +76,7 @@ final class DocumentConflictResolverTests: XCTestCase {
         let accounts = try await sut.fetchAll(type: Account.self)
         XCTAssertEqual(Set(accounts.map(\.id)), ["current", "offline"])
         XCTAssertEqual(provider.removedURLs, [fileURL])
+        XCTAssertTrue(version.isResolved)
 
         let reloaded = try Document(Data(contentsOf: fileURL))
         XCTAssertEqual(try accountIds(in: reloaded), ["current", "offline"], "merged result is saved to disk")
@@ -108,7 +85,7 @@ final class DocumentConflictResolverTests: XCTestCase {
 
 // MARK: - Helpers
 
-private extension DocumentConflictResolverTests {
+private extension ConflictCopyTests {
     func makeAccount(id: String) -> Account {
         Account(id: id, name: id, type: .cash, currencyCode: "USD", initialBalance: 0, transactionsBalance: 0)
     }
@@ -144,9 +121,9 @@ final class FakeConflictVersionProvider: DocumentConflictVersionProviding {
     var versions: [URL: [FakeConflictVersion]] = [:]
     private(set) var removedURLs: [URL] = []
 
-    func addVersion(of fileURL: URL, document: Document, in directory: URL) throws -> FakeConflictVersion {
+    func addVersion(of fileURL: URL, contents: Data, in directory: URL) throws -> FakeConflictVersion {
         let versionURL = directory.appendingPathComponent("conflict-\(UUID().uuidString).keep")
-        try document.save().write(to: versionURL)
+        try contents.write(to: versionURL)
         let version = FakeConflictVersion(url: versionURL)
         versions[fileURL, default: []].append(version)
         return version

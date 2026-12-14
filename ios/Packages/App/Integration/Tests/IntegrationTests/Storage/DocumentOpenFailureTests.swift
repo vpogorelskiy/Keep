@@ -1,4 +1,5 @@
 import Automerge
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
 import CoreDomain
@@ -392,10 +393,10 @@ private extension DocumentOpenFailureTests {
         fileAccessor: DocumentFileAccessing = DocumentFileAccessor(),
         automaticOpenTimeLimit: Duration = .seconds(15)
     ) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
+        AutomergeStoreImpl.appleFiles(
             fileURLOverride: localURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: defaults),
-            documentFileAccessor: fileAccessor,
+            bookmarks: BookmarkStore(userDefaultsStorage: defaults),
+            fileAccessor: fileAccessor,
             reflectedHeadsStore: ReflectedHeadsStore(userDefaultsStorage: defaults),
             automaticOpenTimeLimit: automaticOpenTimeLimit
         )
@@ -403,8 +404,8 @@ private extension DocumentOpenFailureTests {
 
     /// A store that follows the sharing link. `fileURLOverride` would make it ignore the link.
     func makeLinkedStore(localURL: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
-            bookmarkStore: BookmarkStore(userDefaultsStorage: defaults),
+        AutomergeStoreImpl.appleFiles(
+            bookmarks: BookmarkStore(userDefaultsStorage: defaults),
             documentFileManager: FixedLocalFileManager(localURL: localURL)
         )
     }
@@ -450,8 +451,8 @@ private struct FixedLocalFileManager: DocumentFileManaging {
 private final class BlockingFileAccessor: DocumentFileAccessing {
     var blocks = true
 
-    func checkOpenFile(at url: URL, knownModificationDate: Date?) async -> OpenFileCheck {
-        .fine(modificationDate: knownModificationDate)
+    func checkOpenFile(at url: URL, knownVersion: SpaceFileVersion?) async -> SpaceFileRecheck {
+        .unchanged
     }
 
     func prepare(url: URL, isShared: Bool, onDownloading: @escaping () -> Void) async throws -> SecurityScopedAccess? {

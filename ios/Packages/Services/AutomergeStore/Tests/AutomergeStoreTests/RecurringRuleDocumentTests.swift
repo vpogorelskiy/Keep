@@ -265,10 +265,7 @@ final class RecurringRuleDocumentTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = AutomergeStoreImpl(
-            fileURLOverride: directory.appendingPathComponent("a.keep"),
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage())
-        )
+        let store = AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: directory.appendingPathComponent("a.keep")))
         let notOpen = try await store.isDeleted(collection: .recurringRule, id: "r1")
         XCTAssertFalse(notOpen, "no document, no tombstones; the store isn't opened by the read")
         try await store.configure()

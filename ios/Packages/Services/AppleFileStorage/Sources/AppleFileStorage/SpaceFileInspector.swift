@@ -1,4 +1,3 @@
-import Automerge
 import CoreUtilities
 import Foundation
 import StorageApi
@@ -71,18 +70,35 @@ struct FileResourceReader: FileResourceReading {
 /// Reads what iCloud and a space file say about it.
 ///
 /// The incoming-file sheets and the Shared access screen show the result. It downloads the file when
-/// needed and never writes to it.
-final class SpaceFileInspector {
+/// needed and never writes to it. Whether the bytes are a readable space document is up to
+/// `contentCheck`, the store's format check, because this package doesn't read the format.
+public final class SpaceFileInspector {
     // MARK: - Constructors
+
+    /// - Parameters:
+    ///   - fileProvider: the provider whose linked file counts as the active one.
+    ///   - contentCheck: whether a file's bytes are a space document this app can read.
+    public convenience init(
+        fileProvider: AppleSpaceFileProvider,
+        contentCheck: @escaping @Sendable (Data) -> SpaceFileContent
+    ) {
+        self.init(
+            bookmarks: fileProvider.bookmarks,
+            fileAccessor: fileProvider.fileAccessor,
+            contentCheck: contentCheck
+        )
+    }
 
     init(
         bookmarks: BookmarkStoring,
         fileAccessor: DocumentFileAccessing,
-        resources: FileResourceReading = FileResourceReader()
+        resources: FileResourceReading = FileResourceReader(),
+        contentCheck: @escaping @Sendable (Data) -> SpaceFileContent
     ) {
         self.bookmarks = bookmarks
         self.fileAccessor = fileAccessor
         self.resources = resources
+        self.contentCheck = contentCheck
     }
 
     // MARK: - Private Variables
@@ -90,23 +106,25 @@ final class SpaceFileInspector {
     private let bookmarks: BookmarkStoring
     private let fileAccessor: DocumentFileAccessing
     private let resources: FileResourceReading
+    private let contentCheck: @Sendable (Data) -> SpaceFileContent
 }
 
 // MARK: - SpaceFileInspecting
 
 extension SpaceFileInspector: SpaceFileInspecting {
-    func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts {
+    public func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts {
         let access = SecurityScopedAccess(url: url)
         defer { withExtendedLifetime(access) {} }
         _ = try await fileAccessor.prepare(url: url, isShared: false, onDownloading: onDownloading)
         try Task.checkCancellation()
 
         let resources = resources
+        let contentCheck = contentCheck
         let (snapshot, content) = try await Task.detached(priority: .userInitiated) {
             do {
                 let snapshot = try resources.snapshot(of: url)
                 let data = try resources.contents(of: url)
-                return (snapshot, Self.content(of: data))
+                return (snapshot, contentCheck(data))
             } catch {
                 throw DocumentFileAccessor.openError(from: error)
             }
@@ -116,7 +134,7 @@ extension SpaceFileInspector: SpaceFileInspecting {
         return Self.facts(url: url, snapshot: snapshot, content: content, isActiveFile: isActive)
     }
 
-    func linkedFileFacts() async -> SpaceFileFacts? {
+    public func linkedFileFacts() async -> SpaceFileFacts? {
         guard let url = bookmarks.resolveSharedFileURL() else { return nil }
         let resources = resources
         let snapshot = await Task.detached(priority: .utility) { () -> FileResourceSnapshot in
@@ -137,22 +155,6 @@ extension SpaceFileInspector: SpaceFileInspecting {
 // MARK: - Internal Methods
 
 extension SpaceFileInspector {
-    static func content(of data: Data) -> SpaceFileContent {
-        let document: Document
-        do {
-            document = try Document(data)
-        } catch {
-            Logger.shared.warning("SpaceFileInspector: the file isn't a space document: \(error)")
-            return .unreadable
-        }
-        let version = DocumentSchema.formatVersion(of: document)
-        guard version <= DocumentSchema.currentFormatVersion else {
-            Logger.shared.warning("SpaceFileInspector: the file has format version \(version), newer than \(DocumentSchema.currentFormatVersion)")
-            return .newerFormat
-        }
-        return .readable
-    }
-
     static func facts(
         url: URL,
         snapshot: FileResourceSnapshot,

@@ -5,10 +5,11 @@
 //  Created for testing Storage module functionality
 //
 
-import XCTest
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import CoreDomain
 import StorageApi
+import XCTest
 
 final class AutomergeStoreIntegrationTests: XCTestCase {
     var tempDirectory: URL!
@@ -42,7 +43,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         )
 
         let fileURL = tempDirectory.appendingPathComponent("test.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         print("🧪 TEST: Saving account...")
@@ -80,7 +81,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         let account2 = Account(id: "2", name: "Bank", type: .bankAccount, currencyCode: "EUR", initialBalance: 200)
 
         let fileURL = tempDirectory.appendingPathComponent("test2.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         try await store.save(account1, id: account1.id)
@@ -97,7 +98,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
     func testFetchNonExistentAccount() async throws {
         // Given
         let fileURL = tempDirectory.appendingPathComponent("test3.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         let fetched: Account? = try await store.fetch(id: "non-existent")
@@ -109,7 +110,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
     func testFetchAllFromEmptyCollection() async throws {
         // Given
         let fileURL = tempDirectory.appendingPathComponent("test4.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         let accounts: [Account] = try await store.fetchAll(type: Account.self)
@@ -133,7 +134,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         let fileURL = tempDirectory.appendingPathComponent("persist.\(AutomergeDocumentFileNaming.fileExtension)")
 
         // When - Save with first instance
-        let store1 = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store1 = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
         try await store1.save(account, id: account.id)
 
         print("🔍 DEBUG: Saved account with first instance")
@@ -143,7 +144,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         }
 
         // Create a new instance pointing to the same file
-        let store2 = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store2 = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
         let fetched: Account? = try await store2.fetch(id: account.id)
 
         // Then
@@ -162,14 +163,14 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         let fileURL = tempDirectory.appendingPathComponent("persist-all.\(AutomergeDocumentFileNaming.fileExtension)")
 
         // When - Save with first instance
-        let store1 = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store1 = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
         try await store1.save(account1, id: account1.id)
         try await store1.save(account2, id: account2.id)
 
         print("🔍 DEBUG: Saved 2 accounts with first instance")
 
         // Create a new instance and fetch all
-        let store2 = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store2 = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
         let accounts: [Account] = try await store2.fetchAll(type: Account.self)
 
         print("🔍 DEBUG: Fetched \(accounts.count) accounts with second instance")
@@ -193,7 +194,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         )
 
         let fileURL = tempDirectory.appendingPathComponent("update.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         try await store.save(account, id: account.id)
@@ -215,7 +216,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         let account = Account(id: "delete-me", name: "To Delete", type: .cash, currencyCode: "USD", initialBalance: 100)
 
         let fileURL = tempDirectory.appendingPathComponent("delete.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         try await store.save(account, id: account.id)
 
@@ -244,7 +245,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         )
 
         let fileURL = tempDirectory.appendingPathComponent("optional.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         try await store.save(account, id: account.id)
@@ -270,7 +271,7 @@ final class AutomergeStoreIntegrationTests: XCTestCase {
         )
 
         let fileURL = tempDirectory.appendingPathComponent("decimal.\(AutomergeDocumentFileNaming.fileExtension)")
-        let store = AutomergeStoreImpl(fileURLOverride:fileURL)
+        let store = AutomergeStoreImpl(fileProvider: AppleSpaceFileProvider(fileURLOverride: fileURL))
 
         // When
         try await store.save(account, id: account.id)

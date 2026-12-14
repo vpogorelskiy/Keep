@@ -26,6 +26,8 @@ GROUPS = {
     "SettingsApi": "Features",
     "AppLock": "Services",
     "SQLiteStore": "Services",
+    "AutomergeStore": "Services",
+    "AppleFileStorage": "Services",
     "StorageApi": "Services",
     "DevTools": "Support",
     "PreviewMocks": "Support",
@@ -141,6 +143,39 @@ class SupportRulesTests(GraphTestCase):
         (self.root / "Packages/Support/Stubs/Sources/Stubs").mkdir(parents=True)
         (self.root / "Packages/Support/Stubs/Package.swift").write_text("let package = Package()\n")
         self.assertFinding("Support/Stubs", "no rule")
+
+
+class StorageProviderSeamTests(GraphTestCase):
+    def test_document_core_and_provider_pass_with_their_own_imports(self):
+        self.package("AutomergeStore", "StorageApi")
+        self.package("AppleFileStorage", "StorageApi")
+        self.source("AutomergeStore", "Sources/AutomergeStore/Doc.swift", "import Automerge\nimport Foundation\n")
+        self.source(
+            "AppleFileStorage",
+            "Sources/AppleFileStorage/File.swift",
+            "import UIKit\nlet document: UIDocument? = nil\n",
+        )
+        self.assertClean()
+
+    def test_provider_may_not_depend_on_the_document_core(self):
+        self.package("AppleFileStorage", "AutomergeStore")
+        self.assertFinding("AppleFileStorage/Package.swift:3", "may not depend on AutomergeStore")
+
+    def test_provider_may_not_import_automerge_even_in_tests(self):
+        self.source("AppleFileStorage", "Tests/AppleFileStorageTests/T.swift", "import Automerge\n")
+        self.assertFinding("T.swift:1", "may not import Automerge")
+
+    def test_document_core_may_not_import_ui_or_os(self):
+        self.source("AutomergeStore", "Sources/AutomergeStore/A.swift", "import os\n")
+        self.assertFinding("A.swift:1", "may not import os")
+
+    def test_document_core_may_not_use_apple_file_apis(self):
+        self.source(
+            "AutomergeStore",
+            "Sources/AutomergeStore/A.swift",
+            "// UIDocument is mentioned in a comment\nlet v = url.isUbiquitousItem\n",
+        )
+        self.assertFinding("A.swift:2", "may not use isUbiquitousItem")
 
 
 if __name__ == "__main__":
