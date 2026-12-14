@@ -76,11 +76,14 @@ final class UIDocumentSpaceFileTests: XCTestCase {
         _ = try await sut.open()
         try FileManager.default.removeItem(at: url)
 
+        var writeError: Error?
         do {
             _ = try await sut.write(expecting: nil)
-            XCTFail("expected the write to fail")
-        } catch {}
+        } catch {
+            writeError = error
+        }
 
+        XCTAssertNotNil(writeError, "a deleted file isn't saved over")
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         await sut.closeDiscardingChanges()
     }

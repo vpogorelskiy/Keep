@@ -318,7 +318,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
             contents: ctx.automergeDoc.save()
         )
         context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
-        Logger.shared.info("Configured iCloud shared file: \(file.url.path)")
+        Logger.shared.info("Configured shared file: \(file.url.path)")
         analytics.track(.documentCreated(storage: .shared))
         syncStatusSubject.send(.synced)
     }
@@ -327,7 +327,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
         let file = try fileProvider.linkFile(at: destinationURL)
         context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
-        Logger.shared.info("Configured iCloud shared file: \(destinationURL.path)")
+        Logger.shared.info("Configured shared file: \(destinationURL.path)")
         analytics.track(.documentOpened(storage: .shared))
         syncStatusSubject.send(.synced)
     }
@@ -422,7 +422,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         let localFile = try fileProvider.replaceLocalFile(with: ctx.automergeDoc.save(), keepingBackup: false)
         context = try await lifecycle.switch(to: localFile, injecting: ctx.automergeDoc, existing: nil)
         syncStatusSubject.send(.synced)
-        Logger.shared.info("Disabled iCloud sharing; reverted to local sandbox: \(localFile.url.path)")
+        Logger.shared.info("Disabled sharing; reverted to the local file: \(localFile.url.path)")
     }
 
     public func resetToNewDocument() async throws {
@@ -742,8 +742,8 @@ private extension AutomergeStoreImpl {
 
     /// Brings a freshly opened document up to date before observers read it.
     ///
-    /// Creates missing collection maps and merges the iCloud conflict versions that offline edits on
-    /// other devices left. Observers see what the merge brought in through `changesSinceLastReflected()`.
+    /// Creates missing collection maps and merges the conflict copies that offline edits on other
+    /// devices left. Observers see what the merge brought in through `changesSinceLastReflected()`.
     func prepareOpenedDocument() async {
         guard let context else { return }
         let collectionsCreated = (try? DocumentSchema.ensureCollections(in: context.automergeDoc)) ?? false
