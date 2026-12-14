@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-14T08:32:00Z'
+updated_date: '2026-12-14T09:04:00Z'
 labels:
   - tech
   - sync
@@ -24,6 +24,7 @@ references:
     backlog/drafts/draft-028 -
     Share-the-Automerge-sync-layer-upstream-to-automerge-swift-write-up-the-format-extract-later.md
   - backlog/tasks/keep-154 - Google-Drive-support-for-the-shared-file.md
+  - https://github.com/vpogorelskiy/ExpenseTracker/pull/92
 type: chore
 project: ios
 ordinal: 4000
@@ -57,18 +58,18 @@ Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (K
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AutomergeStore imports no UIKit, os or Apple file APIs (UIDocument, NSFileVersion, bookmarks, file coordination), holds the schema, reader, diff writer, tombstones, incremental save and byte-level merge with their tests, including sync-document contract tests; AppleFileStorage imports neither Automerge nor AutomergeStore; lint enforces both
-- [ ] #2 iCloud file access is behind a provider protocol whose doc comment explains how a conditional-write provider (ETag) maps onto it
+- [x] #1 AutomergeStore imports no UIKit, os or Apple file APIs (UIDocument, NSFileVersion, bookmarks, file coordination), holds the schema, reader, diff writer, tombstones, incremental save and byte-level merge with their tests, including sync-document contract tests; AppleFileStorage imports neither Automerge nor AutomergeStore; lint enforces both
+- [x] #2 iCloud file access is behind a provider protocol whose doc comment explains how a conditional-write provider (ETag) maps onto it
 - [ ] #3 No behavior change: fastlane build and test_all are green, the sync and document UI suites pass, and a manual two-device iCloud edit-and-merge check passes
-- [ ] #4 ADR, ios/doc/ARCHITECTURE.md, the package READMEs and .claude/rules/ios/storage.md describe the split
+- [x] #4 ADR, ios/doc/ARCHITECTURE.md, the package READMEs and .claude/rules/ios/storage.md describe the split
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -202,4 +203,36 @@ Manual two-device check (for the user, on real iCloud):
 3. Edit on A while B is in the foreground: B updates without a relaunch.
 4. On A, stop sharing / move to local: the local file keeps a `.backup.keep`, and B is unaffected.
 5. Delete the shared file in Files while A is in the background, then foreground A: the recovery screen appears, and the file isn't recreated.
+
+2026-12-14: local runs green: build, test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi: 214 tests, 1 benchmark skipped), test_all, SharedAccessUITests, AppLaunchUITests (7), lint. Draft PR #92; cloud_tests running.
+
+2026-12-14: cloud_tests: Xcode Cloud cancelled run 31 without a reason. The lane's local fallback ran the affected selection (everything, since the workspace changed): build_ui_tests, the whole UnitTests plan and the affected UI suite (4 tests). All green. AC3 waits only on the user's manual two-device iCloud check (steps above).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+## Summary
+The space file is now reached through a storage-provider seam (ADR 0067). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store.
+
+## Changes
+- **AutomergeStoreApi:** `SpaceFileProvider` (where the file lives: current, existing, create/link, unlink, replace/restore the local file, temporary copies, error mapping), `SpaceFile` (open, `write(expecting:)`, conflict copies as bytes, recheck, close) and `SpaceFileDelegate`, with value types. The doc comments map the conditional-write (ETag) and coordinated-write (iCloud) models.
+- **AutomergeStore:** the core files are under `Document/`. New `SpaceDocument` (parse, merge remote bytes and conflict copies all-or-none, bytes to write, compaction), `DocumentSession` (the delegate) and `DocumentLifecycle`. `AutomergeStoreImpl(analytics:fileProvider:)` does every sharing operation through the provider. The save loop merges a `.versionMismatch` and retries at most 3 times, then fails with a tracked `saveFailed`. `LocalMigrationService` became `migrateToLocal`. The store imports no `os`, UIKit or Apple file APIs, and `spaceFileContent(of:)` is the format check.
+- **AppleFileStorage (new):** `AppleSpaceFileProvider`, `UIDocumentSpaceFile`, a slimmed `KeepDocument`, `FileVersionConflictProvider`, `BookmarkStore`, `DocumentFileAccessor` (recheck returns bytes), `DocumentFileManager`, and the public `SpaceFileInspector` with an injected content check.
+- **Integration:** a `spaceFileProvider` singleton shared by the store and the inspector.
+- **Workspace, UnitTests and CI test plans, AGENTS.md lists.** The module-graph lint has `FORBIDDEN_IMPORTS` and `FORBIDDEN_APIS`, with checker unit tests.
+- **Docs:** ADR 0067 (with rejected alternatives), an ADR 0013 update, ARCHITECTURE.md, the AutomergeStore, StorageApi and Integration READMEs, a new AppleFileStorage README, `.claude/rules/ios/storage.md`, and a contract pointer to `SyncDocumentContractTests`.
+
+## Tests
+- New: `SpaceDocumentTests`, `ConditionalWriteTests` and `SyncDocumentContractTests` (AutomergeStore); `AppleSpaceFileProviderTests` and `UIDocumentSpaceFileTests` (AppleFileStorage); a singleton test for the provider key. `SpaceFileInspectorTests` were split between the two packages.
+- The store over real files moved to `IntegrationTests/Storage/` (`AppleFileStoreTests`, `DocumentOpenFailureTests`, `DocumentRebuildTests`, `ConflictCopyTests`).
+- Runs: build, test_package (4 packages), test_all, SharedAccessUITests, AppLaunchUITests and lint all green. cloud_tests: Xcode Cloud cancelled the run; the local fallback (all unit tests plus the affected UI suite) is green.
+
+## Open
+- AC3's manual two-device iCloud check, by the user (steps in the notes).
+
+## Follow-ups
+- KEEP-154: a provider-neutral location type (locations are still `URL`).
+- KEEP-133: Combine.
+- KEEP-130: port `SyncDocumentContractTests`.
+<!-- SECTION:FINAL_SUMMARY:END -->
