@@ -1,13 +1,16 @@
 # Contract: the synced Automerge document (`.keep`)
 
 Every platform that opens a space (the user's data file, shared or not) reads and writes this file, so its layout is a contract.
-The iOS code is the source of truth; keep this page in step with it.
+The iOS code is the source of truth; keep this page in step with it. `SyncDocumentContractTests`
+(`ios/Packages/Services/AutomergeStore/Tests/`) build a document from this layout with raw Automerge calls and
+check what the writer stores; another platform can port them. How the file is stored (iCloud Drive, Google Drive)
+doesn't change the format (iOS decision `ios/doc/decisions/0067-storage-provider-seam.md`).
 
 | Topic | iOS source |
 |---|---|
 | Root collections | `ios/Packages/Services/StorageApi/Sources/StorageApi/DocumentCollection.swift` |
-| Field groups, sets, derived fields | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/DocumentSchema.swift` |
-| Deletes | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/Tombstones.swift` |
+| Field groups, sets, derived fields | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/DocumentSchema.swift` |
+| Deletes | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/Tombstones.swift` |
 | Money | `CoreDomain.Amount` (decision `ios/doc/decisions/0014-money-amount-int64.md`) |
 | Budget lines | `CoreDomain.BudgetLine` |
 | Merchant categories, merchant ids | `CoreDomain` `MerchantCategory`, `MerchantKey` (decision `ios/doc/decisions/0053-merchant-categories-in-the-document.md`) |

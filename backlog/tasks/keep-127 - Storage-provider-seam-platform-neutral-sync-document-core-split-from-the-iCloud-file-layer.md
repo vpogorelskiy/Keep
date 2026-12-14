@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-14T08:08:00Z'
+updated_date: '2026-12-14T08:32:00Z'
 labels:
   - tech
   - sync
@@ -181,3 +181,25 @@ Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (K
   - The manual two-device iCloud edit-and-merge check is done by the user; the steps go into the notes.
 - **AC4:** go through each doc listed in P3, and grep `doc/`, the READMEs, the rules and `///` comments for stale mentions of `KeepDocument`, `DocumentConflictResolver`, `CloudSharingCoordinator` and `LocalMigrationService`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-14: the user approved the revised plan (the file layer moves to AppleFileStorage; the store-plus-files tests go to IntegrationTests). Working on all phases.
+
+2026-12-14, deviations from the plan, made during implementation:
+- P1 and P2 landed together: the code went straight into `Services/AppleFileStorage` instead of building the seam inside AutomergeStore first, which would have needed an intermediate public API that the move then throws away (recorded in ADR 0067's rejected alternatives).
+- Protocol shape (ADR 0067): `SpaceFile.open()` passes the bytes to the delegate (`spaceFileDidOpen(with:)`) and returns a `SpaceFileVersion`. It doesn't return a snapshot, so remote contents can't arrive before the store has the document. The delegate has five synchronous callbacks: open, remote contents, conflict copies detected, contents for write, and compact-before-suspend. `write(expecting:)` pulls the bytes from the delegate. `close()` and `closeDiscardingChanges()` are two methods. `recheck(knownVersion:)` returns `.unchanged`, `.changed(contents:version:)` or `.lost(reason)`.
+- `SpaceFileInspector` moved to AppleFileStorage whole. The content check (format version) stays in the store as `AutomergeStoreImpl.spaceFileContent(of:)` and is passed in by Integration. AppleFileStorage therefore needs no Automerge.
+- `LocalMigrationService` is gone: moving to local and `openCopyLocally` are `migrateToLocal` in the store, using `replaceLocalFile(with:keepingBackup:)` on the provider.
+- `OSAllocatedUnfairLock` became a small NSLock-based flag. AutomergeStore no longer imports `os`.
+- The module-graph lint has two new checks: `FORBIDDEN_IMPORTS` (AppleFileStorage: Automerge and AutomergeStore, sources and tests; AutomergeStore: AppleFileStorage, UIKit, SwiftUI and os, sources) and `FORBIDDEN_APIS` (AutomergeStore sources: UIDocument, NSFileVersion, NSFileCoordinator, NSFilePresenter, bookmarkData, startAccessingSecurityScopedResource and ubiquit*, outside comments). I added violations on purpose and got 6 findings (exit 1), then reverted (exit 0). There are unit cases in `scripts/tests/test_check_module_graph.py`.
+- A new singleton key, `spaceFileProvider` (Integration), shared by the store and the inspector so both see the same link, with an identity test in `StorageRegistrationTests`.
+
+Manual two-device check (for the user, on real iCloud):
+1. Device A shares a space; device B joins it.
+2. Both offline: add a different transaction on each, then go online. Both devices show both transactions, and no conflict copy is left (Files › version history).
+3. Edit on A while B is in the foreground: B updates without a relaunch.
+4. On A, stop sharing / move to local: the local file keeps a `.backup.keep`, and B is unaffected.
+5. Delete the shared file in Files while A is in the background, then foreground A: the recovery screen appears, and the file isn't recreated.
+<!-- SECTION:NOTES:END -->

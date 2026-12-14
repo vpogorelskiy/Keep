@@ -18,7 +18,7 @@ Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds a
 | App | `Integration` | Composition root: cross-module and storage registrations, Deps conformances, launch (`AppLaunchTasks`), entry points of the App Intents |
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
-| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
+| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0067), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
 | Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` SF Symbol names; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
@@ -33,7 +33,7 @@ Keep (app target)
   App/Integration            the only package that imports implementations
   |-- App/AppUI              -> *Api + Core
   |-- Features/* (impl)      -> *Api + Core
-  `-- SQLiteStore, AutomergeStore -> StorageApi + Core
+  `-- SQLiteStore, AutomergeStore, AppleFileStorage -> StorageApi, AutomergeStoreApi + Core
 ```
 
 | Package kind | May depend on |
@@ -41,7 +41,7 @@ Keep (app target)
 | App target | `Integration`, `*Api`, Core (plus Firebase, App Intents) |
 | `App/Integration` | everything |
 | `App/AppUI`, feature implementations | `*Api`, Core, the platform services (`AppLock`, `AppReview`, `Monetization`) |
-| Storage implementations | `StorageApi`, `AutomergeStoreApi`, Core |
+| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. AppleFileStorage never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0067) |
 | `*Api` packages | other `*Api`, Core |
 | Core | Core |
 
@@ -51,7 +51,7 @@ Keep (app target)
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
 - Anything that needs types from two modules is registered in Integration (`Container+<Feature>.swift`), and the
   consumer receives it through a Deps protocol.
-- Features depend on `StorageApi`, never on `SQLiteStore` or `AutomergeStore`. The repository and document
+- Features depend on `StorageApi`, never on `SQLiteStore`, `AutomergeStore` or `AppleFileStorage`. The repository and document
   keys (`accountRepository`, …, `syncableStorage`, `cloudSharingStorage`, `spaceFileInspector`,
   `documentRecovery`) are declared in `StorageApi` with a placeholder that stops on an unregistered key.
   Integration's `Container+StorageRegistration.swift` registers the implementations in `registerStorage()`, called
@@ -120,7 +120,7 @@ merges.
 
 ```
 ViewModel → UseCase → *RepositorySQLiteImpl ──1──▶ LocalStore (SQLite, local-store.sqlite)   ◀── all reads
-                                            └─2──▶ AutomergeStore → KeepDocument (.keep file)
+                                            └─2──▶ AutomergeStore ⇄ SpaceFileProvider (AppleFileStorage: UIDocument, .keep file)
                       (both through SyncWriteGate, which holds or refuses writes without a valid document)
 iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ LocalStoreChangeApplier ──▶ LocalStore
 ```
@@ -140,7 +140,11 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
   always applied incrementally, ADR 0041).
   `ReferenceRepair` hides orphaned references deterministically.
 - **Document:** a single `.keep` file in the sandbox, or a shared file in iCloud Drive opened through a
-  security-scoped bookmark. Format: `docs/contracts/sync-document.md`. A collection added
+  security-scoped bookmark. Format: `docs/contracts/sync-document.md`.
+- **Storage providers move bytes** (ADR 0067): AutomergeStore holds the document core (parse, merge, incremental
+  save) and reaches the file through `SpaceFileProvider` / `SpaceFile` (`AutomergeStoreApi`). The Apple provider
+  (`AppleSpaceFileProvider`, `UIDocumentSpaceFile`) lives in `AppleFileStorage`; a conditional-write provider
+  (Google Drive's ETag) returns a version mismatch, which the store merges and retries. A collection added
   after documents existed (`RecurringRule`, `BudgetLine`, `MerchantCategory`) reads every conflicting copy of its root map, so two devices
   that each created it offline lose nothing (`CollectionLayout.mergesConflictingMaps`).
 - **No valid document** (decision 0033): `SyncWriteGate` holds writes during the launch or a user-chosen
