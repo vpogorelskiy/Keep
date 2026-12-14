@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-13T21:04:00Z'
+updated_date: '2026-12-14T08:08:00Z'
 labels:
   - tech
   - sync
@@ -36,25 +36,28 @@ Part of the Android (Skip) plan, phase 0. **Base branch:** `main`. Framework-neu
 
 ### Why
 `Services/AutomergeStore` mixes two things:
-- **CRDT document code** that only needs Foundation and Automerge: `AutomergeDiffWriter`, `AutomergeTree`, `DocumentValue`, `DocumentValueDecoder`, `AutomergeEntityReader`, `Tombstones`, `IncrementalDocumentEncoder`, `DocumentSchema`, `DocumentChangeExtractor`.
+- **CRDT document code and the store**, which only need Foundation and Automerge: `AutomergeDiffWriter`, `AutomergeTree`, `DocumentValue`, `DocumentValueDecoder`, `AutomergeEntityReader`, `Tombstones`, `IncrementalDocumentEncoder`, `DocumentSchema`, `DocumentChangeExtractor`, `AutomergeStoreImpl`.
 - **Apple file access:** `KeepDocument` (UIDocument), `KeepDocumentLifecycleManager`, `DocumentFileAccessor`, `DocumentConflictResolver` (NSFileVersion), `BookmarkStore`, `CloudSharingCoordinator`, `SpaceFileInspector`.
 
 Android, a Google Drive provider and the product principle "provider-agnostic sync" (ADR 0013) need the first part without UIKit and behind a provider seam.
 
-### Scope
-1. A new package for the document core (name decided in the plan, e.g. `Services/SyncDocument`): schema, reader, diff writer, tombstones, incremental save, and merging two document byte blobs. It imports Foundation, Automerge and Core only: no UIKit, Combine or `os` (log through CoreUtilities).
-2. A provider protocol for the space file, shaped for both kinds of providers: read the bytes with a version token; write conditionally on the expected version (Drive ETag), or with the coordinated-write and conflict-version model (iCloud); list and resolve conflict copies; report remote changes. The iCloud implementation wraps today's UIDocument/NSFileVersion code.
-3. `AutomergeStoreImpl` works through the protocol. Behavior stays the same.
-4. The core's tests, including the sync-document contract vectors, move with it.
-5. An ADR for the seam, with the rejected alternatives (keep one package with `#if canImport(UIKit)`; one protocol per operation).
+### Scope (revised 2026-12-14: the file layer moves out, the Automerge code stays)
+1. A new package `Services/AppleFileStorage` takes the Apple file and iCloud Drive code: UIDocument, NSFileVersion conflict copies, bookmarks, security-scoped access, waiting for iCloud downloads, the sandbox file, and the iCloud facts of a file. It moves opaque bytes: it imports neither Automerge nor AutomergeStore.
+2. `Services/AutomergeStore` keeps the document core (schema, reader, diff writer, tombstones, incremental save, change extraction), gains byte-level merging (remote contents, conflict copies), and keeps the store. It imports no UIKit, `os` or Apple file APIs. Combine stays until KEEP-133.
+3. Provider protocols in `AutomergeStoreApi`, shaped for both kinds of provider:
+   - `SpaceFileProvider` (where the space file is): resolve the current file, create or link a shared file, unlink and move to local, and read a file's facts.
+   - `SpaceFile` (the opened file): read the bytes with a version token; write conditionally on the expected version (Drive ETag) or with the coordinated-write and conflict-version model (iCloud); list and discard conflict copies; report remote changes.
+   Location parameters stay `URL` for now; a provider-neutral location type comes with KEEP-154.
+4. `AutomergeStoreImpl` works only through the protocols, and Integration injects the Apple provider. Behavior stays the same.
+5. An ADR for the seam, with the rejected alternatives: one package with `#if canImport(UIKit)`; one protocol per operation; extracting the Automerge core into its own package instead (the first plan).
 
 ### Out of scope
-Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (KEEP-142): separate tasks.
+Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (KEEP-142): separate tasks. Removing Combine from the store (KEEP-133).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The document core package builds without UIKit, Combine or os imports and holds the schema, reader, diff writer, tombstones, incremental save and byte-level merge with their tests, including the sync-document contract vectors
+- [ ] #1 AutomergeStore imports no UIKit, os or Apple file APIs (UIDocument, NSFileVersion, bookmarks, file coordination), holds the schema, reader, diff writer, tombstones, incremental save and byte-level merge with their tests, including sync-document contract tests; AppleFileStorage imports neither Automerge nor AutomergeStore; lint enforces both
 - [ ] #2 iCloud file access is behind a provider protocol whose doc comment explains how a conditional-write provider (ETag) maps onto it
 - [ ] #3 No behavior change: fastlane build and test_all are green, the sync and document UI suites pass, and a manual two-device iCloud edit-and-merge check passes
 - [ ] #4 ADR, ios/doc/ARCHITECTURE.md, the package READMEs and .claude/rules/ios/storage.md describe the split
@@ -71,71 +74,110 @@ Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (K
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-## Decisions (need approval)
+## Decisions (approved in principle on 2026-12-14; confirm the details below)
 
-1. **New package `Services/SyncDocument`** (module `SyncDocument`). Depends on Foundation, `automerge-swift` and `CoreUtilities` (for `Logger`) only. The test target also links CoreDomain and TestSupport for fixtures. AutomergeStore stays as the package name of the iCloud side (renaming it is churn with no gain).
-2. **`DocumentCollection` and `DocumentChanges` move from StorageApi to SyncDocument.** Their raw values are file-format keys, and the core needs them (schema, change extractor). If the core depended on StorageApi, it would pull in Factory and the Combine-based contracts. StorageApi depends on SyncDocument and keeps `public typealias DocumentCollection = SyncDocument.DocumentCollection` (same for `DocumentChanges`). Features, SQLiteStore and Integration keep importing only StorageApi. `check_module_graph.py` allows SyncDocument only for StorageApi and AutomergeStore, and fails on any `UIKit` / `Combine` / `os` / `SwiftUI` import in its sources.
-3. **One provider protocol, `SpaceFile`** (in SyncDocument, `@MainActor`, platform-neutral): an opened space file.
-   - `open() async throws -> SpaceFileSnapshot`: the bytes plus a `SpaceFileVersion` token (an opaque string).
-   - `write(_ contents: Data, expecting: SpaceFileVersion?) async throws -> SpaceFileWriteResult`, which is `.written(SpaceFileVersion)` or `.versionMismatch(SpaceFileSnapshot)`.
-   - `conflictCopies() throws -> [SpaceFileConflictCopy]` (each carries its bytes) and `discardConflictCopies(_:) throws`.
-   - Remote changes arrive through a synchronous delegate callback, `spaceFile(_:didReceiveRemoteContents:) throws -> Bool`. It stays synchronous so iCloud's merge still runs inside `load(fromContents:)`, as it does today.
-   - `close(discardingChanges:) async`.
+1. **Inverted split.** The Apple/iCloud file layer moves out into a new package, `Services/AppleFileStorage`. It also serves the local sandbox file and any file picked in Files, all through UIDocument, so it isn't named "iCloud". AutomergeStore keeps the Automerge core and the store, so its name stays accurate. A Google Drive provider becomes a sibling package, injected by Integration.
 
-   The doc comment maps both models:
-   - **Conditional write (Drive ETag, SAF):** `expecting` is the ETag. A 412 response becomes `.versionMismatch` with the remote bytes; the store merges them and writes again. Remote changes come from polling or push.
-   - **Coordinated write (iCloud):** `expecting` is ignored and the result is always `.written`. Diverging offline saves show up as conflict copies (`NSFileVersion`) instead.
+2. **Dependencies:**
+   - **AppleFileStorage** depends on AutomergeStoreApi, StorageApi (`DocumentOpenError`, `AutomergeDocumentFileNaming`, `AutomergeICloudConfiguration`, ubiquity paths) and CoreUtilities. It doesn't depend on automerge-swift or AutomergeStore: it moves opaque bytes, and everything that parses or merges moves to the store. Today the file layer parses in four places, and each moves:
+     - `KeepDocument.load` merges remote contents;
+     - `DocumentConflictResolver` merges conflict copies;
+     - `CloudSharingCoordinator.resetToNewDocument` creates the empty document;
+     - `LocalMigrationService` reads the shared document, and `DocumentFileAccessor`'s recheck parses the file.
+   - **AutomergeStore** depends on AutomergeStoreApi, StorageApi, Analytics, CoreUtilities and automerge-swift, but not on AppleFileStorage.
+   - **AutomergeStoreApi** gains a dependency on StorageApi, for `DocumentOpenError`.
+   - **Integration** registers `AppleFileStorage`'s provider and passes it to `AutomergeStoreImpl`.
+   - `check_module_graph.py` enforces three rules:
+     - AppleFileStorage imports neither Automerge nor AutomergeStore;
+     - AutomergeStore imports no AppleFileStorage, UIKit, os or SwiftUI;
+     - AutomergeStore's sources use none of `UIDocument`, `NSFileVersion`, `NSFileCoordinator`, `bookmarkData`, `startAccessingSecurityScopedResource` or `ubiquit*` (a grep).
 
-   The store's save loop handles `.versionMismatch` with a merge and at most 3 retries, then fails with `saveFailed`. iCloud never reaches that path. A fake conditional provider tests it.
-4. **Scope boundary:** the seam covers the I/O of an opened file. Choosing and remembering the location stays iCloud/file-specific in AutomergeStore: `BookmarkStore`, `DocumentFileAccessor` (security scope, waiting for the download), `CloudSharingCoordinator`, `SpaceFileInspector`, and the URL-based `CloudSharingConfigurable`. A provider-neutral location type is KEEP-154's job.
-5. **Contract vectors:** the id vectors in `docs/contracts/sync-document.md` (OccurrenceID, MerchantKey) test CoreDomain code and stay in `CoreDomainTests`. SyncDocument gets a new `SyncDocumentContractTests`. It builds a document the way another platform would, from the contract's raw layout (root maps, field groups, set fields, `Tombstones` keys, `formatVersion`), checks that the reader decodes it, and checks that the writer produces that layout. This is the vector suite KEEP-130 (Android) can port.
+3. **Two protocols in AutomergeStoreApi** (`@MainActor`, platform-neutral). There are two because the location and the opened file are different lifetimes; it is still not one protocol per operation.
+   - **`SpaceFileProvider`**: where the space file is. Sketch; final names come during implementation:
+     - `currentFile(initialContents:onDownloading:) async throws -> SpaceFile`: the linked shared file, or the sandbox file (created with `initialContents` if missing). It throws `.sharedFileUnreachable` for a link that doesn't resolve.
+     - `file(at:onDownloading:)`
+     - `createSharedFile(folderURL:fileName:contents:)` and `createSharedFile(destinationURL:contents:)`
+     - `link(_:)` and `unlink()`
+     - `replaceLocalFile(with:keepingBackup:)`
+     - `writeTemporaryCopy(_:)` and `writeNewDocument(name:contents:)`
+     - `facts(of:)` (`SpaceFileFacts`, from today's iCloud half of `SpaceFileInspector`)
+     - `isLinked` and `linkedURL`
+   - **`SpaceFile`**: the opened file.
+     - `open() async throws -> SpaceFileSnapshot` (bytes plus a `SpaceFileVersion` token)
+     - `write(_:expecting:) async throws -> SpaceFileWriteResult` (`.written(version)` / `.versionMismatch(snapshot)`)
+     - `conflictCopies() throws -> [SpaceFileConflictCopy]` (bytes) and `discardConflictCopies(_:) throws`
+     - `recheck() async -> SpaceFileRecheck` (`.unchanged`, `.gone` or `.contents(Data)`; the store parses it)
+     - `close(discardingChanges:) async`
+     - A delegate with three callbacks:
+       - `spaceFile(_:didReceiveRemoteContents:) throws -> Bool`, synchronous, so iCloud's merge still runs inside `load(fromContents:)`;
+       - `spaceFileContentsForWrite(_:) -> Data`;
+       - `spaceFileShouldCompact(_:)`.
+   - **The doc comment maps both write models:**
+     - **Conditional write (Drive ETag, SAF):** `expecting` is the ETag. A 412 response becomes `.versionMismatch` with the remote bytes, and the store merges them and writes again (at most 3 retries, then `saveFailed`). Remote changes come from polling or push.
+     - **Coordinated write (iCloud):** `expecting` is ignored and the result is always `.written`. Diverging offline saves show up as conflict copies (`NSFileVersion`).
+
+4. **Locations stay `URL`.** StorageApi's `CloudSharingConfigurable` is URL-based and SharedAccess uses it. KEEP-154 replaces that with a provider-neutral location type, and the store logic shouldn't need to change then.
+
+5. **What moves where:**
+   - **To AppleFileStorage:**
+     - `KeepDocument`, slimmed to moving bytes in and out; it keeps the "file is gone, don't save" guard and the background trigger.
+     - New `UIDocumentSpaceFile`, holding the UIDocument, the security-scoped access and the cancellable UIDocument open (`OpenRace`).
+     - `FileVersionConflictProvider` (NSFileVersion).
+     - `BookmarkStore`, `DocumentFileAccessor` (download wait, scope, error mapping) and `DocumentFileManager`.
+     - New `AppleSpaceFileProvider`, which takes over `CloudSharingCoordinator`'s and `LocalMigrationService`'s file work.
+     - The iCloud half of `SpaceFileInspector`.
+   - **Stays in AutomergeStore:**
+     - The core files, kept in their own folder `Sources/AutomergeStore/Document/` so a later DRAFT-028 extraction is cheap.
+     - `AutomergeStoreImpl`.
+     - A provider-neutral `DocumentLifecycle` (context switching on `SpaceFile`).
+     - `DocumentContext`, which holds `file: SpaceFile` and `document: SpaceDocument`.
+     - `ReflectedHeadsStore`, `DocumentSnapshotStore`, and the content half of `SpaceFileInspector` (format version, compare with the linked file).
+   - **New in AutomergeStore:** `SpaceDocument`. It owns the Automerge `Document` and its `IncrementalDocumentEncoder`, and offers `init(contents:)`, `applyRemoteContents(_:) throws -> DocumentChanges?`, `mergeConflictCopies(_:) throws -> Bool` (all or nothing), `contentsForWrite()` and `requestCompaction()`.
+   - **`os` goes:** `OSAllocatedUnfairLock` becomes `NSLock` (`Mutex` needs iOS 18).
+
+6. **Tests:**
+   - **AutomergeStoreTests** use a fake `SpaceFileProvider`/`SpaceFile` with bytes in memory, so they no longer touch the file system. The core suites stay as they are.
+   - **AppleFileStorageTests** cover the provider alone: byte fixtures, bookmarks, conflict copies through a fake version provider, open failures, files left unchanged on failure, and backups.
+   - **Store plus real files** go to **IntegrationTests** (Integration already links AutomergeStore, and `test_package` can run it): the parts of `DocumentOpenFailureTests`, `DocumentRebuildTests` and `SpaceFileInspectorTests` that need both. Alternative, if the user prefers: the app's `KeepTests`, next to `StorageIntegrationTests.swift`, which only `test_all` runs.
+   - **Contract tests:** the id vectors (OccurrenceID, MerchantKey) stay in CoreDomainTests, next to their code. New `SyncDocumentContractTests` in AutomergeStore build a document from the contract's raw layout, the way another platform would (root maps, field groups, set fields, `Tombstones` keys, `formatVersion`). They check that the reader decodes it and that the writer produces that layout. KEEP-130 can port them.
 
 ## Phases
 
-**P1: SyncDocument package (core moved, no behavior change)**
-- Move `AutomergeTree`, `AutomergeDiffWriter`, `AutomergeEntityReader`, `DocumentValue`, `DocumentValueDecoder`, `Tombstones`, `IncrementalDocumentEncoder`, `DocumentSchema`, `DocumentChangeExtractor`, `DocumentCollection` and `DocumentChanges`. Make public only what AutomergeStore uses.
-- New `SpaceDocument` (core): it owns the Automerge `Document` and its encoder.
-  - `init(contents:)`
-  - `applyRemoteContents(_:) throws -> DocumentChanges?`: today's `KeepDocument.load` merge branch.
-  - `mergeConflictCopies(_:) throws -> Bool`: the merge half of today's `DocumentConflictResolver`, all copies or nothing.
-  - `contentsForWrite() -> Data`, `requestCompaction()`.
-- Add StorageApi's typealiases, the package manifests, `Keep.xcworkspace`, the `UnitTests` and `CI` test plans, the AGENTS.md package list, and the module-graph rule.
-- Move the core-only test suites: DiffWriter, EntityReaderParity (+ legacy helper), DocumentValueDecoder, IncrementalDocumentEncoder, DocumentChangeExtractor, AccountTypeRead, LegacyProjectData, CostBenchmark.
-- Split the mixed suites (Tombstones, BudgetLine/MerchantCategory/RecurringRule document tests, EntityReader, ConflictResolver): their parts without the store move, and their parts through `AutomergeStoreImpl` stay.
-- Add `SpaceDocumentTests` and `SyncDocumentContractTests`.
+**P1: Seam inside AutomergeStore (no new package yet)**
+- Move the core files into `Document/`. Add `SpaceDocument`, `SpaceFileProvider` and `SpaceFile` (in AutomergeStoreApi), with their value types and doc comments.
+- Wrap today's file code in `UIDocumentSpaceFile` and `AppleSpaceFileProvider`, still inside AutomergeStore.
+- Switch `AutomergeStoreImpl`, the lifecycle and the sharing operations to the protocols. Add the merge-and-retry save loop and drop `os`.
+- Tests: the fake provider and the merge-and-retry tests, `SpaceDocumentTests` and `SyncDocumentContractTests`. The existing suites must pass unchanged.
+- `test_package packages:AutomergeStore,Integration`, then commit.
 
-**P2: Provider seam in AutomergeStore**
-- Add `SpaceFile` and its value types in SyncDocument.
-- iCloud implementation `UIDocumentSpaceFile`, wrapping a slimmed `KeepDocument` that moves bytes in and out only. NSFileVersion listing and removal move behind `conflictCopies` / `discardConflictCopies`. The background compaction and the "file is gone, don't save" guard stay in it.
-- `KeepDocumentLifecycleManager` works on `SpaceFile` + `SpaceDocument`. `DocumentContext` holds `file: SpaceFile`, `document: SpaceDocument`, `fileURL` and `scopedAccess`.
-- `AutomergeStoreImpl.saveDocument` uses `write(_:expecting:)` with the merge-and-retry loop. The external-change publisher is fed from the delegate, as today.
-- Tests: a fake conditional `SpaceFile` in AutomergeStoreTests (mismatch → merge → retry, retries exhausted → `saveFailed`, remote contents → `externalChangesPublisher`). `DocumentConflictResolverTests` and `DocumentOpenFailureTests` are adapted to the new types, and their assertions stay unchanged.
+**P2: Move the file layer to `Services/AppleFileStorage`**
+- New package: manifests, `Keep.xcworkspace`, the `UnitTests` and `CI` test plans, the AGENTS.md package lists and the module-graph rules.
+- Move the files and their tests, and move the store-plus-files tests to IntegrationTests.
+- Register the provider in Integration (`Container+StorageRegistration.swift`).
+- `fastlane build`, `test_package packages:AutomergeStore,AppleFileStorage,Integration,StorageApi`, lint, then commit.
 
 **P3: Docs**
-- ADR 0067, "Storage-provider seam", with the rejected alternatives:
-  - (a) one package with `#if canImport(UIKit)`;
-  - (b) one protocol per operation;
-  - (c) the core depending on StorageApi;
-  - (d) the merge stays inside the provider.
-- `ios/doc/ARCHITECTURE.md` (layers and module table), a new `SyncDocument/README.md`, the `AutomergeStore/README.md` (the "How it works" table split), `StorageApi/README.md` (typealiases), and `.claude/rules/ios/storage.md` (paths + the split).
-- ADR 0013: a "see 0067" link. `docs/contracts/sync-document.md` changes only by a pointer to `SyncDocumentContractTests` (the format is unchanged).
+- ADR 0067, "Storage-provider seam". Rejected alternatives: (a) `#if canImport(UIKit)` in one package; (b) one protocol per operation; (c) extracting the core into a `SyncDocument` package, the first plan, rejected because it makes the AutomergeStore name misleading; (d) the merge staying inside the provider.
+- `ios/doc/ARCHITECTURE.md` (layers, module table).
+- A new `AppleFileStorage/README.md`. In `AutomergeStore/README.md`, split the "How it works" and failure sections.
+- `StorageApi/README.md` if needed, and `.claude/rules/ios/storage.md` (paths, the split, "providers move bytes only").
+- ADR 0013: a "see 0067" link. `docs/contracts/sync-document.md`: a pointer to `SyncDocumentContractTests` (the format is unchanged).
 
 ## Failure paths
-- **Open (I/O, download, permission, unreadable bytes, cancellation, time limit):** unchanged. The iCloud `SpaceFile` throws the same `DocumentOpenError`s through the same mapping, and `documentAvailabilityPublisher` reports them as today. Logged with `Logger`, as now.
-- **Remote contents unreadable:** the delegate throws, and `load(fromContents:)` throws `KeepDocumentError.unreadable` → `handleError`, as today. `recheckOpenSharedFile` then closes without saving.
-- **Conflict copy unreadable:** `mergeConflictCopies` throws before anything is discarded, so all copies are kept. Logged as an error, as today.
-- **Write fails:** `AutomergeStoreError.saveFailed` and `trackError(layer: .automerge, operation: .save)`, as today.
-- **Version mismatch (conditional providers only):** merge the returned bytes and retry up to 3 times. After that, `saveFailed`, tracked the same way. If the merged bytes are unreadable, `saveFailed` with the decode error logged. Unreachable on iCloud, so no user-visible change and no new UI.
+- **Open** (I/O, download, permission, unreadable bytes, cancellation, time limit): unchanged. The Apple provider throws the same `DocumentOpenError`s through the same mapping, and the store now throws `.unreadable` itself when it parses the bytes. `documentAvailabilityPublisher` reports them as today, logged with `Logger`.
+- **Remote contents unreadable:** the delegate throws, so `load(fromContents:)` throws → `handleError`, as today. `recheckOpenSharedFile` then closes without saving.
+- **Conflict copy unreadable:** `mergeConflictCopies` throws before anything is discarded, so all copies are kept. Logged, as today.
+- **Write fails:** `AutomergeStoreError.saveFailed` + `trackError(layer: .automerge, operation: .save)`, as today.
+- **Version mismatch** (conditional providers only): merge and retry, at most 3 times, then `saveFailed`, tracked the same way. Unreachable on iCloud: no user-visible change, no new UI.
+- **Move to local, reset, adopt a rebuilt document:** the same order as today. The provider writes the new local file and keeps the backup before the store clears the link, so a failure leaves the link and the files unchanged (covered by the tests that move to IntegrationTests).
 
 ## Tests per AC
-- **AC1:**
-  - `test_package packages:SyncDocument` runs the moved suites, `SpaceDocumentTests` (byte-level merge: two forks converge, nothing new → nil, unreadable bytes throw, an unreadable conflict copy merges nothing) and `SyncDocumentContractTests`.
-  - `fastlane lint`: the module-graph rule rejects UIKit, Combine and os in SyncDocument. Checked once by adding such an import temporarily.
-- **AC2:** the `SpaceFile` doc comment covers the ETag mapping. The fake-conditional-provider tests in AutomergeStoreTests cover it in code.
+- **AC1:** the AutomergeStoreTests (core suites, `SpaceDocumentTests`, `SyncDocumentContractTests`) and AppleFileStorageTests pass. `fastlane lint` with the new module-graph rules passes, and fails once when I add a forbidden import or API on purpose (then reverted).
+- **AC2:** the doc comments on `SpaceFile` and `SpaceFileProvider`, plus the fake conditional-provider tests (mismatch → merge → retry, retries used up → `saveFailed`, remote contents → `externalChangesPublisher`).
 - **AC3:**
-  - `fastlane build` and `test_all` (justified: StorageApi, the workspace and the test plans change).
-  - `ui_test_suite` for `SharedAccessUITests` and `AppLaunchUITests` (document open and recovery). Both are named by this AC, so I'll run them without asking again.
-  - Then `cloud_tests`.
-  - The manual two-device iCloud edit-and-merge check is yours. I'll write the steps into the notes.
-- **AC4:** I'll go through each doc listed in P3, and grep `doc/`, the READMEs and `///` comments for `KeepDocument`, `DocumentConflictResolver` and "StorageApi.DocumentCollection" to catch stale text.
+  - `fastlane build` and `test_all` (StorageApi, the workspace and the test plans change).
+  - `ui_test_suite` for SharedAccessUITests and AppLaunchUITests. The AC names them, so I run them without asking again.
+  - `cloud_tests`.
+  - The manual two-device iCloud edit-and-merge check is done by the user; the steps go into the notes.
+- **AC4:** go through each doc listed in P3, and grep `doc/`, the READMEs, the rules and `///` comments for stale mentions of `KeepDocument`, `DocumentConflictResolver`, `CloudSharingCoordinator` and `LocalMigrationService`.
 <!-- SECTION:PLAN:END -->
