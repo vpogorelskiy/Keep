@@ -2,7 +2,7 @@
 
 Última atualização: 6 de dezembro de 2026
 
-O Keep: Family Budget ("o app") é um app de controle de despesas e receitas para iPhone, criado por Viacheslav Pogorelskii ("eu"). Esta política explica o que acontece com seus dados quando você usa o app.
+O Keep: Family Budget ("o app") é um app de controle de despesas e receitas para iPhone, criado por Vyacheslav Pogorelskiy ("eu"). Esta política explica o que acontece com seus dados quando você usa o app.
 
 ## Em resumo
 
@@ -96,4 +96,4 @@ Se esta política mudar, a nova versão aparecerá aqui com uma nova data.
 
 ## Contato
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)

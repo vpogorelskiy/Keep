@@ -2,7 +2,7 @@
 
 Utolsó frissítés: 2026. december 6.
 
-A Keep: Family Budget („az alkalmazás”) egy iPhone-ra készült kiadás- és bevételkövető alkalmazás, amelyet Viacheslav Pogorelskii („én”) készített. Ez a szabályzat elmagyarázza, mi történik az adataiddal, amikor az alkalmazást használod.
+A Keep: Family Budget („az alkalmazás”) egy iPhone-ra készült kiadás- és bevételkövető alkalmazás, amelyet Vyacheslav Pogorelskiy („én”) készített. Ez a szabályzat elmagyarázza, mi történik az adataiddal, amikor az alkalmazást használod.
 
 ## Röviden
 
@@ -96,4 +96,4 @@ Ha ez a szabályzat megváltozik, az új változat itt jelenik meg, új dátumma
 
 ## Kapcsolat
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
