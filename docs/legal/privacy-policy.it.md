@@ -2,7 +2,7 @@
 
 Ultimo aggiornamento: 6 dicembre 2026
 
-Keep: Family Budget («l'app») è un'app per iPhone che tiene traccia di spese ed entrate, creata da Viacheslav Pogorelskii («io»). Questa informativa spiega cosa succede ai tuoi dati quando usi l'app.
+Keep: Family Budget («l'app») è un'app per iPhone che tiene traccia di spese ed entrate, creata da Vyacheslav Pogorelskiy («io»). Questa informativa spiega cosa succede ai tuoi dati quando usi l'app.
 
 ## In breve
 
@@ -96,4 +96,4 @@ Se questa informativa cambia, la nuova versione compare qui con una nuova data.
 
 ## Contatti
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)

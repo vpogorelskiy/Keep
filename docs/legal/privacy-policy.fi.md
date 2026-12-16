@@ -2,7 +2,7 @@
 
 Päivitetty viimeksi: 6.12.2026
 
-Keep: Family Budget (”sovellus”) on iPhonen menojen ja tulojen seurantasovellus, jonka on tehnyt Viacheslav Pogorelskii (”minä”). Tämä käytäntö kertoo, mitä tiedoillesi tapahtuu, kun käytät sovellusta.
+Keep: Family Budget (”sovellus”) on iPhonen menojen ja tulojen seurantasovellus, jonka on tehnyt Vyacheslav Pogorelskiy (”minä”). Tämä käytäntö kertoo, mitä tiedoillesi tapahtuu, kun käytät sovellusta.
 
 ## Lyhyesti
 
@@ -96,4 +96,4 @@ Jos tämä käytäntö muuttuu, uusi versio näkyy tässä uudella päivämäär
 
 ## Yhteystiedot
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)

@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 6 grudnia 2026 r.
 
-Keep: Family Budget („aplikacja”) to aplikacja na iPhone'a do śledzenia wydatków i przychodów, której twórcą jest Viacheslav Pogorelskii („ja”). Ta polityka wyjaśnia, co dzieje się z Twoimi danymi, gdy korzystasz z aplikacji.
+Keep: Family Budget („aplikacja”) to aplikacja na iPhone'a do śledzenia wydatków i przychodów, której twórcą jest Vyacheslav Pogorelskiy („ja”). Ta polityka wyjaśnia, co dzieje się z Twoimi danymi, gdy korzystasz z aplikacji.
 
 ## W skrócie
 
@@ -96,4 +96,4 @@ Jeśli ta polityka się zmieni, nowa wersja pojawi się tutaj z nową datą.
 
 ## Kontakt
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)

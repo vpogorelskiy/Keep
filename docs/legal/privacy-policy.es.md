@@ -2,7 +2,7 @@
 
 Última actualización: 6 de diciembre de 2026
 
-Keep: Family Budget («la app») es una app de registro de gastos e ingresos para iPhone, creada por Viacheslav Pogorelskii («yo»). Esta política explica qué pasa con tus datos cuando usas la app.
+Keep: Family Budget («la app») es una app de registro de gastos e ingresos para iPhone, creada por Vyacheslav Pogorelskiy («yo»). Esta política explica qué pasa con tus datos cuando usas la app.
 
 ## En resumen
 
@@ -96,4 +96,4 @@ Si esta política cambia, la nueva versión aparecerá aquí con una nueva fecha
 
 ## Contacto
 
-Viacheslav Pogorelskii, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
+Vyacheslav Pogorelskiy, [support.keepapp@gmail.com](mailto:support.keepapp@gmail.com)
