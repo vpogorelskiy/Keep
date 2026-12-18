@@ -4,7 +4,7 @@ import StorageApi
 // TODO(KEEP-154): Replace the URLs with a provider-neutral location type for Google Drive.
 /// The storage that holds the local space file and the linked shared file.
 ///
-/// It hands out ``SpaceFile``s for the store to open (ADR 0067). Like ``SpaceFile``, a provider only
+/// It hands out ``SpaceFile``s for the store to open (ADR 0073). Like ``SpaceFile``, a provider only
 /// moves bytes. The store supplies every byte it writes and parses every byte it reads.
 ///
 /// Linking remembers a shared file across launches: a security-scoped bookmark in iCloud, a file id

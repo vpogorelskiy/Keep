@@ -7,7 +7,7 @@ import StorageApi
 ///
 /// It serves the sandbox file and a shared file in iCloud Drive, or any file the user picked in Files,
 /// linked through a security-scoped bookmark. Files open through `UIDocument`
-/// (``UIDocumentSpaceFile``). It moves bytes only and never reads the document format (ADR 0067).
+/// (``UIDocumentSpaceFile``). It moves bytes only and never reads the document format (ADR 0073).
 public final class AppleSpaceFileProvider {
     // MARK: - Public Variables
 

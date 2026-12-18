@@ -28,7 +28,7 @@ extension Container {
 
     /// Where the space file lives: the sandbox and iCloud Drive.
     ///
-    /// Another storage provider, such as Google Drive, is chosen here (ADR 0067).
+    /// Another storage provider, such as Google Drive, is chosen here (ADR 0073).
     var spaceFileProvider: Factory<AppleSpaceFileProvider> {
         self { AppleSpaceFileProvider() }.singleton
     }

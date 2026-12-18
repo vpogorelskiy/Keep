@@ -4,7 +4,7 @@ import StorageApi
 
 /// The space document in memory: the Automerge document of one opened file, and the bytes last
 /// written to that file. Byte-level merges happen here, so storage providers only move bytes
-/// (ADR 0067). Platform-neutral: Foundation and Automerge only.
+/// (ADR 0073). Platform-neutral: Foundation and Automerge only.
 final class SpaceDocument {
     // MARK: - Public Variables
 

@@ -8,7 +8,7 @@ import TestSupport
 import XCTest
 
 /// The store over a conditional-write provider (an ETag, like Google Drive): a write against an
-/// outdated version merges the newer remote file and retries (ADR 0067).
+/// outdated version merges the newer remote file and retries (ADR 0073).
 final class ConditionalWriteTests: XCTestCase {
     var cancellables: Set<AnyCancellable> = []
     let date = Date(timeIntervalSince1970: 1_700_000_000)

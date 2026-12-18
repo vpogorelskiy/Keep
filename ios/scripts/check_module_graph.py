@@ -5,7 +5,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
   1. A `.package(path:)` edge of a Package.swift that the table below forbids.
   2. The same rule on `import` lines: Xcode can compile an import the manifest doesn't declare.
   3. SwiftUI, UIKit or CoreUI imported by a file under a `Sources/…/Domain/` folder.
-  4. The storage-provider seam (ADR 0067): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
+  4. The storage-provider seam (ADR 0073): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
      Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
 
 | Package kind                              | May depend on                                       |
@@ -47,7 +47,7 @@ STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage"}
 STORAGE_APIS = {"StorageApi", "AutomergeStoreApi"}
 SUPPORT_KINDS = {"TestSupport": "test-support", "PreviewMocks": "previews", "DevTools": "dev-tools"}
 UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
-# Storage providers move bytes; the document core stays platform-neutral (ADR 0067).
+# Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
 FORBIDDEN_IMPORTS = {
     "AppleFileStorage": ({"Automerge", "AutomergeStore"}, {"Sources", "Tests"}),
@@ -163,7 +163,7 @@ def check_sources(package: Package, modules: dict[str, Package], root: Path) -> 
                 if api is not None:
                     findings.append(
                         f"{path.relative_to(root)}:{number}: {package.name} may not use {api.group(1)}; "
-                        "file access belongs to a storage provider (ADR 0067)"
+                        "file access belongs to a storage provider (ADR 0073)"
                     )
             match = IMPORT.match(line)
             if match is None:
@@ -172,7 +172,7 @@ def check_sources(package: Package, modules: dict[str, Package], root: Path) -> 
             place = f"{path.relative_to(root)}:{number}"
             banned, folders = FORBIDDEN_IMPORTS.get(package.name, (set(), set()))
             if module in banned and parts[0] in folders:
-                findings.append(f"{place}: {package.name} may not import {module} (ADR 0067)")
+                findings.append(f"{place}: {package.name} may not import {module} (ADR 0073)")
             if in_domain and module in UI_MODULES:
                 findings.append(f"{place}: a Domain/ folder may not import {module}")
             target = modules.get(module)

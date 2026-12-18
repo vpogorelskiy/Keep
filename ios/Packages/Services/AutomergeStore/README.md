@@ -1,6 +1,6 @@
 # AutomergeStore
 
-Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), today [`AppleFileStorage`](../AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0067). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
+Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), today [`AppleFileStorage`](../AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0073). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
 
 The document is the **sync copy**. The app reads and queries an SQLite projection of it (the local store, see [`SQLiteStore`](../SQLiteStore/README.md) and [ADR 0039](../../../doc/decisions/0039-local-store-sqlite-grdb.md)). Repositories write to the local store first and then to this store, and this store tells the local store which entities changed when another device's edits arrive.
 
@@ -165,5 +165,5 @@ The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFi
 - [`doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md`](../../../doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md): open failures (historical)
 - [`SQLiteStore`](../SQLiteStore/README.md): hydration, incremental updates, `SyncWriteGate`, `ReferenceRepair`
 - [`doc/decisions/0013-single-file-automerge-sync.md`](../../../doc/decisions/0013-single-file-automerge-sync.md)
-- [`doc/decisions/0067-storage-provider-seam.md`](../../../doc/decisions/0067-storage-provider-seam.md): the provider seam
+- [`doc/decisions/0073-storage-provider-seam.md`](../../../doc/decisions/0073-storage-provider-seam.md): the provider seam
 - [`AppleFileStorage`](../AppleFileStorage/README.md): the Apple provider

@@ -23,7 +23,7 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   (Integration, through `AutoRegistering`). A new repository gets its key in `StorageApi` and its registration
   there; never add SQLiteStore, AutomergeStore or AppleFileStorage to a feature's manifest.
 
-- **Storage providers move bytes only** (ADR 0067). AutomergeStore owns parsing, merging (remote contents,
+- **Storage providers move bytes only** (ADR 0073). AutomergeStore owns parsing, merging (remote contents,
   conflict copies, a conditional write's version mismatch), incremental saving and compaction, and reaches the
   file only through `SpaceFileProvider` / `SpaceFile` (`AutomergeStoreApi`). Apple file code (`UIDocument`,
   `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never

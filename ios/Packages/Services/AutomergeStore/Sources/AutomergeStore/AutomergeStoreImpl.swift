@@ -10,7 +10,7 @@ import StorageApi
 ///
 /// It reads and writes entities in the document, merges the changes other devices made, and publishes
 /// what changed. Space files are opened, switched and shared through a `SpaceFileProvider` (iCloud
-/// Drive today, ADR 0067). The store never touches a file directly. A failed open never writes to the
+/// Drive today, ADR 0073). The store never touches a file directly. A failed open never writes to the
 /// file being opened (ADR 0033).
 public final class AutomergeStoreImpl {
 
@@ -642,7 +642,7 @@ private extension AutomergeStoreImpl {
     /// Saves the open document to its file.
     ///
     /// When a conditional-write provider finds a newer remote file, the store merges it, publishes what
-    /// it brought in, and writes again, up to `Constants.maxWriteRetries` times (ADR 0067). iCloud never
+    /// it brought in, and writes again, up to `Constants.maxWriteRetries` times (ADR 0073). iCloud never
     /// reports a newer file.
     func saveDocument() async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }

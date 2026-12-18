@@ -2,7 +2,7 @@
 import PackageDescription
 
 // The space files of the Apple platforms (sandbox, iCloud Drive, Files) behind `SpaceFileProvider`.
-// Moves bytes only: it must not depend on Automerge or AutomergeStore (ADR 0067).
+// Moves bytes only: it must not depend on Automerge or AutomergeStore (ADR 0073).
 let package = Package(
     name: "AppleFileStorage",
     platforms: [.iOS(.v17)],

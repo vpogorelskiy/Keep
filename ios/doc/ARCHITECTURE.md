@@ -18,7 +18,7 @@ Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds a
 | App | `Integration` | Composition root: cross-module and storage registrations, Deps conformances, launch (`AppLaunchTasks`), entry points of the App Intents |
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
-| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0067), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
+| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
 | Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` SF Symbol names; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
@@ -41,7 +41,7 @@ Keep (app target)
 | App target | `Integration`, `*Api`, Core (plus Firebase, App Intents) |
 | `App/Integration` | everything |
 | `App/AppUI`, feature implementations | `*Api`, Core, the platform services (`AppLock`, `AppReview`, `Monetization`) |
-| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. AppleFileStorage never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0067) |
+| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. AppleFileStorage never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
 | `*Api` packages | other `*Api`, Core |
 | Core | Core |
 
@@ -141,7 +141,7 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
   `ReferenceRepair` hides orphaned references deterministically.
 - **Document:** a single `.keep` file in the sandbox, or a shared file in iCloud Drive opened through a
   security-scoped bookmark. Format: `docs/contracts/sync-document.md`.
-- **Storage providers move bytes** (ADR 0067): AutomergeStore holds the document core (parse, merge, incremental
+- **Storage providers move bytes** (ADR 0073): AutomergeStore holds the document core (parse, merge, incremental
   save) and reaches the file through `SpaceFileProvider` / `SpaceFile` (`AutomergeStoreApi`). The Apple provider
   (`AppleSpaceFileProvider`, `UIDocumentSpaceFile`) lives in `AppleFileStorage`; a conditional-write provider
   (Google Drive's ETag) returns a version mismatch, which the store merges and retries. A collection added

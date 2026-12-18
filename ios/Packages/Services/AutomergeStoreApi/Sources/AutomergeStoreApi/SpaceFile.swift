@@ -9,7 +9,7 @@ import StorageApi
 /// merges them. The store owns the Automerge document. It gets the file's contents through
 /// ``SpaceFileDelegate`` when the file opens and whenever another device's version arrives, merges
 /// them, and hands back the bytes to write. Every provider (iCloud Drive, Google Drive, Android's
-/// Storage Access Framework) stays independent of the file format (ADR 0067).
+/// Storage Access Framework) stays independent of the file format (ADR 0073).
 ///
 /// Providers follow one of two write models, and this protocol fits both.
 ///

@@ -2,7 +2,7 @@
 
 The Apple storage provider of the space file (`.keep`): the sandbox file, and a shared file in iCloud Drive or any
 file the user picked in Files. It implements `SpaceFileProvider` and `SpaceFile` from `AutomergeStoreApi` for
-[`AutomergeStore`](../AutomergeStore/README.md), which owns the document and every merge (ADR 0067).
+[`AutomergeStore`](../AutomergeStore/README.md), which owns the document and every merge (ADR 0073).
 
 **It moves bytes only.** It never parses the document and imports neither Automerge nor AutomergeStore;
 `fastlane lint` (`scripts/check_module_graph.py`) checks that. A Google Drive provider would be a sibling
