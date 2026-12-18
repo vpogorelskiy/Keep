@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-18T15:12:00Z'
+updated_date: '2026-12-18T17:01:00Z'
 labels:
   - tech
   - sync
@@ -33,7 +33,7 @@ ordinal: 4000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 0. **Base branch:** `open-source` (rebased from `main` on 2026-12-18). Framework-neutral: Google Drive (KEEP-154) and the extraction idea in DRAFT-028 need the same split.
+Part of the Android (Skip) plan, phase 0. **Base branch:** `main`. Framework-neutral: Google Drive (KEEP-154) and the extraction idea in DRAFT-028 need the same split.
 
 ### Why
 `Services/AutomergeStore` mixes two things:
@@ -214,13 +214,15 @@ Manual two-device check (for the user, on real iCloud):
 - `Container+StorageRegistration` keeps the `ALLOW_IAP_BYPASS` diagnostics registrations next to the new inspector registration. `AutomergeStoreImpl`'s `DocumentDiagnosticsProviding` works on the new `DocumentContext` unchanged. It still reads the file size with `FileManager` (developer builds only), the one place the store reads file metadata directly.
 
 2026-12-18, after the rebase: build and test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped) are green. Style, module-graph and raw-color lint against `open-source` are clean. `fastlane lint` itself diffs against `origin/main` and flags one task id in `IconsTests.swift` that comes from `open-source`, not from this branch. `cloud_tests local:true` (Xcode Cloud has no quota) treated everything as affected, because the workspace changed: the whole UnitTests plan passed, and so did the affected UI suite (AppIntentsUITests, 4 tests). AC3 still waits on the user's two-device iCloud check.
+
+2026-12-18: `open-source` was merged into `main` (PR #109), so PR #92 targets `main` again. The branch needed no rebase: `main` contains its base, and it merges cleanly.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 ## Summary
-The space file is now reached through a storage-provider seam (ADR 0073). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store. The branch is based on `open-source`.
+The space file is now reached through a storage-provider seam (ADR 0073). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store.
 
 ## Changes
 - **AutomergeStoreApi:** `SpaceFileProvider` (where the file lives: current, existing, create/link, unlink, replace/restore the local file, temporary copies, error mapping), `SpaceFile` (open, `write(expecting:)`, conflict copies as bytes, recheck, close) and `SpaceFileDelegate`, with value types. The doc comments map the conditional-write (ETag) and coordinated-write (iCloud) models.
