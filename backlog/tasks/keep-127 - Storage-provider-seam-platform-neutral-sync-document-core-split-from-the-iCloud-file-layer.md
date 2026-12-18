@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-14T09:04:00Z'
+updated_date: '2026-12-18T14:48:00Z'
 labels:
   - tech
   - sync
@@ -33,7 +33,7 @@ ordinal: 4000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 0. **Base branch:** `main`. Framework-neutral: Google Drive (KEEP-154) and the extraction idea in DRAFT-028 need the same split.
+Part of the Android (Skip) plan, phase 0. **Base branch:** `open-source` (rebased from `main` on 2026-12-18). Framework-neutral: Google Drive (KEEP-154) and the extraction idea in DRAFT-028 need the same split.
 
 ### Why
 `Services/AutomergeStore` mixes two things:
@@ -207,13 +207,18 @@ Manual two-device check (for the user, on real iCloud):
 2026-12-14: local runs green: build, test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi: 214 tests, 1 benchmark skipped), test_all, SharedAccessUITests, AppLaunchUITests (7), lint. Draft PR #92; cloud_tests running.
 
 2026-12-14: cloud_tests: Xcode Cloud cancelled run 31 without a reason. The lane's local fallback ran the affected selection (everything, since the workspace changed): build_ui_tests, the whole UnitTests plan and the affected UI suite (4 tests). All green. AC3 waits only on the user's manual two-device iCloud check (steps above).
+
+2026-12-18: at the user's request the branch was rebased onto `open-source`, and PR #92 now targets it. Conflicts came from KEEP-189's comment convention (ADR 0072) and the new document diagnostics:
+- The seam ADR is now **0073**, because `open-source` already has 0067 (splits are their parts). Every reference the branch adds was renumbered; the older notes above still say 0067.
+- The seam's `///` docs (`SpaceFile`, `SpaceFileProvider`, `SpaceFileDelegate`, the Apple provider, the store) were rewritten to the doc template: summary line, empty `///`, `- Returns:`/`- Throws:`. Task ids left the code: `TODO(KEEP-154)` marks the URL locations.
+- `Container+StorageRegistration` keeps the `ALLOW_IAP_BYPASS` diagnostics registrations next to the new inspector registration. `AutomergeStoreImpl`'s `DocumentDiagnosticsProviding` works on the new `DocumentContext` unchanged. It still reads the file size with `FileManager` (developer builds only), the one place the store reads file metadata directly.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 ## Summary
-The space file is now reached through a storage-provider seam (ADR 0067). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store.
+The space file is now reached through a storage-provider seam (ADR 0073). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store. The branch is based on `open-source`.
 
 ## Changes
 - **AutomergeStoreApi:** `SpaceFileProvider` (where the file lives: current, existing, create/link, unlink, replace/restore the local file, temporary copies, error mapping), `SpaceFile` (open, `write(expecting:)`, conflict copies as bytes, recheck, close) and `SpaceFileDelegate`, with value types. The doc comments map the conditional-write (ETag) and coordinated-write (iCloud) models.
@@ -221,12 +226,12 @@ The space file is now reached through a storage-provider seam (ADR 0067). Autome
 - **AppleFileStorage (new):** `AppleSpaceFileProvider`, `UIDocumentSpaceFile`, a slimmed `KeepDocument`, `FileVersionConflictProvider`, `BookmarkStore`, `DocumentFileAccessor` (recheck returns bytes), `DocumentFileManager`, and the public `SpaceFileInspector` with an injected content check.
 - **Integration:** a `spaceFileProvider` singleton shared by the store and the inspector.
 - **Workspace, UnitTests and CI test plans, AGENTS.md lists.** The module-graph lint has `FORBIDDEN_IMPORTS` and `FORBIDDEN_APIS`, with checker unit tests.
-- **Docs:** ADR 0067 (with rejected alternatives), an ADR 0013 update, ARCHITECTURE.md, the AutomergeStore, StorageApi and Integration READMEs, a new AppleFileStorage README, `.claude/rules/ios/storage.md`, and a contract pointer to `SyncDocumentContractTests`.
+- **Docs:** ADR 0073 (with rejected alternatives), an ADR 0013 update, ARCHITECTURE.md, the AutomergeStore, StorageApi and Integration READMEs, a new AppleFileStorage README, `.claude/rules/ios/storage.md`, and a contract pointer to `SyncDocumentContractTests`.
 
 ## Tests
 - New: `SpaceDocumentTests`, `ConditionalWriteTests` and `SyncDocumentContractTests` (AutomergeStore); `AppleSpaceFileProviderTests` and `UIDocumentSpaceFileTests` (AppleFileStorage); a singleton test for the provider key. `SpaceFileInspectorTests` were split between the two packages.
 - The store over real files moved to `IntegrationTests/Storage/` (`AppleFileStoreTests`, `DocumentOpenFailureTests`, `DocumentRebuildTests`, `ConflictCopyTests`).
-- Runs: build, test_package (4 packages), test_all, SharedAccessUITests, AppLaunchUITests and lint all green. cloud_tests: Xcode Cloud cancelled the run; the local fallback (all unit tests plus the affected UI suite) is green.
+- Runs before the rebase: build, test_package (4 packages), test_all, SharedAccessUITests, AppLaunchUITests and lint all green. cloud_tests: Xcode Cloud cancelled the run; the local fallback (all unit tests plus the affected UI suite) is green. After the rebase onto `open-source`: see the notes.
 
 ## Open
 - AC3's manual two-device iCloud check, by the user (steps in the notes).
