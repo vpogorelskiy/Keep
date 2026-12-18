@@ -151,6 +151,10 @@ let package = Package(
                 "StorageApi",
                 "TestSupport",
                 .product(name: "Factory", package: "Factory")
+            ],
+            swiftSettings: [
+                // The developer-tools tests (document diagnostics) compile where the tools do.
+                .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))
             ]
         )
     ]

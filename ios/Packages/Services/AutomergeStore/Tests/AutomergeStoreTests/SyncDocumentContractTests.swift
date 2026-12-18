@@ -30,7 +30,10 @@ final class SyncDocumentContractTests: XCTestCase {
         try document.put(obj: lunch, key: "isDraft", value: .Boolean(false))
         try document.put(obj: lunch, key: "createdAt", value: .Timestamp(date))
         try document.put(obj: lunch, key: "updatedAt", value: .Timestamp(date))
+        try document.put(obj: lunch, key: "groupId", value: .String("g-lunch"))
         try document.put(obj: lunch, key: "projectId", value: .String("retired"))
+        let legacyChildren = try document.putObject(obj: lunch, key: "childrenIds", ty: .List)
+        try document.insert(obj: legacyChildren, index: 0, value: .String("t-old-part"))
         let deleted = try document.putObject(obj: transactions, key: "t-deleted", ty: .Map)
         try document.put(obj: deleted, key: "id", value: .String("t-deleted"))
         let tombstones = try document.putObject(obj: .ROOT, key: "Tombstones", ty: .Map)
@@ -47,7 +50,7 @@ final class SyncDocumentContractTests: XCTestCase {
         XCTAssertEqual(transaction.tags, ["food", "work"])
         XCTAssertEqual(transaction.notes, "lunch")
         XCTAssertEqual(transaction.date, date)
-        XCTAssertEqual(transaction.childrenIds, [], "derived, not stored")
+        XCTAssertEqual(transaction.groupId, "g-lunch")
         XCTAssertEqual(DocumentSchema.formatVersion(of: document), 1)
     }
 
@@ -76,7 +79,7 @@ final class SyncDocumentContractTests: XCTestCase {
             notes: "lunch",
             date: date,
             tags: ["food", "work"],
-            childrenIds: ["t-part"],
+            groupId: "g-lunch",
             createdAt: date,
             updatedAt: date
         )
@@ -94,7 +97,8 @@ final class SyncDocumentContractTests: XCTestCase {
         XCTAssertEqual(document.keys(obj: tags).sorted(), ["food", "work"])
         XCTAssertEqual(try document.get(obj: tags, key: "food"), .Scalar(.Boolean(true)))
         XCTAssertEqual(try document.get(obj: entity, key: "date"), .Scalar(.Timestamp(date)))
-        XCTAssertNil(try document.get(obj: entity, key: "childrenIds"), "derived fields aren't stored")
+        XCTAssertEqual(try document.get(obj: entity, key: "groupId"), .Scalar(.String("g-lunch")))
+        XCTAssertNil(try document.get(obj: entity, key: "childrenIds"), "a split is its parts, with no child list")
         let tombstones = try object(at: ["Tombstones"], in: document)
         XCTAssertEqual(try document.get(obj: tombstones, key: "Transaction/t-gone"), .Scalar(.Timestamp(date)))
     }

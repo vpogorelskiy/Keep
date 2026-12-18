@@ -137,7 +137,6 @@ bundle exec fastlane test_package package:AutomergeStore
 |---|---|
 | `AutomergeDiffWriterTests` | Field-level writes and two-device merges of fields, groups and sets |
 | `TombstonesTests` | Deletes winning over edits, batch deletes, merged tombstone maps, `restoreDeleted` |
-| `DocumentDiagnosticsTests` | The Data Store Inspector's facts (developer builds): file facts, live and tombstoned ids per collection, and a diagnostics pass leaving heads and file bytes unchanged |
 | `RecurringRuleDocumentTests` | Rule layout (groups, sets, a missing amount reads back nil), concurrent skips, conflicting root maps (merged reads, writes, tombstones, change reports), one transaction from an occurrence written offline on two devices, `isDeleted` |
 | `BudgetLineDocumentTests` | `value` group round trip, concurrent edits, delete and `restoreDeleted`, conflicting root maps (merged reads, writes, deletes, change reports) |
 | `MerchantCategoryDocumentTests` | `value` group round trip, the same merchant learned offline on two devices converging, delete and relearn (`restoreDeleted`), conflicting root maps, change reports |
@@ -152,7 +151,7 @@ bundle exec fastlane test_package package:AutomergeStore
 | `AutomergeEntityReaderTests` | A broken entity fails alone and the store's `fetchAll` skips it |
 | `DocumentCostBenchmarkTests` | Load, save and read cost at 1k–10k transactions, old reader next to new. Skipped unless `TEST_RUNNER_RUN_BENCHMARKS=1`; measure in Release: `TEST_RUNNER_RUN_BENCHMARKS=1 bundle exec fastlane test_package package:AutomergeStore configuration:Release` |
 
-The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFile`) and two in-memory documents (`fork()` + `merge`) rather than iCloud. The store over real Apple files is tested in Integration's `IntegrationTests/Storage/` (`AppleFileStoreTests`: round trips, sharing on and off, external merges, launch with a link; `DocumentOpenFailureTests`; `DocumentRebuildTests`; `ConflictCopyTests`). A manual check on two devices sharing a `.keep` is still needed for real sync.
+The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFile`) and two in-memory documents (`fork()` + `merge`) rather than iCloud. The store over real Apple files is tested in Integration's `IntegrationTests/Storage/` (`AppleFileStoreTests`: round trips, sharing on and off, external merges, launch with a link; `DocumentOpenFailureTests`; `DocumentRebuildTests`; `ConflictCopyTests`; `DocumentDiagnosticsTests`: the Data Store Inspector's file facts, live and tombstoned ids, and a diagnostics pass leaving heads and file bytes unchanged). A manual check on two devices sharing a `.keep` is still needed for real sync.
 
 ## Dependencies
 

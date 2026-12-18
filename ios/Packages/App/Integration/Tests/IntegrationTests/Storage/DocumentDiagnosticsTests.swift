@@ -1,4 +1,5 @@
 #if ALLOW_IAP_BYPASS
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import CoreDomain
 import CoreUtilities
@@ -102,9 +103,9 @@ final class DocumentDiagnosticsTests: XCTestCase {
 
 private extension DocumentDiagnosticsTests {
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
+        AutomergeStoreImpl.appleFiles(
             fileURLOverride: url,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: mockDefaults),
+            bookmarks: BookmarkStore(userDefaultsStorage: mockDefaults),
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
     }

@@ -61,5 +61,5 @@ launch fixture, currency rates. Inits never start work; add new launch work here
 storage and recurring registrations, document open. Run `bundle exec fastlane test_package package:Integration`.
 `Storage/` tests the store over real Apple files, the two packages Integration wires together (ADR 0073):
 `AppleFileStoreTests` (round trips, sharing on and off, external merges, launch with a link),
-`DocumentOpenFailureTests`, `DocumentRebuildTests` and `ConflictCopyTests`. They build the store with
+`DocumentOpenFailureTests`, `DocumentRebuildTests`, `ConflictCopyTests` and `DocumentDiagnosticsTests` (developer builds). They build the store with
 `AutomergeStoreImpl.appleFiles(…)` (`Storage/AppleFileStoreFactory.swift`).
