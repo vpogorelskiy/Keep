@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-18T14:48:00Z'
+updated_date: '2026-12-18T15:12:00Z'
 labels:
   - tech
   - sync
@@ -212,6 +212,8 @@ Manual two-device check (for the user, on real iCloud):
 - The seam ADR is now **0073**, because `open-source` already has 0067 (splits are their parts). Every reference the branch adds was renumbered; the older notes above still say 0067.
 - The seam's `///` docs (`SpaceFile`, `SpaceFileProvider`, `SpaceFileDelegate`, the Apple provider, the store) were rewritten to the doc template: summary line, empty `///`, `- Returns:`/`- Throws:`. Task ids left the code: `TODO(KEEP-154)` marks the URL locations.
 - `Container+StorageRegistration` keeps the `ALLOW_IAP_BYPASS` diagnostics registrations next to the new inspector registration. `AutomergeStoreImpl`'s `DocumentDiagnosticsProviding` works on the new `DocumentContext` unchanged. It still reads the file size with `FileManager` (developer builds only), the one place the store reads file metadata directly.
+
+2026-12-18, after the rebase: build and test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped) are green. Style, module-graph and raw-color lint against `open-source` are clean. `fastlane lint` itself diffs against `origin/main` and flags one task id in `IconsTests.swift` that comes from `open-source`, not from this branch. `cloud_tests local:true` (Xcode Cloud has no quota) treated everything as affected, because the workspace changed: the whole UnitTests plan passed, and so did the affected UI suite (AppIntentsUITests, 4 tests). AC3 still waits on the user's two-device iCloud check.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
