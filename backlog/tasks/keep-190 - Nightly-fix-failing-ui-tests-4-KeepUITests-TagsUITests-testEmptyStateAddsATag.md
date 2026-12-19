@@ -3,11 +3,11 @@ id: KEEP-190
 title: >-
   Nightly: fix failing ui tests (4):
   KeepUITests/TagsUITests/testEmptyStateAddsATag()
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T01:36:00Z'
-updated_date: '2026-12-19T18:23:00Z'
+updated_date: '2026-12-19T19:52:00Z'
 labels:
   - nightly-fix
   - tech
