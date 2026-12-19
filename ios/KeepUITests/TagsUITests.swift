@@ -25,10 +25,9 @@ final class TagsUITests: BaseUITest {
     func testRenameOntoAnExistingTagAsksForAnotherName() {
         openTags()
         tapElement(UITestIdentifiers.Tags.row("groceries"))
-        submitNameAlert("work", button: "Save")
+        submitNameAlert("work", button: "Save", refusal: "“work” already exists. Enter a different name.")
 
         let alert = app.alerts.firstMatch
-        XCTAssertTrue(alert.staticTexts["“work” already exists. Enter a different name."].waitForExistence(timeout: 5))
         XCTAssertEqual(alert.textFields.firstMatch.value as? String, "work", "the typed name stays")
         alert.buttons["Cancel"].tap()
 
@@ -141,19 +140,29 @@ private extension TagsUITests {
     }
 
     /// Replaces the text in the open New Tag or Rename Tag alert and taps `button`.
+    ///
+    /// Then checks that the tap took effect: the alert closes or, when the name is refused, comes back
+    /// with `refusal`.
     func submitNameAlert(
         _ name: String,
-        button: String
+        button: String,
+        refusal: String? = nil
     ) {
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         let field = alert.textFields.firstMatch
-        // Tap inside the end of the text so the deletes clear it all.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         if let current = field.value as? String, !current.isEmpty, current != field.placeholderValue {
+            // Tap inside the end of the text so the deletes clear it all. An empty field needs no tap:
+            // it has focus already, and a second tap opens the edit menu.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
         field.typeText(name)
-        alert.buttons[button].tap()
+        tapAlertButton(alert.buttons[button])
+        if let refusal {
+            XCTAssertTrue(alert.staticTexts[refusal].waitForExistence(timeout: 5), "\(button) didn't refuse the name")
+        } else {
+            XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "\(button) didn't close the alert")
+        }
     }
 }
