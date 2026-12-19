@@ -61,7 +61,7 @@ final class TagsScreenshotTests: BaseScreenshotTest {
         let field = alert.textFields.firstMatch
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: Constants.usedTag.count) + Constants.otherTag)
-        alert.buttons["Save"].tap()
+        tapAlertButton(alert.buttons["Save"])
         XCTAssertTrue(app.alerts.staticTexts["“\(Constants.otherTag)” already exists. Enter a different name."].waitForExistence(timeout: 5))
         capture("Tags — Rename, Name Exists")
     }

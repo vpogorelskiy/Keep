@@ -226,6 +226,27 @@ class BaseUITest: XCTestCase {
         back.tap()
     }
 
+    /// Taps a button of an alert with a text field once the alert has stopped moving.
+    ///
+    /// The software keyboard can minimize while XCUITest types, which re-centers the alert, and come back
+    /// before a tap aimed at the lower position lands.
+    func tapAlertButton(_ button: XCUIElement) {
+        // No keyboard is fine (a hardware one is in use): the frame check below still applies.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 2)
+        var frame = CGRect.null
+        var stableSince = Date()
+        let isSettled = waitUntil(timeout: 5) {
+            let current = button.frame
+            if current != frame {
+                frame = current
+                stableSince = Date()
+            }
+            return Date().timeIntervalSince(stableSince) >= 0.5
+        }
+        XCTAssertTrue(isSettled, "The alert's button never stopped moving")
+        button.tap()
+    }
+
     func tapElement(_ id: String) {
         let element = waitFor(id)
         // Tap by coordinate (first match's center) rather than calling `tap()`, which can
