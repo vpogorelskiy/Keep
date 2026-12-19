@@ -3,16 +3,18 @@ id: KEEP-190
 title: >-
   Nightly: fix failing ui tests (4):
   KeepUITests/TagsUITests/testEmptyStateAddsATag()
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-19T01:36:00Z'
-updated_date: '2026-12-19T18:10:00Z'
+updated_date: '2026-12-19T18:23:00Z'
 labels:
   - nightly-fix
   - tech
 milestone: m-1
 dependencies: []
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/2
 priority: high
 type: bug
 project: ios
@@ -109,4 +111,12 @@ Plan written, waiting for the user's approval. No code changed.
 
 2026-12-19 reproduced: with AutomaticMinimizationEnabled re-written every second on the worktree simulator during the test, testEmptyStateAddsATag fails with the old helper (last tap at y=506, no alert_action_tapped, BaseUITest.swift:175, as on the nightly) and passes with the new one. What sets the value on the nightly simulator is still unknown. The setting was set back to false afterwards.
 Verification: the four tests passed three local runs (12 of 12); build_ui_tests and lint pass. No app code changed, so no unit tests or docs apply, and the screenshot change is compile-checked only.
+
+2026-12-19: fastlane cloud_tests local:true passed (unit tests of the selection and 8 UI tests, 0 failures). Draft PR: https://github.com/vpogorelskiy/Keep/pull/2
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The four Tags UI tests failed because the tag alert moved while XCUITest was typing (the keyboard minimized and came back), so the Add/Save tap missed. Test code only: tapAlertButton waits for the button to stop moving, the empty field is no longer tapped again, and the helper checks that the tap took effect. Reproduced by forcing AutomaticMinimizationEnabled on the simulator: the old helper fails like the nightly, the new one passes. Also passed: three local runs of the four tests, lint, build_ui_tests, cloud_tests local:true. Follow-ups: what turns the setting on for the nightly simulator is unknown; the keep-nightly worktree still belongs to the old ExpenseTracker repo.
+<!-- SECTION:FINAL_SUMMARY:END -->
