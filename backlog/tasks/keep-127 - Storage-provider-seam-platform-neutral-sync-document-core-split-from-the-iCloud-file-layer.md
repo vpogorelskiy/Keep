@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-18T17:01:00Z'
+updated_date: '2026-12-19T16:46:00Z'
 labels:
   - tech
   - sync
@@ -216,6 +216,8 @@ Manual two-device check (for the user, on real iCloud):
 2026-12-18, after the rebase: build and test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped) are green. Style, module-graph and raw-color lint against `open-source` are clean. `fastlane lint` itself diffs against `origin/main` and flags one task id in `IconsTests.swift` that comes from `open-source`, not from this branch. `cloud_tests local:true` (Xcode Cloud has no quota) treated everything as affected, because the workspace changed: the whole UnitTests plan passed, and so did the affected UI suite (AppIntentsUITests, 4 tests). AC3 still waits on the user's two-device iCloud check.
 
 2026-12-18: `open-source` was merged into `main` (PR #109), so PR #92 targets `main` again. The branch needed no rebase: `main` contains its base, and it merges cleanly.
+
+Docs after an architecture review (no code change): ownership trees in the AutomergeStore and AppleFileStorage READMEs, the open/save/remote-change flows, and ADR 0073's consequence corrected with "Known gaps for a second provider". The same five gaps are in KEEP-154.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

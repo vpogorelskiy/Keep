@@ -28,7 +28,8 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   file only through `SpaceFileProvider` / `SpaceFile` (`AutomergeStoreApi`). Apple file code (`UIDocument`,
   `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never
   imports Automerge or AutomergeStore. `fastlane lint` checks both sides. A new provider (Google Drive) is a new
-  package implementing the two protocols, registered in Integration.
+  package implementing the two protocols, registered in Integration; the seam needs some changes first (ADR 0073,
+  "Known gaps").
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
   transaction per call), reload their publisher, then write the document, through `SyncWriteGate`.

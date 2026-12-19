@@ -6,7 +6,7 @@ file the user picked in Files. It implements `SpaceFileProvider` and `SpaceFile`
 
 **It moves bytes only.** It never parses the document and imports neither Automerge nor AutomergeStore;
 `fastlane lint` (`scripts/check_module_graph.py`) checks that. A Google Drive provider would be a sibling
-package implementing the same two protocols.
+package implementing the same two protocols; what else it needs is in ADR 0073 ("Known gaps").
 
 ```
 AutomergeStoreImpl ──▶ SpaceFileProvider ─── AppleSpaceFileProvider ──▶ BookmarkStore, DocumentFileManager,
@@ -14,6 +14,27 @@ AutomergeStoreImpl ──▶ SpaceFileProvider ─── AppleSpaceFileProvider 
         │ SpaceFileDelegate (bytes in and out)
         └──────────── SpaceFile ─────────── UIDocumentSpaceFile ──▶ KeepDocument (UIDocument), NSFileVersion
 ```
+
+## Who owns what
+
+Integration creates the two public types, `AppleSpaceFileProvider` and `SpaceFileInspector`; the rest is internal.
+Indentation means "owns", unless noted.
+
+```
+AppleSpaceFileProvider              singleton, held by Integration's container and by AutomergeStoreImpl
+├── BookmarkStore
+├── DocumentFileManager
+├── DocumentFileAccessor
+├── FileVersionConflictProvider
+└── makes ▶ UIDocumentSpaceFile     one per opened file; not kept here, the store's DocumentSession owns it
+            ├── KeepDocument        holds its SpaceFileDelegate (the DocumentSession) weakly
+            └── SecurityScopedAccess?   only for a shared file, until the file is released
+
+SpaceFileInspector                  shares the provider's BookmarkStore and DocumentFileAccessor
+```
+
+How the bytes travel when a file opens, saves or changes remotely:
+[`AutomergeStore`](../AutomergeStore/README.md#the-three-flows).
 
 ## Types
 

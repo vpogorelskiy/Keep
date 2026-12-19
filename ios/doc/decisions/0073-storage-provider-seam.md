@@ -66,7 +66,22 @@ the merge in the store, a conditional-write provider needs only an ETag and byte
 
 **Consequence:**
 - A new provider implements `SpaceFileProvider` and `SpaceFile` in its own package and is registered in
-  Integration; the store, repositories and SharedAccess don't change, apart from URL-based locations (KEEP-154).
+  Integration. The document core, the merge-and-retry loop and the repositories don't change. The seam, the
+  store's calls into it, Integration and SharedAccess still need the changes under "Known gaps".
 - Behavior on iCloud is unchanged: the same open, failure, conflict-copy and move-to-local paths, now behind the
   protocols. The version-mismatch path is unreachable on iCloud.
 - `SpaceFileInspector` and `SpaceFileContent` keep their StorageApi keys; Integration now registers the inspector.
+
+**Known gaps for a second provider (KEEP-154):**
+- **Local file:** a `SpaceFileProvider` covers both the device's local file and the linked shared file, and the
+  store gets one provider for its lifetime. A Drive provider has to delegate the local file to
+  `AppleSpaceFileProvider`; offering iCloud and Drive side by side needs a provider that picks one by the link.
+- **Concrete type in Integration:** the `spaceFileProvider` factory returns `AppleSpaceFileProvider`, because
+  `SpaceFileInspector` uses its internals. Drive needs its own `SpaceFileInspecting` implementation.
+- **Locations are `URL`s** in the seam and in `CloudSharingConfigurable`; Drive has file ids. This reaches the
+  sharing screens.
+- **Synchronous calls:** `createLinkedFile`, `linkFile`, `conflictCopies` and `discardConflictCopies` can't wait
+  for the network. At least `createLinkedFile` has to become `async`, with its call in the store.
+- **Offline writes:** a `write` that throws becomes `saveFailed`. iCloud writes a local copy, so it works offline;
+  a provider that uploads inside `write` would fail. It needs a local cache with a later upload, and a version
+  mismatch found during that upload then arrives through `spaceFileDidReceiveRemoteContents`.

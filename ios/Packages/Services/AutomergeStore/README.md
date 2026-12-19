@@ -85,6 +85,37 @@ root
 - **Favorites** are not in the document. They are personal, so each device keeps its own in the local store. A device that hydrates an empty store from the document seeds favorites from transaction descriptions (`FavoriteSeeder`).
 - **Do not rename** an entity type, a stored property, or a group without migrating existing documents. Old data would become unreachable.
 
+## Who owns what
+
+`AutomergeStoreImpl` is the only way into the package; apart from `AutomergeStoreError`, the other types are internal. Indentation below means "owns".
+
+```
+AutomergeStoreImpl                  singleton, held by Integration's container
+├── SpaceFileProvider               injected; today AppleSpaceFileProvider
+├── DocumentLifecycle               opens, switches and closes files; keeps no document or file
+├── DocumentContext?                the open document (nil when closed); replaced as a whole on a switch
+│   ├── DocumentSession             one per opened file; the file's delegate
+│   │   ├── SpaceFile               the opened file, made by the provider; holds the session weakly
+│   │   └── SpaceDocument           the same instance as below
+│   └── SpaceDocument
+│       ├── Automerge.Document
+│       └── IncrementalDocumentEncoder
+├── AutomergeDiffWriter             entity → document
+├── AutomergeEntityReader           document → entity
+├── ReflectedHeadsStore             the document version the local store has caught up with
+└── DocumentSnapshotStore           recovery snapshots
+```
+
+`DocumentSchema`, `Tombstones`, `DocumentChangeExtractor`, `DocumentValueDecoder` and `AutomergeTree` are helpers without state of their own in this tree. The provider's side is in [`AppleFileStorage`](../AppleFileStorage/README.md#who-owns-what).
+
+### The three flows
+
+**Open:** `configure()` → `SpaceFileProvider.currentFile` returns an unopened `SpaceFile` → `DocumentLifecycle.open` creates the `DocumentSession`, which becomes the file's delegate → `SpaceFile.open()` → the file calls `spaceFileDidOpen(with:)` with its bytes → the session parses them into a `SpaceDocument` → the store keeps the returned `DocumentContext` and merges any conflict copies.
+
+**Save:** a repository calls `save` → `AutomergeDiffWriter` changes the document → `SpaceFile.write(expecting:)` → the file asks the session for the bytes (`spaceFileContentsForWrite`) → `.written`, or `.versionMismatch`, which the store merges and retries.
+
+**A change from another device:** the file calls `spaceFileDidReceiveRemoteContents` → the session merges the bytes, marks the file for writing (`setNeedsWrite`) and reports what changed (`onExternalChange`) → `externalChangesPublisher` → the local store updates.
+
 ## How it works
 
 | Concern | Type | Notes |
