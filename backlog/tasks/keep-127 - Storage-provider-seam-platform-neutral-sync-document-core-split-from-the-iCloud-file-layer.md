@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-19T16:46:00Z'
+updated_date: '2026-12-19T17:15:00Z'
 labels:
   - tech
   - sync
@@ -24,7 +24,7 @@ references:
     backlog/drafts/draft-028 -
     Share-the-Automerge-sync-layer-upstream-to-automerge-swift-write-up-the-format-extract-later.md
   - backlog/tasks/keep-154 - Google-Drive-support-for-the-shared-file.md
-  - https://github.com/vpogorelskiy/ExpenseTracker/pull/92
+  - https://github.com/vpogorelskiy/Keep/pull/1
 type: chore
 project: ios
 ordinal: 4000
@@ -218,13 +218,15 @@ Manual two-device check (for the user, on real iCloud):
 2026-12-18: `open-source` was merged into `main` (PR #109), so PR #92 targets `main` again. The branch needed no rebase: `main` contains its base, and it merges cleanly.
 
 Docs after an architecture review (no code change): ownership trees in the AutomergeStore and AppleFileStorage READMEs, the open/save/remote-change flows, and ADR 0073's consequence corrected with "Known gaps for a second provider". The same five gaps are in KEEP-154.
+
+2026-12-19: the branch moved to the public Keep repository as PR #1 (12 commits replayed onto its `main`). PR #92 and PR #109 above are in the previous, private repository. Green here: build, test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped), lint. AC3 still waits on the user's two-device iCloud check.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 ## Summary
-The space file is now reached through a storage-provider seam (ADR 0073). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package without touching the store.
+The space file is now reached through a storage-provider seam (ADR 0073). AutomergeStore keeps the Automerge document core and every merge. The Apple/iCloud file layer moved to a new package, `Services/AppleFileStorage`, which moves bytes only. A Google Drive or SAF provider can be added as a sibling package; the seam needs a few changes first (ADR 0073, "Known gaps").
 
 ## Changes
 - **AutomergeStoreApi:** `SpaceFileProvider` (where the file lives: current, existing, create/link, unlink, replace/restore the local file, temporary copies, error mapping), `SpaceFile` (open, `write(expecting:)`, conflict copies as bytes, recheck, close) and `SpaceFileDelegate`, with value types. The doc comments map the conditional-write (ETag) and coordinated-write (iCloud) models.
