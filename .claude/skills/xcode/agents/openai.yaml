@@ -1,0 +1,6 @@
+interface:
+  display_name: "Open in Xcode"
+  short_description: "Open the Keep workspace in Xcode"
+  default_prompt: "Use $xcode to open the Keep workspace in Xcode."
+policy:
+  allow_implicit_invocation: false

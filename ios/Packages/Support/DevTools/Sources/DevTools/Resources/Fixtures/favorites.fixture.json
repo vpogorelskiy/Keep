@@ -1,0 +1,32 @@
+{
+  "categories": [
+    { "id": "salary", "name": "Salary / wages", "type": "income", "icon": "cash-in-hand" },
+    { "id": "food", "name": "Food", "type": "expense", "icon": "cutlery" },
+    { "id": "groceries", "name": "Groceries", "type": "expense", "icon": "salad", "parentCategoryId": "food" },
+    { "id": "restaurants", "name": "Restaurants & cafes", "type": "expense", "icon": "cafe", "parentCategoryId": "food" },
+    { "id": "transport", "name": "Transport", "type": "expense", "icon": "transportation" },
+    { "id": "public_transport", "name": "Public transport", "type": "expense", "icon": "bus", "parentCategoryId": "transport" },
+    { "id": "health", "name": "Health", "type": "expense", "icon": "heart-with-pulse" },
+    { "id": "fitness", "name": "Fitness & gym", "type": "expense", "icon": "dumbbell", "parentCategoryId": "health" },
+    { "id": "entertainment", "name": "Entertainment & lifestyle", "type": "expense", "icon": "hot-air-balloon" },
+    { "id": "streaming", "name": "Streaming services", "type": "expense", "icon": "tv-show", "parentCategoryId": "entertainment" },
+    { "id": "shopping", "name": "Shopping", "type": "expense", "icon": "bag" }
+  ],
+  "accounts": [
+    { "id": "fixture-favorites-checking", "name": "Checking", "type": "debitCard", "currencyCode": "USD", "initialBalance": "2400.00", "icon": "bank-cards" },
+    { "id": "fixture-favorites-cash", "name": "Cash", "type": "cash", "currencyCode": "USD", "initialBalance": "180.00", "icon": "cash-in-hand" },
+    { "id": "fixture-favorites-euro", "name": "Euro Account", "type": "bankAccount", "currencyCode": "EUR", "initialBalance": "900.00", "icon": "bank-cards" },
+    { "id": "fixture-favorites-savings", "name": "Savings", "type": "bankAccount", "currencyCode": "USD", "initialBalance": "5200.00", "icon": "safe" }
+  ],
+  "favorites": [
+    { "id": "fixture-favorites-coffee", "type": "expense", "amount": "4.50", "accountId": "fixture-favorites-checking", "categoryId": "restaurants", "description": "Coffee", "order": 0 },
+    { "id": "fixture-favorites-lunch", "type": "expense", "amount": "15.00", "accountId": "fixture-favorites-checking", "categoryId": "restaurants", "description": "Lunch", "order": 1 },
+    { "id": "fixture-favorites-groceries", "type": "expense", "accountId": "fixture-favorites-checking", "categoryId": "groceries", "description": "Groceries", "order": 2 },
+    { "id": "fixture-favorites-transport", "type": "expense", "amount": "2.50", "accountId": "fixture-favorites-euro", "categoryId": "public_transport", "description": "Transport", "order": 3 },
+    { "id": "fixture-favorites-books", "type": "expense", "accountId": "fixture-favorites-cash", "categoryId": "shopping", "description": "Books", "order": 4 },
+    { "id": "fixture-favorites-gym", "type": "expense", "amount": "50.00", "accountId": "fixture-favorites-checking", "categoryId": "fitness", "description": "Gym", "order": 5 },
+    { "id": "fixture-favorites-streaming", "type": "expense", "amount": "9.99", "accountId": "fixture-favorites-checking", "categoryId": "streaming", "description": "Streaming", "order": 6 },
+    { "id": "fixture-favorites-savings-transfer", "type": "transfer", "amount": "100.00", "accountId": "fixture-favorites-checking", "toAccountId": "fixture-favorites-savings", "description": "Savings", "order": 7 },
+    { "id": "fixture-favorites-salary", "type": "income", "amount": "2500.00", "accountId": "fixture-favorites-checking", "categoryId": "salary", "description": "Salary", "order": 8 }
+  ]
+}

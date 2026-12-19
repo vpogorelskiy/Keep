@@ -1,0 +1,4 @@
+[
+  {"id": "USD", "name": "United States dollar", "symbol": "$", "country": "United States", "exchangeRate": 1.0},
+  {"id": "EUR", "name": "Euro", "symbol": "€", "country": "Eurozone", "exchangeRate": 0.92}
+]

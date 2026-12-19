@@ -1,0 +1,2011 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "${applicationName} add transaction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} add transaction",
+              "${applicationName} new transaction"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} add transaction",
+              "${applicationName} new transaction"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nova transação"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} запиши",
+              "Запиши в приложении ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} neue Buchung"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nueva transacción"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nouvelle opération"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nuova transazione"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} novo movimento"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nieuwe transactie"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ny transaktion"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ny transaksjon"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ny transaktion"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} uusi tapahtuma"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nowa transakcja"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nová transakce"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} nová transakcia"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} запиши"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} tranzacție nouă"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} új tranzakció"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} income": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} income"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} income"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recebi no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} получил",
+              "Добавь доход в приложении ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} erhalten"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recibí en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "J'ai reçu dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ho ricevuto in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recebi no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ontvangen in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jag fick in i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jeg fikk i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jeg modtog i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} tulot"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dostałem w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dostal jsem v ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dostal som v ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} отримав"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Am primit în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} jóváírás"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} spending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} spending"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} spending"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gastei no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Потратил в ${applicationName}",
+              "Расход в ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ausgegeben"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gasté en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "J'ai dépensé dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ho speso in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gastei no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Uitgegeven in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jag spenderade i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jeg brukte i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jeg brugte i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} menot"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wydałem w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Utratil jsem v ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Minul som v ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} витратив"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Am cheltuit în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} költés"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} transfer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transfer"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transfer"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transferência no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Перевод в ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} Umbuchung"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transferencia en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Virement dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Trasferimento in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transferência no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Overboeking in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Överföring i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Overføring i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Overførsel i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} tilisiirto"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Przelew w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Převod v ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Prevod v ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Переказ в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transfer în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} utalás"
+            ]
+          }
+        }
+      }
+    },
+    "Add a transaction in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add a transaction in ${applicationName}",
+              "Add transaction in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add a transaction in ${applicationName}",
+              "Add transaction in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicionar transação no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Добавь операцию в ${applicationName}",
+              "${applicationName} новая операция"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Buchung in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade una transacción en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute une opération dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi una transazione in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registar movimento no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Voeg een transactie toe in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lägg till en transaktion i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Legg til en transaksjon i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tilføj en transaktion i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lisää tapahtuma sovellukseen ${applicationName}"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dodaj transakcję w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přidej transakci do ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pridaj transakciu do ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Додай операцію в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adaugă o tranzacție în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tranzakció hozzáadása a ${applicationName} alkalmazásban"
+            ]
+          }
+        }
+      }
+    },
+    "Add expense in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add expense in ${applicationName}",
+              "${applicationName} expense"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add expense in ${applicationName}",
+              "${applicationName} expense"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicionar despesa no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} расход",
+              "Добавь расход в ${applicationName}",
+              "Добавь расход в приложении ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ausgabe in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade un gasto en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute une dépense dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi una spesa in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registar despesa no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Voeg een uitgave toe in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lägg till en utgift i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Legg til en utgift i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tilføj en udgift i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lisää kulu sovellukseen ${applicationName}"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dodaj wydatek w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přidej výdaj do ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pridaj výdavok do ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} витрата",
+              "${applicationName} витратила"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adaugă o cheltuială în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Kiadás hozzáadása a ${applicationName} alkalmazásban"
+            ]
+          }
+        }
+      }
+    },
+    "Add income in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add income in ${applicationName}",
+              "I got paid in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add income in ${applicationName}",
+              "I got paid in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicionar receita no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} доход",
+              "${applicationName} получила"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Einnahme in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade un ingreso en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute un revenu dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi un'entrata in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registar receita no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Voeg inkomsten toe in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lägg till en inkomst i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Legg til en inntekt i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tilføj en indtægt i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lisää tulo sovellukseen ${applicationName}"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dodaj przychód w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přidej příjem do ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pridaj príjem do ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} дохід",
+              "${applicationName} отримала"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adaugă un venit în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Bevétel hozzáadása a ${applicationName} alkalmazásban"
+            ]
+          }
+        }
+      }
+    },
+    "Add transfer in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add transfer in ${applicationName}",
+              "Add a transfer in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add transfer in ${applicationName}",
+              "Add a transfer in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicionar transferência no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} перевод",
+              "Добавь перевод в приложении ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Überweisung in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade una transferencia en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute un virement dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi un trasferimento in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registar transferência no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Voeg een overboeking toe in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lägg till en överföring i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Legg til en overføring i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tilføj en overførsel i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lisää siirto sovellukseen ${applicationName}"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dodaj przelew w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přidej převod do ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pridaj prevod do ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} переказ"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adaugă un transfer în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Átvezetés hozzáadása a ${applicationName} alkalmazásban"
+            ]
+          }
+        }
+      }
+    },
+    "I received in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "I received in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "I received in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} receita"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Добавь доход в ${applicationName}",
+              "Доход в ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} Einnahme"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ingreso"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} revenu"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} entrata"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} receita"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} inkomsten"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} inkomst"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} inntekt"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} indtægt"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} tulo"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} przychód"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} příjem"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} príjem"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Додай дохід в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} venit"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} bevétel"
+            ]
+          }
+        }
+      }
+    },
+    "I spent in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "I spent in ${applicationName}",
+              "Add an expense in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "I spent in ${applicationName}",
+              "Add an expense in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} despesa"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} потратил",
+              "${applicationName} потратила"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} Ausgabe"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} gasto"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} dépense"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} spesa"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} despesa"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} uitgave"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} utgift"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} utgift"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} udgift"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} kulu"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} wydatek"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} výdaj"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} výdavok"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Додай витрату в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} cheltuială"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} kiadás"
+            ]
+          }
+        }
+      }
+    },
+    "Record in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Record in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Record in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Anotar no ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Запиши в ${applicationName}",
+              "Добавь операцию в приложении ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "In ${applicationName} erfassen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Anota en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Note dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Annota in ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Anotar no ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Noteer in ${applicationName}"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Anteckna i ${applicationName}"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Noter i ${applicationName}"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Noter i ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} kirjaa"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zapisz w ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zapiš do ${applicationName}"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zapíš do ${applicationName}"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Запиши в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Notează în ${applicationName}"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} rögzítés"
+            ]
+          }
+        }
+      }
+    },
+    "Transfer in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transfer in ${applicationName}"
+            ]
+          }
+        },
+        "en-GB": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Transfer in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transferência"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Добавь перевод в ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} Überweisung"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transferencia"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} virement"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} trasferimento"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transferência"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} overboeking"
+            ]
+          }
+        },
+        "sv": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} överföring"
+            ]
+          }
+        },
+        "nb": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} overføring"
+            ]
+          }
+        },
+        "da": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} overførsel"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} siirto"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} przelew"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} převod"
+            ]
+          }
+        },
+        "sk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} prevod"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Додай переказ в ${applicationName}"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} transfer"
+            ]
+          }
+        },
+        "hu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} átvezetés"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

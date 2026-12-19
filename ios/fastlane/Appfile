@@ -1,0 +1,7 @@
+# apple_id("your@email.com")
+
+# The Release app; the id is in Config/Release.xcconfig. Fastlane evaluates this file from its own folder.
+require File.expand_path("app_identifiers.rb")
+app_identifier(keep_bundle_identifier("Release"))
+
+team_id("R4G26CHU6B")

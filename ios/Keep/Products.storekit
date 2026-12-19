@@ -1,0 +1,99 @@
+{
+  "identifier" : "com.vpogorelskiy.keep",
+  "nonConsumableProducts" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "tip-1",
+      "localizations" : [
+        {
+          "description" : "A small tip for the developer of Keep.",
+          "displayName" : "Small tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.vpogorelskiy.keep.tip.1",
+      "referenceName" : "Tip 1",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "tip-10",
+      "localizations" : [
+        {
+          "description" : "A helpful tip for the developer of Keep.",
+          "displayName" : "Helpful tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.vpogorelskiy.keep.tip.10",
+      "referenceName" : "Tip 10",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "24.99",
+      "familyShareable" : false,
+      "internalID" : "tip-25",
+      "localizations" : [
+        {
+          "description" : "A big thank-you to the developer of Keep.",
+          "displayName" : "Big thanks",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.vpogorelskiy.keep.tip.25",
+      "referenceName" : "Tip 25",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_interruptedPurchaseEnabled" : false,
+    "_locale" : "en_US",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redemption"
+      }
+    ]
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0,
+    "patch" : 0
+  }
+}

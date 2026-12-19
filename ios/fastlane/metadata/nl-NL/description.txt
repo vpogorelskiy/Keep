@@ -1,0 +1,41 @@
+Keep is een gezinsbudget en uitgavenapp waarbij je gegevens van jou blijven. Geen account, geen advertenties, geen abonnement. Alle functies zijn gratis.
+
+DEEL MET JE GEZIN
+• Deel je budget met je gezin via je eigen iCloud Drive
+• Iedereen werkt op zijn eigen iPhone, ook offline, en de wijzigingen worden samengevoegd
+• Jij bepaalt wie je uitnodigt. Iedereen die je uitnodigt kan alles wat je deelt zien en wijzigen
+
+VOEG IN SECONDEN EEN UITGAVE TOE
+• Apple Pay-aankopen automatisch bijhouden: stel één keer een opdracht in en betalingen in de winkel komen binnen als concepten die je bevestigt (vereist iOS 27 of nieuwer)
+• Siri en Opdrachten: noteer een uitgave, inkomsten of overboeking zonder de app te openen
+• Spraakinvoer: houd de knop + ingedrukt en zeg wat je hebt uitgegeven
+• Favorieten voor wat je steeds opnieuw koopt
+• Verdeel één bon over meerdere categorieën
+
+PLAN JE MAAND
+• Stel je verwachte inkomsten in en wat je per categorie wilt uitgeven
+• Zie wat er overblijft, wat dat per dag betekent en wat je hebt gespaard
+• Terugkerende huur, rekeningen en salaris: automatisch toegevoegd of als concept om te bevestigen, met herinneringen als je wilt
+
+ZIE WAAR HET GELD HEENGAAT
+• Uitgaven en inkomsten per categorie, met subcategorieën
+• Grafieken en trends vergeleken met de vorige periode
+• Saldo's en nettovermogen
+
+GEMAAKT VOOR HET ECHTE LEVEN
+• Meerdere rekeningen in verschillende valuta's, met wisselkoersen of je eigen koersen
+• Overboekingen tussen rekeningen
+• Tags
+• Lichte en donkere weergave
+
+JE GEGEVENS ZIJN VAN JOU
+• Je gegevens blijven op je iPhone, of in je eigen cloudopslag als je ze deelt
+• Er is geen Keep-server, dus je gegevens worden nooit naar de ontwikkelaar gestuurd
+• Werkt offline
+• Vergrendel de app met Face ID, Touch ID of je toegangscode
+• Importeer uit CSV en exporteer op elk moment naar CSV
+• Gebruiksstatistieken en crashrapporten zijn optioneel en staan uit tot je akkoord gaat
+
+Voor delen is iCloud Drive nodig. Spraakinvoer werkt op je apparaat als jouw taal dat ondersteunt; anders verwerkt Apple de opname. Voor wisselkoersen is een internetverbinding nodig.
+
+Icons8: icons8.com

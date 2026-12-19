@@ -1,0 +1,41 @@
+Keep ist ein Familienbudget und Ausgabentracker, bei dem deine Daten bei dir bleiben. Kein Konto, keine Werbung, kein Abo. Alle Funktionen sind kostenlos.
+
+MIT DER FAMILIE TEILEN
+• Teile dein Budget mit der Familie über dein eigenes iCloud Drive
+• Alle bearbeiten vom eigenen iPhone aus, auch offline, und die Änderungen werden zusammengeführt
+• Du entscheidest, wen du einlädst. Alle Eingeladenen können alles sehen und ändern, was du teilst
+
+AUSGABEN IN SEKUNDEN ERFASSEN
+• Apple Pay-Käufe automatisch erfassen: Richte einmal einen Kurzbefehl ein, und Zahlungen im Geschäft kommen als Entwürfe an, die du bestätigst (iOS 27 oder neuer erforderlich)
+• Siri und Kurzbefehle: Ausgabe, Einnahme oder Überweisung erfassen, ohne die App zu öffnen
+• Spracheingabe: Halte die Taste + gedrückt und sag, was du ausgegeben hast
+• Favoriten für alles, was du immer wieder kaufst
+• Einen Beleg auf mehrere Kategorien aufteilen
+
+DEN MONAT PLANEN
+• Lege die erwarteten Einnahmen fest und was du je Kategorie ausgeben möchtest
+• Sieh, was übrig ist, was das pro Tag bedeutet und was du gespart hast
+• Wiederkehrende Miete, Rechnungen und Gehalt: automatisch gebucht oder als Entwurf zum Bestätigen, auf Wunsch mit Erinnerung
+
+SEHEN, WOHIN DAS GELD GEHT
+• Ausgaben und Einnahmen nach Kategorien, mit Unterkategorien
+• Diagramme und Trends im Vergleich zum vorherigen Zeitraum
+• Kontostände und Nettovermögen
+
+FÜR DEN ALLTAG GEMACHT
+• Mehrere Konten in verschiedenen Währungen, mit Wechselkursen oder deinen eigenen
+• Überweisungen zwischen Konten
+• Tags
+• Helles und dunkles Erscheinungsbild
+
+DEINE DATEN GEHÖREN DIR
+• Deine Einträge bleiben auf deinem iPhone oder, wenn du sie teilst, in deinem eigenen Cloud-Speicher
+• Es gibt keinen Keep-Server, deine Einträge werden also nie an den Entwickler gesendet
+• Funktioniert offline
+• App mit Face ID, Touch ID oder deinem Code sperren
+• Import aus CSV und jederzeit Export als CSV
+• Nutzungsstatistiken und Absturzberichte sind freiwillig und aus, bis du zustimmst
+
+Zum Teilen wird iCloud Drive benötigt. Die Spracheingabe läuft auf deinem Gerät, wenn deine Sprache das unterstützt; andernfalls verarbeitet Apple die Aufnahme. Wechselkurse benötigen eine Internetverbindung.
+
+Icons8: icons8.com

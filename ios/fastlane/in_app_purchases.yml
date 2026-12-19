@@ -1,0 +1,207 @@
+# The tip purchases (ADR 0045), the same in the Release and the Beta app. `fastlane deliver` doesn't cover
+# in-app purchases. Prices are the USA base price; Apple converts the other territories.
+# Product IDs are KEEP_TIP_PRODUCT_PREFIX (Config/*.xcconfig) and the tier, and can't be reused once created.
+review_note: >-
+  Open the gear icon > Support Keep, choose a tip and tap Tip. A tip unlocks nothing.
+products:
+  - key: one
+    reference_name: Tip 1
+    price_usd: "0.99"
+    product_ids:
+      release: com.vpogorelskiy.keep.tip.1
+      beta: com.keep.beta.tip.1
+    localizations:
+      en-US:
+        name: Small tip
+        description: A small tip for the developer of Keep.
+      en-GB:
+        name: Small tip
+        description: A small tip for the developer of Keep.
+      pt-BR:
+        name: Gorjeta pequena
+        description: Uma pequena gorjeta para quem cria o Keep.
+      pt-PT:
+        name: Gorjeta pequena
+        description: Uma pequena gorjeta para quem cria o Keep.
+      ru:
+        name: Небольшие чаевые
+        description: Небольшие чаевые разработчику Keep.
+      de-DE:
+        name: Kleines Trinkgeld
+        description: Kleines Trinkgeld für den Entwickler.
+      es-ES:
+        name: Propina pequeña
+        description: Una propina pequeña para quien crea Keep.
+      fr-FR:
+        name: Petit pourboire
+        description: Un petit pourboire pour le développeur.
+      it:
+        name: Piccola mancia
+        description: Una piccola mancia per chi sviluppa Keep.
+      nl-NL:
+        name: Kleine fooi
+        description: Een kleine fooi voor de maker van Keep.
+      sv:
+        name: Liten dricks
+        description: En liten dricks till utvecklaren av Keep.
+      "no": # quoted: YAML reads a bare no as false
+        name: Lite tips
+        description: Et lite tips til utvikleren av Keep.
+      da:
+        name: Små drikkepenge
+        description: Små drikkepenge til udvikleren af Keep.
+      fi:
+        name: Pieni tippi
+        description: Pieni tippi Keepin kehittäjälle.
+      pl:
+        name: Mały napiwek
+        description: Mały napiwek dla twórcy Keep.
+      cs:
+        name: Malé spropitné
+        description: Malé spropitné pro vývojáře Keep.
+      sk:
+        name: Malé prepitné
+        description: Malé prepitné pre vývojára Keep.
+      uk:
+        name: Невеликі чайові
+        description: Невеликі чайові розробнику Keep.
+      ro:
+        name: Bacșiș mic
+        description: Un mic bacșiș pentru dezvoltatorul Keep.
+      hu:
+        name: Kis borravaló
+        description: Kis borravaló a Keep fejlesztőjének.
+  - key: ten
+    reference_name: Tip 10
+    price_usd: "9.99"
+    product_ids:
+      release: com.vpogorelskiy.keep.tip.10
+      beta: com.keep.beta.tip.10
+    localizations:
+      en-US:
+        name: Helpful tip
+        description: A helpful tip for the developer of Keep.
+      en-GB:
+        name: Helpful tip
+        description: A helpful tip for the developer of Keep.
+      pt-BR:
+        name: Gorjeta generosa
+        description: Gorjeta generosa para quem cria o Keep.
+      pt-PT:
+        name: Gorjeta generosa
+        description: Gorjeta generosa para quem cria o Keep.
+      ru:
+        name: Щедрые чаевые
+        description: Щедрые чаевые разработчику Keep.
+      de-DE:
+        name: Großzügiges Trinkgeld
+        description: Großzügiges Trinkgeld für den Entwickler.
+      es-ES:
+        name: Propina generosa
+        description: Una propina generosa para quien crea Keep.
+      fr-FR:
+        name: Pourboire généreux
+        description: Un pourboire généreux pour le développeur.
+      it:
+        name: Mancia generosa
+        description: Una mancia generosa per chi sviluppa Keep.
+      nl-NL:
+        name: Royale fooi
+        description: Een royale fooi voor de maker van Keep.
+      sv:
+        name: Generös dricks
+        description: En generös dricks till utvecklaren av Keep.
+      "no": # quoted: YAML reads a bare no as false
+        name: Rause tips
+        description: Rause tips til utvikleren av Keep.
+      da:
+        name: Gavmilde drikkepenge
+        description: Gavmilde drikkepenge til udvikleren.
+      fi:
+        name: Reilu tippi
+        description: Reilu tippi Keepin kehittäjälle.
+      pl:
+        name: Hojny napiwek
+        description: Hojny napiwek dla twórcy Keep.
+      cs:
+        name: Štědré spropitné
+        description: Štědré spropitné pro vývojáře Keep.
+      sk:
+        name: Štedré prepitné
+        description: Štedré prepitné pre vývojára Keep.
+      uk:
+        name: Щедрі чайові
+        description: Щедрі чайові розробнику Keep.
+      ro:
+        name: Bacșiș generos
+        description: Un bacșiș generos pentru dezvoltatorul Keep.
+      hu:
+        name: Bőkezű borravaló
+        description: Bőkezű borravaló a Keep fejlesztőjének.
+  - key: twentyFive
+    reference_name: Tip 25
+    price_usd: "24.99"
+    product_ids:
+      release: com.vpogorelskiy.keep.tip.25
+      beta: com.keep.beta.tip.25
+    localizations:
+      en-US:
+        name: Big thanks
+        description: A big thank-you to the developer of Keep.
+      en-GB:
+        name: Big thanks
+        description: A big thank-you to the developer of Keep.
+      pt-BR:
+        name: Muito obrigado
+        description: Um enorme obrigado a quem cria o Keep.
+      pt-PT:
+        name: Muito obrigado
+        description: Um enorme obrigado a quem cria o Keep.
+      ru:
+        name: Большое спасибо
+        description: Большое спасибо разработчику Keep.
+      de-DE:
+        name: Großes Dankeschön
+        description: Ein großes Dankeschön an den Entwickler.
+      es-ES:
+        name: Mil gracias
+        description: Un enorme gracias a quien crea Keep.
+      fr-FR:
+        name: Un grand merci
+        description: Un grand merci au développeur de Keep.
+      it:
+        name: Grazie mille
+        description: Un grande grazie a chi sviluppa Keep.
+      nl-NL:
+        name: Heel erg bedankt
+        description: Een groot dankjewel aan de maker van Keep.
+      sv:
+        name: Stort tack
+        description: Ett stort tack till utvecklaren av Keep.
+      "no": # quoted: YAML reads a bare no as false
+        name: Tusen takk
+        description: En stor takk til utvikleren av Keep.
+      da:
+        name: Tusind tak
+        description: En stor tak til udvikleren af Keep.
+      fi:
+        name: Iso kiitos
+        description: Iso kiitos Keepin kehittäjälle.
+      pl:
+        name: Wielkie dzięki
+        description: Wielkie dzięki dla twórcy Keep.
+      cs:
+        name: Velké díky
+        description: Velké díky vývojáři Keep.
+      sk:
+        name: Veľká vďaka
+        description: Veľká vďaka vývojárovi Keep.
+      uk:
+        name: Щира подяка
+        description: Щира подяка розробнику Keep.
+      ro:
+        name: Mulțumiri mari
+        description: Mulțumiri mari pentru dezvoltatorul Keep.
+      hu:
+        name: Hatalmas köszönet
+        description: Hatalmas köszönet a Keep fejlesztőjének.

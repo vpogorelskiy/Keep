@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//tmp/**)",
+      "Read(//private/tmp/**)",
+      "Bash(python3 -c *)",
+      "Bash(xcrun xcresulttool *)",
+      "Bash(git stash *)",
+      "Bash(bundle exec fastlane build*)",
+      "Bash(bundle exec fastlane test_package *)",
+      "Bash(bundle exec fastlane test_all*)",
+      "Bash(bundle exec fastlane ui_test_suite *)",
+      "Bash(bundle exec fastlane ui_test_all*)",
+      "Bash(bundle exec fastlane screen_screenshots*)",
+      "Bash(bundle exec fastlane lint*)",
+      "Bash(python3 -I ios/scripts/check_swift_style.py*)",
+      "Bash(backlog *)",
+      "Bash(python3 -I scripts/check_backlog_task.py*)",
+      "mcp__backlog__*"
+    ]
+  },
+  "enabledMcpjsonServers": ["backlog"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/scripts/check_backlog_task.py\" --hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/ios/scripts/check_swift_style.py\" --hook",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

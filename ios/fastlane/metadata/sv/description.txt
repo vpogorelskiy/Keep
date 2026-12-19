@@ -1,0 +1,41 @@
+Keep är en familjebudget och utgiftsapp där dina uppgifter stannar hos dig. Inget konto, ingen reklam, ingen prenumeration. Alla funktioner är gratis.
+
+DELA MED FAMILJEN
+• Dela budgeten med familjen via din egen iCloud Drive
+• Alla redigerar från sin egen iPhone, även offline, och ändringarna slås ihop
+• Du väljer vem du bjuder in. Alla du bjuder in kan se och ändra allt du delar
+
+LÄGG TILL EN UTGIFT PÅ NÅGRA SEKUNDER
+• Automatisk registrering av köp med Apple Pay: ställ in en genväg en gång så kommer betalningar i butik in som utkast som du bekräftar (kräver iOS 27 eller senare)
+• Siri och Genvägar: notera en utgift, inkomst eller överföring utan att öppna appen
+• Röstinmatning: håll in knappen + och säg vad du har köpt för
+• Favoriter för sådant du köper ofta
+• Dela upp ett kvitto på flera kategorier
+
+PLANERA MÅNADEN
+• Ange förväntad inkomst och vad du vill lägga per kategori
+• Se vad som är kvar, vad det blir per dag och vad du har sparat
+• Återkommande hyra, räkningar och lön: läggs till automatiskt eller som utkast att bekräfta, med påminnelser om du vill
+
+SE VART PENGARNA GÅR
+• Utgifter och inkomster per kategori, med underkategorier
+• Diagram och trender jämfört med förra perioden
+• Kontosaldon och nettoförmögenhet
+
+GJORD FÖR VERKLIGA LIVET
+• Flera konton i olika valutor, med växelkurser eller dina egna
+• Överföringar mellan konton
+• Taggar
+• Ljust och mörkt utseende
+
+DINA UPPGIFTER ÄR DINA
+• Dina poster stannar på din iPhone, eller i din egen molnlagring om du delar dem
+• Det finns ingen Keep-server, så dina poster skickas aldrig till utvecklaren
+• Fungerar offline
+• Lås appen med Face ID, Touch ID eller din lösenkod
+• Importera från CSV och exportera till CSV när du vill
+• Användningsstatistik och kraschrapporter är frivilliga och avstängda tills du godkänner
+
+Delning kräver iCloud Drive. Röstinmatningen sker på enheten om ditt språk stöder det; annars behandlar Apple inspelningen. Växelkurser kräver internetanslutning.
+
+Icons8: icons8.com

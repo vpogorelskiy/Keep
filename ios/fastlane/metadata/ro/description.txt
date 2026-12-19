@@ -1,0 +1,41 @@
+Keep este un buget de familie și o evidență a cheltuielilor în care datele rămân la tine. Fără cont, fără reclame, fără abonament. Toate funcțiile sunt gratuite.
+
+PARTAJEAZĂ CU FAMILIA
+• Partajează bugetul cu familia prin propriul tău iCloud Drive
+• Fiecare editează de pe iPhone-ul său, chiar și offline, iar modificările se îmbină
+• Tu alegi pe cine inviți. Toate persoanele invitate pot vedea și modifica tot ce partajezi
+
+ADAUGĂ O CHELTUIALĂ ÎN CÂTEVA SECUNDE
+• Înregistrarea automată a cumpărăturilor cu Apple Pay: configurezi o dată o scurtătură, iar plățile din magazine apar ca schițe de confirmat (necesită iOS 27 sau mai nou)
+• Siri și Scurtături: notezi o cheltuială, un venit sau un transfer fără să deschizi aplicația
+• Introducere vocală: ții apăsat butonul + și spui cât ai cheltuit
+• Favorite pentru ce cumperi des
+• Împarți un bon pe mai multe categorii
+
+PLANIFICĂ-ȚI LUNA
+• Setezi veniturile așteptate și cât vrei să cheltuiești pe categorii
+• Vezi cât a rămas, cât înseamnă pe zi și cât ai economisit
+• Chirie, facturi și salariu recurente: adăugate automat sau ca schițe de confirmat, cu mementouri dacă dorești
+
+VEZI UNDE SE DUC BANII
+• Cheltuieli și venituri pe categorii, cu subcategorii
+• Grafice și tendințe comparate cu perioada anterioară
+• Solduri ale conturilor și valoare netă
+
+FĂCUTĂ PENTRU VIAȚA REALĂ
+• Mai multe conturi în valute diferite, cu cursuri de schimb sau ale tale
+• Transferuri între conturi
+• Etichete
+• Aspect luminos și întunecat
+
+DATELE TALE SUNT ALE TALE
+• Înregistrările rămân pe iPhone-ul tău sau în spațiul tău din cloud, dacă le partajezi
+• Nu există un server Keep, așa că înregistrările nu ajung niciodată la dezvoltator
+• Funcționează offline
+• Blochezi aplicația cu Face ID, Touch ID sau codul de acces
+• Importi din CSV și exporți în CSV oricând
+• Statisticile de utilizare și rapoartele de erori sunt opționale și oprite până când accepți
+
+Partajarea necesită iCloud Drive. Introducerea vocală funcționează pe dispozitiv dacă limba ta permite; altfel, Apple procesează înregistrarea. Cursurile de schimb necesită conexiune la internet.
+
+Icons8: icons8.com

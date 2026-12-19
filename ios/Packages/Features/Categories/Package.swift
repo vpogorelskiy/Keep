@@ -1,0 +1,49 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "Categories",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "Categories",
+            targets: ["Categories"]
+        ),
+    ],
+    dependencies: [
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/Icons"),
+        .package(path: "../../Support/TestSupport"),
+        .package(path: "../../Services/StorageApi"),
+        .package(path: "../CategoriesApi"),
+        .package(path: "../IconPickerApi"),
+        .package(path: "../../Core/Analytics"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "Categories",
+            dependencies: [
+                .product(name: "CategoriesApi", package: "CategoriesApi"),
+                "CoreDomain",
+                "CoreUI",
+                "CoreUtilities",
+                "Assets",
+                "Icons",
+                .product(name: "IconPickerApi", package: "IconPickerApi"),
+                "StorageApi",
+                "Analytics",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "CategoriesTests",
+            dependencies: ["Categories", "Icons", "TestSupport"]
+        )
+    ]
+)

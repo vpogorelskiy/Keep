@@ -1,0 +1,1 @@
+raha,talous,kotitalous,pari,ääni,laskut,säästö,tulot,offline,synkronointi,jakaminen,tilit

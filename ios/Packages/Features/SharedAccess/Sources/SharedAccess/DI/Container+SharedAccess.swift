@@ -1,0 +1,22 @@
+import Analytics
+import CoreDomain
+import Factory
+import SharedAccessApi
+import StorageApi
+
+public extension Container {
+    /// Replaces the data on this device with a copy of a space file that won't sync.
+    var openSpaceCopyUseCase: Factory<OpenSpaceCopyUseCase> {
+        self { OpenSpaceCopyUseCaseImpl(deps: SharedAccessOpenSpaceCopyDeps()) }
+            .shared
+    }
+}
+
+private struct SharedAccessOpenSpaceCopyDeps: OpenSpaceCopyUseCaseImplDeps {
+    var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
+    var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
+    var draftRepository: DraftRepository { Container.shared.draftRepository() }
+    var recurringRuleRepository: RecurringRuleRepository { Container.shared.recurringRuleRepository() }
+    var recurringReminderRepository: RecurringReminderRepository { Container.shared.recurringReminderRepository() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+}

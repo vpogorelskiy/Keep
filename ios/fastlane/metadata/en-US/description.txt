@@ -1,0 +1,41 @@
+Keep is a family budget and expense tracker that leaves your data with you. No account, no ads, no subscription. Every feature is free.
+
+SHARE WITH YOUR FAMILY
+• Share your budget with your family through your own iCloud Drive
+• Everyone edits from their own iPhone, even offline, and the changes are merged
+• You choose who to invite. Everyone you invite can see and change everything you share
+
+ADD AN EXPENSE IN SECONDS
+• Automatic tracking of Apple Pay purchases: set up a shortcut once, and in-store payments arrive as drafts for you to confirm (iOS 27 or later required)
+• Siri and Shortcuts: log an expense, income or transfer without opening the app
+• Voice entry: hold the + button and say what you spent
+• Favorites for the things you buy again and again
+• Split one receipt across several categories
+
+PLAN YOUR MONTH
+• Set your expected income and what you want to spend by category
+• See what's left, what that means per day, and what you've saved
+• Recurring rent, bills and salary: added automatically, or saved as drafts to confirm, with reminders if you like
+
+SEE WHERE IT GOES
+• Spending and income by category, with subcategories
+• Charts and trends compared with the previous period
+• Account balances and net worth
+
+MADE FOR REAL LIFE
+• Several accounts in different currencies, with exchange rates or your own
+• Transfers between accounts
+• Tags
+• Light and dark appearance
+
+YOUR DATA IS YOURS
+• Your records stay on your iPhone, or in your own cloud storage if you share them
+• There is no Keep server, so your records are never sent to the developer
+• Works offline
+• Lock the app with Face ID, Touch ID or your passcode
+• Import from CSV, and export to CSV at any time
+• Usage statistics and crash reports are optional, and off until you agree
+
+Sharing needs iCloud Drive. Voice entry works on your device where your language supports it; otherwise Apple processes the recording. Exchange rates need an internet connection.
+
+Icons8: icons8.com

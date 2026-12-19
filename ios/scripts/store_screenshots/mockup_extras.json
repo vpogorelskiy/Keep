@@ -1,0 +1,23 @@
+{
+  "_comment": "Texts for the Penpot App Store mockups that come neither from the app's string catalogs nor from DefaultCategories.json: favorite names, a merchant, a tag, the spoken amount in the voice transcript. Transcript = '<Groceries category>, <amount>, <card account>'. totalCaption overrides the Overview donut caption until KEEP-169 adds its own string.",
+  "en-US": {"Coffee": "Coffee", "Lunch": "Lunch", "Books": "Books", "Gym": "Gym", "Streaming": "Streaming", "City Parking": "City Parking", "monthly": "monthly", "spokenAmount": "forty-two eighty"},
+  "en-GB": {"Coffee": "Coffee", "Lunch": "Lunch", "Books": "Books", "Gym": "Gym", "Streaming": "Streaming", "City Parking": "City Parking", "monthly": "monthly", "spokenAmount": "thirty-four pounds"},
+  "de-DE": {"Coffee": "Kaffee", "Lunch": "Mittagessen", "Books": "Bücher", "Gym": "Fitnessstudio", "Streaming": "Streaming", "City Parking": "Parkhaus Zentrum", "monthly": "monatlich", "spokenAmount": "achtunddreißig fünfzig"},
+  "fr-FR": {"Coffee": "Café", "Lunch": "Déjeuner", "Books": "Livres", "Gym": "Salle de sport", "Streaming": "Streaming", "City Parking": "Parking du centre", "monthly": "mensuel", "spokenAmount": "trente-huit euros cinquante"},
+  "es-ES": {"Coffee": "Café", "Lunch": "Almuerzo", "Books": "Libros", "Gym": "Gimnasio", "Streaming": "Streaming", "City Parking": "Parking Centro", "monthly": "mensual", "spokenAmount": "treinta y ocho cincuenta"},
+  "it": {"Coffee": "Caffè", "Lunch": "Pranzo", "Books": "Libri", "Gym": "Palestra", "Streaming": "Streaming", "City Parking": "Parcheggio Centro", "monthly": "mensile", "spokenAmount": "trentotto e cinquanta"},
+  "nl-NL": {"Coffee": "Koffie", "Lunch": "Lunch", "Books": "Boeken", "Gym": "Sportschool", "Streaming": "Streaming", "City Parking": "Parkeergarage Centrum", "monthly": "maandelijks", "spokenAmount": "achtendertig vijftig"},
+  "pt-PT": {"Coffee": "Café", "Lunch": "Almoço", "Books": "Livros", "Gym": "Ginásio", "Streaming": "Streaming", "City Parking": "Parque Central", "monthly": "mensal", "spokenAmount": "trinta e oito e cinquenta"},
+  "pt-BR": {"Coffee": "Café", "Lunch": "Almoço", "Books": "Livros", "Gym": "Academia", "Streaming": "Streaming", "City Parking": "Estacionamento Centro", "monthly": "mensal", "spokenAmount": "duzentos e catorze reais"},
+  "ru": {"Coffee": "Кофе", "Lunch": "Обед", "Books": "Книги", "Gym": "Спортзал", "Streaming": "Стриминг", "City Parking": "Городская парковка", "monthly": "ежемесячно", "spokenAmount": "три тысячи восемьсот", "totalCaption": "Всего"},
+  "uk": {"Coffee": "Кава", "Lunch": "Обід", "Books": "Книги", "Gym": "Спортзал", "Streaming": "Стрімінг", "City Parking": "Міська парковка", "monthly": "щомісяця", "spokenAmount": "тисяча сімсот", "totalCaption": "Усього"},
+  "pl": {"Coffee": "Kawa", "Lunch": "Lunch", "Books": "Książki", "Gym": "Siłownia", "Streaming": "Streaming", "City Parking": "Parking miejski", "monthly": "co miesiąc", "spokenAmount": "sto sześćdziesiąt siedem złotych"},
+  "cs": {"Coffee": "Káva", "Lunch": "Oběd", "Books": "Knihy", "Gym": "Posilovna", "Streaming": "Streaming", "City Parking": "Městské parkoviště", "monthly": "měsíčně", "spokenAmount": "devět set osmdesát"},
+  "sk": {"Coffee": "Káva", "Lunch": "Obed", "Books": "Knihy", "Gym": "Posilňovňa", "Streaming": "Streaming", "City Parking": "Mestské parkovisko", "monthly": "mesačne", "spokenAmount": "tridsaťosem päťdesiat"},
+  "hu": {"Coffee": "Kávé", "Lunch": "Ebéd", "Books": "Könyvek", "Gym": "Edzőterem", "Streaming": "Streaming", "City Parking": "Városi parkoló", "monthly": "havi", "spokenAmount": "tizenötezer-négyszáz"},
+  "ro": {"Coffee": "Cafea", "Lunch": "Prânz", "Books": "Cărți", "Gym": "Sală de sport", "Streaming": "Streaming", "City Parking": "Parcare Centru", "monthly": "lunar", "spokenAmount": "o sută nouăzeci și șapte de lei"},
+  "sv": {"Coffee": "Kaffe", "Lunch": "Lunch", "Books": "Böcker", "Gym": "Gym", "Streaming": "Streaming", "City Parking": "Stadsparkering", "monthly": "månadsvis", "spokenAmount": "fyrahundrafemtio kronor"},
+  "da": {"Coffee": "Kaffe", "Lunch": "Frokost", "Books": "Bøger", "Gym": "Fitness", "Streaming": "Streaming", "City Parking": "Byparkering", "monthly": "månedlig", "spokenAmount": "to hundrede og halvfems kroner"},
+  "no": {"Coffee": "Kaffe", "Lunch": "Lunsj", "Books": "Bøker", "Gym": "Treningssenter", "Streaming": "Strømming", "City Parking": "Byparkering", "monthly": "månedlig", "spokenAmount": "fire hundre og femti kroner"},
+  "fi": {"Coffee": "Kahvi", "Lunch": "Lounas", "Books": "Kirjat", "Gym": "Kuntosali", "Streaming": "Suoratoisto", "City Parking": "Kaupunkipysäköinti", "monthly": "kuukausittain", "spokenAmount": "kolmekymmentäkahdeksan viisikymmentä"}
+}

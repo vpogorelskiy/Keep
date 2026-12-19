@@ -1,0 +1,41 @@
+Keep è un’app per il budget familiare e le spese che lascia i dati a te. Niente account, niente pubblicità, niente abbonamento. Tutte le funzioni sono gratuite.
+
+CONDIVIDI CON LA FAMIGLIA
+• Condividi il budget con la famiglia tramite il tuo iCloud Drive
+• Ognuno modifica dal proprio iPhone, anche offline, e le modifiche vengono unite
+• Scegli tu chi invitare. Chi inviti può vedere e modificare tutto ciò che condividi
+
+AGGIUNGI UNA SPESA IN POCHI SECONDI
+• Registrazione automatica degli acquisti con Apple Pay: imposta un comando rapido una volta e i pagamenti in negozio arrivano come bozze da confermare (richiede iOS 27 o successivo)
+• Siri e Comandi Rapidi: annota una spesa, un’entrata o un trasferimento senza aprire l’app
+• Inserimento vocale: tieni premuto il pulsante + e di’ quanto hai speso
+• Preferiti per quello che compri spesso
+• Dividi uno scontrino tra più categorie
+
+PIANIFICA IL MESE
+• Imposta le entrate previste e quanto vuoi spendere per categoria
+• Guarda quanto resta, quanto fa al giorno e quanto hai risparmiato
+• Affitto, bollette e stipendio ricorrenti: aggiunti in automatico o come bozze da confermare, con promemoria se vuoi
+
+GUARDA DOVE VANNO I SOLDI
+• Spese ed entrate per categoria, con sottocategorie
+• Grafici e tendenze rispetto al periodo precedente
+• Saldi dei conti e patrimonio netto
+
+FATTA PER LA VITA REALE
+• Più conti in valute diverse, con i tassi di cambio o i tuoi
+• Trasferimenti tra conti
+• Tag
+• Aspetto chiaro e scuro
+
+I DATI SONO TUOI
+• Le registrazioni restano sul tuo iPhone, o nel tuo spazio cloud se le condividi
+• Non esiste un server Keep, quindi le registrazioni non vengono mai inviate allo sviluppatore
+• Funziona offline
+• Blocca l’app con Face ID, Touch ID o il codice
+• Importa da CSV ed esporta in CSV quando vuoi
+• Statistiche di utilizzo e segnalazioni di arresto sono facoltative e disattivate finché non acconsenti
+
+La condivisione richiede iCloud Drive. L’inserimento vocale funziona sul dispositivo se la tua lingua lo consente; altrimenti la registrazione viene elaborata da Apple. I tassi di cambio richiedono una connessione a internet.
+
+Icons8: icons8.com

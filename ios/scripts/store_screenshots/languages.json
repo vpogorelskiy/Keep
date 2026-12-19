@@ -1,0 +1,505 @@
+{
+  "_comment": "App Store screenshot texts and data per store language (KEEP-037). Keys of `texts` are the English fixture texts of appstore.fixture.json; `captions` are the headlines and small lines of the seven screenshots (\\n = line break). `rate` converts the fixture's USD amounts, `step` rounds the result. Category names come from SQLiteStore's DefaultCategories.json (`categoryLanguage`).",
+  "languages": {
+    "en-US": {
+      "appLanguage": "en", "locale": "en_US", "categoryLanguage": "en", "currency": "USD", "rate": 1, "step": 0.01,
+      "accounts": ["Card", "Cash", "Savings"],
+      "tags": ["work", "family", "subscription", "vacation"],
+      "note": "Weekend groceries",
+      "transcript": "Coffee and a croissant, eight fifty, cash",
+      "captions": {
+        "addExpense": "Add an expense\nin seconds", "addExpenseLine": "Private. No account, no ads.",
+        "shared": "One budget\nfor the family", "sharedLine": "Synced through your own iCloud Drive",
+        "voice": "Just say what\nyou spent", "split": "One receipt,\nmany categories",
+        "drafts": "Apple Pay purchases,\nready to confirm", "draftsLine": "iOS 27 or later",
+        "budget": "Plan your\nmonth", "overview": "See where\nit goes"
+      },
+      "texts": {}
+    },
+    "en-GB": {
+      "appLanguage": "en-GB", "locale": "en_GB", "categoryLanguage": "en", "currency": "GBP", "rate": 0.8, "step": 0.05,
+      "accounts": ["Card", "Cash", "Savings"],
+      "tags": ["work", "family", "subscription", "holiday"],
+      "note": "Weekend shop",
+      "transcript": "Coffee and a croissant, six fifty, cash",
+      "captions": {
+        "addExpense": "Add an expense\nin seconds", "addExpenseLine": "Private. No account, no ads.",
+        "shared": "One budget\nfor the family", "sharedLine": "Synced through your own iCloud Drive",
+        "voice": "Just say what\nyou spent", "split": "One receipt,\nmany categories",
+        "drafts": "Apple Pay purchases,\nready to confirm", "draftsLine": "iOS 27 or later",
+        "budget": "Plan your\nmonth", "overview": "See where\nit goes"
+      },
+      "texts": {
+        "Metro": "Tube", "Weekly shopping": "Weekly shop", "Fuel": "Petrol", "Running shoes": "Trainers", "ATM withdrawal": "Cash machine"
+      }
+    },
+    "de-DE": {
+      "appLanguage": "de", "locale": "de_DE", "categoryLanguage": "de", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Karte", "Bargeld", "Sparkonto"],
+      "tags": ["arbeit", "familie", "abo", "urlaub"],
+      "note": "Wochenendeinkauf",
+      "transcript": "Kaffee und ein Croissant, sieben fünfzig, bar",
+      "captions": {
+        "addExpense": "Ausgaben in\nSekunden erfassen", "addExpenseLine": "Privat. Kein Konto, keine Werbung.",
+        "shared": "Ein Budget für\ndie ganze Familie", "sharedLine": "Synchronisiert über dein eigenes iCloud Drive",
+        "voice": "Sag einfach, was\ndu ausgegeben hast", "split": "Ein Beleg,\nviele Kategorien",
+        "drafts": "Apple-Pay-Käufe,\nbereit zum Bestätigen", "draftsLine": "Ab iOS 27",
+        "budget": "Plane deinen\nMonat", "overview": "Sieh, wohin\ndein Geld geht"
+      },
+      "texts": {
+        "Morning coffee": "Morgenkaffee", "Lunch delivery": "Mittagessen geliefert", "Metro": "U-Bahn", "Supermarket": "Supermarkt",
+        "Streaming plan": "Streaming-Abo", "Taxi home": "Taxi nach Hause", "Logo design invoice": "Rechnung Logodesign",
+        "Team lunch": "Teamessen", "Fuel": "Tanken", "Running shoes": "Laufschuhe", "Concert tickets": "Konzertkarten",
+        "Monthly savings": "Monatliches Sparen", "Gym membership": "Fitnessstudio", "Pharmacy": "Apotheke", "Pizza night": "Pizzaabend",
+        "Internet & phone": "Internet & Telefon", "Salary": "Gehalt", "Rent": "Miete", "Electricity & water": "Strom & Wasser",
+        "Headphones": "Kopfhörer", "ATM withdrawal": "Geldautomat", "Flight to Lisbon": "Flug nach Lissabon", "Hotel, 4 nights": "Hotel, 4 Nächte",
+        "Dinner in Alfama": "Abendessen in der Alfama", "Day passes": "Tageskarten", "Website fixes": "Website-Korrekturen", "Brunch": "Brunch",
+        "Jacket on sale": "Jacke im Angebot", "Weekly shopping": "Wocheneinkauf", "Food": "Lebensmittel", "Vitamins": "Vitamine", "Socks": "Socken",
+        "Lisbon day out": "Tag in Lissabon", "Dinner": "Abendessen", "Tram": "Straßenbahn", "Client payment": "Kundenzahlung",
+        "Project fee": "Projekthonorar", "Expenses refund": "Spesenerstattung"
+      }
+    },
+    "fr-FR": {
+      "appLanguage": "fr", "locale": "fr_FR", "categoryLanguage": "fr", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Carte", "Espèces", "Épargne"],
+      "tags": ["travail", "famille", "abonnement", "vacances"],
+      "note": "Courses du week-end",
+      "transcript": "Un café et un croissant, sept euros cinquante, en espèces",
+      "captions": {
+        "addExpense": "Ajoutez une dépense\nen quelques secondes", "addExpenseLine": "Privé. Sans compte, sans pub.",
+        "shared": "Un budget\npour toute la famille", "sharedLine": "Synchronisé via votre propre iCloud Drive",
+        "voice": "Dites simplement\nvotre dépense", "split": "Un ticket,\nplusieurs catégories",
+        "drafts": "Achats Apple Pay,\nprêts à valider", "draftsLine": "iOS 27 ou ultérieur",
+        "budget": "Planifiez\nvotre mois", "overview": "Voyez où\npart l’argent"
+      },
+      "texts": {
+        "Morning coffee": "Café du matin", "Lunch delivery": "Déjeuner livré", "Metro": "Métro", "Supermarket": "Supermarché",
+        "Streaming plan": "Abonnement streaming", "Taxi home": "Taxi retour", "Logo design invoice": "Facture logo",
+        "Team lunch": "Déjeuner d’équipe", "Fuel": "Carburant", "Running shoes": "Chaussures de course", "Concert tickets": "Billets de concert",
+        "Monthly savings": "Épargne mensuelle", "Gym membership": "Salle de sport", "Pharmacy": "Pharmacie", "Pizza night": "Soirée pizza",
+        "Internet & phone": "Internet & téléphone", "Salary": "Salaire", "Rent": "Loyer", "Electricity & water": "Électricité & eau",
+        "Headphones": "Casque audio", "ATM withdrawal": "Retrait DAB", "Flight to Lisbon": "Vol pour Lisbonne", "Hotel, 4 nights": "Hôtel, 4 nuits",
+        "Dinner in Alfama": "Dîner à l’Alfama", "Day passes": "Pass journée", "Website fixes": "Corrections du site", "Brunch": "Brunch",
+        "Jacket on sale": "Veste en solde", "Weekly shopping": "Courses de la semaine", "Food": "Alimentation", "Vitamins": "Vitamines", "Socks": "Chaussettes",
+        "Lisbon day out": "Journée à Lisbonne", "Dinner": "Dîner", "Tram": "Tram", "Client payment": "Paiement client",
+        "Project fee": "Honoraires du projet", "Expenses refund": "Remboursement de frais"
+      }
+    },
+    "es-ES": {
+      "appLanguage": "es", "locale": "es_ES", "categoryLanguage": "es", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Tarjeta", "Efectivo", "Ahorros"],
+      "tags": ["trabajo", "familia", "suscripción", "vacaciones"],
+      "note": "Compra del fin de semana",
+      "transcript": "Café y un cruasán, siete cincuenta, en efectivo",
+      "captions": {
+        "addExpense": "Añade un gasto\nen segundos", "addExpenseLine": "Privado. Sin cuenta ni anuncios.",
+        "shared": "Un presupuesto\npara toda la familia", "sharedLine": "Sincronizado con tu propio iCloud Drive",
+        "voice": "Di lo que\nhas gastado", "split": "Un ticket,\nvarias categorías",
+        "drafts": "Compras con Apple Pay,\nlistas para confirmar", "draftsLine": "iOS 27 o posterior",
+        "budget": "Planifica\ntu mes", "overview": "Mira a dónde\nva tu dinero"
+      },
+      "texts": {
+        "Morning coffee": "Café de la mañana", "Lunch delivery": "Comida a domicilio", "Metro": "Metro", "Supermarket": "Supermercado",
+        "Streaming plan": "Plan de streaming", "Taxi home": "Taxi a casa", "Logo design invoice": "Factura del logotipo",
+        "Team lunch": "Comida de equipo", "Fuel": "Gasolina", "Running shoes": "Zapatillas de running", "Concert tickets": "Entradas de concierto",
+        "Monthly savings": "Ahorro mensual", "Gym membership": "Gimnasio", "Pharmacy": "Farmacia", "Pizza night": "Noche de pizza",
+        "Internet & phone": "Internet y teléfono", "Salary": "Nómina", "Rent": "Alquiler", "Electricity & water": "Luz y agua",
+        "Headphones": "Auriculares", "ATM withdrawal": "Retirada en cajero", "Flight to Lisbon": "Vuelo a Lisboa", "Hotel, 4 nights": "Hotel, 4 noches",
+        "Dinner in Alfama": "Cena en Alfama", "Day passes": "Abonos de un día", "Website fixes": "Arreglos de la web", "Brunch": "Brunch",
+        "Jacket on sale": "Chaqueta rebajada", "Weekly shopping": "Compra semanal", "Food": "Comida", "Vitamins": "Vitaminas", "Socks": "Calcetines",
+        "Lisbon day out": "Día en Lisboa", "Dinner": "Cena", "Tram": "Tranvía", "Client payment": "Pago de cliente",
+        "Project fee": "Honorarios del proyecto", "Expenses refund": "Reembolso de gastos"
+      }
+    },
+    "it": {
+      "appLanguage": "it", "locale": "it_IT", "categoryLanguage": "it", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Carta", "Contanti", "Risparmi"],
+      "tags": ["lavoro", "famiglia", "abbonamento", "vacanza"],
+      "note": "Spesa del weekend",
+      "transcript": "Caffè e cornetto, sette e cinquanta, contanti",
+      "captions": {
+        "addExpense": "Aggiungi una spesa\nin pochi secondi", "addExpenseLine": "Privata. Niente account, niente pubblicità.",
+        "shared": "Un budget\nper tutta la famiglia", "sharedLine": "Sincronizzato con il tuo iCloud Drive",
+        "voice": "Di’ solo quanto\nhai speso", "split": "Uno scontrino,\npiù categorie",
+        "drafts": "Acquisti Apple Pay,\npronti da confermare", "draftsLine": "iOS 27 o successivo",
+        "budget": "Pianifica\nil tuo mese", "overview": "Scopri dove\nvanno i soldi"
+      },
+      "texts": {
+        "Morning coffee": "Caffè del mattino", "Lunch delivery": "Pranzo a domicilio", "Metro": "Metro", "Supermarket": "Supermercato",
+        "Streaming plan": "Abbonamento streaming", "Taxi home": "Taxi per casa", "Logo design invoice": "Fattura logo",
+        "Team lunch": "Pranzo di squadra", "Fuel": "Carburante", "Running shoes": "Scarpe da corsa", "Concert tickets": "Biglietti concerto",
+        "Monthly savings": "Risparmio mensile", "Gym membership": "Palestra", "Pharmacy": "Farmacia", "Pizza night": "Serata pizza",
+        "Internet & phone": "Internet e telefono", "Salary": "Stipendio", "Rent": "Affitto", "Electricity & water": "Luce e acqua",
+        "Headphones": "Cuffie", "ATM withdrawal": "Prelievo bancomat", "Flight to Lisbon": "Volo per Lisbona", "Hotel, 4 nights": "Hotel, 4 notti",
+        "Dinner in Alfama": "Cena ad Alfama", "Day passes": "Biglietti giornalieri", "Website fixes": "Correzioni al sito", "Brunch": "Brunch",
+        "Jacket on sale": "Giacca in saldo", "Weekly shopping": "Spesa settimanale", "Food": "Alimentari", "Vitamins": "Vitamine", "Socks": "Calzini",
+        "Lisbon day out": "Giornata a Lisbona", "Dinner": "Cena", "Tram": "Tram", "Client payment": "Pagamento cliente",
+        "Project fee": "Compenso progetto", "Expenses refund": "Rimborso spese"
+      }
+    },
+    "nl-NL": {
+      "appLanguage": "nl", "locale": "nl_NL", "categoryLanguage": "nl", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Pas", "Contant", "Spaarrekening"],
+      "tags": ["werk", "gezin", "abonnement", "vakantie"],
+      "note": "Weekendboodschappen",
+      "transcript": "Koffie en een croissant, zeven vijftig, contant",
+      "captions": {
+        "addExpense": "Een uitgave\nin seconden", "addExpenseLine": "Privé. Geen account, geen advertenties.",
+        "shared": "Eén budget\nvoor het hele gezin", "sharedLine": "Gesynchroniseerd via je eigen iCloud Drive",
+        "voice": "Zeg gewoon wat\nje hebt uitgegeven", "split": "Eén bon,\nmeerdere categorieën",
+        "drafts": "Apple Pay-aankopen,\nklaar om te bevestigen", "draftsLine": "iOS 27 of nieuwer",
+        "budget": "Plan\nje maand", "overview": "Zie waar\nhet heen gaat"
+      },
+      "texts": {
+        "Morning coffee": "Ochtendkoffie", "Lunch delivery": "Lunch bezorgd", "Metro": "Metro", "Supermarket": "Supermarkt",
+        "Streaming plan": "Streamingabonnement", "Taxi home": "Taxi naar huis", "Logo design invoice": "Factuur logo-ontwerp",
+        "Team lunch": "Teamlunch", "Fuel": "Tanken", "Running shoes": "Hardloopschoenen", "Concert tickets": "Concertkaartjes",
+        "Monthly savings": "Maandelijks sparen", "Gym membership": "Sportschool", "Pharmacy": "Apotheek", "Pizza night": "Pizza-avond",
+        "Internet & phone": "Internet & telefoon", "Salary": "Salaris", "Rent": "Huur", "Electricity & water": "Stroom & water",
+        "Headphones": "Koptelefoon", "ATM withdrawal": "Geldopname", "Flight to Lisbon": "Vlucht naar Lissabon", "Hotel, 4 nights": "Hotel, 4 nachten",
+        "Dinner in Alfama": "Diner in Alfama", "Day passes": "Dagkaarten", "Website fixes": "Websitefixes", "Brunch": "Brunch",
+        "Jacket on sale": "Jas in de uitverkoop", "Weekly shopping": "Weekboodschappen", "Food": "Eten", "Vitamins": "Vitamines", "Socks": "Sokken",
+        "Lisbon day out": "Dagje Lissabon", "Dinner": "Diner", "Tram": "Tram", "Client payment": "Betaling klant",
+        "Project fee": "Projecthonorarium", "Expenses refund": "Onkostenvergoeding"
+      }
+    },
+    "pt-PT": {
+      "appLanguage": "pt-PT", "locale": "pt_PT", "categoryLanguage": "pt", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Cartão", "Dinheiro", "Poupança"],
+      "tags": ["trabalho", "família", "subscrição", "férias"],
+      "note": "Compras do fim de semana",
+      "transcript": "Café e um croissant, sete e cinquenta, em dinheiro",
+      "captions": {
+        "addExpense": "Adicione uma despesa\nem segundos", "addExpenseLine": "Privado. Sem conta, sem anúncios.",
+        "shared": "Um orçamento\npara toda a família", "sharedLine": "Sincronizado através do seu iCloud Drive",
+        "voice": "Diga apenas\no que gastou", "split": "Um talão,\nvárias categorias",
+        "drafts": "Compras Apple Pay,\nprontas a confirmar", "draftsLine": "iOS 27 ou posterior",
+        "budget": "Planeie\no seu mês", "overview": "Veja para onde\nvai o dinheiro"
+      },
+      "texts": {
+        "Morning coffee": "Café da manhã", "Lunch delivery": "Almoço entregue", "Metro": "Metro", "Supermarket": "Supermercado",
+        "Streaming plan": "Plano de streaming", "Taxi home": "Táxi para casa", "Logo design invoice": "Fatura do logótipo",
+        "Team lunch": "Almoço de equipa", "Fuel": "Combustível", "Running shoes": "Sapatilhas de corrida", "Concert tickets": "Bilhetes de concerto",
+        "Monthly savings": "Poupança mensal", "Gym membership": "Ginásio", "Pharmacy": "Farmácia", "Pizza night": "Noite de pizza",
+        "Internet & phone": "Internet e telefone", "Salary": "Salário", "Rent": "Renda", "Electricity & water": "Luz e água",
+        "Headphones": "Auscultadores", "ATM withdrawal": "Levantamento Multibanco", "Flight to Lisbon": "Voo para Lisboa", "Hotel, 4 nights": "Hotel, 4 noites",
+        "Dinner in Alfama": "Jantar em Alfama", "Day passes": "Passes diários", "Website fixes": "Correções do site", "Brunch": "Brunch",
+        "Jacket on sale": "Casaco em saldo", "Weekly shopping": "Compras da semana", "Food": "Comida", "Vitamins": "Vitaminas", "Socks": "Meias",
+        "Lisbon day out": "Dia em Lisboa", "Dinner": "Jantar", "Tram": "Elétrico", "Client payment": "Pagamento de cliente",
+        "Project fee": "Honorários do projeto", "Expenses refund": "Reembolso de despesas"
+      }
+    },
+    "pt-BR": {
+      "appLanguage": "pt-BR", "locale": "pt_BR", "categoryLanguage": "pt-BR", "currency": "BRL", "rate": 5, "step": 0.1,
+      "accounts": ["Cartão", "Dinheiro", "Poupança"],
+      "tags": ["trabalho", "família", "assinatura", "férias"],
+      "note": "Compras do fim de semana",
+      "transcript": "Café e um pão de queijo, doze e cinquenta, no dinheiro",
+      "captions": {
+        "addExpense": "Adicione uma despesa\nem segundos", "addExpenseLine": "Privado. Sem conta, sem anúncios.",
+        "shared": "Um orçamento\npara a família", "sharedLine": "Sincronizado pelo seu próprio iCloud Drive",
+        "voice": "É só dizer\nquanto gastou", "split": "Uma nota,\nvárias categorias",
+        "drafts": "Compras no Apple Pay,\nprontas para confirmar", "draftsLine": "iOS 27 ou posterior",
+        "budget": "Planeje\nseu mês", "overview": "Veja para onde\nvai o dinheiro"
+      },
+      "texts": {
+        "Morning coffee": "Café da manhã", "Lunch delivery": "Almoço por delivery", "Metro": "Metrô", "Supermarket": "Supermercado",
+        "Streaming plan": "Assinatura de streaming", "Taxi home": "Táxi para casa", "Logo design invoice": "Nota do logotipo",
+        "Team lunch": "Almoço da equipe", "Fuel": "Combustível", "Running shoes": "Tênis de corrida", "Concert tickets": "Ingressos do show",
+        "Monthly savings": "Poupança do mês", "Gym membership": "Academia", "Pharmacy": "Farmácia", "Pizza night": "Noite da pizza",
+        "Internet & phone": "Internet e telefone", "Salary": "Salário", "Rent": "Aluguel", "Electricity & water": "Luz e água",
+        "Headphones": "Fones de ouvido", "ATM withdrawal": "Saque no caixa", "Flight to Lisbon": "Voo para Lisboa", "Hotel, 4 nights": "Hotel, 4 noites",
+        "Dinner in Alfama": "Jantar em Alfama", "Day passes": "Passes diários", "Website fixes": "Ajustes no site", "Brunch": "Brunch",
+        "Jacket on sale": "Jaqueta em promoção", "Weekly shopping": "Compras da semana", "Food": "Comida", "Vitamins": "Vitaminas", "Socks": "Meias",
+        "Lisbon day out": "Passeio em Lisboa", "Dinner": "Jantar", "Tram": "Bonde", "Client payment": "Pagamento de cliente",
+        "Project fee": "Honorários do projeto", "Expenses refund": "Reembolso de despesas"
+      }
+    },
+    "ru": {
+      "appLanguage": "ru", "locale": "ru_RU", "categoryLanguage": "ru", "currency": "RUB", "rate": 90, "step": 1,
+      "accounts": ["Карта", "Наличные", "Накопления"],
+      "tags": ["работа", "семья", "подписка", "отпуск"],
+      "note": "Продукты на выходные",
+      "transcript": "Кофе и круассан, триста восемьдесят, наличными",
+      "captions": {
+        "addExpense": "Расход\nза пару секунд", "addExpenseLine": "Приватно. Без аккаунта и рекламы.",
+        "shared": "Общий бюджет\nдля всей семьи", "sharedLine": "Синхронизация через ваш iCloud Drive",
+        "voice": "Просто скажите,\nсколько потратили", "split": "Один чек,\nнесколько категорий",
+        "drafts": "Покупки Apple Pay\nждут подтверждения", "draftsLine": "iOS 27 или новее",
+        "budget": "Планируйте\nмесяц", "overview": "Видно, куда\nуходят деньги"
+      },
+      "texts": {
+        "Morning coffee": "Утренний кофе", "Lunch delivery": "Доставка обеда", "Metro": "Метро", "Supermarket": "Супермаркет",
+        "Streaming plan": "Подписка на стриминг", "Taxi home": "Такси домой", "Logo design invoice": "Счёт за логотип",
+        "Team lunch": "Обед с командой", "Fuel": "Бензин", "Running shoes": "Кроссовки для бега", "Concert tickets": "Билеты на концерт",
+        "Monthly savings": "Накопления за месяц", "Gym membership": "Спортзал", "Pharmacy": "Аптека", "Pizza night": "Вечер пиццы",
+        "Internet & phone": "Интернет и связь", "Salary": "Зарплата", "Rent": "Аренда", "Electricity & water": "Свет и вода",
+        "Headphones": "Наушники", "ATM withdrawal": "Снятие в банкомате", "Flight to Lisbon": "Перелёт в Лиссабон", "Hotel, 4 nights": "Отель, 4 ночи",
+        "Dinner in Alfama": "Ужин в Алфаме", "Day passes": "Проездные на день", "Website fixes": "Правки сайта", "Brunch": "Бранч",
+        "Jacket on sale": "Куртка со скидкой", "Weekly shopping": "Покупки на неделю", "Food": "Продукты", "Vitamins": "Витамины", "Socks": "Носки",
+        "Lisbon day out": "День в Лиссабоне", "Dinner": "Ужин", "Tram": "Трамвай", "Client payment": "Оплата от клиента",
+        "Project fee": "Гонорар за проект", "Expenses refund": "Возмещение расходов"
+      }
+    },
+    "uk": {
+      "appLanguage": "uk", "locale": "uk_UA", "categoryLanguage": "uk", "currency": "UAH", "rate": 41, "step": 1,
+      "accounts": ["Картка", "Готівка", "Заощадження"],
+      "tags": ["робота", "сімʼя", "підписка", "відпустка"],
+      "note": "Продукти на вихідні",
+      "transcript": "Кава і круасан, сто сорок, готівкою",
+      "captions": {
+        "addExpense": "Витрата\nза кілька секунд", "addExpenseLine": "Приватно. Без облікового запису й реклами.",
+        "shared": "Спільний бюджет\nдля всієї родини", "sharedLine": "Синхронізація через ваш iCloud Drive",
+        "voice": "Просто скажіть,\nскільки витратили", "split": "Один чек,\nкілька категорій",
+        "drafts": "Покупки Apple Pay\nчекають підтвердження", "draftsLine": "iOS 27 або новіша",
+        "budget": "Плануйте\nмісяць", "overview": "Видно, куди\nйдуть гроші"
+      },
+      "texts": {
+        "Morning coffee": "Ранкова кава", "Lunch delivery": "Доставка обіду", "Metro": "Метро", "Supermarket": "Супермаркет",
+        "Streaming plan": "Підписка на стримінг", "Taxi home": "Таксі додому", "Logo design invoice": "Рахунок за логотип",
+        "Team lunch": "Обід з командою", "Fuel": "Пальне", "Running shoes": "Кросівки для бігу", "Concert tickets": "Квитки на концерт",
+        "Monthly savings": "Заощадження за місяць", "Gym membership": "Спортзал", "Pharmacy": "Аптека", "Pizza night": "Вечір піци",
+        "Internet & phone": "Інтернет і звʼязок", "Salary": "Зарплата", "Rent": "Оренда", "Electricity & water": "Світло й вода",
+        "Headphones": "Навушники", "ATM withdrawal": "Зняття в банкоматі", "Flight to Lisbon": "Переліт до Лісабона", "Hotel, 4 nights": "Готель, 4 ночі",
+        "Dinner in Alfama": "Вечеря в Алфамі", "Day passes": "Проїзні на день", "Website fixes": "Правки сайту", "Brunch": "Бранч",
+        "Jacket on sale": "Куртка зі знижкою", "Weekly shopping": "Покупки на тиждень", "Food": "Продукти", "Vitamins": "Вітаміни", "Socks": "Шкарпетки",
+        "Lisbon day out": "День у Лісабоні", "Dinner": "Вечеря", "Tram": "Трамвай", "Client payment": "Оплата від клієнта",
+        "Project fee": "Гонорар за проєкт", "Expenses refund": "Відшкодування витрат"
+      }
+    },
+    "pl": {
+      "appLanguage": "pl", "locale": "pl_PL", "categoryLanguage": "pl", "currency": "PLN", "rate": 3.9, "step": 0.1,
+      "accounts": ["Karta", "Gotówka", "Oszczędności"],
+      "tags": ["praca", "rodzina", "subskrypcja", "wakacje"],
+      "note": "Zakupy na weekend",
+      "transcript": "Kawa i rogalik, dwadzieścia pięć złotych, gotówką",
+      "captions": {
+        "addExpense": "Dodaj wydatek\nw kilka sekund", "addExpenseLine": "Prywatnie. Bez konta i reklam.",
+        "shared": "Jeden budżet\ndla całej rodziny", "sharedLine": "Synchronizacja przez Twój iCloud Drive",
+        "voice": "Po prostu powiedz,\nile wydałeś", "split": "Jeden paragon,\nkilka kategorii",
+        "drafts": "Zakupy Apple Pay\nczekają na potwierdzenie", "draftsLine": "iOS 27 lub nowszy",
+        "budget": "Zaplanuj\nswój miesiąc", "overview": "Zobacz, na co\nidą pieniądze"
+      },
+      "texts": {
+        "Morning coffee": "Poranna kawa", "Lunch delivery": "Lunch z dostawą", "Metro": "Metro", "Supermarket": "Supermarket",
+        "Streaming plan": "Abonament streamingowy", "Taxi home": "Taksówka do domu", "Logo design invoice": "Faktura za logo",
+        "Team lunch": "Lunch zespołu", "Fuel": "Paliwo", "Running shoes": "Buty do biegania", "Concert tickets": "Bilety na koncert",
+        "Monthly savings": "Miesięczne oszczędności", "Gym membership": "Siłownia", "Pharmacy": "Apteka", "Pizza night": "Wieczór z pizzą",
+        "Internet & phone": "Internet i telefon", "Salary": "Pensja", "Rent": "Czynsz", "Electricity & water": "Prąd i woda",
+        "Headphones": "Słuchawki", "ATM withdrawal": "Wypłata z bankomatu", "Flight to Lisbon": "Lot do Lizbony", "Hotel, 4 nights": "Hotel, 4 noce",
+        "Dinner in Alfama": "Kolacja w Alfamie", "Day passes": "Bilety dobowe", "Website fixes": "Poprawki strony", "Brunch": "Brunch",
+        "Jacket on sale": "Kurtka na wyprzedaży", "Weekly shopping": "Zakupy na tydzień", "Food": "Jedzenie", "Vitamins": "Witaminy", "Socks": "Skarpetki",
+        "Lisbon day out": "Dzień w Lizbonie", "Dinner": "Kolacja", "Tram": "Tramwaj", "Client payment": "Płatność od klienta",
+        "Project fee": "Honorarium za projekt", "Expenses refund": "Zwrot kosztów"
+      }
+    },
+    "cs": {
+      "appLanguage": "cs", "locale": "cs_CZ", "categoryLanguage": "cs", "currency": "CZK", "rate": 23, "step": 1,
+      "accounts": ["Karta", "Hotovost", "Spoření"],
+      "tags": ["práce", "rodina", "předplatné", "dovolená"],
+      "note": "Nákup na víkend",
+      "transcript": "Káva a croissant, sto devadesát, hotově",
+      "captions": {
+        "addExpense": "Výdaj zapíšete\nza pár sekund", "addExpenseLine": "Soukromě. Bez účtu, bez reklam.",
+        "shared": "Jeden rozpočet\npro celou rodinu", "sharedLine": "Synchronizace přes váš iCloud Drive",
+        "voice": "Stačí říct,\nkolik jste utratili", "split": "Jedna účtenka,\nvíce kategorií",
+        "drafts": "Nákupy přes Apple Pay\nčekají na potvrzení", "draftsLine": "iOS 27 nebo novější",
+        "budget": "Naplánujte\nsi měsíc", "overview": "Uvidíte,\nkam peníze jdou"
+      },
+      "texts": {
+        "Morning coffee": "Ranní káva", "Lunch delivery": "Oběd s dovozem", "Metro": "Metro", "Supermarket": "Supermarket",
+        "Streaming plan": "Streamovací předplatné", "Taxi home": "Taxi domů", "Logo design invoice": "Faktura za logo",
+        "Team lunch": "Týmový oběd", "Fuel": "Benzín", "Running shoes": "Běžecké boty", "Concert tickets": "Lístky na koncert",
+        "Monthly savings": "Měsíční spoření", "Gym membership": "Posilovna", "Pharmacy": "Lékárna", "Pizza night": "Večer s pizzou",
+        "Internet & phone": "Internet a telefon", "Salary": "Výplata", "Rent": "Nájem", "Electricity & water": "Elektřina a voda",
+        "Headphones": "Sluchátka", "ATM withdrawal": "Výběr z bankomatu", "Flight to Lisbon": "Let do Lisabonu", "Hotel, 4 nights": "Hotel, 4 noci",
+        "Dinner in Alfama": "Večeře v Alfamě", "Day passes": "Celodenní jízdenky", "Website fixes": "Úpravy webu", "Brunch": "Brunch",
+        "Jacket on sale": "Bunda ve slevě", "Weekly shopping": "Týdenní nákup", "Food": "Jídlo", "Vitamins": "Vitamíny", "Socks": "Ponožky",
+        "Lisbon day out": "Den v Lisabonu", "Dinner": "Večeře", "Tram": "Tramvaj", "Client payment": "Platba od klienta",
+        "Project fee": "Honorář za projekt", "Expenses refund": "Proplacení výdajů"
+      }
+    },
+    "sk": {
+      "appLanguage": "sk", "locale": "sk_SK", "categoryLanguage": "sk", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Karta", "Hotovosť", "Sporenie"],
+      "tags": ["práca", "rodina", "predplatné", "dovolenka"],
+      "note": "Nákup na víkend",
+      "transcript": "Káva a croissant, sedem päťdesiat, v hotovosti",
+      "captions": {
+        "addExpense": "Výdavok zapíšete\nza pár sekúnd", "addExpenseLine": "Súkromne. Bez účtu, bez reklám.",
+        "shared": "Jeden rozpočet\npre celú rodinu", "sharedLine": "Synchronizácia cez váš iCloud Drive",
+        "voice": "Stačí povedať,\nkoľko ste minuli", "split": "Jeden bloček,\nviac kategórií",
+        "drafts": "Nákupy cez Apple Pay\nčakajú na potvrdenie", "draftsLine": "iOS 27 alebo novší",
+        "budget": "Naplánujte\nsi mesiac", "overview": "Uvidíte,\nkam idú peniaze"
+      },
+      "texts": {
+        "Morning coffee": "Ranná káva", "Lunch delivery": "Obed s donáškou", "Metro": "Metro", "Supermarket": "Supermarket",
+        "Streaming plan": "Streamovacie predplatné", "Taxi home": "Taxík domov", "Logo design invoice": "Faktúra za logo",
+        "Team lunch": "Tímový obed", "Fuel": "Benzín", "Running shoes": "Bežecké topánky", "Concert tickets": "Lístky na koncert",
+        "Monthly savings": "Mesačné sporenie", "Gym membership": "Posilňovňa", "Pharmacy": "Lekáreň", "Pizza night": "Večer s pizzou",
+        "Internet & phone": "Internet a telefón", "Salary": "Výplata", "Rent": "Nájom", "Electricity & water": "Elektrina a voda",
+        "Headphones": "Slúchadlá", "ATM withdrawal": "Výber z bankomatu", "Flight to Lisbon": "Let do Lisabonu", "Hotel, 4 nights": "Hotel, 4 noci",
+        "Dinner in Alfama": "Večera v Alfame", "Day passes": "Celodenné lístky", "Website fixes": "Úpravy webu", "Brunch": "Brunch",
+        "Jacket on sale": "Bunda v zľave", "Weekly shopping": "Týždenný nákup", "Food": "Jedlo", "Vitamins": "Vitamíny", "Socks": "Ponožky",
+        "Lisbon day out": "Deň v Lisabone", "Dinner": "Večera", "Tram": "Električka", "Client payment": "Platba od klienta",
+        "Project fee": "Honorár za projekt", "Expenses refund": "Preplatenie výdavkov"
+      }
+    },
+    "hu": {
+      "appLanguage": "hu", "locale": "hu_HU", "categoryLanguage": "hu", "currency": "HUF", "rate": 360, "step": 10,
+      "accounts": ["Kártya", "Készpénz", "Megtakarítás"],
+      "tags": ["munka", "család", "előfizetés", "nyaralás"],
+      "note": "Hétvégi bevásárlás",
+      "transcript": "Kávé és croissant, ezerhárom, készpénzzel",
+      "captions": {
+        "addExpense": "Kiadás rögzítése\npár másodperc alatt", "addExpenseLine": "Privát. Nincs fiók, nincs reklám.",
+        "shared": "Egy költségvetés\naz egész családnak", "sharedLine": "Szinkron a saját iCloud Drive-odon át",
+        "voice": "Csak mondd ki,\nmennyit költöttél", "split": "Egy blokk,\ntöbb kategória",
+        "drafts": "Apple Pay-vásárlások\njóváhagyásra várnak", "draftsLine": "iOS 27 vagy újabb",
+        "budget": "Tervezd meg\na hónapot", "overview": "Lásd, mire\nmegy el a pénz"
+      },
+      "texts": {
+        "Morning coffee": "Reggeli kávé", "Lunch delivery": "Ebéd házhoz", "Metro": "Metró", "Supermarket": "Szupermarket",
+        "Streaming plan": "Streaming-előfizetés", "Taxi home": "Taxi haza", "Logo design invoice": "Logótervezés számla",
+        "Team lunch": "Csapatebéd", "Fuel": "Tankolás", "Running shoes": "Futócipő", "Concert tickets": "Koncertjegyek",
+        "Monthly savings": "Havi megtakarítás", "Gym membership": "Edzőterem", "Pharmacy": "Gyógyszertár", "Pizza night": "Pizzaest",
+        "Internet & phone": "Internet és telefon", "Salary": "Fizetés", "Rent": "Albérlet", "Electricity & water": "Áram és víz",
+        "Headphones": "Fejhallgató", "ATM withdrawal": "ATM-készpénzfelvétel", "Flight to Lisbon": "Repülőjegy Lisszabonba", "Hotel, 4 nights": "Szálloda, 4 éj",
+        "Dinner in Alfama": "Vacsora az Alfamában", "Day passes": "Napijegyek", "Website fixes": "Weboldal-javítások", "Brunch": "Villásreggeli",
+        "Jacket on sale": "Akciós kabát", "Weekly shopping": "Heti bevásárlás", "Food": "Élelmiszer", "Vitamins": "Vitaminok", "Socks": "Zokni",
+        "Lisbon day out": "Nap Lisszabonban", "Dinner": "Vacsora", "Tram": "Villamos", "Client payment": "Ügyfél fizetése",
+        "Project fee": "Projektdíj", "Expenses refund": "Költségtérítés"
+      }
+    },
+    "ro": {
+      "appLanguage": "ro", "locale": "ro_RO", "categoryLanguage": "ro", "currency": "RON", "rate": 4.6, "step": 0.1,
+      "accounts": ["Card", "Numerar", "Economii"],
+      "tags": ["muncă", "familie", "abonament", "vacanță"],
+      "note": "Cumpărături de weekend",
+      "transcript": "Cafea și un croissant, treizeci de lei, numerar",
+      "captions": {
+        "addExpense": "Adaugă o cheltuială\nîn câteva secunde", "addExpenseLine": "Privat. Fără cont, fără reclame.",
+        "shared": "Un buget\npentru toată familia", "sharedLine": "Sincronizat prin propriul tău iCloud Drive",
+        "voice": "Spune doar\ncât ai cheltuit", "split": "Un bon,\nmai multe categorii",
+        "drafts": "Cumpărături Apple Pay,\ngata de confirmat", "draftsLine": "iOS 27 sau mai nou",
+        "budget": "Planifică-ți\nluna", "overview": "Vezi unde\nse duc banii"
+      },
+      "texts": {
+        "Morning coffee": "Cafeaua de dimineață", "Lunch delivery": "Prânz livrat", "Metro": "Metrou", "Supermarket": "Supermarket",
+        "Streaming plan": "Abonament streaming", "Taxi home": "Taxi spre casă", "Logo design invoice": "Factură logo",
+        "Team lunch": "Prânz cu echipa", "Fuel": "Carburant", "Running shoes": "Pantofi de alergare", "Concert tickets": "Bilete la concert",
+        "Monthly savings": "Economii lunare", "Gym membership": "Sală de sport", "Pharmacy": "Farmacie", "Pizza night": "Seară de pizza",
+        "Internet & phone": "Internet și telefon", "Salary": "Salariu", "Rent": "Chirie", "Electricity & water": "Curent și apă",
+        "Headphones": "Căști", "ATM withdrawal": "Retragere ATM", "Flight to Lisbon": "Zbor spre Lisabona", "Hotel, 4 nights": "Hotel, 4 nopți",
+        "Dinner in Alfama": "Cină în Alfama", "Day passes": "Abonamente de o zi", "Website fixes": "Corecturi site", "Brunch": "Brunch",
+        "Jacket on sale": "Geacă la reducere", "Weekly shopping": "Cumpărături săptămânale", "Food": "Mâncare", "Vitamins": "Vitamine", "Socks": "Șosete",
+        "Lisbon day out": "O zi în Lisabona", "Dinner": "Cină", "Tram": "Tramvai", "Client payment": "Plată de la client",
+        "Project fee": "Onorariu proiect", "Expenses refund": "Decontare cheltuieli"
+      }
+    },
+    "sv": {
+      "appLanguage": "sv", "locale": "sv_SE", "categoryLanguage": "sv", "currency": "SEK", "rate": 10.5, "step": 1,
+      "accounts": ["Kort", "Kontanter", "Sparkonto"],
+      "tags": ["jobb", "familj", "prenumeration", "semester"],
+      "note": "Helgens matkasse",
+      "transcript": "Kaffe och en croissant, åttiofem kronor, kontant",
+      "captions": {
+        "addExpense": "Lägg till en utgift\npå några sekunder", "addExpenseLine": "Privat. Inget konto, ingen reklam.",
+        "shared": "En budget\nför hela familjen", "sharedLine": "Synkas via din egen iCloud Drive",
+        "voice": "Säg bara vad\ndu har handlat för", "split": "Ett kvitto,\nflera kategorier",
+        "drafts": "Apple Pay-köp,\nklara att bekräfta", "draftsLine": "iOS 27 eller senare",
+        "budget": "Planera\ndin månad", "overview": "Se vart\npengarna tar vägen"
+      },
+      "texts": {
+        "Morning coffee": "Morgonkaffe", "Lunch delivery": "Lunch hemkörd", "Metro": "Tunnelbana", "Supermarket": "Mataffär",
+        "Streaming plan": "Streamingabonnemang", "Taxi home": "Taxi hem", "Logo design invoice": "Faktura logotyp",
+        "Team lunch": "Teamlunch", "Fuel": "Bensin", "Running shoes": "Löparskor", "Concert tickets": "Konsertbiljetter",
+        "Monthly savings": "Månadssparande", "Gym membership": "Gymkort", "Pharmacy": "Apotek", "Pizza night": "Pizzakväll",
+        "Internet & phone": "Internet & telefon", "Salary": "Lön", "Rent": "Hyra", "Electricity & water": "El & vatten",
+        "Headphones": "Hörlurar", "ATM withdrawal": "Uttag i bankomat", "Flight to Lisbon": "Flyg till Lissabon", "Hotel, 4 nights": "Hotell, 4 nätter",
+        "Dinner in Alfama": "Middag i Alfama", "Day passes": "Dagbiljetter", "Website fixes": "Webbfixar", "Brunch": "Brunch",
+        "Jacket on sale": "Jacka på rea", "Weekly shopping": "Veckohandling", "Food": "Mat", "Vitamins": "Vitaminer", "Socks": "Strumpor",
+        "Lisbon day out": "Dag i Lissabon", "Dinner": "Middag", "Tram": "Spårvagn", "Client payment": "Kundbetalning",
+        "Project fee": "Projektarvode", "Expenses refund": "Utläggsersättning"
+      }
+    },
+    "da": {
+      "appLanguage": "da", "locale": "da_DK", "categoryLanguage": "da", "currency": "DKK", "rate": 6.8, "step": 1,
+      "accounts": ["Kort", "Kontanter", "Opsparing"],
+      "tags": ["arbejde", "familie", "abonnement", "ferie"],
+      "note": "Weekendindkøb",
+      "transcript": "Kaffe og en croissant, femoghalvtreds kroner, kontant",
+      "captions": {
+        "addExpense": "Tilføj en udgift\npå sekunder", "addExpenseLine": "Privat. Ingen konto, ingen reklamer.",
+        "shared": "Ét budget\ntil hele familien", "sharedLine": "Synkroniseret via dit eget iCloud Drive",
+        "voice": "Sig bare,\nhvad du har brugt", "split": "Én kvittering,\nflere kategorier",
+        "drafts": "Apple Pay-køb,\nklar til at bekræfte", "draftsLine": "iOS 27 eller nyere",
+        "budget": "Planlæg\ndin måned", "overview": "Se, hvor\npengene går hen"
+      },
+      "texts": {
+        "Morning coffee": "Morgenkaffe", "Lunch delivery": "Frokost leveret", "Metro": "Metro", "Supermarket": "Supermarked",
+        "Streaming plan": "Streamingabonnement", "Taxi home": "Taxa hjem", "Logo design invoice": "Faktura for logo",
+        "Team lunch": "Teamfrokost", "Fuel": "Benzin", "Running shoes": "Løbesko", "Concert tickets": "Koncertbilletter",
+        "Monthly savings": "Månedlig opsparing", "Gym membership": "Fitness", "Pharmacy": "Apotek", "Pizza night": "Pizzaaften",
+        "Internet & phone": "Internet & telefon", "Salary": "Løn", "Rent": "Husleje", "Electricity & water": "El & vand",
+        "Headphones": "Høretelefoner", "ATM withdrawal": "Hævning i automat", "Flight to Lisbon": "Fly til Lissabon", "Hotel, 4 nights": "Hotel, 4 nætter",
+        "Dinner in Alfama": "Middag i Alfama", "Day passes": "Dagsbilletter", "Website fixes": "Rettelser til hjemmeside", "Brunch": "Brunch",
+        "Jacket on sale": "Jakke på udsalg", "Weekly shopping": "Ugens indkøb", "Food": "Mad", "Vitamins": "Vitaminer", "Socks": "Sokker",
+        "Lisbon day out": "Dag i Lissabon", "Dinner": "Middag", "Tram": "Sporvogn", "Client payment": "Betaling fra kunde",
+        "Project fee": "Projekthonorar", "Expenses refund": "Refusion af udlæg"
+      }
+    },
+    "no": {
+      "appLanguage": "nb", "locale": "nb_NO", "categoryLanguage": "nb", "currency": "NOK", "rate": 10.5, "step": 1,
+      "accounts": ["Kort", "Kontanter", "Sparing"],
+      "tags": ["jobb", "familie", "abonnement", "ferie"],
+      "note": "Helgehandel",
+      "transcript": "Kaffe og en croissant, åttifem kroner, kontant",
+      "captions": {
+        "addExpense": "Legg inn en utgift\npå sekunder", "addExpenseLine": "Privat. Ingen konto, ingen reklame.",
+        "shared": "Ett budsjett\nfor hele familien", "sharedLine": "Synkronisert via din egen iCloud Drive",
+        "voice": "Bare si hva\ndu har brukt", "split": "Én kvittering,\nflere kategorier",
+        "drafts": "Apple Pay-kjøp,\nklare til å bekrefte", "draftsLine": "iOS 27 eller nyere",
+        "budget": "Planlegg\nmåneden", "overview": "Se hvor\npengene går"
+      },
+      "texts": {
+        "Morning coffee": "Morgenkaffe", "Lunch delivery": "Lunsj levert", "Metro": "T-bane", "Supermarket": "Matbutikk",
+        "Streaming plan": "Strømmeabonnement", "Taxi home": "Taxi hjem", "Logo design invoice": "Faktura for logo",
+        "Team lunch": "Teamlunsj", "Fuel": "Drivstoff", "Running shoes": "Løpesko", "Concert tickets": "Konsertbilletter",
+        "Monthly savings": "Månedlig sparing", "Gym membership": "Treningssenter", "Pharmacy": "Apotek", "Pizza night": "Pizzakveld",
+        "Internet & phone": "Internett & telefon", "Salary": "Lønn", "Rent": "Husleie", "Electricity & water": "Strøm & vann",
+        "Headphones": "Hodetelefoner", "ATM withdrawal": "Minibankuttak", "Flight to Lisbon": "Fly til Lisboa", "Hotel, 4 nights": "Hotell, 4 netter",
+        "Dinner in Alfama": "Middag i Alfama", "Day passes": "Dagsbilletter", "Website fixes": "Nettsiderettinger", "Brunch": "Brunsj",
+        "Jacket on sale": "Jakke på salg", "Weekly shopping": "Ukehandel", "Food": "Mat", "Vitamins": "Vitaminer", "Socks": "Sokker",
+        "Lisbon day out": "Dag i Lisboa", "Dinner": "Middag", "Tram": "Trikk", "Client payment": "Betaling fra kunde",
+        "Project fee": "Prosjekthonorar", "Expenses refund": "Refusjon av utlegg"
+      }
+    },
+    "fi": {
+      "appLanguage": "fi", "locale": "fi_FI", "categoryLanguage": "fi", "currency": "EUR", "rate": 0.9, "step": 0.05,
+      "accounts": ["Kortti", "Käteinen", "Säästöt"],
+      "tags": ["työ", "perhe", "tilaus", "loma"],
+      "note": "Viikonlopun ostokset",
+      "transcript": "Kahvi ja croissant, seitsemän viisikymmentä, käteisellä",
+      "captions": {
+        "addExpense": "Lisää meno\nsekunneissa", "addExpenseLine": "Yksityinen. Ei tiliä, ei mainoksia.",
+        "shared": "Yksi budjetti\nkoko perheelle", "sharedLine": "Synkronoituu omassa iCloud Drivessasi",
+        "voice": "Sano vain,\nmihin rahaa meni", "split": "Yksi kuitti,\nmonta kategoriaa",
+        "drafts": "Apple Pay -ostot\nvalmiina vahvistettaviksi", "draftsLine": "iOS 27 tai uudempi",
+        "budget": "Suunnittele\nkuukautesi", "overview": "Näe, mihin\nrahat menevät"
+      },
+      "texts": {
+        "Morning coffee": "Aamukahvi", "Lunch delivery": "Lounas kotiin", "Metro": "Metro", "Supermarket": "Ruokakauppa",
+        "Streaming plan": "Suoratoistotilaus", "Taxi home": "Taksi kotiin", "Logo design invoice": "Lasku logosta",
+        "Team lunch": "Tiimilounas", "Fuel": "Polttoaine", "Running shoes": "Juoksukengät", "Concert tickets": "Konserttiliput",
+        "Monthly savings": "Kuukausisäästö", "Gym membership": "Kuntosali", "Pharmacy": "Apteekki", "Pizza night": "Pizzailta",
+        "Internet & phone": "Netti & puhelin", "Salary": "Palkka", "Rent": "Vuokra", "Electricity & water": "Sähkö & vesi",
+        "Headphones": "Kuulokkeet", "ATM withdrawal": "Käteisnosto", "Flight to Lisbon": "Lento Lissaboniin", "Hotel, 4 nights": "Hotelli, 4 yötä",
+        "Dinner in Alfama": "Illallinen Alfamassa", "Day passes": "Päivälippuja", "Website fixes": "Verkkosivukorjaukset", "Brunch": "Brunssi",
+        "Jacket on sale": "Takki alesta", "Weekly shopping": "Viikon ostokset", "Food": "Ruoka", "Vitamins": "Vitamiinit", "Socks": "Sukat",
+        "Lisbon day out": "Päivä Lissabonissa", "Dinner": "Illallinen", "Tram": "Raitiovaunu", "Client payment": "Asiakkaan maksu",
+        "Project fee": "Projektipalkkio", "Expenses refund": "Kulukorvaus"
+      }
+    }
+  }
+}

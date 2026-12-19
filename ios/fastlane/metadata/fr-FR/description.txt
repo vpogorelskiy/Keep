@@ -1,0 +1,41 @@
+Keep est une application de budget familial et de suivi des dépenses qui vous laisse vos données. Sans compte, sans publicité, sans abonnement. Toutes les fonctions sont gratuites.
+
+PARTAGEZ EN FAMILLE
+• Partagez votre budget en famille via votre propre iCloud Drive
+• Chacun modifie depuis son iPhone, même hors ligne, et les changements sont fusionnés
+• Vous choisissez qui inviter. Toute personne invitée peut tout voir et tout modifier dans ce que vous partagez
+
+AJOUTEZ UNE DÉPENSE EN QUELQUES SECONDES
+• Suivi automatique des achats Apple Pay : configurez un raccourci une fois, et les paiements en magasin arrivent sous forme de brouillons à confirmer (iOS 27 ou version ultérieure requis)
+• Siri et Raccourcis : notez une dépense, un revenu ou un virement sans ouvrir l’app
+• Saisie vocale : maintenez le bouton + et dites ce que vous avez dépensé
+• Des favoris pour ce que vous achetez souvent
+• Répartissez un ticket entre plusieurs catégories
+
+PLANIFIEZ VOTRE MOIS
+• Définissez vos revenus attendus et ce que vous voulez dépenser par catégorie
+• Voyez ce qu’il reste, ce que cela représente par jour et ce que vous avez épargné
+• Loyer, factures et salaire récurrents : ajoutés automatiquement ou en brouillons à confirmer, avec des rappels si vous le souhaitez
+
+VOYEZ OÙ PART L’ARGENT
+• Dépenses et revenus par catégorie, avec sous-catégories
+• Graphiques et tendances comparés à la période précédente
+• Soldes des comptes et valeur nette
+
+PENSÉ POUR LA VRAIE VIE
+• Plusieurs comptes en différentes devises, avec les taux de change ou les vôtres
+• Virements entre comptes
+• Tags
+• Apparence claire et sombre
+
+VOS DONNÉES VOUS APPARTIENNENT
+• Vos données restent sur votre iPhone, ou dans votre propre stockage cloud si vous les partagez
+• Il n’y a pas de serveur Keep : vos données ne sont jamais envoyées au développeur
+• Fonctionne hors ligne
+• Verrouillez l’app avec Face ID, Touch ID ou votre code
+• Importez depuis un CSV et exportez en CSV à tout moment
+• Les statistiques d’utilisation et les rapports de plantage sont facultatifs et désactivés tant que vous n’avez pas accepté
+
+Le partage nécessite iCloud Drive. La saisie vocale fonctionne sur votre appareil si votre langue le permet ; sinon, Apple traite l’enregistrement. Les taux de change nécessitent une connexion internet.
+
+Icons8: icons8.com

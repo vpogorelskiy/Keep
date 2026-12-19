@@ -1,0 +1,1 @@
+dinero,finanzas,pareja,hogar,voz,facturas,ahorro,ingresos,sin conexión,sync,compartir,cuentas

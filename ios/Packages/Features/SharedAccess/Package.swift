@@ -1,0 +1,55 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "SharedAccess",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "SharedAccess",
+            targets: ["SharedAccess"]
+        )
+    ],
+    dependencies: [
+        .package(path: "../SharedAccessApi"),
+        .package(path: "../SettingsApi"),
+        .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Support/TestSupport"),
+        .package(path: "../../Services/StorageApi"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "SharedAccess",
+            dependencies: [
+                .product(name: "SharedAccessApi", package: "SharedAccessApi"),
+                .product(name: "SettingsApi", package: "SettingsApi"),
+                "Analytics",
+                "Assets",
+                "CoreDomain",
+                "CoreUI",
+                "CoreUtilities",
+                "StorageApi",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "SharedAccessTests",
+            dependencies: [
+                "SharedAccess",
+                .product(name: "SharedAccessApi", package: "SharedAccessApi"),
+                .product(name: "SettingsApi", package: "SettingsApi"),
+                "Analytics",
+                "CoreDomain",
+                "StorageApi",
+                "TestSupport"
+            ]
+        )
+    ]
+)

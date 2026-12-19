@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cleanup Worktree"
+  short_description: "Clean worktree simulator and build artifacts"
+  default_prompt: "Use $cleanup-worktree to clean up this worktree’s simulator and build artifacts."
+policy:
+  allow_implicit_invocation: false

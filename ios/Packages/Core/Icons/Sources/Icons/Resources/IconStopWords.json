@@ -1,0 +1,203 @@
+{
+  "_comment": "Filler words dropped from category names before icon suggestions. Read by IconSuggester and scripts/validate_icon_metadata.py.",
+  "languages": {
+    "en": [
+      "and",
+      "for",
+      "of",
+      "or",
+      "other",
+      "the"
+    ],
+    "de": [
+      "andere",
+      "das",
+      "der",
+      "die",
+      "für",
+      "oder",
+      "sonstige",
+      "sonstiges",
+      "und"
+    ],
+    "es": [
+      "de",
+      "del",
+      "el",
+      "la",
+      "las",
+      "los",
+      "o",
+      "otras",
+      "otro",
+      "otros",
+      "para",
+      "y"
+    ],
+    "fr": [
+      "autre",
+      "autres",
+      "d",
+      "de",
+      "des",
+      "du",
+      "et",
+      "la",
+      "le",
+      "les",
+      "ou",
+      "pour"
+    ],
+    "it": [
+      "altre",
+      "altri",
+      "altro",
+      "d",
+      "del",
+      "della",
+      "di",
+      "e",
+      "o",
+      "per"
+    ],
+    "pt": [
+      "da",
+      "das",
+      "de",
+      "do",
+      "dos",
+      "e",
+      "ou",
+      "outras",
+      "outro",
+      "outros",
+      "para"
+    ],
+    "nl": [
+      "andere",
+      "de",
+      "en",
+      "het",
+      "of",
+      "overig",
+      "overige",
+      "van",
+      "voor"
+    ],
+    "sv": [
+      "andra",
+      "av",
+      "eller",
+      "för",
+      "och",
+      "övriga",
+      "övrigt"
+    ],
+    "nb": [
+      "andre",
+      "annet",
+      "av",
+      "diverse",
+      "eller",
+      "for",
+      "og"
+    ],
+    "da": [
+      "af",
+      "andet",
+      "andre",
+      "diverse",
+      "eller",
+      "for",
+      "og"
+    ],
+    "fi": [
+      "ja",
+      "muu",
+      "muut",
+      "tai"
+    ],
+    "pl": [
+      "do",
+      "i",
+      "inne",
+      "inny",
+      "lub",
+      "na",
+      "oraz",
+      "pozostałe",
+      "z"
+    ],
+    "cs": [
+      "a",
+      "jiné",
+      "na",
+      "nebo",
+      "ostatní",
+      "pro",
+      "z"
+    ],
+    "sk": [
+      "a",
+      "alebo",
+      "iné",
+      "na",
+      "ostatné",
+      "pre",
+      "z"
+    ],
+    "uk": [
+      "або",
+      "для",
+      "з",
+      "й",
+      "на",
+      "та",
+      "і",
+      "інше",
+      "інші"
+    ],
+    "ru": [
+      "для",
+      "другие",
+      "другое",
+      "и",
+      "или",
+      "на",
+      "по",
+      "прочее",
+      "с"
+    ],
+    "ro": [
+      "alt",
+      "alte",
+      "altele",
+      "de",
+      "din",
+      "la",
+      "pentru",
+      "sau",
+      "și"
+    ],
+    "hu": [
+      "a",
+      "az",
+      "egyéb",
+      "más",
+      "vagy",
+      "és"
+    ],
+    "sr": [
+      "i",
+      "ili",
+      "na",
+      "od",
+      "ostala",
+      "ostale",
+      "ostali",
+      "ostalo",
+      "u",
+      "za"
+    ]
+  }
+}

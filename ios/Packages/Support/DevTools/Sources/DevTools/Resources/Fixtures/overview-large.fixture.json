@@ -1,0 +1,15 @@
+{
+  "categories": [
+    { "id": "housing", "name": "Housing", "type": "expense", "icon": "colorful-real-estate" },
+    { "id": "transport", "name": "Transport", "type": "expense", "icon": "colorful-bus" },
+    { "id": "groceries", "name": "Groceries", "type": "expense", "icon": "colorful-salad" }
+  ],
+  "accounts": [
+    { "id": "fixture-overview-large-card", "name": "Everyday Card", "type": "debitCard", "currencyCode": "USD", "initialBalance": "2000000.00", "icon": "colorful-bank-cards" }
+  ],
+  "transactions": [
+    { "id": "fixture-overview-large-housing", "type": "expense", "amount": "980000.00", "accountId": "fixture-overview-large-card", "categoryId": "housing", "description": "Apartment", "daysAgo": 0, "time": "09:00" },
+    { "id": "fixture-overview-large-transport", "type": "expense", "amount": "231400.50", "accountId": "fixture-overview-large-card", "categoryId": "transport", "description": "Car", "daysAgo": 0, "time": "09:05" },
+    { "id": "fixture-overview-large-groceries", "type": "expense", "amount": "23167.39", "accountId": "fixture-overview-large-card", "categoryId": "groceries", "description": "Supermarket", "daysAgo": 0, "time": "09:10" }
+  ]
+}

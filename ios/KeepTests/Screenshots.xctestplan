@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "3C1D7E52-9A4B-4F0E-8B6D-2E5A7C9F1B30",
+      "name" : "Screenshots",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "language" : "en",
+    "region" : "US",
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Keep.xcodeproj",
+      "identifier" : "2BD20F462ED0CB0200E4BFCF",
+      "name" : "Keep"
+    },
+    "uiTestingScreenshotsLifetime" : "keepNever"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Keep.xcodeproj",
+        "identifier" : "2BD20F612ED0CB0400E4BFCF",
+        "name" : "KeepUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

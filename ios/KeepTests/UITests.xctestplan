@@ -1,0 +1,55 @@
+{
+  "configurations" : [
+    {
+      "id" : "F8B6C0E5-5E7A-4B3D-9A2C-8D1E3F4A5B6C",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Keep.xcodeproj",
+      "identifier" : "2BD20F462ED0CB0200E4BFCF",
+      "name" : "Keep"
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Keep.xcodeproj",
+        "identifier" : "2BD20F612ED0CB0400E4BFCF",
+        "name" : "KeepUITests"
+      },
+      "selectedTests" : [
+        "AppLaunchUITests",
+        "IntroGuideUITests",
+        "HomeUITests",
+        "AccountsUITests",
+        "TransactionsUITests",
+        "FavoritesUITests",
+        "OverviewUITests",
+        "BudgetUITests",
+        "CategoriesUITests",
+        "CurrenciesUITests",
+        "SettingsUITests",
+        "TagsUITests",
+        "SharedAccessUITests",
+        "AboutUITests",
+        "DonationUITests",
+        "ExportImportUITests",
+        "AddTransactionUITests",
+        "SplitTransactionUITests",
+        "VoiceInputUITests",
+        "FavoriteFormUITests",
+        "RecurringUITests",
+        "ApplePayUITests",
+        "ApplePayMerchantsUITests",
+        "AppIntentsUITests",
+        "DesignSystemGalleryUITests"
+      ]
+    }
+  ],
+  "version" : 1
+}

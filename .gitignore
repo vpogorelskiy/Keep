@@ -1,62 +1,42 @@
-# Xcode
-#
-# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
-
-## User settings
-xcuserdata/
-
-## Obj-C/Swift specific
-*.hmap
-
-## App packaging
-*.ipa
-*.dSYM.zip
-*.dSYM
-
-## Playgrounds
-timeline.xctimeline
-playground.xcworkspace
-
-# Swift Package Manager
-#
-# Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
-# Packages/
-# Package.pins
-# Package.resolved
-# *.xcodeproj
-#
-# Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
-# hence it is not needed unless you have added a package configuration file to your project
-# .swiftpm
-
 .build/
+build/
+.swiftpm/
+xcuserdata/
+*.code-workspace
 
-# CocoaPods
-#
-# We recommend against adding the Pods directory to your .gitignore. However
-# you should judge for yourself, the pros and cons are mentioned at:
-# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
-#
-# Pods/
-#
-# Add this line if you want to avoid checking in source code from the Xcode workspace
-# *.xcworkspace
+# Fastlane
+*/fastlane/report.xml
+*/fastlane/Preview.html
+*/fastlane/screenshots/**/*.png
+*/fastlane/test_output
+*/fastlane/build
+*/fastlane/spaceship/
+*/.env
 
-# Carthage
-#
-# Add this line if you want to avoid checking in source code from Carthage dependencies.
-# Carthage/Checkouts
+# Bundler
+vendor/bundle
+.bundle
 
-Carthage/Build/
+# Temp
+temp/
 
-# fastlane
-#
-# It is recommended to not store the screenshots in the git repo.
-# Instead, use fastlane to re-generate the screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/#source-control
+# Screen screenshots from `fastlane screen_screenshots` (worktree-relative, never committed)
+/screenshots/
 
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/**/*.png
-fastlane/test_output
+# Signed Apple Pay shortcuts (scripts/apple-pay-shortcut/make_shortcuts.py)
+scripts/apple-pay-shortcut/out/
+
+# Firebase config: kept outside the repo in ~/.config/keep/firebase/<Configuration>/ (ADR 0070).
+# A copy here overrides it locally and must never be committed.
+ios/Keep/Firebase/
+
+# Private icon files: merged at build time from ~/.config/keep/icons/ by scripts/merge_icons.py
+# (fastlane lanes and ci_post_clone.sh; the Keep scheme's pre-action covers IDE builds, KEEP-160).
+# The tracked card icons stay in git.
+ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/*.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-black.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-green.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-purple.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-red.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-teal.imageset
+!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-yellow.imageset

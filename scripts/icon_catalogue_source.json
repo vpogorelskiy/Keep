@@ -1,0 +1,2088 @@
+{
+  "comment": "Source of the category icon catalogue. Edit here, then run scripts/curate_icons.py.",
+  "sections": [
+    {
+      "id": "food",
+      "icons": [
+        {
+          "id": "apple-fruit",
+          "icons8Id": "13304",
+          "note": "icons8 apple"
+        },
+        {
+          "id": "banana",
+          "icons8Name": "banana"
+        },
+        {
+          "id": "beer",
+          "icons8Name": "beer"
+        },
+        {
+          "id": "birthday-cake",
+          "icons8Name": "birthday-cake"
+        },
+        {
+          "id": "bread",
+          "icons8Name": "bread"
+        },
+        {
+          "id": "breakfast",
+          "icons8Name": "breakfast"
+        },
+        {
+          "id": "bubble-tea",
+          "icons8Id": "ASnl8Eceaz3L",
+          "note": "icons8 bubble-tea-"
+        },
+        {
+          "id": "cafe",
+          "icons8Name": "cafe"
+        },
+        {
+          "id": "carrot",
+          "icons8Name": "carrot"
+        },
+        {
+          "id": "cheese",
+          "icons8Name": "cheese"
+        },
+        {
+          "id": "champagne",
+          "icons8Name": "champagne"
+        },
+        {
+          "id": "chocolate-bar",
+          "icons8Name": "chocolate-bar"
+        },
+        {
+          "id": "cigarettes-pack",
+          "icons8Name": "cigarettes-pack"
+        },
+        {
+          "id": "cocktail",
+          "icons8Name": "cocktail"
+        },
+        {
+          "id": "coffee",
+          "icons8Id": "30001",
+          "note": "icons8 espresso-cup"
+        },
+        {
+          "id": "coffee-to-go",
+          "icons8Name": "coffee-to-go"
+        },
+        {
+          "id": "cola",
+          "icons8Name": "cola"
+        },
+        {
+          "id": "cookies",
+          "icons8Name": "cookies"
+        },
+        {
+          "id": "croissant",
+          "icons8Name": "croissant"
+        },
+        {
+          "id": "cupcake",
+          "icons8Name": "cupcake"
+        },
+        {
+          "id": "cutlery",
+          "icons8Name": "cutlery"
+        },
+        {
+          "id": "dining-room",
+          "icons8Id": "xzVA4hjVBzg2",
+          "note": "icons8 dining-room--v2"
+        },
+        {
+          "id": "doughnut",
+          "icons8Name": "doughnut"
+        },
+        {
+          "id": "dumplings",
+          "icons8Name": "dumplings"
+        },
+        {
+          "id": "eggs",
+          "icons8Name": "eggs"
+        },
+        {
+          "id": "energy-drink",
+          "icons8Name": "energy-drink"
+        },
+        {
+          "id": "french-fries",
+          "icons8Name": "french-fries"
+        },
+        {
+          "id": "grapes",
+          "icons8Name": "grapes"
+        },
+        {
+          "id": "grocery-bag",
+          "icons8Name": "grocery-bag"
+        },
+        {
+          "id": "group-of-fruits",
+          "icons8Name": "group-of-fruits"
+        },
+        {
+          "id": "group-of-vegetables",
+          "icons8Name": "group-of-vegetables"
+        },
+        {
+          "id": "hamburger",
+          "icons8Name": "hamburger"
+        },
+        {
+          "id": "hot-dog",
+          "icons8Name": "hot-dog"
+        },
+        {
+          "id": "ice-cream-cone",
+          "icons8Name": "ice-cream-cone"
+        },
+        {
+          "id": "kebab",
+          "icons8Name": "kebab"
+        },
+        {
+          "id": "lunch",
+          "icons8Name": "lunch"
+        },
+        {
+          "id": "lunchbox",
+          "icons8Name": "lunchbox"
+        },
+        {
+          "id": "milk-bottle",
+          "icons8Name": "milk-bottle"
+        },
+        {
+          "id": "orange-juice",
+          "icons8Name": "orange-juice"
+        },
+        {
+          "id": "pizza",
+          "icons8Name": "pizza"
+        },
+        {
+          "id": "popcorn",
+          "icons8Name": "popcorn"
+        },
+        {
+          "id": "potato",
+          "icons8Name": "potato"
+        },
+        {
+          "id": "prawn",
+          "icons8Name": "prawn"
+        },
+        {
+          "id": "rice-bowl",
+          "icons8Name": "rice-bowl"
+        },
+        {
+          "id": "salad",
+          "icons8Name": "salad"
+        },
+        {
+          "id": "sandwich",
+          "icons8Name": "sandwich"
+        },
+        {
+          "id": "sausages",
+          "icons8Name": "sausages"
+        },
+        {
+          "id": "soup-plate",
+          "icons8Name": "soup-plate"
+        },
+        {
+          "id": "spaghetti",
+          "icons8Name": "spaghetti"
+        },
+        {
+          "id": "steak",
+          "icons8Name": "steak"
+        },
+        {
+          "id": "strawberry",
+          "icons8Name": "strawberry"
+        },
+        {
+          "id": "sushi",
+          "icons8Name": "sushi"
+        },
+        {
+          "id": "taco",
+          "icons8Name": "taco"
+        },
+        {
+          "id": "tea",
+          "icons8Name": "tea"
+        },
+        {
+          "id": "tomato",
+          "icons8Name": "tomato"
+        },
+        {
+          "id": "vegetarian-food",
+          "icons8Name": "vegetarian-food"
+        },
+        {
+          "id": "vodka",
+          "icons8Name": "vodka"
+        },
+        {
+          "id": "waffle",
+          "icons8Name": "waffle"
+        },
+        {
+          "id": "watermelon",
+          "icons8Name": "watermelon"
+        },
+        {
+          "id": "wine-and-glass",
+          "icons8Name": "wine-and-glass"
+        },
+        {
+          "id": "wine-bar",
+          "icons8Id": "13294",
+          "note": "icons8 bar"
+        },
+        {
+          "id": "yogurt",
+          "icons8Name": "yogurt"
+        },
+        {
+          "id": "bottle-of-water",
+          "icons8Name": "bottle-of-water"
+        }
+      ]
+    },
+    {
+      "id": "household",
+      "icons": [
+        {
+          "id": "air-conditioner",
+          "icons8Name": "air-conditioner"
+        },
+        {
+          "id": "armchair",
+          "icons8Name": "armchair"
+        },
+        {
+          "id": "bed",
+          "icons8Name": "bed"
+        },
+        {
+          "id": "box",
+          "icons8Name": "box"
+        },
+        {
+          "id": "cleaning-service",
+          "icons8Name": "cleaning-service"
+        },
+        {
+          "id": "coffee-maker",
+          "icons8Name": "coffee-maker"
+        },
+        {
+          "id": "cooking-pot",
+          "icons8Name": "cooking-pot"
+        },
+        {
+          "id": "crib",
+          "icons8Name": "crib"
+        },
+        {
+          "id": "desk",
+          "icons8Name": "desk"
+        },
+        {
+          "id": "dishwasher",
+          "icons8Name": "dishwasher"
+        },
+        {
+          "id": "electrical",
+          "icons8Name": "electrical"
+        },
+        {
+          "id": "fan",
+          "icons8Name": "fan"
+        },
+        {
+          "id": "firewood",
+          "icons8Name": "firewood"
+        },
+        {
+          "id": "fridge",
+          "icons8Name": "fridge"
+        },
+        {
+          "id": "furniture",
+          "icons8Name": "furniture"
+        },
+        {
+          "id": "gardening-tools",
+          "icons8Name": "gardening-tools"
+        },
+        {
+          "id": "gas",
+          "icons8Name": "gas"
+        },
+        {
+          "id": "gas-bottle",
+          "icons8Name": "gas-bottle"
+        },
+        {
+          "id": "heating-radiator",
+          "icons8Id": "3GkhRb8HwRLm",
+          "note": "icons8 radiator"
+        },
+        {
+          "id": "home-decorations",
+          "icons8Name": "home-decorations"
+        },
+        {
+          "id": "interior-design",
+          "icons8Name": "interior-design"
+        },
+        {
+          "id": "iron",
+          "icons8Name": "iron"
+        },
+        {
+          "id": "key",
+          "icons8Name": "key"
+        },
+        {
+          "id": "kitchenwares",
+          "icons8Name": "kitchenwares"
+        },
+        {
+          "id": "lamp",
+          "icons8Name": "lamp"
+        },
+        {
+          "id": "lawn-mower",
+          "icons8Name": "lawn-mower"
+        },
+        {
+          "id": "light-on",
+          "icons8Name": "light-on"
+        },
+        {
+          "id": "lock",
+          "icons8Name": "lock"
+        },
+        {
+          "id": "mailbox",
+          "icons8Id": "18631",
+          "note": "icons8 mailbox-closed-flag-down"
+        },
+        {
+          "id": "microwave",
+          "icons8Name": "microwave"
+        },
+        {
+          "id": "paint-roller",
+          "icons8Id": "12951",
+          "note": "icons8 roller-brush"
+        },
+        {
+          "id": "plumbing",
+          "icons8Name": "plumbing"
+        },
+        {
+          "id": "potted-plant",
+          "icons8Name": "potted-plant"
+        },
+        {
+          "id": "roofing",
+          "icons8Name": "roofing"
+        },
+        {
+          "id": "shower",
+          "icons8Name": "shower"
+        },
+        {
+          "id": "sprout",
+          "icons8Name": "sprout"
+        },
+        {
+          "id": "three-seater-sofa",
+          "icons8Name": "three-seater-sofa"
+        },
+        {
+          "id": "toilet-paper",
+          "icons8Name": "toilet-paper"
+        },
+        {
+          "id": "toolbox",
+          "icons8Name": "toolbox"
+        },
+        {
+          "id": "tools",
+          "icons8Id": "20544",
+          "note": "icons8 maintenance"
+        },
+        {
+          "id": "trash-can",
+          "icons8Id": "11984",
+          "note": "icons8 delete"
+        },
+        {
+          "id": "vacuum-cleaner",
+          "icons8Name": "vacuum-cleaner"
+        },
+        {
+          "id": "wall-socket",
+          "icons8Name": "wall-socket"
+        },
+        {
+          "id": "wardrobe",
+          "icons8Id": "EayO1OhMOBTN",
+          "note": "icons8 wardrobe--v2"
+        },
+        {
+          "id": "washing-machine",
+          "icons8Name": "washing-machine"
+        },
+        {
+          "id": "waste-separation",
+          "icons8Name": "waste-separation"
+        },
+        {
+          "id": "water-heater",
+          "icons8Name": "water-heater"
+        },
+        {
+          "id": "watering-can",
+          "icons8Name": "watering-can"
+        },
+        {
+          "id": "broom",
+          "icons8Name": "broom"
+        },
+        {
+          "id": "soap",
+          "icons8Name": "soap"
+        },
+        {
+          "id": "towel",
+          "icons8Name": "towel"
+        },
+        {
+          "id": "pillow",
+          "icons8Name": "pillow"
+        },
+        {
+          "id": "electricity",
+          "icons8Name": "electricity"
+        },
+        {
+          "id": "water",
+          "icons8Name": "water-pipe"
+        },
+        {
+          "id": "wifi",
+          "icons8Name": "wifi"
+        }
+      ]
+    },
+    {
+      "id": "transportation",
+      "icons": [
+        {
+          "id": "airplane-take-off",
+          "icons8Name": "airplane-take-off"
+        },
+        {
+          "id": "airport",
+          "icons8Id": "qerRQWBCmFLD",
+          "note": "icons8 airport-building"
+        },
+        {
+          "id": "ambulance",
+          "icons8Name": "ambulance"
+        },
+        {
+          "id": "bicycle",
+          "icons8Name": "bicycle"
+        },
+        {
+          "id": "bus",
+          "icons8Name": "bus"
+        },
+        {
+          "id": "bus-stop",
+          "icons8Id": "EADXaFoz6dUT",
+          "note": "icons8 bus-stop1"
+        },
+        {
+          "id": "camper",
+          "icons8Id": "19835",
+          "note": "icons8 rv-campground"
+        },
+        {
+          "id": "car",
+          "icons8Name": "car"
+        },
+        {
+          "id": "car-battery",
+          "icons8Name": "car-battery"
+        },
+        {
+          "id": "car-charger",
+          "icons8Name": "car-charger"
+        },
+        {
+          "id": "car-rental",
+          "icons8Name": "car-rental"
+        },
+        {
+          "id": "car-seat",
+          "icons8Name": "car-seat"
+        },
+        {
+          "id": "car-service",
+          "icons8Name": "car-service"
+        },
+        {
+          "id": "carpool",
+          "icons8Name": "carpool"
+        },
+        {
+          "id": "carry-on-bag",
+          "icons8Name": "carry-on-bag"
+        },
+        {
+          "id": "cruise-ship",
+          "icons8Name": "cruise-ship"
+        },
+        {
+          "id": "deliveryman",
+          "icons8Name": "deliveryman"
+        },
+        {
+          "id": "electric-scooter",
+          "icons8Name": "electric-scooter"
+        },
+        {
+          "id": "engine-oil",
+          "icons8Id": "T4gICTy66Tog",
+          "note": "icons8 engine-oil-level--v3"
+        },
+        {
+          "id": "ferry",
+          "icons8Name": "ferry"
+        },
+        {
+          "id": "garage",
+          "icons8Name": "garage"
+        },
+        {
+          "id": "gas-station",
+          "icons8Name": "gas-station"
+        },
+        {
+          "id": "highway",
+          "icons8Name": "highway"
+        },
+        {
+          "id": "motorcycle",
+          "icons8Name": "motorcycle"
+        },
+        {
+          "id": "motorcycle-delivery-single-box",
+          "icons8Name": "motorcycle-delivery-single-box"
+        },
+        {
+          "id": "motorbike-helmet",
+          "icons8Name": "motorbike-helmet"
+        },
+        {
+          "id": "public-transportation",
+          "icons8Id": "17595",
+          "note": "icons8 ground-transportation"
+        },
+        {
+          "id": "sail-boat",
+          "icons8Name": "sail-boat"
+        },
+        {
+          "id": "scooter",
+          "icons8Name": "scooter"
+        },
+        {
+          "id": "steering-wheel",
+          "icons8Name": "steering-wheel"
+        },
+        {
+          "id": "subway",
+          "icons8Name": "subway"
+        },
+        {
+          "id": "suitcase",
+          "icons8Name": "suitcase"
+        },
+        {
+          "id": "taxi",
+          "icons8Name": "taxi"
+        },
+        {
+          "id": "ticket",
+          "icons8Name": "ticket"
+        },
+        {
+          "id": "tow-truck",
+          "icons8Name": "tow-truck"
+        },
+        {
+          "id": "train-ticket",
+          "icons8Name": "train-ticket"
+        },
+        {
+          "id": "tram",
+          "icons8Name": "tram"
+        },
+        {
+          "id": "transportation",
+          "icons8Name": "transportation"
+        },
+        {
+          "id": "truck",
+          "icons8Name": "truck"
+        },
+        {
+          "id": "wheel",
+          "icons8Name": "wheel"
+        },
+        {
+          "id": "city-railway-station",
+          "icons8Name": "city-railway-station"
+        },
+        {
+          "id": "parking",
+          "icons8Name": "parking"
+        },
+        {
+          "id": "toll",
+          "icons8Name": "tollbooth"
+        },
+        {
+          "id": "car-wash",
+          "icons8Name": "automatic-car-wash"
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "icons": [
+        {
+          "id": "basket",
+          "icons8Id": "107457",
+          "note": "icons8 shopping-basket-2"
+        },
+        {
+          "id": "checkout",
+          "icons8Name": "checkout"
+        },
+        {
+          "id": "diamond-ring",
+          "icons8Name": "diamond-ring"
+        },
+        {
+          "id": "duty-free",
+          "icons8Name": "duty-free"
+        },
+        {
+          "id": "gift",
+          "icons8Name": "gift"
+        },
+        {
+          "id": "gift-card",
+          "icons8Name": "gift-card"
+        },
+        {
+          "id": "handmade",
+          "icons8Name": "handmade"
+        },
+        {
+          "id": "jewelry",
+          "icons8Name": "jewelry"
+        },
+        {
+          "id": "loyalty-card",
+          "icons8Name": "loyalty-card"
+        },
+        {
+          "id": "plush",
+          "icons8Name": "plush"
+        },
+        {
+          "id": "puzzle",
+          "icons8Name": "puzzle"
+        },
+        {
+          "id": "smart-watch",
+          "icons8Id": "22365",
+          "note": "icons8 apple-watch-apps"
+        },
+        {
+          "id": "souvenirs",
+          "icons8Name": "souvenirs"
+        },
+        {
+          "id": "stationery",
+          "icons8Name": "stationery"
+        },
+        {
+          "id": "tracking",
+          "icons8Id": "44387",
+          "note": "icons8 order-shipped"
+        },
+        {
+          "id": "color-palette",
+          "icons8Name": "color-palette"
+        },
+        {
+          "id": "tv",
+          "icons8Name": "tv"
+        },
+        {
+          "id": "tv-antenna",
+          "icons8Name": "tv-antenna"
+        },
+        {
+          "id": "headset",
+          "icons8Name": "headset"
+        },
+        {
+          "id": "hair-dryer",
+          "icons8Name": "hair-dryer"
+        },
+        {
+          "id": "remote-control",
+          "icons8Name": "remote-control"
+        },
+        {
+          "id": "apple-tv",
+          "icons8Name": "apple-tv"
+        },
+        {
+          "id": "smartphone",
+          "icons8Name": "smartphone"
+        },
+        {
+          "id": "laptop",
+          "icons8Name": "laptop"
+        },
+        {
+          "id": "game-controller",
+          "icons8Name": "controller"
+        },
+        {
+          "id": "shopping-cart",
+          "icons8Name": "shopping-cart"
+        },
+        {
+          "id": "online-store",
+          "icons8Name": "online-store"
+        }
+      ]
+    },
+    {
+      "id": "health_beauty",
+      "icons": [
+        {
+          "id": "brain",
+          "icons8Name": "brain"
+        },
+        {
+          "id": "drop-of-blood",
+          "icons8Name": "drop-of-blood"
+        },
+        {
+          "id": "health-book",
+          "icons8Name": "health-book"
+        },
+        {
+          "id": "hearing-aid",
+          "icons8Name": "hearing-aid"
+        },
+        {
+          "id": "heart-with-pulse",
+          "icons8Name": "heart-with-pulse"
+        },
+        {
+          "id": "pharmacy-shop",
+          "icons8Name": "pharmacy-shop"
+        },
+        {
+          "id": "pill",
+          "icons8Name": "pill"
+        },
+        {
+          "id": "pills",
+          "icons8Name": "pills"
+        },
+        {
+          "id": "stethoscope",
+          "icons8Name": "stethoscope"
+        },
+        {
+          "id": "syringe",
+          "icons8Name": "syringe"
+        },
+        {
+          "id": "tooth",
+          "icons8Name": "tooth"
+        },
+        {
+          "id": "toothbrush",
+          "icons8Name": "toothbrush"
+        },
+        {
+          "id": "toothpaste",
+          "icons8Name": "toothpaste"
+        },
+        {
+          "id": "clinic",
+          "icons8Name": "clinic"
+        },
+        {
+          "id": "hospital",
+          "icons8Name": "hospital-3"
+        },
+        {
+          "id": "hospital-bed",
+          "icons8Name": "hospital-bed"
+        },
+        {
+          "id": "medical-bag",
+          "icons8Id": "17623",
+          "note": "icons8 survival-bag"
+        },
+        {
+          "id": "sphygmomanometer",
+          "icons8Name": "sphygmomanometer"
+        },
+        {
+          "id": "thermometer",
+          "icons8Name": "thermometer"
+        },
+        {
+          "id": "contact-lenses",
+          "icons8Name": "contact-lenses"
+        },
+        {
+          "id": "contraception",
+          "icons8Id": "18864",
+          "note": "icons8 condom-package"
+        },
+        {
+          "id": "glasses",
+          "icons8Name": "glasses"
+        },
+        {
+          "id": "doctor",
+          "icons8Id": "23291",
+          "note": "icons8 doctor-female"
+        },
+        {
+          "id": "medical-doctor",
+          "icons8Name": "medical-doctor"
+        },
+        {
+          "id": "dentist",
+          "icons8Name": "dentist"
+        },
+        {
+          "id": "nurse",
+          "icons8Id": "23306",
+          "note": "icons8 nurse-male"
+        },
+        {
+          "id": "wheelchair",
+          "icons8Name": "wheelchair"
+        },
+        {
+          "id": "barbershop",
+          "icons8Name": "barbershop"
+        },
+        {
+          "id": "lipstick",
+          "icons8Name": "lipstick"
+        },
+        {
+          "id": "lotion-bottle",
+          "icons8Id": "YmUB3ye4TMRZ",
+          "note": "icons8 bottle-lotion"
+        },
+        {
+          "id": "makeup-brush",
+          "icons8Id": "18161",
+          "note": "icons8 cosmetic-brush"
+        },
+        {
+          "id": "nail-polish",
+          "icons8Name": "nail-polish"
+        },
+        {
+          "id": "perfume-bottle",
+          "icons8Name": "perfume-bottle"
+        },
+        {
+          "id": "shampoo",
+          "icons8Name": "shampoo"
+        },
+        {
+          "id": "pedicure",
+          "icons8Name": "pedicure"
+        },
+        {
+          "id": "spa-flower",
+          "icons8Name": "spa-flower"
+        },
+        {
+          "id": "razor",
+          "icons8Id": "66070",
+          "note": "icons8 modern-razor"
+        },
+        {
+          "id": "hairdresser",
+          "icons8Name": "hairdresser"
+        },
+        {
+          "id": "gym",
+          "icons8Name": "gum-"
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "icons": [
+        {
+          "id": "atm",
+          "icons8Name": "atm"
+        },
+        {
+          "id": "bank-cards",
+          "icons8Name": "bank-cards"
+        },
+        {
+          "id": "banknotes",
+          "icons8Name": "banknotes"
+        },
+        {
+          "id": "bill",
+          "icons8Name": "bill"
+        },
+        {
+          "id": "bitcoin",
+          "icons8Name": "bitcoin"
+        },
+        {
+          "id": "bonds",
+          "icons8Name": "bonds"
+        },
+        {
+          "id": "budget",
+          "icons8Name": "budget"
+        },
+        {
+          "id": "card-payment",
+          "icons8Id": "13007",
+          "note": "icons8 card-in-use"
+        },
+        {
+          "id": "cash",
+          "icons8Name": "cash"
+        },
+        {
+          "id": "cash-back",
+          "icons8Name": "cash-back"
+        },
+        {
+          "id": "cash-back-card",
+          "icons8Name": "cash-back-card"
+        },
+        {
+          "id": "cash-in-hand",
+          "icons8Name": "cash-in-hand"
+        },
+        {
+          "id": "coins",
+          "icons8Name": "coins"
+        },
+        {
+          "id": "crowdfunding",
+          "icons8Name": "crowdfunding"
+        },
+        {
+          "id": "cryptocurrency",
+          "icons8Name": "cryptocurrency"
+        },
+        {
+          "id": "currency-exchange",
+          "icons8Name": "currency-exchange"
+        },
+        {
+          "id": "debit-card",
+          "icons8Id": "22188",
+          "note": "icons8 bank-card-front-side"
+        },
+        {
+          "id": "card-black",
+          "manual": true
+        },
+        {
+          "id": "card-green",
+          "manual": true
+        },
+        {
+          "id": "card-purple",
+          "manual": true
+        },
+        {
+          "id": "card-red",
+          "manual": true
+        },
+        {
+          "id": "card-teal",
+          "manual": true
+        },
+        {
+          "id": "card-yellow",
+          "manual": true
+        },
+        {
+          "id": "debt",
+          "icons8Name": "debt"
+        },
+        {
+          "id": "deposit",
+          "icons8Name": "deposit"
+        },
+        {
+          "id": "dollar-bag",
+          "icons8Id": "13013",
+          "note": "icons8 money-bag"
+        },
+        {
+          "id": "donate",
+          "icons8Name": "donate"
+        },
+        {
+          "id": "ethereum",
+          "icons8Name": "ethereum"
+        },
+        {
+          "id": "exchange",
+          "icons8Name": "exchange"
+        },
+        {
+          "id": "folder",
+          "icons8Id": "12160",
+          "note": "icons8 folder-invoices"
+        },
+        {
+          "id": "categorize",
+          "icons8Name": "categorize"
+        },
+        {
+          "id": "get-a-receipt",
+          "icons8Name": "get-a-receipt"
+        },
+        {
+          "id": "growing-money",
+          "icons8Name": "growing-money"
+        },
+        {
+          "id": "installment-plan",
+          "icons8Name": "installment-plan"
+        },
+        {
+          "id": "invoice",
+          "icons8Name": "invoice"
+        },
+        {
+          "id": "lease",
+          "icons8Id": "21010",
+          "note": "icons8 key-exchange"
+        },
+        {
+          "id": "membership-card",
+          "icons8Name": "membership-card"
+        },
+        {
+          "id": "money-bag-pounds",
+          "icons8Id": "34016",
+          "note": "icons8 money-bag-pound"
+        },
+        {
+          "id": "money-box",
+          "icons8Name": "money-box"
+        },
+        {
+          "id": "money-transfer",
+          "icons8Name": "money-transfer"
+        },
+        {
+          "id": "pay-date",
+          "icons8Name": "pay-date"
+        },
+        {
+          "id": "profit",
+          "icons8Id": "53863",
+          "note": "icons8 economic-improvement"
+        },
+        {
+          "id": "property",
+          "icons8Name": "property"
+        },
+        {
+          "id": "refund",
+          "icons8Name": "refund"
+        },
+        {
+          "id": "rent",
+          "icons8Id": "20037",
+          "note": "icons8 sell-property"
+        },
+        {
+          "id": "safe",
+          "icons8Name": "safe"
+        },
+        {
+          "id": "sell",
+          "icons8Name": "sell"
+        },
+        {
+          "id": "split-transaction",
+          "icons8Name": "split-transaction"
+        },
+        {
+          "id": "stack-of-money",
+          "icons8Name": "stack-of-money"
+        },
+        {
+          "id": "tax",
+          "icons8Name": "tax"
+        },
+        {
+          "id": "wallet",
+          "icons8Name": "wallet"
+        },
+        {
+          "id": "warranty",
+          "icons8Name": "warranty"
+        },
+        {
+          "id": "passport",
+          "icons8Name": "passport"
+        },
+        {
+          "id": "travel-visa",
+          "icons8Id": "17587",
+          "note": "icons8 entrance-visa"
+        },
+        {
+          "id": "identification-documents",
+          "icons8Name": "identification-documents"
+        },
+        {
+          "id": "us-dollar-circled",
+          "icons8Name": "us-dollar-circled"
+        },
+        {
+          "id": "euro",
+          "icons8Id": "63205",
+          "note": "icons8 euro-pound-exchange"
+        },
+        {
+          "id": "british-pound",
+          "icons8Name": "british-pound"
+        },
+        {
+          "id": "japanese-yen",
+          "icons8Id": "63193",
+          "note": "icons8 japanese-yen"
+        },
+        {
+          "id": "yuan",
+          "icons8Name": "yuan"
+        },
+        {
+          "id": "rupee",
+          "icons8Name": "rupee"
+        },
+        {
+          "id": "ruble",
+          "icons8Name": "ruble"
+        },
+        {
+          "id": "swiss-franc",
+          "icons8Id": "63190",
+          "note": "icons8 swiss-franc"
+        },
+        {
+          "id": "swedish-krona",
+          "icons8Name": "swedish-krona"
+        },
+        {
+          "id": "turkish-lira",
+          "icons8Name": "turkish-lira"
+        },
+        {
+          "id": "won",
+          "icons8Name": "won"
+        },
+        {
+          "id": "shekel",
+          "icons8Name": "shekel"
+        },
+        {
+          "id": "peso-symbol",
+          "icons8Name": "peso-symbol"
+        },
+        {
+          "id": "canadian-dollar",
+          "icons8Name": "canadian-dollar"
+        },
+        {
+          "id": "australian-dollar",
+          "icons8Id": "13234",
+          "note": "icons8 aud"
+        },
+        {
+          "id": "hongkong-dollar",
+          "icons8Name": "hongkong-dollar"
+        },
+        {
+          "id": "bank",
+          "icons8Name": "bank-building"
+        },
+        {
+          "id": "loan",
+          "icons8Name": "loan"
+        },
+        {
+          "id": "insurance",
+          "icons8Name": "security-checked"
+        },
+        {
+          "id": "car-insurance",
+          "icons8Name": "car-insurance-card"
+        },
+        {
+          "id": "subscription",
+          "icons8Name": "renew-subscription"
+        },
+        {
+          "id": "charity",
+          "icons8Name": "welfare"
+        }
+      ]
+    },
+    {
+      "id": "activities",
+      "icons": [
+        {
+          "id": "badminton",
+          "icons8Name": "badminton"
+        },
+        {
+          "id": "baseball",
+          "icons8Name": "baseball"
+        },
+        {
+          "id": "basketball-player",
+          "icons8Id": "33583",
+          "note": "icons8 basketball-2"
+        },
+        {
+          "id": "booking",
+          "icons8Name": "booking"
+        },
+        {
+          "id": "camping-tent",
+          "icons8Name": "camping-tent"
+        },
+        {
+          "id": "cycling",
+          "icons8Id": "33516",
+          "note": "icons8 cycling-road"
+        },
+        {
+          "id": "dumbbell",
+          "icons8Name": "dumbbell"
+        },
+        {
+          "id": "figure-skating",
+          "icons8Id": "71335",
+          "note": "icons8 figure-kating"
+        },
+        {
+          "id": "fishing-pole",
+          "icons8Name": "fishing-pole"
+        },
+        {
+          "id": "guitar",
+          "icons8Name": "guitar"
+        },
+        {
+          "id": "hockey",
+          "icons8Name": "hockey"
+        },
+        {
+          "id": "holiday",
+          "icons8Id": "31928",
+          "note": "icons8 sunbathe"
+        },
+        {
+          "id": "music",
+          "icons8Name": "music"
+        },
+        {
+          "id": "ping-pong",
+          "icons8Name": "ping-pong"
+        },
+        {
+          "id": "running",
+          "icons8Id": "16936",
+          "note": "icons8 running--v2"
+        },
+        {
+          "id": "scuba-mask",
+          "icons8Name": "scuba-mask"
+        },
+        {
+          "id": "skateboard",
+          "icons8Name": "skateboard"
+        },
+        {
+          "id": "ski-lift",
+          "icons8Name": "ski-lift"
+        },
+        {
+          "id": "ski-rental",
+          "icons8Name": "ski-rental"
+        },
+        {
+          "id": "skiing",
+          "icons8Name": "skiing"
+        },
+        {
+          "id": "smoking",
+          "icons8Name": "smoking"
+        },
+        {
+          "id": "snowboarding",
+          "icons8Name": "snowboarding"
+        },
+        {
+          "id": "soccer-ball",
+          "icons8Id": "84301",
+          "note": "icons8 football2"
+        },
+        {
+          "id": "sport",
+          "icons8Name": "sport"
+        },
+        {
+          "id": "surfboard",
+          "icons8Name": "surfboard"
+        },
+        {
+          "id": "swimmer",
+          "icons8Id": "33484",
+          "note": "icons8 marathon-swimming"
+        },
+        {
+          "id": "tennis-ball",
+          "icons8Name": "tennis-ball"
+        },
+        {
+          "id": "trekking",
+          "icons8Name": "trekking"
+        },
+        {
+          "id": "volleyball",
+          "icons8Name": "volleyball"
+        },
+        {
+          "id": "wine-tour",
+          "icons8Name": "wine-tour"
+        },
+        {
+          "id": "yoga",
+          "icons8Name": "yoga"
+        },
+        {
+          "id": "boxing-glove",
+          "icons8Id": "12978",
+          "note": "icons8 boxing"
+        },
+        {
+          "id": "cinema",
+          "icons8Name": "cinema-"
+        },
+        {
+          "id": "movie-ticket",
+          "icons8Name": "starred-ticket"
+        },
+        {
+          "id": "tv-show",
+          "icons8Name": "tv-show"
+        },
+        {
+          "id": "lottery",
+          "icons8Name": "lottery"
+        }
+      ]
+    },
+    {
+      "id": "clothes",
+      "icons": [
+        {
+          "id": "backpack",
+          "icons8Name": "backpack"
+        },
+        {
+          "id": "bag",
+          "icons8Id": "sIguP1G6Ms0m",
+          "note": "icons8 bag-front-view"
+        },
+        {
+          "id": "boots",
+          "icons8Name": "boots"
+        },
+        {
+          "id": "cap",
+          "icons8Name": "cap"
+        },
+        {
+          "id": "clothes",
+          "icons8Name": "clothes"
+        },
+        {
+          "id": "coat",
+          "icons8Name": "coat"
+        },
+        {
+          "id": "dress",
+          "icons8Name": "green-dress"
+        },
+        {
+          "id": "flip-flops",
+          "icons8Name": "flip-flops"
+        },
+        {
+          "id": "hat",
+          "icons8Id": "37743",
+          "note": "icons8 trilby"
+        },
+        {
+          "id": "jacket",
+          "icons8Name": "jacket"
+        },
+        {
+          "id": "jeans",
+          "icons8Name": "jeans"
+        },
+        {
+          "id": "mitten",
+          "icons8Id": "17327",
+          "note": "icons8 christmas-mitten"
+        },
+        {
+          "id": "underwear",
+          "icons8Name": "mens-underwear"
+        },
+        {
+          "id": "pair-of-sneakers",
+          "icons8Name": "pair-of-sneakers"
+        },
+        {
+          "id": "pair-of-socks",
+          "icons8Name": "pair-of-socks"
+        },
+        {
+          "id": "purse",
+          "icons8Name": "purse"
+        },
+        {
+          "id": "romper",
+          "icons8Name": "romper"
+        },
+        {
+          "id": "sandals",
+          "icons8Name": "sandals"
+        },
+        {
+          "id": "scarf",
+          "icons8Name": "scarf"
+        },
+        {
+          "id": "shirt",
+          "icons8Name": "shirt"
+        },
+        {
+          "id": "shorts",
+          "icons8Name": "shorts"
+        },
+        {
+          "id": "skirt",
+          "icons8Name": "skirt"
+        },
+        {
+          "id": "slippers",
+          "icons8Name": "slippers"
+        },
+        {
+          "id": "sun-glasses",
+          "icons8Name": "sun-glasses"
+        },
+        {
+          "id": "sweater",
+          "icons8Name": "sweater"
+        },
+        {
+          "id": "swimming-suit",
+          "icons8Name": "swimming-suit"
+        },
+        {
+          "id": "t-shirt",
+          "icons8Name": "t-shirt"
+        },
+        {
+          "id": "tie",
+          "icons8Name": "tie"
+        },
+        {
+          "id": "wedding-dress",
+          "icons8Name": "wedding-dress"
+        },
+        {
+          "id": "winter-boots",
+          "icons8Name": "winter-boots"
+        },
+        {
+          "id": "watch",
+          "icons8Name": "watches-front-view"
+        },
+        {
+          "id": "santa-hat",
+          "icons8Id": "17362",
+          "note": "icons8 santas-hat"
+        },
+        {
+          "id": "briefcase",
+          "icons8Name": "briefcase"
+        }
+      ]
+    },
+    {
+      "id": "family_education",
+      "icons": [
+        {
+          "id": "person",
+          "icons8Id": "23301",
+          "note": "icons8 guest-male"
+        },
+        {
+          "id": "pocket-money",
+          "icons8Name": "pocket-money"
+        },
+        {
+          "id": "allowance",
+          "icons8Name": "allowance"
+        },
+        {
+          "id": "babys-room",
+          "icons8Name": "babys-room"
+        },
+        {
+          "id": "businessman",
+          "icons8Name": "businessman"
+        },
+        {
+          "id": "businesswoman",
+          "icons8Name": "businesswoman"
+        },
+        {
+          "id": "chef",
+          "icons8Id": "23288",
+          "note": "icons8 cook-male"
+        },
+        {
+          "id": "coach",
+          "icons8Id": "0DjbFURK3pNs",
+          "note": "icons8 coach-"
+        },
+        {
+          "id": "graduate",
+          "icons8Id": "23318",
+          "note": "icons8 student-female"
+        },
+        {
+          "id": "handshake",
+          "icons8Name": "handshake"
+        },
+        {
+          "id": "housekeeper",
+          "icons8Id": "12236",
+          "note": "icons8 housekeeper-female"
+        },
+        {
+          "id": "gardener",
+          "icons8Id": "23294",
+          "note": "icons8 farmer-female"
+        },
+        {
+          "id": "insurance-agent",
+          "icons8Name": "insurance-agent"
+        },
+        {
+          "id": "judge",
+          "icons8Id": "17877",
+          "note": "icons8 court-judge"
+        },
+        {
+          "id": "police",
+          "icons8Id": "23311",
+          "note": "icons8 policeman-male"
+        },
+        {
+          "id": "tourist-guide",
+          "icons8Id": "23325",
+          "note": "icons8 tourist-male"
+        },
+        {
+          "id": "technical-support",
+          "icons8Name": "technical-support"
+        },
+        {
+          "id": "waitress",
+          "icons8Name": "waitress"
+        },
+        {
+          "id": "workers",
+          "icons8Id": "23342",
+          "note": "icons8 workers-male"
+        },
+        {
+          "id": "valet",
+          "icons8Name": "valet"
+        },
+        {
+          "id": "flying-stork-with-bundle",
+          "icons8Name": "flying-stork-with-bundle"
+        },
+        {
+          "id": "family",
+          "icons8Name": "family"
+        },
+        {
+          "id": "baby",
+          "icons8Name": "baby"
+        },
+        {
+          "id": "stroller",
+          "icons8Name": "stroller"
+        },
+        {
+          "id": "teddy-bear",
+          "icons8Name": "teddy-bear"
+        },
+        {
+          "id": "school",
+          "icons8Name": "school"
+        },
+        {
+          "id": "graduation-cap",
+          "icons8Name": "graduation-cap"
+        },
+        {
+          "id": "book",
+          "icons8Name": "open-book"
+        },
+        {
+          "id": "teacher",
+          "icons8Name": "teacher"
+        },
+        {
+          "id": "pensioner",
+          "icons8Name": "pensioner"
+        }
+      ]
+    },
+    {
+      "id": "places_travel",
+      "icons": [
+        {
+          "id": "apartment",
+          "icons8Name": "apartment"
+        },
+        {
+          "id": "beach",
+          "icons8Name": "beach"
+        },
+        {
+          "id": "building",
+          "icons8Name": "building"
+        },
+        {
+          "id": "colosseum",
+          "icons8Id": "17580",
+          "note": "icons8 coliseum"
+        },
+        {
+          "id": "eiffel-tower",
+          "icons8Name": "eiffel-tower"
+        },
+        {
+          "id": "forest",
+          "icons8Name": "forest"
+        },
+        {
+          "id": "home",
+          "icons8Name": "home"
+        },
+        {
+          "id": "house",
+          "icons8Id": "11920",
+          "note": "icons8 cottage"
+        },
+        {
+          "id": "house-with-a-garden",
+          "icons8Name": "house-with-a-garden"
+        },
+        {
+          "id": "hot-air-balloon",
+          "icons8Name": "hot-air-balloon"
+        },
+        {
+          "id": "island-on-water",
+          "icons8Name": "island-on-water"
+        },
+        {
+          "id": "mountain",
+          "icons8Name": "mountain"
+        },
+        {
+          "id": "museum",
+          "icons8Name": "museum"
+        },
+        {
+          "id": "national-park",
+          "icons8Name": "national-park"
+        },
+        {
+          "id": "real-estate",
+          "icons8Name": "real-estate"
+        },
+        {
+          "id": "sun-lounger",
+          "icons8Name": "sun-lounger"
+        },
+        {
+          "id": "hotel",
+          "icons8Name": "3-star-hotel"
+        },
+        {
+          "id": "country-house",
+          "icons8Name": "country-house"
+        },
+        {
+          "id": "log-cabin",
+          "icons8Name": "log-cabin"
+        },
+        {
+          "id": "warehouse",
+          "icons8Id": "20425",
+          "note": "icons8 garage-closed"
+        },
+        {
+          "id": "hot-springs",
+          "icons8Name": "hot-springs"
+        }
+      ]
+    },
+    {
+      "id": "pets_animals",
+      "icons": [
+        {
+          "id": "dog",
+          "icons8Name": "dog"
+        },
+        {
+          "id": "cat",
+          "icons8Name": "kitty"
+        },
+        {
+          "id": "bird",
+          "icons8Name": "bird"
+        },
+        {
+          "id": "parrot",
+          "icons8Name": "parrot"
+        },
+        {
+          "id": "fish",
+          "icons8Name": "fish"
+        },
+        {
+          "id": "hamster",
+          "icons8Name": "cute-hamster"
+        },
+        {
+          "id": "rabbit",
+          "icons8Name": "rabbit"
+        },
+        {
+          "id": "horse",
+          "icons8Name": "horse"
+        },
+        {
+          "id": "dog-walking",
+          "icons8Name": "dog-walking"
+        },
+        {
+          "id": "fish-food",
+          "icons8Name": "fish-food"
+        },
+        {
+          "id": "cage-of-a-bird",
+          "icons8Name": "cage-of-a-bird"
+        },
+        {
+          "id": "aquarium",
+          "icons8Name": "aquarium"
+        },
+        {
+          "id": "dog-house",
+          "icons8Name": "dog-house"
+        },
+        {
+          "id": "cow",
+          "icons8Name": "cow"
+        },
+        {
+          "id": "chicken",
+          "icons8Name": "chicken"
+        },
+        {
+          "id": "pig",
+          "icons8Name": "pig"
+        },
+        {
+          "id": "sheep",
+          "icons8Name": "sheep"
+        },
+        {
+          "id": "bee",
+          "icons8Name": "bee"
+        },
+        {
+          "id": "pet",
+          "icons8Name": "dog-footprint"
+        },
+        {
+          "id": "veterinarian",
+          "icons8Name": "veterinarian"
+        }
+      ]
+    },
+    {
+      "id": "brands",
+      "isBrand": true,
+      "icons": [
+        {
+          "id": "visa",
+          "icons8Name": "visa"
+        },
+        {
+          "id": "american-express",
+          "icons8Id": "13607",
+          "note": "icons8 amex"
+        },
+        {
+          "id": "discover-card",
+          "icons8Id": "20798",
+          "note": "icons8 discover"
+        },
+        {
+          "id": "diners-club",
+          "icons8Name": "diners-club"
+        },
+        {
+          "id": "jcb",
+          "icons8Name": "jcb"
+        },
+        {
+          "id": "unionpay",
+          "icons8Name": "unionpay"
+        },
+        {
+          "id": "mir",
+          "icons8Name": "mir"
+        },
+        {
+          "id": "paypal",
+          "icons8Name": "paypal"
+        },
+        {
+          "id": "payoneer",
+          "icons8Name": "payoneer"
+        },
+        {
+          "id": "google-wallet",
+          "icons8Name": "google-wallet"
+        },
+        {
+          "id": "robux",
+          "icons8Name": "robux"
+        },
+        {
+          "id": "netflix",
+          "icons8Name": "netflix"
+        },
+        {
+          "id": "spotify",
+          "icons8Name": "spotify"
+        },
+        {
+          "id": "youtube",
+          "icons8Name": "youtube-play"
+        },
+        {
+          "id": "amazon-prime-video",
+          "icons8Name": "amazon-prime-video"
+        },
+        {
+          "id": "hbo",
+          "icons8Name": "hbo"
+        },
+        {
+          "id": "apple-music",
+          "icons8Name": "apple-music"
+        },
+        {
+          "id": "google",
+          "icons8Name": "google-logo"
+        },
+        {
+          "id": "apple",
+          "icons8Name": "mac-os"
+        },
+        {
+          "id": "app-store",
+          "icons8Name": "apple-app-store"
+        },
+        {
+          "id": "icloud",
+          "icons8Name": "icloud"
+        },
+        {
+          "id": "amazon",
+          "icons8Name": "amazon"
+        },
+        {
+          "id": "amazon-prime",
+          "icons8Name": "amazon-prime"
+        },
+        {
+          "id": "ikea",
+          "icons8Name": "ikea"
+        },
+        {
+          "id": "apple-pay",
+          "icons8Name": "apple-pay"
+        },
+        {
+          "id": "google-pay",
+          "icons8Name": "google-pay"
+        },
+        {
+          "id": "facebook",
+          "icons8Name": "facebook-new"
+        },
+        {
+          "id": "instagram",
+          "icons8Name": "instagram-new"
+        },
+        {
+          "id": "tiktok",
+          "icons8Name": "tiktok"
+        },
+        {
+          "id": "whatsapp",
+          "icons8Name": "whatsapp"
+        },
+        {
+          "id": "telegram",
+          "icons8Name": "telegram-app"
+        },
+        {
+          "id": "chatgpt",
+          "icons8Name": "chatgpt"
+        },
+        {
+          "id": "microsoft-365",
+          "icons8Name": "office-365"
+        },
+        {
+          "id": "adobe",
+          "icons8Name": "adobe-creative-cloud"
+        },
+        {
+          "id": "dropbox",
+          "icons8Name": "dropbox"
+        },
+        {
+          "id": "playstation",
+          "icons8Name": "play-station"
+        },
+        {
+          "id": "xbox",
+          "icons8Name": "xbox"
+        },
+        {
+          "id": "steam",
+          "icons8Name": "steam"
+        },
+        {
+          "id": "nintendo",
+          "icons8Name": "nintendo"
+        },
+        {
+          "id": "uber",
+          "icons8Name": "uber-app"
+        },
+        {
+          "id": "uber-eats",
+          "icons8Name": "uber-eats"
+        },
+        {
+          "id": "airbnb",
+          "icons8Name": "airbnb"
+        },
+        {
+          "id": "starbucks",
+          "icons8Name": "starbucks"
+        },
+        {
+          "id": "mcdonalds",
+          "icons8Name": "mcdonalds-app"
+        }
+      ]
+    }
+  ]
+}

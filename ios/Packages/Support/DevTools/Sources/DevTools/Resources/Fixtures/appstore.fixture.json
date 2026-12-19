@@ -1,0 +1,828 @@
+{
+  "categories": [
+    {
+      "id": "salary",
+      "name": "Salary / wages",
+      "type": "income",
+      "icon": "cash-in-hand"
+    },
+    {
+      "id": "freelance",
+      "name": "Freelance / business",
+      "type": "income",
+      "icon": "briefcase"
+    },
+    {
+      "id": "housing",
+      "name": "Housing",
+      "type": "expense",
+      "icon": "real-estate"
+    },
+    {
+      "id": "rent_mortgage",
+      "name": "Rent / mortgage",
+      "type": "expense",
+      "icon": "house",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "utilities",
+      "name": "Utilities",
+      "type": "expense",
+      "icon": "electrical",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "internet_phone",
+      "name": "Internet & phone",
+      "type": "expense",
+      "icon": "tv-antenna",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "type": "expense",
+      "icon": "cutlery"
+    },
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "type": "expense",
+      "icon": "salad",
+      "parentCategoryId": "food"
+    },
+    {
+      "id": "restaurants",
+      "name": "Restaurants & cafes",
+      "type": "expense",
+      "icon": "cafe",
+      "parentCategoryId": "food"
+    },
+    {
+      "id": "takeaway",
+      "name": "Takeaway & delivery",
+      "type": "expense",
+      "icon": "hamburger",
+      "parentCategoryId": "food"
+    },
+    {
+      "id": "transport",
+      "name": "Transport",
+      "type": "expense",
+      "icon": "transportation"
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "type": "expense",
+      "icon": "gas-station",
+      "parentCategoryId": "transport"
+    },
+    {
+      "id": "public_transport",
+      "name": "Public transport",
+      "type": "expense",
+      "icon": "bus",
+      "parentCategoryId": "transport"
+    },
+    {
+      "id": "ride_hailing",
+      "name": "Ride-hailing & taxis",
+      "type": "expense",
+      "icon": "taxi",
+      "parentCategoryId": "transport"
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "type": "expense",
+      "icon": "heart-with-pulse"
+    },
+    {
+      "id": "pharmacy",
+      "name": "Pharmacy & medicine",
+      "type": "expense",
+      "icon": "pill",
+      "parentCategoryId": "health"
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness & gym",
+      "type": "expense",
+      "icon": "dumbbell",
+      "parentCategoryId": "health"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment & lifestyle",
+      "type": "expense",
+      "icon": "hot-air-balloon"
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming services",
+      "type": "expense",
+      "icon": "tv-show",
+      "parentCategoryId": "entertainment"
+    },
+    {
+      "id": "events",
+      "name": "Events & concerts",
+      "type": "expense",
+      "icon": "guitar",
+      "parentCategoryId": "entertainment"
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "type": "expense",
+      "icon": "bag"
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing & shoes",
+      "type": "expense",
+      "icon": "clothes",
+      "parentCategoryId": "shopping"
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics & gadgets",
+      "type": "expense",
+      "icon": "tv",
+      "parentCategoryId": "shopping"
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "type": "expense",
+      "icon": "beach"
+    },
+    {
+      "id": "flights",
+      "name": "Flights",
+      "type": "expense",
+      "icon": "airplane-take-off",
+      "parentCategoryId": "travel"
+    },
+    {
+      "id": "accommodation",
+      "name": "Accommodation",
+      "type": "expense",
+      "icon": "hotel",
+      "parentCategoryId": "travel"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "fixture-demo-card",
+      "name": "Everyday Card",
+      "type": "debitCard",
+      "currencyCode": "USD",
+      "initialBalance": "2400.00",
+      "icon": "bank-cards"
+    },
+    {
+      "id": "fixture-demo-cash",
+      "name": "Cash",
+      "type": "cash",
+      "currencyCode": "USD",
+      "initialBalance": "180.00",
+      "icon": "cash-in-hand"
+    },
+    {
+      "id": "fixture-demo-savings",
+      "name": "Euro Savings",
+      "type": "bankAccount",
+      "currencyCode": "EUR",
+      "initialBalance": "5200.00",
+      "icon": "safe"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "fixture-demo-tx-01",
+      "type": "expense",
+      "amount": "4.80",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "restaurants",
+      "description": "Morning coffee",
+      "daysAgo": 0,
+      "time": "08:15"
+    },
+    {
+      "id": "fixture-demo-tx-02",
+      "type": "expense",
+      "amount": "13.90",
+      "accountId": "fixture-demo-card",
+      "categoryId": "takeaway",
+      "description": "Lunch delivery",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 0,
+      "time": "12:40"
+    },
+    {
+      "id": "fixture-demo-tx-03",
+      "type": "expense",
+      "amount": "2.90",
+      "accountId": "fixture-demo-card",
+      "categoryId": "public_transport",
+      "description": "Metro",
+      "daysAgo": 0,
+      "time": "09:05"
+    },
+    {
+      "id": "fixture-demo-tx-04",
+      "type": "expense",
+      "amount": "86.45",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 1,
+      "time": "19:30"
+    },
+    {
+      "id": "fixture-demo-tx-05",
+      "type": "expense",
+      "amount": "4.80",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "restaurants",
+      "description": "Morning coffee",
+      "daysAgo": 1,
+      "time": "08:20"
+    },
+    {
+      "id": "fixture-demo-tx-06",
+      "type": "expense",
+      "amount": "15.99",
+      "accountId": "fixture-demo-card",
+      "categoryId": "streaming",
+      "description": "Streaming plan",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 2,
+      "time": "21:00"
+    },
+    {
+      "id": "fixture-demo-tx-07",
+      "type": "expense",
+      "amount": "24.30",
+      "accountId": "fixture-demo-card",
+      "categoryId": "ride_hailing",
+      "description": "Taxi home",
+      "daysAgo": 2,
+      "time": "18:10"
+    },
+    {
+      "id": "fixture-demo-tx-08",
+      "type": "income",
+      "amount": "850.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "freelance",
+      "description": "Logo design invoice",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 3,
+      "time": "10:00"
+    },
+    {
+      "id": "fixture-demo-tx-09",
+      "type": "expense",
+      "amount": "42.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "restaurants",
+      "description": "Team lunch",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 4,
+      "time": "13:15"
+    },
+    {
+      "id": "fixture-demo-tx-10",
+      "type": "expense",
+      "amount": "58.76",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fuel",
+      "description": "Fuel",
+      "daysAgo": 5,
+      "time": "17:45"
+    },
+    {
+      "id": "fixture-demo-tx-11",
+      "type": "expense",
+      "amount": "129.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "clothing",
+      "description": "Running shoes",
+      "daysAgo": 6,
+      "time": "11:30"
+    },
+    {
+      "id": "fixture-demo-tx-12",
+      "type": "expense",
+      "amount": "64.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "events",
+      "description": "Concert tickets",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 7,
+      "time": "20:00"
+    },
+    {
+      "id": "fixture-demo-tx-13",
+      "type": "transfer",
+      "amount": "500.00",
+      "accountId": "fixture-demo-card",
+      "toAccountId": "fixture-demo-savings",
+      "toAmount": "462.00",
+      "description": "Monthly savings",
+      "daysAgo": 8,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-demo-tx-14",
+      "type": "expense",
+      "amount": "74.10",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 9,
+      "time": "18:30"
+    },
+    {
+      "id": "fixture-demo-tx-15",
+      "type": "expense",
+      "amount": "39.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fitness",
+      "description": "Gym membership",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 10,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-demo-tx-16",
+      "type": "expense",
+      "amount": "12.75",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "pharmacy",
+      "description": "Pharmacy",
+      "daysAgo": 11,
+      "time": "16:20"
+    },
+    {
+      "id": "fixture-demo-tx-17",
+      "type": "expense",
+      "amount": "31.40",
+      "accountId": "fixture-demo-card",
+      "categoryId": "takeaway",
+      "description": "Pizza night",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 12,
+      "time": "19:10"
+    },
+    {
+      "id": "fixture-demo-tx-18",
+      "type": "expense",
+      "amount": "59.99",
+      "accountId": "fixture-demo-card",
+      "categoryId": "internet_phone",
+      "description": "Internet & phone",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 14,
+      "time": "10:30"
+    },
+    {
+      "id": "fixture-demo-tx-19",
+      "type": "income",
+      "amount": "4200.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 7,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-demo-tx-20",
+      "type": "expense",
+      "amount": "1450.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "rent_mortgage",
+      "description": "Rent",
+      "daysAgo": 15,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-demo-tx-21",
+      "type": "expense",
+      "amount": "112.35",
+      "accountId": "fixture-demo-card",
+      "categoryId": "utilities",
+      "description": "Electricity & water",
+      "daysAgo": 16,
+      "time": "18:00"
+    },
+    {
+      "id": "fixture-demo-tx-22",
+      "type": "expense",
+      "amount": "349.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "electronics",
+      "description": "Headphones",
+      "daysAgo": 18,
+      "time": "12:00"
+    },
+    {
+      "id": "fixture-demo-tx-23",
+      "type": "expense",
+      "amount": "92.60",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 20,
+      "time": "19:00"
+    },
+    {
+      "id": "fixture-demo-tx-24",
+      "type": "transfer",
+      "amount": "200.00",
+      "accountId": "fixture-demo-card",
+      "toAccountId": "fixture-demo-cash",
+      "description": "ATM withdrawal",
+      "daysAgo": 22,
+      "time": "14:00"
+    },
+    {
+      "id": "fixture-demo-tx-25",
+      "type": "expense",
+      "amount": "15.99",
+      "accountId": "fixture-demo-card",
+      "categoryId": "streaming",
+      "description": "Streaming plan",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 24,
+      "time": "21:15"
+    },
+    {
+      "id": "fixture-demo-tx-26",
+      "type": "expense",
+      "amount": "389.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "flights",
+      "description": "Flight to Lisbon",
+      "tags": [
+        "vacation"
+      ],
+      "daysAgo": 27,
+      "time": "07:50"
+    },
+    {
+      "id": "fixture-demo-tx-27",
+      "type": "expense",
+      "amount": "540.00",
+      "accountId": "fixture-demo-savings",
+      "categoryId": "accommodation",
+      "description": "Hotel, 4 nights",
+      "tags": [
+        "vacation"
+      ],
+      "daysAgo": 29,
+      "time": "15:00"
+    },
+    {
+      "id": "fixture-demo-tx-28",
+      "type": "expense",
+      "amount": "68.00",
+      "accountId": "fixture-demo-savings",
+      "categoryId": "restaurants",
+      "description": "Dinner in Alfama",
+      "tags": [
+        "vacation"
+      ],
+      "daysAgo": 31,
+      "time": "20:30"
+    },
+    {
+      "id": "fixture-demo-tx-29",
+      "type": "expense",
+      "amount": "22.50",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "public_transport",
+      "description": "Day passes",
+      "tags": [
+        "vacation"
+      ],
+      "daysAgo": 33,
+      "time": "10:45"
+    },
+    {
+      "id": "fixture-demo-tx-30",
+      "type": "expense",
+      "amount": "81.15",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 36,
+      "time": "18:40"
+    },
+    {
+      "id": "fixture-demo-tx-31",
+      "type": "expense",
+      "amount": "39.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fitness",
+      "description": "Gym membership",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 39,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-demo-tx-32",
+      "type": "income",
+      "amount": "600.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "freelance",
+      "description": "Website fixes",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 41,
+      "time": "16:00"
+    },
+    {
+      "id": "fixture-demo-tx-33",
+      "type": "expense",
+      "amount": "59.99",
+      "accountId": "fixture-demo-card",
+      "categoryId": "internet_phone",
+      "description": "Internet & phone",
+      "tags": [
+        "subscription"
+      ],
+      "daysAgo": 44,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-demo-tx-34",
+      "type": "income",
+      "amount": "4200.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 38,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-demo-tx-35",
+      "type": "expense",
+      "amount": "1450.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "rent_mortgage",
+      "description": "Rent",
+      "daysAgo": 45,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-demo-tx-36",
+      "type": "expense",
+      "amount": "55.40",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fuel",
+      "description": "Fuel",
+      "daysAgo": 47,
+      "time": "17:30"
+    },
+    {
+      "id": "fixture-demo-tx-37",
+      "type": "expense",
+      "amount": "27.80",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "restaurants",
+      "description": "Brunch",
+      "daysAgo": 50,
+      "time": "13:20"
+    },
+    {
+      "id": "fixture-demo-tx-38",
+      "type": "expense",
+      "amount": "96.30",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 53,
+      "time": "19:20"
+    },
+    {
+      "id": "fixture-demo-tx-39",
+      "type": "expense",
+      "amount": "74.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "clothing",
+      "description": "Jacket on sale",
+      "daysAgo": 56,
+      "time": "11:00"
+    },
+    {
+      "id": "fixture-demo-tx-40",
+      "type": "expense",
+      "amount": "104.90",
+      "accountId": "fixture-demo-card",
+      "categoryId": "utilities",
+      "description": "Electricity & water",
+      "daysAgo": 58,
+      "time": "18:00"
+    },
+    {
+      "id": "fixture-demo-split-01",
+      "type": "expense",
+      "accountId": "fixture-demo-card",
+      "description": "Weekly shopping",
+      "tags": [
+        "family"
+      ],
+      "daysAgo": 0,
+      "time": "07:30",
+      "parts": [
+        {
+          "id": "fixture-demo-split-01-1",
+          "amount": "54.20",
+          "categoryId": "groceries"
+        },
+        {
+          "id": "fixture-demo-split-01-2",
+          "amount": "18.90",
+          "categoryId": "pharmacy"
+        },
+        {
+          "id": "fixture-demo-split-01-3",
+          "amount": "24.00",
+          "categoryId": "clothing"
+        }
+      ]
+    },
+    {
+      "id": "fixture-demo-split-02",
+      "type": "expense",
+      "accountId": "fixture-demo-savings",
+      "description": "Lisbon day out",
+      "tags": [
+        "vacation"
+      ],
+      "daysAgo": 30,
+      "time": "19:45",
+      "parts": [
+        {
+          "id": "fixture-demo-split-02-1",
+          "amount": "36.00",
+          "categoryId": "restaurants"
+        },
+        {
+          "id": "fixture-demo-split-02-2",
+          "amount": "14.50",
+          "categoryId": "public_transport"
+        }
+      ]
+    },
+    {
+      "id": "fixture-demo-split-03",
+      "type": "income",
+      "accountId": "fixture-demo-card",
+      "description": "Client payment",
+      "tags": [
+        "work"
+      ],
+      "daysAgo": 20,
+      "time": "10:00",
+      "parts": [
+        {
+          "id": "fixture-demo-split-03-1",
+          "amount": "1200.00",
+          "categoryId": "freelance"
+        },
+        {
+          "id": "fixture-demo-split-03-2",
+          "amount": "150.00",
+          "categoryId": "freelance"
+        }
+      ]
+    }
+  ],
+  "favorites": [
+    {
+      "id": "fixture-demo-fav-coffee",
+      "type": "expense",
+      "amount": "4.80",
+      "accountId": "fixture-demo-cash",
+      "categoryId": "restaurants",
+      "description": "Morning coffee",
+      "order": 0
+    },
+    {
+      "id": "fixture-demo-fav-groceries",
+      "type": "expense",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "tags": [
+        "family"
+      ],
+      "order": 1
+    },
+    {
+      "id": "fixture-demo-fav-metro",
+      "type": "expense",
+      "amount": "2.90",
+      "accountId": "fixture-demo-card",
+      "categoryId": "public_transport",
+      "description": "Metro",
+      "order": 2
+    }
+  ],
+  "budgetLines": [
+    {
+      "kind": "income",
+      "amount": "5000",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "food",
+      "amount": "500",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "shopping",
+      "amount": "400",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "transport",
+      "amount": "250",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "entertainment",
+      "amount": "250",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "health",
+      "amount": "150",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "housing",
+      "amount": "1600",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "other",
+      "amount": "350",
+      "currencyCode": "USD"
+    }
+  ]
+}

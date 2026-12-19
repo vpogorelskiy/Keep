@@ -1,0 +1,44 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "IntroGuide",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "IntroGuide",
+            targets: ["IntroGuide"]
+        )
+    ],
+    dependencies: [
+        .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../IntroGuideApi"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "IntroGuide",
+            dependencies: [
+                .product(name: "IntroGuideApi", package: "IntroGuideApi"),
+                "Analytics",
+                "Assets",
+                "CoreUI",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "IntroGuideTests",
+            dependencies: [
+                "IntroGuide",
+                "Analytics",
+                "CoreUtilities",
+                .product(name: "IntroGuideApi", package: "IntroGuideApi")
+            ]
+        )
+    ]
+)

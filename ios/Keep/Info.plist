@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Keep Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>$(KEEP_DOCUMENT_TYPE)</string>
+			</array>
+		</dict>
+	</array>
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
+	<key>GOOGLE_ADS_ON_DEVICE_CONVERSION_EVENT_DATA_ENABLED</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED</key>
+	<false/>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Кип</string>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<!-- Xcode expands build settings in values, not in keys: keep in step with KEEP_ICLOUD_CONTAINER
+		     (Config/Shared.xcconfig). AppIdentifiersTests checks it. -->
+		<key>iCloud.com.vpogorelskiy.keep</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Keep</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Keep Document</string>
+			<key>UTTypeIdentifier</key>
+			<string>$(KEEP_DOCUMENT_TYPE)</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>keep</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>KeepAppStoreID</key>
+	<string>$(KEEP_APP_STORE_ID)</string>
+	<key>KeepDocumentType</key>
+	<string>$(KEEP_DOCUMENT_TYPE)</string>
+	<key>KeepICloudContainer</key>
+	<string>$(KEEP_ICLOUD_CONTAINER)</string>
+	<key>KeepTipProductPrefix</key>
+	<string>$(KEEP_TIP_PRODUCT_PREFIX)</string>
+	<key>KeepTipsEnabled</key>
+	<string>$(KEEP_TIPS_ENABLED)</string>
+	<key>KeepApplePayShortcutURL</key>
+	<string>$(KEEP_APPLE_PAY_SHORTCUT_URL)</string>
+</dict>
+</plist>

@@ -1,0 +1,22 @@
+{
+  "categories": [
+    { "id": "food", "name": "Food & Drink", "type": "expense", "icon": "colorful-cutlery" },
+    { "id": "groceries", "name": "Groceries", "type": "expense", "icon": "colorful-salad", "parentCategoryId": "food" },
+    { "id": "restaurants", "name": "Restaurants & cafes", "type": "expense", "icon": "colorful-cafe", "parentCategoryId": "food" },
+    { "id": "takeaway", "name": "Takeaway & delivery", "type": "expense", "icon": "colorful-hamburger", "parentCategoryId": "food" },
+    { "id": "housing", "name": "Housing", "type": "expense", "icon": "colorful-real-estate" },
+    { "id": "utilities", "name": "Utilities", "type": "expense", "icon": "colorful-electrical", "parentCategoryId": "housing" },
+    { "id": "transport", "name": "Transport", "type": "expense", "icon": "colorful-bus" }
+  ],
+  "accounts": [
+    { "id": "fixture-overview-card", "name": "Everyday Card", "type": "debitCard", "currencyCode": "USD", "initialBalance": "3000.00", "icon": "colorful-bank-cards" }
+  ],
+  "transactions": [
+    { "id": "fixture-overview-groceries", "type": "expense", "amount": "310.40", "accountId": "fixture-overview-card", "categoryId": "groceries", "description": "Supermarket", "daysAgo": 0, "time": "09:00" },
+    { "id": "fixture-overview-restaurants", "type": "expense", "amount": "186.50", "accountId": "fixture-overview-card", "categoryId": "restaurants", "description": "Dinner", "daysAgo": 0, "time": "09:05" },
+    { "id": "fixture-overview-food", "type": "expense", "amount": "92.20", "accountId": "fixture-overview-card", "categoryId": "food", "description": "Market", "daysAgo": 0, "time": "09:10" },
+    { "id": "fixture-overview-takeaway", "type": "expense", "amount": "53.20", "accountId": "fixture-overview-card", "categoryId": "takeaway", "description": "Pizza delivery", "daysAgo": 0, "time": "09:15" },
+    { "id": "fixture-overview-housing", "type": "expense", "amount": "120.00", "accountId": "fixture-overview-card", "categoryId": "housing", "description": "Repairs", "daysAgo": 0, "time": "09:20" },
+    { "id": "fixture-overview-transport", "type": "expense", "amount": "40.00", "accountId": "fixture-overview-card", "categoryId": "transport", "description": "Metro card", "daysAgo": 0, "time": "09:25" }
+  ]
+}

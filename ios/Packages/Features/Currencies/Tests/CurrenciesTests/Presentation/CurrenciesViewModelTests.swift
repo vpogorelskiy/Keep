@@ -1,0 +1,135 @@
+import CoreDomain
+import XCTest
+import Assets
+import CoreUtilities
+import CurrenciesApi
+@testable import Currencies
+
+@MainActor
+final class CurrenciesViewModelTests: XCTestCase {
+    private var domain: TestCurrenciesDeps!
+    private var deps: TestCurrenciesViewModelDeps!
+
+    override func setUp() {
+        super.setUp()
+        domain = TestCurrenciesDeps(currencies: TestCurrencies.all, defaultCurrencyId: "RSD")
+        domain.preferences.seedPinsIfNeeded(["RSD", "EUR", "USD"])
+        deps = TestCurrenciesViewModelDeps(domain: domain)
+    }
+
+    override func tearDown() {
+        deps = nil
+        domain = nil
+        super.tearDown()
+    }
+
+    func testPickerShowsPinnedOnlyInPinnedSection() async {
+        let sut = await loadedViewModel(mode: .picker(.accountCurrency(selectedCurrencyId: "EUR")))
+
+        XCTAssertEqual(sut.pinnedCurrencies.map(\.id), ["RSD", "EUR", "USD"])
+        XCTAssertEqual(Set(sut.otherCurrencies.map(\.id)), ["CHF", "DZD"])
+    }
+
+    func testAccountPickerChecksTheAccountCurrencyNotTheDefault() async {
+        let sut = await loadedViewModel(mode: .picker(.accountCurrency(selectedCurrencyId: "eur")))
+
+        XCTAssertEqual(sut.selectedCurrencyId, "EUR")
+        XCTAssertEqual(sut.title, Strings.Currencies.pickerTitle)
+    }
+
+    func testDefaultPickerChecksTheDefault() async {
+        let sut = await loadedViewModel(mode: .picker(.defaultCurrency))
+
+        XCTAssertEqual(sut.selectedCurrencyId, "RSD")
+        XCTAssertEqual(sut.title, Strings.Currencies.defaultCurrency)
+    }
+
+    func testManageModeShowsDefaultInItsOwnSection() async {
+        let sut = await loadedViewModel(mode: .manage)
+
+        XCTAssertEqual(sut.defaultCurrency?.id, "RSD")
+        XCTAssertEqual(sut.pinnedCurrencies.map(\.id), ["EUR", "USD"])
+        XCTAssertNil(sut.selectedCurrencyId)
+    }
+
+    func testTogglePinMovesCurrencyBetweenSections() async {
+        let sut = await loadedViewModel(mode: .picker(.defaultCurrency))
+
+        sut.togglePin(TestCurrencies.chf)
+        await settle()
+
+        XCTAssertTrue(sut.pinnedCurrencies.map(\.id).contains("CHF"))
+        XCTAssertFalse(sut.otherCurrencies.map(\.id).contains("CHF"))
+    }
+
+    func testDefaultCannotBeUnpinned() async {
+        let sut = await loadedViewModel(mode: .picker(.defaultCurrency))
+
+        XCTAssertFalse(sut.canTogglePin(TestCurrencies.rsd))
+        sut.togglePin(TestCurrencies.rsd)
+        await settle()
+
+        XCTAssertEqual(sut.pinnedCurrencies.first?.id, "RSD")
+    }
+
+    func testSearchMatchesCountryAndPutsPinnedFirst() async {
+        let sut = await loadedViewModel(mode: .picker(.defaultCurrency))
+
+        sut.searchQuery = "dinar"
+        XCTAssertEqual(sut.searchResults.map(\.id), ["RSD", "DZD"])
+
+        sut.searchQuery = "switzerland"
+        XCTAssertEqual(sut.searchResults.map(\.id), ["CHF"])
+    }
+
+    func testPinnedSubtitleExplainsWhyItIsPinned() async {
+        deps.getAccounts.accounts = [
+            Account.test(id: "a1", name: "Revolut", currencyCode: "EUR", balance: 10),
+            Account.test(id: "a2", name: "Savings", currencyCode: "EUR", balance: 20)
+        ]
+        let sut = await loadedViewModel(mode: .picker(.defaultCurrency))
+        await sut.reloadAccounts()
+
+        XCTAssertEqual(sut.subtitle(for: TestCurrencies.eur, in: .pinned), "EUR · \(Strings.Currencies.accountsCount(2))")
+        XCTAssertEqual(sut.subtitle(for: TestCurrencies.rsd, in: .pinned), "RSD · \(Strings.Currencies.defaultLabel)")
+        XCTAssertEqual(sut.subtitle(for: TestCurrencies.chf, in: .all), "CHF · Switzerland")
+    }
+
+    func testFailedReloadKeepsTheAccountCounts() async {
+        deps.getAccounts.accounts = [Account.test(id: "a1", currencyCode: "EUR")]
+        let sut = await loadedViewModel(mode: .manage)
+        await sut.reloadAccounts()
+
+        deps.getAccounts.error = URLError(.unknown)
+        await sut.reloadAccounts()
+
+        XCTAssertEqual(sut.accountCounts, ["EUR": 1])
+    }
+
+    func testManageSubtitleShowsReadableRate() async {
+        let sut = await loadedViewModel(mode: .manage)
+        let missing = Currency(id: "XYZ", name: "X", symbol: "X", country: "X", exchangeRate: 0)
+
+        XCTAssertTrue(sut.subtitle(for: TestCurrencies.eur, in: .pinned).hasSuffix("RSD"))
+        XCTAssertEqual(sut.subtitle(for: missing, in: .all), Strings.Currencies.noRate)
+    }
+}
+
+// MARK: - Private Methods
+
+private extension CurrenciesViewModelTests {
+    func loadedViewModel(mode: CurrenciesListMode) async -> CurrenciesViewModel {
+        let sut = CurrenciesViewModel(deps: deps, mode: mode)
+        sut.load()
+        await settle()
+        return sut
+    }
+
+    /// Lets the load task and main-queue publishers deliver.
+    func settle() async {
+        for _ in 0..<5 {
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+}

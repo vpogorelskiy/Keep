@@ -1,0 +1,13 @@
+// Identifiers that are the same in every configuration (ADR 0060). Debug, Beta and Release include this
+// file. Info.plist and the entitlements pass them on; don't set them in the project file, which would
+// override these.
+
+KEEP_ICLOUD_CONTAINER = iCloud.com.vpogorelskiy.keep
+// The type identifier of a `.keep` space file (docs/contracts/sync-document.md). Files on people's devices
+// carry it: don't change it.
+KEEP_DOCUMENT_TYPE = com.vpogorelskiy.keep-document
+// The numeric App Store id (the app's Apple ID in App Store Connect). `fastlane release` refuses 0000000000.
+KEEP_APP_STORE_ID = 6839989463
+// The App Store version: always three parts, matching the release branch `release/ios-<x.y.z>`. It changes only
+// on `main`, through a `version/ios-<x.y.z>` PR (hotfix branches set their own; ADR 0068).
+MARKETING_VERSION = 1.0.0

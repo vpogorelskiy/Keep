@@ -1,0 +1,31 @@
+{
+  "_comment": "UI suite -> package directories it exercises. test_selection.py runs a suite when one of its packages changed (ADR 0054). Every suite in UITests.xctestplan needs an entry; test_selection.py check fails otherwise.",
+  "smoke": "AppLaunchUITests",
+  "suites": {
+    "AppLaunchUITests": ["AppUI", "Integration", "DevTools", "AppLock"],
+    "IntroGuideUITests": ["IntroGuide", "IntroGuideApi", "Analytics"],
+    "HomeUITests": ["AppUI", "DevTools"],
+    "AccountsUITests": ["Accounts", "AccountsApi"],
+    "TransactionsUITests": ["Transactions", "TransactionsApi"],
+    "FavoritesUITests": ["Favorites", "FavoritesApi"],
+    "OverviewUITests": ["Overview", "OverviewApi"],
+    "BudgetUITests": ["Budgets", "BudgetsApi"],
+    "CategoriesUITests": ["Categories", "CategoriesApi", "IconPicker", "IconPickerApi"],
+    "CurrenciesUITests": ["Currencies", "CurrenciesApi"],
+    "SettingsUITests": ["Settings", "SettingsApi", "AppLock"],
+    "TagsUITests": ["Tags", "TagsApi"],
+    "SharedAccessUITests": ["SharedAccess", "SharedAccessApi"],
+    "AboutUITests": ["About", "AboutApi"],
+    "DonationUITests": ["Monetization"],
+    "ExportImportUITests": ["Export", "ExportApi"],
+    "AddTransactionUITests": ["Transactions", "TransactionsApi"],
+    "SplitTransactionUITests": ["Transactions", "TransactionsApi"],
+    "VoiceInputUITests": ["VoiceInput", "VoiceInputApi"],
+    "FavoriteFormUITests": ["Favorites", "FavoritesApi"],
+    "RecurringUITests": ["Recurring", "RecurringApi"],
+    "ApplePayUITests": ["WalletPayments", "WalletPaymentsApi"],
+    "ApplePayMerchantsUITests": ["WalletPayments", "WalletPaymentsApi", "Transactions", "TransactionsApi"],
+    "AppIntentsUITests": ["AppUI", "Integration", "DevTools", "StorageApi", "VoiceInput", "WalletPayments"],
+    "DesignSystemGalleryUITests": ["CoreUI"]
+  }
+}

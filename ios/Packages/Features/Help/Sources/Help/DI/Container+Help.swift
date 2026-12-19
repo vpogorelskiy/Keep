@@ -1,0 +1,44 @@
+import Analytics
+import CoreUI
+import Factory
+import HelpApi
+
+public extension Container {
+    /// One per app: TipKit is configured once, and every feature reports to the same tips.
+    var featureTipsController: Factory<FeatureTipsController> {
+        self {
+            MainActor.assumeIsolated {
+                FeatureTipsController(
+                    deps: FeatureTipsControllerDepsImpl(
+                        tipKitClient: SystemTipKitClient(),
+                        analytics: self.analyticsService(),
+                        tipPreviews: self.featureTipPreviews()
+                    ),
+                    launchOptions: FeatureTipsLaunchOptions(
+                        isUITesting: UITestLaunchConfigurator.isUITesting,
+                        resetsStorage: UITestLaunchConfigurator.resetsStorage,
+                        showTipsValue: UITestLaunchConfigurator.showTipsValue
+                    )
+                )
+            }
+        }
+        .singleton
+    }
+
+    /// `featureTipsController` as the protocol Settings › Developer gets through its Deps.
+    var featureTipPreviewing: Factory<any FeatureTipPreviewing> {
+        self { MainActor.assumeIsolated { self.featureTipsController() } }
+    }
+
+    /// `featureTipsController` as the protocol features get through their Deps.
+    var featureTipEvents: Factory<any FeatureTipEventReporting> {
+        self { MainActor.assumeIsolated { self.featureTipsController() } }
+    }
+}
+
+/// The services `FeatureTipsController` uses.
+private struct FeatureTipsControllerDepsImpl: FeatureTipsControllerDeps {
+    let tipKitClient: any TipKitClient
+    let analytics: any AnalyticsService
+    let tipPreviews: FeatureTipPreviews
+}

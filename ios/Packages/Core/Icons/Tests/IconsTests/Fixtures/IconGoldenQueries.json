@@ -1,0 +1,875 @@
+{
+  "en": [
+    {
+      "query": "car",
+      "expect": [
+        "car",
+        "car-rental",
+        "carpool",
+        "car-service",
+        "car-wash"
+      ],
+      "exclude": [
+        "bank-cards",
+        "debit-card",
+        "carrot",
+        "card-payment",
+        "scarf"
+      ]
+    },
+    {
+      "query": "card",
+      "expect": [
+        "debit-card",
+        "bank-cards",
+        "card-payment",
+        "gift-card",
+        "loyalty-card"
+      ],
+      "exclude": [
+        "car",
+        "carpool"
+      ]
+    },
+    {
+      "query": "groceries",
+      "expect": [
+        "salad",
+        "grocery-bag",
+        "basket",
+        "group-of-vegetables"
+      ]
+    },
+    {
+      "query": "fuel",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "petrol",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "taxi",
+      "expect": [
+        "taxi",
+        "uber"
+      ]
+    },
+    {
+      "query": "parking",
+      "expect": [
+        "parking",
+        "garage"
+      ]
+    },
+    {
+      "query": "rent",
+      "expect": [
+        "rent",
+        "house"
+      ]
+    },
+    {
+      "query": "mortgage",
+      "expect": [
+        "house",
+        "loan"
+      ]
+    },
+    {
+      "query": "salary",
+      "expect": [
+        "cash-in-hand"
+      ]
+    },
+    {
+      "query": "coffee",
+      "expect": [
+        "coffee",
+        "coffee-to-go",
+        "cafe",
+        "starbucks"
+      ]
+    },
+    {
+      "query": "restaurant",
+      "expect": [
+        "cafe",
+        "cutlery",
+        "dining-room"
+      ]
+    },
+    {
+      "query": "streaming",
+      "expect": [
+        "tv-show",
+        "netflix",
+        "spotify"
+      ]
+    },
+    {
+      "query": "subscription",
+      "expect": [
+        "subscription",
+        "netflix",
+        "icloud"
+      ]
+    },
+    {
+      "query": "internet",
+      "expect": [
+        "wifi"
+      ]
+    },
+    {
+      "query": "phone",
+      "expect": [
+        "smartphone",
+        "wifi"
+      ]
+    },
+    {
+      "query": "electricity",
+      "expect": [
+        "electricity"
+      ]
+    },
+    {
+      "query": "water",
+      "expect": [
+        "water"
+      ]
+    },
+    {
+      "query": "gym",
+      "expect": [
+        "gym",
+        "dumbbell"
+      ]
+    },
+    {
+      "query": "doctor",
+      "expect": [
+        "doctor",
+        "medical-doctor"
+      ]
+    },
+    {
+      "query": "pharmacy",
+      "expect": [
+        "pharmacy-shop",
+        "pill"
+      ]
+    },
+    {
+      "query": "dentist",
+      "expect": [
+        "dentist",
+        "tooth"
+      ]
+    },
+    {
+      "query": "haircut",
+      "expect": [
+        "hairdresser",
+        "barbershop"
+      ]
+    },
+    {
+      "query": "insurance",
+      "expect": [
+        "insurance",
+        "car-insurance"
+      ]
+    },
+    {
+      "query": "tax",
+      "expect": [
+        "tax"
+      ]
+    },
+    {
+      "query": "loan",
+      "expect": [
+        "loan",
+        "debt"
+      ]
+    },
+    {
+      "query": "savings",
+      "expect": [
+        "money-box",
+        "safe"
+      ]
+    },
+    {
+      "query": "investment",
+      "expect": [
+        "growing-money"
+      ]
+    },
+    {
+      "query": "gift",
+      "expect": [
+        "gift",
+        "gift-card"
+      ]
+    },
+    {
+      "query": "charity",
+      "expect": [
+        "charity",
+        "donate"
+      ]
+    },
+    {
+      "query": "flight",
+      "expect": [
+        "airplane-take-off"
+      ]
+    },
+    {
+      "query": "hotel",
+      "expect": [
+        "hotel"
+      ]
+    },
+    {
+      "query": "train",
+      "expect": [
+        "train-ticket",
+        "city-railway-station"
+      ]
+    },
+    {
+      "query": "pet",
+      "expect": [
+        "pet",
+        "dog",
+        "cat"
+      ]
+    },
+    {
+      "query": "vet",
+      "expect": [
+        "veterinarian"
+      ]
+    },
+    {
+      "query": "kids",
+      "expect": [
+        "baby",
+        "pocket-money"
+      ]
+    },
+    {
+      "query": "school",
+      "expect": [
+        "school"
+      ]
+    },
+    {
+      "query": "books",
+      "expect": [
+        "book"
+      ]
+    },
+    {
+      "query": "clothing",
+      "expect": [
+        "clothes"
+      ]
+    },
+    {
+      "query": "shoes",
+      "expect": [
+        "pair-of-sneakers",
+        "boots"
+      ]
+    },
+    {
+      "query": "netflix",
+      "expect": [
+        "netflix"
+      ]
+    },
+    {
+      "query": "public transport",
+      "expect": [
+        "bus",
+        "public-transportation"
+      ]
+    }
+  ],
+  "de": [
+    {
+      "query": "auto",
+      "expect": [
+        "car",
+        "car-rental",
+        "car-service",
+        "carpool",
+        "car-wash"
+      ],
+      "exclude": [
+        "bank-cards",
+        "debit-card",
+        "carrot"
+      ]
+    },
+    {
+      "query": "karte",
+      "expect": [
+        "debit-card",
+        "bank-cards",
+        "card-payment"
+      ],
+      "exclude": [
+        "car"
+      ]
+    },
+    {
+      "query": "lebensmittel",
+      "expect": [
+        "salad",
+        "grocery-bag",
+        "basket"
+      ]
+    },
+    {
+      "query": "tanken",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "benzin",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "taxi",
+      "expect": [
+        "taxi",
+        "uber"
+      ]
+    },
+    {
+      "query": "parken",
+      "expect": [
+        "parking"
+      ]
+    },
+    {
+      "query": "miete",
+      "expect": [
+        "rent",
+        "house"
+      ]
+    },
+    {
+      "query": "hypothek",
+      "expect": [
+        "house",
+        "loan"
+      ]
+    },
+    {
+      "query": "gehalt",
+      "expect": [
+        "cash-in-hand"
+      ]
+    },
+    {
+      "query": "kaffee",
+      "expect": [
+        "coffee",
+        "coffee-to-go",
+        "cafe",
+        "starbucks"
+      ]
+    },
+    {
+      "query": "restaurant",
+      "expect": [
+        "cafe",
+        "cutlery",
+        "dining-room"
+      ]
+    },
+    {
+      "query": "streaming",
+      "expect": [
+        "tv-show",
+        "netflix",
+        "spotify"
+      ]
+    },
+    {
+      "query": "abo",
+      "expect": [
+        "subscription",
+        "netflix",
+        "icloud"
+      ]
+    },
+    {
+      "query": "internet",
+      "expect": [
+        "wifi"
+      ]
+    },
+    {
+      "query": "handy",
+      "expect": [
+        "smartphone"
+      ]
+    },
+    {
+      "query": "strom",
+      "expect": [
+        "electricity"
+      ]
+    },
+    {
+      "query": "wasser",
+      "expect": [
+        "water"
+      ]
+    },
+    {
+      "query": "fitnessstudio",
+      "expect": [
+        "gym",
+        "dumbbell"
+      ]
+    },
+    {
+      "query": "arzt",
+      "expect": [
+        "medical-doctor",
+        "doctor"
+      ]
+    },
+    {
+      "query": "apotheke",
+      "expect": [
+        "pharmacy-shop",
+        "pill"
+      ]
+    },
+    {
+      "query": "zahnarzt",
+      "expect": [
+        "dentist",
+        "tooth"
+      ]
+    },
+    {
+      "query": "friseur",
+      "expect": [
+        "hairdresser",
+        "barbershop"
+      ]
+    },
+    {
+      "query": "versicherung",
+      "expect": [
+        "insurance",
+        "car-insurance"
+      ]
+    },
+    {
+      "query": "steuern",
+      "expect": [
+        "tax"
+      ]
+    },
+    {
+      "query": "kredit",
+      "expect": [
+        "loan",
+        "debt"
+      ]
+    },
+    {
+      "query": "sparen",
+      "expect": [
+        "money-box",
+        "deposit"
+      ]
+    },
+    {
+      "query": "geschenk",
+      "expect": [
+        "gift",
+        "gift-card"
+      ]
+    },
+    {
+      "query": "spende",
+      "expect": [
+        "charity",
+        "donate"
+      ]
+    },
+    {
+      "query": "flug",
+      "expect": [
+        "airplane-take-off"
+      ]
+    },
+    {
+      "query": "hotel",
+      "expect": [
+        "hotel"
+      ]
+    },
+    {
+      "query": "zug",
+      "expect": [
+        "train-ticket",
+        "city-railway-station"
+      ]
+    },
+    {
+      "query": "haustier",
+      "expect": [
+        "pet",
+        "dog",
+        "cat"
+      ]
+    },
+    {
+      "query": "tierarzt",
+      "expect": [
+        "veterinarian"
+      ]
+    },
+    {
+      "query": "kinder",
+      "expect": [
+        "baby",
+        "pocket-money"
+      ]
+    },
+    {
+      "query": "schule",
+      "expect": [
+        "school"
+      ]
+    },
+    {
+      "query": "bücher",
+      "expect": [
+        "book"
+      ]
+    },
+    {
+      "query": "kleidung",
+      "expect": [
+        "clothes"
+      ]
+    },
+    {
+      "query": "schuhe",
+      "expect": [
+        "pair-of-sneakers",
+        "boots"
+      ]
+    },
+    {
+      "query": "öffentliche verkehrsmittel",
+      "expect": [
+        "bus",
+        "public-transportation"
+      ]
+    }
+  ],
+  "ru": [
+    {
+      "query": "машина",
+      "expect": [
+        "car",
+        "car-rental"
+      ],
+      "exclude": [
+        "bank-cards",
+        "debit-card"
+      ]
+    },
+    {
+      "query": "карта",
+      "expect": [
+        "debit-card",
+        "bank-cards",
+        "card-payment"
+      ],
+      "exclude": [
+        "car"
+      ]
+    },
+    {
+      "query": "продукты",
+      "expect": [
+        "salad",
+        "grocery-bag",
+        "basket"
+      ]
+    },
+    {
+      "query": "бензин",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "заправка",
+      "expect": [
+        "gas-station"
+      ]
+    },
+    {
+      "query": "такси",
+      "expect": [
+        "taxi",
+        "uber"
+      ]
+    },
+    {
+      "query": "парковка",
+      "expect": [
+        "parking"
+      ]
+    },
+    {
+      "query": "аренда",
+      "expect": [
+        "rent",
+        "house"
+      ]
+    },
+    {
+      "query": "ипотека",
+      "expect": [
+        "house",
+        "loan"
+      ]
+    },
+    {
+      "query": "зарплата",
+      "expect": [
+        "cash-in-hand"
+      ]
+    },
+    {
+      "query": "кофе",
+      "expect": [
+        "coffee",
+        "coffee-to-go",
+        "cafe",
+        "starbucks"
+      ]
+    },
+    {
+      "query": "ресторан",
+      "expect": [
+        "cafe",
+        "cutlery",
+        "dining-room"
+      ]
+    },
+    {
+      "query": "стриминг",
+      "expect": [
+        "tv-show",
+        "netflix",
+        "spotify"
+      ]
+    },
+    {
+      "query": "подписка",
+      "expect": [
+        "subscription",
+        "netflix",
+        "icloud"
+      ]
+    },
+    {
+      "query": "интернет",
+      "expect": [
+        "wifi"
+      ]
+    },
+    {
+      "query": "телефон",
+      "expect": [
+        "smartphone",
+        "wifi"
+      ]
+    },
+    {
+      "query": "электричество",
+      "expect": [
+        "electricity"
+      ]
+    },
+    {
+      "query": "вода",
+      "expect": [
+        "water"
+      ]
+    },
+    {
+      "query": "спортзал",
+      "expect": [
+        "gym",
+        "dumbbell"
+      ]
+    },
+    {
+      "query": "врач",
+      "expect": [
+        "medical-doctor",
+        "doctor"
+      ]
+    },
+    {
+      "query": "аптека",
+      "expect": [
+        "pharmacy-shop",
+        "pill"
+      ]
+    },
+    {
+      "query": "стоматолог",
+      "expect": [
+        "dentist",
+        "tooth"
+      ]
+    },
+    {
+      "query": "стрижка",
+      "expect": [
+        "hairdresser",
+        "barbershop"
+      ]
+    },
+    {
+      "query": "страхование",
+      "expect": [
+        "insurance",
+        "car-insurance"
+      ]
+    },
+    {
+      "query": "налоги",
+      "expect": [
+        "tax"
+      ]
+    },
+    {
+      "query": "кредит",
+      "expect": [
+        "loan",
+        "debt"
+      ]
+    },
+    {
+      "query": "сбережения",
+      "expect": [
+        "money-box",
+        "safe"
+      ]
+    },
+    {
+      "query": "подарок",
+      "expect": [
+        "gift",
+        "gift-card"
+      ]
+    },
+    {
+      "query": "пожертвование",
+      "expect": [
+        "charity",
+        "donate"
+      ]
+    },
+    {
+      "query": "авиабилеты",
+      "expect": [
+        "airplane-take-off"
+      ]
+    },
+    {
+      "query": "отель",
+      "expect": [
+        "hotel"
+      ]
+    },
+    {
+      "query": "поезд",
+      "expect": [
+        "train-ticket",
+        "city-railway-station"
+      ]
+    },
+    {
+      "query": "домашние животные",
+      "expect": [
+        "pet"
+      ]
+    },
+    {
+      "query": "ветеринар",
+      "expect": [
+        "veterinarian"
+      ]
+    },
+    {
+      "query": "дети",
+      "expect": [
+        "baby",
+        "pocket-money"
+      ]
+    },
+    {
+      "query": "школа",
+      "expect": [
+        "school"
+      ]
+    },
+    {
+      "query": "книги",
+      "expect": [
+        "book"
+      ]
+    },
+    {
+      "query": "одежда",
+      "expect": [
+        "clothes"
+      ]
+    },
+    {
+      "query": "обувь",
+      "expect": [
+        "pair-of-sneakers",
+        "boots"
+      ]
+    },
+    {
+      "query": "общественный транспорт",
+      "expect": [
+        "bus",
+        "public-transportation"
+      ]
+    }
+  ]
+}

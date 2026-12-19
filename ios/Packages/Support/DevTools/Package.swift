@@ -1,0 +1,45 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "DevTools",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "DevTools",
+            targets: ["DevTools"]
+        )
+    ],
+    dependencies: [
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Services/StorageApi"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "DevTools",
+            dependencies: [
+                "CoreDomain",
+                "CoreUI",
+                "CoreUtilities",
+                "StorageApi",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")],
+            swiftSettings: [
+                // Developer tools: Debug gets them here, Beta from Fastlane (ADR 0034).
+                .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))
+            ]
+        ),
+        .testTarget(
+            name: "DevToolsTests",
+            dependencies: ["DevTools", "CoreDomain"],
+            swiftSettings: [
+                // Tests exercise the developer tools themselves, which exist in Debug and Beta.
+                .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))
+            ]
+        )
+    ]
+)

@@ -1,0 +1,19 @@
+{
+  "accounts": [
+    {
+      "id": "fixture-applepay-card",
+      "name": "Everyday Card",
+      "type": "bankAccount",
+      "currencyCode": "USD",
+      "initialBalance": "1200.00",
+      "icon": "colorful-bank-cards"
+    },
+    {
+      "id": "fixture-applepay-cash",
+      "name": "Cash",
+      "type": "cash",
+      "currencyCode": "USD",
+      "initialBalance": "200.00"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "accounts": [
+    {
+      "id": "fixture-long-checking",
+      "name": "Family Everyday Spending Card With A Long Name",
+      "type": "bankAccount",
+      "currencyCode": "USD",
+      "initialBalance": "2400.00",
+      "icon": "bank-cards"
+    },
+    {
+      "id": "fixture-long-cash",
+      "name": "Cash",
+      "type": "cash",
+      "currencyCode": "USD",
+      "initialBalance": "180.00",
+      "icon": "cash-in-hand"
+    },
+    {
+      "id": "fixture-long-credit",
+      "name": "Credit Card",
+      "type": "creditCard",
+      "currencyCode": "USD",
+      "initialBalance": "-450.20"
+    }
+  ]
+}

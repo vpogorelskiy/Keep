@@ -1,0 +1,50 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "Export",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "Export",
+            targets: ["Export"]
+        ),
+    ],
+    dependencies: [
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Services/StorageApi"),
+        .package(path: "../ExportApi"),
+        .package(path: "../TransactionsApi"),
+        .package(path: "../../Core/Analytics"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "Export",
+            dependencies: [
+                .product(name: "ExportApi", package: "ExportApi"),
+                .product(name: "TransactionsApi", package: "TransactionsApi"),
+                "CoreDomain",
+                "CoreUI",
+                "CoreUtilities",
+                "Assets",
+                "StorageApi",
+                "Analytics",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "ExportTests",
+            dependencies: [
+                "Export",
+                "Assets",
+                .product(name: "TransactionsApi", package: "TransactionsApi")
+            ]
+        )
+    ]
+)

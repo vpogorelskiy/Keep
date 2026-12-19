@@ -1,0 +1,9 @@
+Keep needs no account or sign-in, and has no demo account. All features are free.
+
+On first launch the app asks whether to share usage statistics and crash reports. Nothing is sent unless you choose Share.
+
+Voice entry: hold the + button in the tab bar. It asks for microphone and speech recognition access.
+
+Shared spaces: gear icon > Shared Access. It needs iCloud Drive on the device. There is no server of ours: the data file stays in the user's own iCloud.
+
+Apple Pay logging (iOS 27 or later): gear icon > Apple Pay. The user adds a shortcut and an automation in the Shortcuts app, which passes each in-store payment to Keep as a draft. The app has no access to Wallet.

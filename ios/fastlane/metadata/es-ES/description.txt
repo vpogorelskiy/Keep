@@ -1,0 +1,41 @@
+Keep es una app de presupuesto familiar y control de gastos que deja tus datos contigo. Sin cuenta, sin anuncios, sin suscripción. Todas las funciones son gratis.
+
+COMPARTE CON TU FAMILIA
+• Comparte tu presupuesto con tu familia a través de tu propio iCloud Drive
+• Cada persona edita desde su iPhone, incluso sin conexión, y los cambios se combinan
+• Tú eliges a quién invitar. Todas las personas invitadas pueden ver y cambiar todo lo que compartes
+
+AÑADE UN GASTO EN SEGUNDOS
+• Registro automático de las compras con Apple Pay: configura un atajo una vez y los pagos en tienda llegan como borradores para que los confirmes (requiere iOS 27 o posterior)
+• Siri y Atajos: anota un gasto, ingreso o transferencia sin abrir la app
+• Entrada por voz: mantén pulsado el botón + y di lo que has gastado
+• Favoritos para lo que compras una y otra vez
+• Divide un tique entre varias categorías
+
+PLANIFICA TU MES
+• Indica los ingresos que esperas y lo que quieres gastar por categoría
+• Consulta cuánto queda, cuánto es al día y cuánto has ahorrado
+• Alquiler, facturas y nómina recurrentes: se añaden solos o como borradores para confirmar, con recordatorios si quieres
+
+MIRA EN QUÉ SE VA EL DINERO
+• Gastos e ingresos por categoría, con subcategorías
+• Gráficos y tendencias comparados con el periodo anterior
+• Saldos de las cuentas y patrimonio neto
+
+PENSADA PARA LA VIDA REAL
+• Varias cuentas en distintas monedas, con tipos de cambio o los tuyos propios
+• Transferencias entre cuentas
+• Etiquetas
+• Aspecto claro y oscuro
+
+TUS DATOS SON TUYOS
+• Tus registros se quedan en tu iPhone, o en tu propio almacenamiento en la nube si los compartes
+• No hay servidor de Keep, así que tus registros nunca se envían al desarrollador
+• Funciona sin conexión
+• Bloquea la app con Face ID, Touch ID o tu código
+• Importa desde CSV y exporta a CSV cuando quieras
+• Las estadísticas de uso y los informes de fallos son opcionales y están desactivados hasta que aceptes
+
+Para compartir se necesita iCloud Drive. La entrada por voz funciona en tu dispositivo si tu idioma lo permite; si no, Apple procesa la grabación. Los tipos de cambio necesitan conexión a internet.
+
+Icons8: icons8.com

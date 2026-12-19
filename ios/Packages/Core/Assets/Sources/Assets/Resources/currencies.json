@@ -1,0 +1,1164 @@
+[
+  {
+    "id": "USD",
+    "name": "United States dollar",
+    "symbol": "$",
+    "country": "United States",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AED",
+    "name": "United Arab Emirates dirham",
+    "symbol": "د.إ",
+    "country": "United Arab Emirates",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AFN",
+    "name": "Afghan afghani",
+    "symbol": "؋‎",
+    "country": "Afghanistan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ALL",
+    "name": "Albanian lek",
+    "symbol": "L",
+    "country": "Albania",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AMD",
+    "name": "Armenian dram",
+    "symbol": "֏",
+    "country": "Armenia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ANG",
+    "name": "Netherlands Antillean guilder",
+    "symbol": "ƒ",
+    "country": "Curaçao and Sint Maarten",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AOA",
+    "name": "Angolan kwanza",
+    "symbol": "Kz",
+    "country": "Angola",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ARS",
+    "name": "Argentine peso",
+    "symbol": "$",
+    "country": "Argentina",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AUD",
+    "name": "Australian dollar",
+    "symbol": "$",
+    "country": "Australia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AWG",
+    "name": "Aruban florin",
+    "symbol": "ƒ",
+    "country": "Aruba",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "AZN",
+    "name": "Azerbaijani manat",
+    "symbol": "₼",
+    "country": "Azerbaijan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BAM",
+    "name": "Bosnia and Herzegovina convertible mark",
+    "symbol": "KM",
+    "country": "Bosnia and Herzegovina",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BBD",
+    "name": "Barbadian dollar",
+    "symbol": "$",
+    "country": "Barbados",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BDT",
+    "name": "Bangladeshi taka",
+    "symbol": "৳",
+    "country": "Bangladesh",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BGN",
+    "name": "Bulgarian lev",
+    "symbol": "лв",
+    "country": "Bulgaria",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BHD",
+    "name": "Bahraini dinar",
+    "symbol": "BD",
+    "country": "Bahrain",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BIF",
+    "name": "Burundian franc",
+    "symbol": "FBu",
+    "country": "Burundi",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BMD",
+    "name": "Bermudian dollar",
+    "symbol": "$",
+    "country": "Bermuda",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BND",
+    "name": "Brunei dollar",
+    "symbol": "$",
+    "country": "Brunei",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BOB",
+    "name": "Bolivian boliviano",
+    "symbol": "Bs",
+    "country": "Bolivia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BRL",
+    "name": "Brazilian real",
+    "symbol": "R$",
+    "country": "Brazil",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BSD",
+    "name": "Bahamian dollar",
+    "symbol": "$",
+    "country": "Bahamas, The",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BTN",
+    "name": "Bhutanese ngultrum",
+    "symbol": "Nu",
+    "country": "Bhutan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BWP",
+    "name": "Botswana pula",
+    "symbol": "P",
+    "country": "Botswana",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BYN",
+    "name": "Belarusian ruble",
+    "symbol": "Br",
+    "country": "Belarus",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "BZD",
+    "name": "Belize dollar",
+    "symbol": "$",
+    "country": "Belize",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CAD",
+    "name": "Canadian dollar",
+    "symbol": "$",
+    "country": "Canada",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CDF",
+    "name": "Congolese franc",
+    "symbol": "FC",
+    "country": "Congo, Democratic Republic of the",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CHF",
+    "name": "Swiss franc",
+    "symbol": "Fr",
+    "country": "Switzerland",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CLF",
+    "name": "Unidad de Fomento",
+    "symbol": "UF",
+    "country": "Chile",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CLP",
+    "name": "Chilean peso",
+    "symbol": "$",
+    "country": "Chile",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CNH",
+    "name": "Chinese yuan offshore",
+    "symbol": "¥",
+    "country": "China",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CNY",
+    "name": "Renminbi",
+    "symbol": "¥",
+    "country": "China",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "COP",
+    "name": "Colombian peso",
+    "symbol": "$",
+    "country": "Colombia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CRC",
+    "name": "Costa Rican colón",
+    "symbol": "₡",
+    "country": "Costa Rica",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CUP",
+    "name": "Cuban peso",
+    "symbol": "$",
+    "country": "Cuba",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CVE",
+    "name": "Cape Verdean escudo",
+    "symbol": "Esc",
+    "country": "Cape Verde",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "CZK",
+    "name": "Czech koruna",
+    "symbol": "Kč",
+    "country": "Czech Republic",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "DJF",
+    "name": "Djiboutian franc",
+    "symbol": "Fdj",
+    "country": "Djibouti",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "DKK",
+    "name": "Danish krone",
+    "symbol": "kr",
+    "country": "Denmark",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "DOP",
+    "name": "Dominican peso",
+    "symbol": "$",
+    "country": "Dominican Republic",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "DZD",
+    "name": "Algerian dinar",
+    "symbol": "DA",
+    "country": "Algeria",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "EGP",
+    "name": "Egyptian pound",
+    "symbol": "LE",
+    "country": "Egypt",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ERN",
+    "name": "Eritrean nakfa",
+    "symbol": "Nkf",
+    "country": "Eritrea",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ETB",
+    "name": "Ethiopian birr",
+    "symbol": "Br",
+    "country": "Ethiopia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "EUR",
+    "name": "Euro",
+    "symbol": "€",
+    "country": "Eurozone",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "FJD",
+    "name": "Fijian dollar",
+    "symbol": "$",
+    "country": "Fiji",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "FKP",
+    "name": "Falkland Islands pound",
+    "symbol": "£",
+    "country": "Falkland Islands",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "FOK",
+    "name": "Faroese króna",
+    "symbol": "kr",
+    "country": "Faroe Islands",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GBP",
+    "name": "Sterling",
+    "symbol": "£",
+    "country": "United Kingdom",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GEL",
+    "name": "Georgian lari",
+    "symbol": "₾",
+    "country": "Georgia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GGP",
+    "name": "Guernsey pound",
+    "symbol": "£",
+    "country": "Guernsey",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GHS",
+    "name": "Ghanaian cedi",
+    "symbol": "₵",
+    "country": "Ghana",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GIP",
+    "name": "Gibraltar pound",
+    "symbol": "£",
+    "country": "Gibraltar",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GMD",
+    "name": "Gambian dalasi",
+    "symbol": "D",
+    "country": "Gambia, The",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GNF",
+    "name": "Guinean franc",
+    "symbol": "Fr",
+    "country": "Guinea",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GTQ",
+    "name": "Guatemalan quetzal",
+    "symbol": "Q",
+    "country": "Guatemala",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "GYD",
+    "name": "Guyanese dollar",
+    "symbol": "$",
+    "country": "Guyana",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "HKD",
+    "name": "Hong Kong dollar",
+    "symbol": "$",
+    "country": "Hong Kong",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "HNL",
+    "name": "Honduran lempira",
+    "symbol": "L",
+    "country": "Honduras",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "HRK",
+    "name": "Croatian kuna",
+    "symbol": "kn",
+    "country": "Croatia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "HTG",
+    "name": "Haitian gourde",
+    "symbol": "G",
+    "country": "Haiti",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "HUF",
+    "name": "Hungarian forint",
+    "symbol": "Ft",
+    "country": "Hungary",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "IDR",
+    "name": "Indonesian rupiah",
+    "symbol": "Rp",
+    "country": "Indonesia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ILS",
+    "name": "Israeli new shekel",
+    "symbol": "₪",
+    "country": "Israel",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "IMP",
+    "name": "Manx pound",
+    "symbol": "£",
+    "country": "Isle of Man",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "INR",
+    "name": "Indian rupee",
+    "symbol": "₹",
+    "country": "India",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "IQD",
+    "name": "Iraqi dinar",
+    "symbol": "ID",
+    "country": "Iraq",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "IRR",
+    "name": "Iranian rial",
+    "symbol": "Rl",
+    "country": "Iran",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ISK",
+    "name": "Icelandic króna",
+    "symbol": "kr",
+    "country": "Iceland",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "JEP",
+    "name": "Jersey pound",
+    "symbol": "£",
+    "country": "Jersey",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "JMD",
+    "name": "Jamaican dollar",
+    "symbol": "$",
+    "country": "Jamaica",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "JOD",
+    "name": "Jordanian dinar",
+    "symbol": "JD",
+    "country": "Jordan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "JPY",
+    "name": "Japanese yen",
+    "symbol": "¥",
+    "country": "Japan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KES",
+    "name": "Kenyan shilling",
+    "symbol": "Sh",
+    "country": "Kenya",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KGS",
+    "name": "Kyrgyz som",
+    "symbol": "⃀",
+    "country": "Kyrgyzstan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KHR",
+    "name": "Cambodian riel",
+    "symbol": "៛",
+    "country": "Cambodia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KID",
+    "name": "Kiribati dollar",
+    "symbol": "$",
+    "country": "Kiribati",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KMF",
+    "name": "Comorian franc",
+    "symbol": "FC",
+    "country": "Comoros",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KRW",
+    "name": "South Korean won",
+    "symbol": "₩",
+    "country": "Korea, South",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KWD",
+    "name": "Kuwaiti dinar",
+    "symbol": "KD",
+    "country": "Kuwait",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KYD",
+    "name": "Cayman Islands dollar",
+    "symbol": "$",
+    "country": "Cayman Islands",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "KZT",
+    "name": "Kazakhstani tenge",
+    "symbol": "₸",
+    "country": "Kazakhstan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LAK",
+    "name": "Lao kip",
+    "symbol": "₭",
+    "country": "Laos",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LBP",
+    "name": "Lebanese pound",
+    "symbol": "LL",
+    "country": "Lebanon",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LKR",
+    "name": "Sri Lankan rupee",
+    "symbol": "Re",
+    "country": "Sri Lanka",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LRD",
+    "name": "Liberian dollar",
+    "symbol": "$",
+    "country": "Liberia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LSL",
+    "name": "Lesotho loti",
+    "symbol": "L",
+    "country": "Lesotho",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "LYD",
+    "name": "Libyan dinar",
+    "symbol": "LD",
+    "country": "Libya",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MAD",
+    "name": "Moroccan dirham",
+    "symbol": "DH",
+    "country": "Morocco",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MDL",
+    "name": "Moldovan leu",
+    "symbol": "Leu",
+    "country": "Moldova",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MGA",
+    "name": "Malagasy ariary",
+    "symbol": "Ar",
+    "country": "Madagascar",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MKD",
+    "name": "Macedonian denar",
+    "symbol": "DEN",
+    "country": "North Macedonia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MMK",
+    "name": "Burmese kyat",
+    "symbol": "K",
+    "country": "Myanmar",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MNT",
+    "name": "Mongolian tögrög",
+    "symbol": "₮",
+    "country": "Mongolia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MOP",
+    "name": "Macanese pataca",
+    "symbol": "$",
+    "country": "Macau",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MRU",
+    "name": "Mauritanian ouguiya",
+    "symbol": "UM",
+    "country": "Mauritania",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MUR",
+    "name": "Mauritian rupee",
+    "symbol": "Re",
+    "country": "Mauritius",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MVR",
+    "name": "Maldivian rufiyaa",
+    "symbol": "Rf or",
+    "country": "Maldives",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MWK",
+    "name": "Malawian kwacha",
+    "symbol": "K",
+    "country": "Malawi",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MXN",
+    "name": "Mexican peso",
+    "symbol": "$",
+    "country": "Mexico",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MYR",
+    "name": "Malaysian ringgit",
+    "symbol": "RM",
+    "country": "Malaysia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "MZN",
+    "name": "Mozambican metical",
+    "symbol": "Mt",
+    "country": "Mozambique",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NAD",
+    "name": "Namibian dollar",
+    "symbol": "$",
+    "country": "Namibia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NGN",
+    "name": "Nigerian naira",
+    "symbol": "₦",
+    "country": "Nigeria",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NIO",
+    "name": "Nicaraguan córdoba",
+    "symbol": "C$",
+    "country": "Nicaragua",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NOK",
+    "name": "Norwegian krone",
+    "symbol": "kr",
+    "country": "Norway",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NPR",
+    "name": "Nepalese rupee",
+    "symbol": "रु",
+    "country": "Nepal",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "NZD",
+    "name": "New Zealand dollar",
+    "symbol": "$",
+    "country": "New Zealand",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "OMR",
+    "name": "Omani rial",
+    "symbol": "RO",
+    "country": "Oman",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PAB",
+    "name": "Panamanian balboa",
+    "symbol": "B/",
+    "country": "Panama",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PEN",
+    "name": "Peruvian sol",
+    "symbol": "S/",
+    "country": "Peru",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PGK",
+    "name": "Papua New Guinean kina",
+    "symbol": "K",
+    "country": "Papua New Guinea",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PHP",
+    "name": "Philippine peso",
+    "symbol": "₱",
+    "country": "Philippines",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PKR",
+    "name": "Pakistani rupee",
+    "symbol": "Re",
+    "country": "Pakistan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PLN",
+    "name": "Polish złoty",
+    "symbol": "zł",
+    "country": "Poland",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "PYG",
+    "name": "Paraguayan guaraní",
+    "symbol": "₲",
+    "country": "Paraguay",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "QAR",
+    "name": "Qatari riyal",
+    "symbol": "QR",
+    "country": "Qatar",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "RON",
+    "name": "Romanian leu",
+    "symbol": "Leu",
+    "country": "Romania",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "RSD",
+    "name": "Serbian dinar",
+    "symbol": "DIN",
+    "country": "Serbia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "RUB",
+    "name": "Russian ruble",
+    "symbol": "₽",
+    "country": "Russia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "RWF",
+    "name": "Rwandan franc",
+    "symbol": "FRw",
+    "country": "Rwanda",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SAR",
+    "name": "Saudi riyal",
+    "symbol": "﷼",
+    "country": "Saudi Arabia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SBD",
+    "name": "Solomon Islands dollar",
+    "symbol": "$",
+    "country": "Solomon Islands",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SCR",
+    "name": "Seychellois rupee",
+    "symbol": "Re",
+    "country": "Seychelles",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SDG",
+    "name": "Sudanese pound",
+    "symbol": "LS",
+    "country": "Sudan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SEK",
+    "name": "Swedish krona",
+    "symbol": "kr",
+    "country": "Sweden",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SGD",
+    "name": "Singapore dollar",
+    "symbol": "$",
+    "country": "Singapore",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SHP",
+    "name": "Saint Helena pound",
+    "symbol": "£",
+    "country": "Ascension Island Ascension Island",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SLE",
+    "name": "Sierra Leonean leone",
+    "symbol": "Le",
+    "country": "Sierra Leone",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SLL",
+    "name": "Sierra Leonean leone",
+    "symbol": "Le",
+    "country": "Sierra Leone",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SOS",
+    "name": "Somali shilling",
+    "symbol": "Sh",
+    "country": "Somalia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SRD",
+    "name": "Surinamese dollar",
+    "symbol": "$",
+    "country": "Suriname",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SSP",
+    "name": "South Sudanese pound",
+    "symbol": "SS£",
+    "country": "South Sudan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "STN",
+    "name": "São Tomé and Príncipe dobra",
+    "symbol": "Db",
+    "country": "São Tomé and Príncipe",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SYP",
+    "name": "Syrian pound",
+    "symbol": "LS",
+    "country": "Syria",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "SZL",
+    "name": "Swazi lilangeni",
+    "symbol": "L",
+    "country": "Eswatini",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "THB",
+    "name": "Thai baht",
+    "symbol": "฿",
+    "country": "Thailand",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TJS",
+    "name": "Tajikistani somoni",
+    "symbol": "SM",
+    "country": "Tajikistan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TMT",
+    "name": "Turkmenistani manat",
+    "symbol": "m",
+    "country": "Turkmenistan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TND",
+    "name": "Tunisian dinar",
+    "symbol": "DT",
+    "country": "Tunisia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TOP",
+    "name": "Tongan paʻanga",
+    "symbol": "T$",
+    "country": "Tonga",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TRY",
+    "name": "Turkish lira",
+    "symbol": "₺",
+    "country": "Northern Cyprus",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TTD",
+    "name": "Trinidad and Tobago dollar",
+    "symbol": "$",
+    "country": "Trinidad and Tobago",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TVD",
+    "name": "Tuvaluan dollar",
+    "symbol": "$",
+    "country": "Tuvalu",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TWD",
+    "name": "New Taiwan dollar",
+    "symbol": "$",
+    "country": "Taiwan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "TZS",
+    "name": "Tanzanian shilling",
+    "symbol": "Sh",
+    "country": "Tanzania",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "UAH",
+    "name": "Ukrainian hryvnia",
+    "symbol": "₴",
+    "country": "Ukraine",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "UGX",
+    "name": "Ugandan shilling",
+    "symbol": "Sh",
+    "country": "Uganda",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "UYU",
+    "name": "Uruguayan peso",
+    "symbol": "$",
+    "country": "Uruguay",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "UZS",
+    "name": "Uzbekistani sum",
+    "symbol": "Sʻ",
+    "country": "Uzbekistan",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "VES",
+    "name": "Venezuelan sovereign bolívar",
+    "symbol": "Bs.S",
+    "country": "Venezuela",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "VND",
+    "name": "Vietnamese đồng",
+    "symbol": "₫",
+    "country": "Vietnam",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "VUV",
+    "name": "Vanuatu vatu",
+    "symbol": "VT",
+    "country": "Vanuatu",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "WST",
+    "name": "Samoan tālā",
+    "symbol": "$",
+    "country": "Samoa",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XAF",
+    "name": "Central African CFA franc",
+    "symbol": "F.CFA",
+    "country": "Cameroon",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XCD",
+    "name": "Eastern Caribbean dollar",
+    "symbol": "EC$",
+    "country": "Anguilla",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XCG",
+    "name": "Caribbean guilder",
+    "symbol": "Cg",
+    "country": "Curaçao",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XDR",
+    "name": "Special drawing rights",
+    "symbol": "SDR",
+    "country": "IMF",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XOF",
+    "name": "West African CFA franc",
+    "symbol": "F.CFA",
+    "country": "Benin",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "XPF",
+    "name": "CFP franc",
+    "symbol": "₣",
+    "country": "French Polynesia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "YER",
+    "name": "Yemeni rial",
+    "symbol": "Rl",
+    "country": "Yemen",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ZAR",
+    "name": "South African rand",
+    "symbol": "R",
+    "country": "South Africa",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ZMW",
+    "name": "Zambian kwacha",
+    "symbol": "K",
+    "country": "Zambia",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ZWG",
+    "name": "Zimbabwe gold",
+    "symbol": "ZiG",
+    "country": "Zimbabwe",
+    "exchangeRate": 1.0
+  },
+  {
+    "id": "ZWL",
+    "name": "Zimbabwean dollar",
+    "symbol": "$",
+    "country": "Zimbabwe",
+    "exchangeRate": 1.0
+  }
+]

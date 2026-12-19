@@ -1,0 +1,33 @@
+{
+  "categories": [
+    { "id": "fixture-ui-bills", "name": "Bills", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-books", "name": "Books", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-food", "name": "Food", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-groceries", "name": "Groceries", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-salary", "name": "Salary", "type": "income", "icon": "folder" }
+  ],
+  "accounts": [
+    { "id": "fixture-ui-main", "name": "Main Card", "type": "debitCard", "currencyCode": "USD" },
+    { "id": "fixture-ui-savings", "name": "Savings", "type": "bankAccount", "currencyCode": "USD" }
+  ],
+  "transactions": [
+    { "id": "fixture-ui-tx-111", "type": "expense", "amount": "111", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:18", "tags": ["groceries", "work"] },
+    { "id": "fixture-ui-tx-222", "type": "expense", "amount": "222", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:17", "tags": ["groceries"] },
+    { "id": "fixture-ui-tx-55", "type": "expense", "amount": "55", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:16" },
+    { "id": "fixture-ui-tx-77", "type": "expense", "amount": "77", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:15" },
+    { "id": "fixture-ui-tx-99", "type": "expense", "amount": "99", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:14" },
+    { "id": "fixture-ui-tx-income", "type": "income", "amount": "500", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-salary", "daysAgo": 0, "time": "00:13" },
+    { "id": "fixture-ui-tx-11", "type": "expense", "amount": "11", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:12" },
+    { "id": "fixture-ui-tx-12", "type": "expense", "amount": "12", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:11" },
+    { "id": "fixture-ui-tx-13", "type": "expense", "amount": "13", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:10" },
+    { "id": "fixture-ui-tx-14", "type": "expense", "amount": "14", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:09" },
+    { "id": "fixture-ui-tx-15", "type": "expense", "amount": "15", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:08" },
+    { "id": "fixture-ui-tx-16", "type": "expense", "amount": "16", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:07" },
+    { "id": "fixture-ui-tx-17", "type": "expense", "amount": "17", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:06" },
+    { "id": "fixture-ui-tx-18", "type": "expense", "amount": "18", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:05" },
+    { "id": "fixture-ui-tx-19", "type": "expense", "amount": "19", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:04" },
+    { "id": "fixture-ui-tx-20", "type": "expense", "amount": "20", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:03" },
+    { "id": "fixture-ui-tx-21", "type": "expense", "amount": "21", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:02" },
+    { "id": "fixture-ui-tx-22", "type": "expense", "amount": "22", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "daysAgo": 0, "time": "00:01" }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  { "id": "automerge", "name": "Automerge", "license": "MIT License", "url": "https://github.com/automerge/automerge-swift" },
+  { "id": "factory", "name": "Factory", "license": "MIT License", "url": "https://github.com/hmlongco/Factory" },
+  { "id": "firebase", "name": "Firebase iOS SDK", "license": "Apache License 2.0", "url": "https://github.com/firebase/firebase-ios-sdk" },
+  { "id": "google-ads-on-device-conversion", "name": "Google Ads On-Device Conversion", "license": "Apache License 2.0", "url": "https://github.com/googleads/google-ads-on-device-conversion-ios-sdk" },
+  { "id": "google-app-measurement", "name": "Google App Measurement", "license": "Apache License 2.0", "url": "https://github.com/google/GoogleAppMeasurement" },
+  { "id": "google-data-transport", "name": "GoogleDataTransport", "license": "Apache License 2.0", "url": "https://github.com/google/GoogleDataTransport" },
+  { "id": "google-utilities", "name": "GoogleUtilities", "license": "Apache License 2.0, MIT License", "url": "https://github.com/google/GoogleUtilities" },
+  { "id": "nanopb", "name": "nanopb", "license": "zlib License", "url": "https://github.com/nanopb/nanopb" },
+  { "id": "promises", "name": "Promises", "license": "Apache License 2.0", "url": "https://github.com/google/promises" }
+]

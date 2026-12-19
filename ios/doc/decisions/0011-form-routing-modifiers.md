@@ -1,0 +1,14 @@
+# 0011. Form routing via context-parameterized modifiers (not inline navigationDestination closures)
+
+Status: Accepted
+
+**Decision:** Form sheets (`AppSheet`) compose their root view exactly like tab roots — factory-built view → `.navigationTitle(...)` → router modifiers → wrapped in `BaseNavigationScreen`. The form's own `*Actions` destinations are resolved by new context-parameterized router modifiers in `Routing/` (`TransactionFormRouterModifier` + `GroupTransactionFormRouterModifier` + `ChildTransactionFormRouterModifier`, `FavoriteFormRouterModifier`, `AccountFormRouterModifier`), each taking `init(path: Binding<NavigationPath>, context: SomeFormContext)`. The flow-view wrappers (`TransactionFormFlowView`, `FavoriteFormFlowView`, `AccountFormFlowView`) were deleted; `VoiceInputFlowView` remains only to own the `editDestination` state and shares a file-private `transactionFormContent(...)` builder with `AppSheet`.
+
+**Why:** Tab roots (`MainTabView`) build screens declaratively (`buildXxxListView().navigationTitle(...).xxxRouter(path:)`), but form sheets diverged because their picker destinations need the form's `*FormContext` for selection callbacks, so the wiring was inline per-flow-view. `SettingsRouterModifier(path:context:)` already proved the context-parameterized pattern, so it was generalized to the four form families. Result: one consistent "root view + title + router modifiers + BaseNavigationScreen" shape for both tabs and sheets, and the duplicated `result.view + navigationTitle + navigationActionHandler + navigationDestination(for:) { context-wired pickers }` boilerplate (11+ variants across transaction/favorite/account forms) collapsed into the modifier family.
+
+**Rejected alternatives:**
+- Keeping the per-flow-view inline `navigationDestination` closures — the divergence from the tab pattern the refactor was meant to remove, plus continued duplication.
+- A single monolithic "form router" without a context parameter — impossible: picker callbacks must mutate the specific form instance's `*FormContext`; a stateless modifier can't reach it. (Cross-feature sub-navigation like `CategoriesDestination`/`AccountsActions` is still handled by the existing sibling `.categoriesRouter`/`.accountsRouter` composed at the sheet site.)
+- Folding `.categoriesRouter`/`.accountsRouter` into the form modifiers — rejected to keep sibling routers visible at the composition site, mirroring `MainTabView`'s explicit stacking.
+
+**Consequence:** New form sheets follow the `AppSheet` shape: destination → factory result → `.navigationTitle` + `.xxxFormRouter(path:context:)` (+ sibling routers) → `BaseNavigationScreen`. `FormPickerScreens` remains the shared account/category picker builder, now consumed by the form modifiers. A pushed account form (from account pickers) composes `.accountFormRouter(path:context:)` inline in `AccountsRouterModifier` rather than through the deleted `AccountFormFlowView`.

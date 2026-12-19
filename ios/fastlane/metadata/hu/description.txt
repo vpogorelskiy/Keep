@@ -1,0 +1,41 @@
+A Keep családi költségvetés és kiadáskövető, amelyben az adataid nálad maradnak. Nincs fiók, nincs reklám, nincs előfizetés. Minden funkció ingyenes.
+
+OSZD MEG A CSALÁDDAL
+• Oszd meg a költségvetést a családdal a saját iCloud Drive-odon keresztül
+• Mindenki a saját iPhone-ján szerkeszt, akár internet nélkül is, a módosítások pedig egyesülnek
+• Te döntöd el, kit hívsz meg. Minden meghívott mindent láthat és módosíthat, amit megosztasz
+
+KIADÁS PÁR MÁSODPERC ALATT
+• Az Apple Pay-vásárlások automatikus rögzítése: egyszer beállítasz egy parancsot, és a bolti fizetések megerősítendő piszkozatként érkeznek (iOS 27 vagy újabb szükséges)
+• Siri és Parancsok: rögzíts kiadást, bevételt vagy átutalást az app megnyitása nélkül
+• Hangbevitel: tartsd lenyomva a + gombot, és mondd el, mennyit költöttél
+• Kedvencek a gyakran ismétlődő vásárlásokhoz
+• Egy blokkot több kategória között is feloszthatsz
+
+TERVEZD MEG A HÓNAPOT
+• Add meg a várható bevételt és azt, mennyit költenél kategóriánként
+• Lásd, mennyi maradt, ez naponta mennyi, és mennyit tettél félre
+• Ismétlődő lakbér, számlák és fizetés: automatikusan bekerülnek vagy megerősítendő piszkozatként, kérésre emlékeztetővel
+
+LÁSD, MIRE MEGY A PÉNZ
+• Kiadások és bevételek kategóriák és alkategóriák szerint
+• Diagramok és trendek az előző időszakkal összevetve
+• Számlaegyenlegek és nettó vagyon
+
+A VALÓDI ÉLETRE KÉSZÜLT
+• Több számla különböző pénznemekben, árfolyamokkal vagy sajátokkal
+• Átutalások a számlák között
+• Címkék
+• Világos és sötét megjelenés
+
+AZ ADATOK A TIEID
+• A bejegyzések az iPhone-odon maradnak, vagy a saját felhőtárhelyeden, ha megosztod őket
+• Nincs Keep-szerver, így a bejegyzéseid sosem jutnak el a fejlesztőhöz
+• Internet nélkül is működik
+• Zárd le az appot Face ID-val, Touch ID-val vagy jelkóddal
+• Importálj CSV-ből, és bármikor exportálj CSV-be
+• A használati statisztika és az összeomlási jelentés önkéntes, és ki van kapcsolva, amíg hozzá nem járulsz
+
+A megosztáshoz iCloud Drive szükséges. A hangbevitel az eszközön működik, ha a nyelved ezt támogatja; különben az Apple dolgozza fel a felvételt. Az árfolyamokhoz internetkapcsolat kell.
+
+Icons8: icons8.com

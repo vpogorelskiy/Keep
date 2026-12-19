@@ -1,0 +1,41 @@
+Keep je rodinný rozpočet a evidence výdajů, kde data zůstávají vám. Žádný účet, žádné reklamy, žádné předplatné. Všechny funkce jsou zdarma.
+
+SDÍLEJTE S RODINOU
+• Sdílejte rozpočet s rodinou přes váš vlastní iCloud Drive
+• Každý upravuje ze svého iPhonu, i offline, a změny se sloučí
+• Sami vybíráte, koho pozvete. Všichni pozvaní vidí a mohou měnit vše, co sdílíte
+
+VÝDAJ ZA PÁR SEKUND
+• Automatická evidence nákupů přes Apple Pay: jednou nastavte zkratku a platby v obchodech budou přicházet jako koncepty k potvrzení (vyžaduje iOS 27 nebo novější)
+• Siri a Zkratky: zapište výdaj, příjem nebo převod bez otevření aplikace
+• Hlasové zadávání: podržte tlačítko + a řekněte, za kolik jste nakoupili
+• Oblíbené pro opakované nákupy
+• Rozdělte jednu účtenku do více kategorií
+
+NAPLÁNUJTE SI MĚSÍC
+• Nastavte očekávané příjmy a kolik chcete utratit v jednotlivých kategoriích
+• Uvidíte, kolik zbývá, kolik to vychází na den a kolik jste ušetřili
+• Opakovaný nájem, účty a výplata: přidají se samy nebo jako koncepty k potvrzení, případně s připomínkami
+
+VIDÍTE, KAM PENÍZE MIZÍ
+• Výdaje a příjmy podle kategorií a podkategorií
+• Grafy a trendy ve srovnání s předchozím obdobím
+• Zůstatky účtů a čisté jmění
+
+PRO SKUTEČNÝ ŽIVOT
+• Více účtů v různých měnách, se směnnými kurzy nebo vlastními
+• Převody mezi účty
+• Štítky
+• Světlý a tmavý vzhled
+
+VAŠE DATA PATŘÍ VÁM
+• Záznamy zůstávají ve vašem iPhonu, nebo ve vašem cloudovém úložišti, pokud je sdílíte
+• Žádný server Keep neexistuje, takže se záznamy nikdy neposílají vývojáři
+• Funguje offline
+• Zamkněte aplikaci pomocí Face ID, Touch ID nebo kódu
+• Import z CSV a kdykoli export do CSV
+• Statistiky používání a hlášení o pádech jsou volitelné a vypnuté, dokud nesouhlasíte
+
+Sdílení vyžaduje iCloud Drive. Hlasové zadávání probíhá v zařízení, pokud to váš jazyk podporuje; jinak nahrávku zpracuje Apple. Směnné kurzy vyžadují připojení k internetu.
+
+Icons8: icons8.com

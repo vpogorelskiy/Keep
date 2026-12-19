@@ -1,0 +1,9 @@
+// The app target's base configuration for Release (ADR 0060). Fastlane reads the bundle identifier here.
+
+#include "Shared.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = com.vpogorelskiy.keep
+// A tip's product id is this prefix, a dot and the tier. The App Store products.
+KEEP_TIP_PRODUCT_PREFIX = com.vpogorelskiy.keep.tip
+// Whether the build offers tips (Support Keep, the support card). Tips off for 1.0: the tip products can't be submitted yet. Set YES for the release that ships them (ADR 0045, addendum).
+KEEP_TIPS_ENABLED = NO

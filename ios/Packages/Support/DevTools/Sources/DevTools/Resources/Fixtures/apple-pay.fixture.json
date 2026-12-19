@@ -1,0 +1,84 @@
+{
+  "categories": [
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "type": "expense",
+      "icon": "salad"
+    },
+    {
+      "id": "restaurants",
+      "name": "Restaurants & cafes",
+      "type": "expense",
+      "icon": "cafe"
+    },
+    {
+      "id": "pharmacy",
+      "name": "Pharmacy & medicine",
+      "type": "expense",
+      "icon": "pill"
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "type": "expense",
+      "icon": "gas-station"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "fixture-applepay-card",
+      "name": "Everyday Card",
+      "type": "bankAccount",
+      "currencyCode": "USD",
+      "initialBalance": "1200.00",
+      "icon": "colorful-bank-cards"
+    },
+    {
+      "id": "fixture-applepay-cash",
+      "name": "Cash",
+      "type": "cash",
+      "currencyCode": "USD",
+      "initialBalance": "200.00"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "fixture-applepay-lidl",
+      "type": "expense",
+      "amount": "5.80",
+      "accountId": "fixture-applepay-card",
+      "spokenText": "",
+      "walletMerchant": "Lidl",
+      "walletCard": "DebitMastercard",
+      "daysAgo": 0,
+      "time": "09:00"
+    }
+  ],
+  "merchantCategories": [
+    {
+      "merchant": "Benu Apoteka",
+      "categoryId": "pharmacy"
+    },
+    {
+      "merchant": "Kafeterija Dorcol",
+      "categoryId": "restaurants"
+    },
+    {
+      "merchant": "Lidl",
+      "categoryId": "groceries"
+    },
+    {
+      "merchant": "Mp459 Mm Sremska Mitrovic",
+      "categoryId": "groceries"
+    },
+    {
+      "merchant": "Omv Beograd 12",
+      "categoryId": "fuel"
+    },
+    {
+      "merchant": "Pet Zone Sm",
+      "categoryId": "fixture-deleted-category"
+    }
+  ]
+}

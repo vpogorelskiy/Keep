@@ -1,0 +1,41 @@
+Keep on perheen budjetti- ja menosovellus, jossa tiedot pysyvät sinulla. Ei käyttäjätiliä, ei mainoksia, ei tilausta. Kaikki ominaisuudet ovat maksuttomia.
+
+JAA PERHEEN KANSSA
+• Jaa budjetti perheesi kanssa oman iCloud Driven kautta
+• Jokainen muokkaa omalla iPhonellaan, myös ilman verkkoa, ja muutokset yhdistetään
+• Sinä päätät, kenet kutsut. Kaikki kutsutut näkevät ja voivat muuttaa kaikkea, mitä jaat
+
+LISÄÄ MENO MUUTAMASSA SEKUNNISSA
+• Apple Pay -ostojen automaattinen kirjaus: määritä pikakomento kerran, ja kaupassa tehdyt maksut saapuvat luonnoksina vahvistettaviksi (vaatii iOS 27:n tai uudemman)
+• Siri ja Pikakomennot: kirjaa meno, tulo tai siirto avaamatta sovellusta
+• Äänisyöttö: pidä +-painiketta painettuna ja sano, mitä kulutit
+• Suosikit usein toistuville ostoksille
+• Jaa yksi kuitti useaan luokkaan
+
+SUUNNITTELE KUUKAUSI
+• Aseta odotetut tulot ja se, mitä haluat käyttää luokittain
+• Näe, mitä on jäljellä, paljonko se on päivää kohti ja paljonko olet säästänyt
+• Toistuvat vuokra, laskut ja palkka: lisätään automaattisesti tai luonnoksina vahvistettaviksi, halutessasi muistutuksin
+
+NÄE, MIHIN RAHAT MENEVÄT
+• Menot ja tulot luokittain, myös alaluokat
+• Kaaviot ja trendit edelliseen jaksoon verrattuna
+• Tilien saldot ja nettovarallisuus
+
+TEHTY OIKEAAN ELÄMÄÄN
+• Useita tilejä eri valuutoissa, valuuttakursseilla tai omillasi
+• Siirrot tilien välillä
+• Tagit
+• Vaalea ja tumma ulkoasu
+
+TIEDOT OVAT SINUN
+• Merkinnät pysyvät iPhonessasi tai omassa pilvitallennustilassasi, jos jaat ne
+• Keep-palvelinta ei ole, joten merkintöjä ei koskaan lähetetä kehittäjälle
+• Toimii ilman verkkoa
+• Lukitse sovellus Face ID:llä, Touch ID:llä tai pääsykoodilla
+• Tuo CSV-tiedostosta ja vie CSV-tiedostoon milloin vain
+• Käyttötilastot ja kaatumisraportit ovat vapaaehtoisia ja pois päältä, kunnes hyväksyt ne
+
+Jakaminen vaatii iCloud Driven. Äänisyöttö toimii laitteella, jos kielesi tukee sitä; muuten Apple käsittelee äänitteen. Valuuttakurssit vaativat internetyhteyden.
+
+Icons8: icons8.com

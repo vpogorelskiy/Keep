@@ -1,0 +1,9 @@
+// The app target's base configuration for Beta (ADR 0060). Fastlane reads the bundle identifier here.
+
+#include "Shared.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = com.vpogorelskiy.keep.beta
+// A tip's product id is this prefix, a dot and the tier. The Beta app is its own App Store Connect app, with its own products.
+KEEP_TIP_PRODUCT_PREFIX = com.keep.beta.tip
+// Whether the build offers tips (Support Keep, the support card). Tips on, so TestFlight shows the sandbox products once the Paid Apps Agreement is active.
+KEEP_TIPS_ENABLED = YES

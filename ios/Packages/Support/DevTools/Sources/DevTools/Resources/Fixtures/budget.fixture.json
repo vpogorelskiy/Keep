@@ -1,0 +1,220 @@
+{
+  "categories": [
+    {
+      "id": "food",
+      "name": "Food & Drink",
+      "type": "expense",
+      "icon": "cutlery"
+    },
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "type": "expense",
+      "parentCategoryId": "food",
+      "icon": "salad"
+    },
+    {
+      "id": "restaurants",
+      "name": "Restaurants & cafes",
+      "type": "expense",
+      "parentCategoryId": "food",
+      "icon": "cafe"
+    },
+    {
+      "id": "housing",
+      "name": "Housing",
+      "type": "expense",
+      "icon": "real-estate"
+    },
+    {
+      "id": "transport",
+      "name": "Transport",
+      "type": "expense",
+      "icon": "bus"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment",
+      "type": "expense"
+    },
+    {
+      "id": "salary",
+      "name": "Salary",
+      "type": "income"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "fixture-budget-card",
+      "name": "Everyday Card",
+      "type": "bankAccount",
+      "currencyCode": "USD",
+      "initialBalance": "3000.00",
+      "icon": "bank-cards"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "fixture-budget-salary",
+      "type": "income",
+      "amount": "3900.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "daysAgo": 0,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-budget-rent",
+      "type": "expense",
+      "amount": "1200.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "housing",
+      "description": "Rent",
+      "daysAgo": 0,
+      "time": "08:30"
+    },
+    {
+      "id": "fixture-budget-groceries",
+      "type": "expense",
+      "amount": "520.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "daysAgo": 0,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-budget-restaurants",
+      "type": "expense",
+      "amount": "340.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "restaurants",
+      "description": "Dinner",
+      "daysAgo": 0,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-budget-transport",
+      "type": "expense",
+      "amount": "130.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "transport",
+      "description": "Metro pass",
+      "daysAgo": 0,
+      "time": "10:00"
+    },
+    {
+      "id": "fixture-budget-cinema",
+      "type": "expense",
+      "amount": "150.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "entertainment",
+      "description": "Cinema",
+      "daysAgo": 0,
+      "time": "10:30"
+    },
+    {
+      "id": "fixture-budget-prev-salary",
+      "type": "income",
+      "amount": "4200.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-budget-prev-rent",
+      "type": "expense",
+      "amount": "1200.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "housing",
+      "description": "Rent",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "08:30"
+    },
+    {
+      "id": "fixture-budget-prev-groceries",
+      "type": "expense",
+      "amount": "640.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-budget-prev-restaurants",
+      "type": "expense",
+      "amount": "360.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "restaurants",
+      "description": "Dinner",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-budget-prev-transport",
+      "type": "expense",
+      "amount": "210.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "transport",
+      "description": "Metro pass",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "10:00"
+    },
+    {
+      "id": "fixture-budget-prev-concert",
+      "type": "expense",
+      "amount": "850.00",
+      "accountId": "fixture-budget-card",
+      "categoryId": "entertainment",
+      "description": "Concert",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "10:30"
+    }
+  ],
+  "budgetLines": [
+    {
+      "kind": "income",
+      "amount": "4200",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "housing",
+      "amount": "1200",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "groceries",
+      "amount": "600",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "food",
+      "amount": "300",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "transport",
+      "amount": "250",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "other",
+      "amount": "750",
+      "currencyCode": "USD"
+    }
+  ]
+}

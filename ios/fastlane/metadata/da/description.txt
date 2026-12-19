@@ -1,0 +1,41 @@
+Keep er et familiebudget og en udgiftsapp, hvor dine data bliver hos dig. Ingen konto, ingen reklamer, intet abonnement. Alle funktioner er gratis.
+
+DEL MED FAMILIEN
+• Del budgettet med familien via dit eget iCloud Drive
+• Alle redigerer fra deres egen iPhone, også offline, og ændringerne flettes
+• Du bestemmer, hvem du inviterer. Alle, du inviterer, kan se og ændre alt, hvad du deler
+
+TILFØJ EN UDGIFT PÅ FÅ SEKUNDER
+• Automatisk registrering af køb med Apple Pay: opsæt en genvej én gang, så kommer betalinger i butikker ind som kladder, du bekræfter (kræver iOS 27 eller nyere)
+• Siri og Genveje: noter en udgift, indtægt eller overførsel uden at åbne appen
+• Taleindtastning: hold knappen + nede, og sig, hvad du har brugt
+• Favoritter til det, du køber tit
+• Del én kvittering på flere kategorier
+
+PLANLÆG MÅNEDEN
+• Angiv din forventede indkomst, og hvad du vil bruge pr. kategori
+• Se, hvad der er tilbage, hvad det bliver pr. dag, og hvad du har sparet
+• Fast husleje, regninger og løn: tilføjes automatisk eller som kladder, du bekræfter, med påmindelser, hvis du vil
+
+SE, HVOR PENGENE GÅR HEN
+• Udgifter og indtægter pr. kategori med underkategorier
+• Diagrammer og tendenser sammenlignet med forrige periode
+• Kontosaldi og nettoformue
+
+LAVET TIL HVERDAGEN
+• Flere konti i forskellige valutaer, med valutakurser eller dine egne
+• Overførsler mellem konti
+• Tags
+• Lyst og mørkt udseende
+
+DINE DATA ER DINE
+• Dine poster bliver på din iPhone eller i dit eget cloudlager, hvis du deler dem
+• Der er ingen Keep-server, så dine poster sendes aldrig til udvikleren
+• Virker offline
+• Lås appen med Face ID, Touch ID eller din adgangskode
+• Importér fra CSV, og eksportér til CSV når som helst
+• Brugsstatistik og nedbrudsrapporter er valgfrie og slået fra, indtil du siger ja
+
+Deling kræver iCloud Drive. Taleindtastning sker på enheden, hvis dit sprog understøtter det; ellers behandler Apple optagelsen. Valutakurser kræver internetforbindelse.
+
+Icons8: icons8.com

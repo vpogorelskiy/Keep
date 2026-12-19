@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace
+   version = "1.0">
+   <FileRef
+      location = "group:Keep.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/App/AppUI">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/App/Integration">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Support/DevTools">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Core/Analytics">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Core/CoreDomain">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Core/CoreUI">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Core/CoreUtilities">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Core/Icons">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/About">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Accounts">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Budgets">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Categories">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Currencies">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Export">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Favorites">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Help">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/IconPicker">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/IntroGuide">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Overview">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Recurring">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Settings">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/SharedAccess">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Tags">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/Transactions">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/VoiceInput">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Features/WalletPayments">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Services/AppLock">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Services/AutomergeStore">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Services/Monetization">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Services/SQLiteStore">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/Services/StorageApi">
+   </FileRef>
+</Workspace>

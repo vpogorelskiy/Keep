@@ -1,0 +1,288 @@
+import Analytics
+import Combine
+import Foundation
+import SettingsApi
+@testable import SharedAccess
+import StorageApi
+import TestSupport
+import XCTest
+
+/// Settings › Shared access: status, Share Space, Join, Stop / Leave.
+@MainActor
+final class SharedAccessViewModelTests: XCTestCase {
+    private var deps: FakeSharedAccessDeps!
+    private var sut: SharedAccessViewModel!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        deps = FakeSharedAccessDeps()
+        sut = SharedAccessViewModel(deps: deps)
+    }
+
+    func testNotLinked_IsNotSetUp() async {
+        sut.refresh()
+
+        // Let the refresh task run; there's no state change to wait for.
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertNil(sut.status)
+    }
+
+    func testLinkedFileOfSomeoneElse_ShowsParticipantAndOwner() async {
+        deps.inspector.linked = facts(role: .participant, owner: "Alex")
+
+        sut.refresh()
+
+        await waitUntil { self.sut.status?.role == .participant }
+        XCTAssertEqual(sut.status?.spaceName, "Family space")
+        XCTAssertEqual(sut.status?.ownerName?.givenName, "Alex")
+    }
+
+    func testOwnFileWithoutRole_IsOwner() async {
+        deps.inspector.linked = facts(role: nil, owner: nil)
+
+        sut.refresh()
+
+        await waitUntil { self.sut.status?.role == .owner }
+        XCTAssertNil(sut.status?.ownerName)
+    }
+
+    /// 1.0 doesn't show iCloud's sharing status: an own file nobody else can open is shown
+    /// like a shared one, as its owner.
+    func testOwnICloudFileNobodyElseCanOpen_IsShownAsOwner() async {
+        deps.inspector.linked = facts(role: nil, owner: nil, isInICloud: true, isShared: false)
+
+        sut.refresh()
+
+        await waitUntil { self.sut.status != nil }
+        XCTAssertEqual(sut.status?.role, .owner)
+        XCTAssertNil(sut.status?.ownerName)
+    }
+
+    func testICloudDetailsUnreadable_IsShownAsOwner() async {
+        deps.inspector.linked = facts(role: nil, owner: nil, isInICloud: false, isShared: false)
+
+        sut.refresh()
+
+        await waitUntil { self.sut.status != nil }
+        XCTAssertEqual(sut.status?.role, .owner)
+    }
+
+    func testFilesAppURL_PointsToTheLinkedFile() async {
+        deps.inspector.linked = facts(role: .owner, owner: nil)
+        sut.refresh()
+        await waitUntil { self.sut.status != nil }
+
+        XCTAssertEqual(sut.filesAppURL?.absoluteString, "shareddocuments:///tmp/Family%20space.keep")
+    }
+
+    func testShareSpace_CreatesTheFileInTheAppFolder_ThenOpensTheShareSheetOnceTheSheetCloses() async {
+        sut.isShowingShareSpace = true
+
+        sut.shareSpace(name: "Trip")
+
+        await waitUntil { self.deps.configured == ["Trip.keep"] && !self.sut.isShowingShareSpace }
+        XCTAssertFalse(sut.isSharing)
+        sut.shareSpaceSheetDidClose()
+        XCTAssertTrue(sut.isSharing)
+    }
+
+    func testShareSpace_NameTaken_AsksBeforeReplacing() async throws {
+        deps.folder = try makeFolder(containing: ["Trip.keep"])
+
+        sut.shareSpace(name: "Trip")
+
+        await waitUntil { self.sut.fileToReplace == "Trip" }
+        XCTAssertTrue(deps.configured.isEmpty)
+    }
+
+    func testShareSpace_ReplaceConfirmed_WritesOverTheFile() async throws {
+        deps.folder = try makeFolder(containing: ["Trip.keep"])
+        sut.fileToReplace = "Trip"
+
+        sut.shareSpace(name: "Trip", replacingExisting: true)
+
+        await waitUntil { self.deps.configured == ["Trip.keep"] }
+        XCTAssertNil(sut.fileToReplace)
+    }
+
+    func testShareSpace_FileNotDownloadedYet_StillCountsAsTaken() async throws {
+        deps.folder = try makeFolder(containing: [".Trip.keep.icloud"])
+
+        sut.shareSpace(name: "Trip")
+
+        await waitUntil { self.sut.fileToReplace == "Trip" }
+        XCTAssertTrue(deps.configured.isEmpty)
+    }
+
+    func testDefaultFileName_IsBudgetInEveryLanguage() {
+        XCTAssertEqual(sut.defaultFileName, "Budget")
+    }
+
+    func testShareSpace_EmptyName_UsesTheDefaultName() async {
+        sut.shareSpace(name: "")
+
+        await waitUntil { self.deps.configured == ["Budget.keep"] }
+    }
+
+    func testShareSpace_ICloudDriveOff_ShowsWhy() async {
+        deps.folder = nil
+
+        sut.shareSpace(name: "Trip")
+
+        await waitUntil { self.sut.error == .iCloudDriveOff }
+        XCTAssertTrue(deps.configured.isEmpty)
+    }
+
+    func testJoin_OpensThePickerWithoutLookingUpTheICloudFolder() {
+        sut.joinSpace()
+
+        XCTAssertTrue(sut.isPickingFile)
+        XCTAssertEqual(deps.folderLookups, 0)
+    }
+
+    func testJoin_HandsThePickedFileToTheIncomingFileFlow() {
+        let url = URL(fileURLWithPath: "/tmp/Family.keep")
+
+        sut.openPickedFile(url)
+
+        XCTAssertEqual(deps.openedFiles, [url])
+    }
+
+    func testStopSharing_MovesThisIPhoneToLocalStorage() async {
+        deps.inspector.linked = facts(role: .owner, owner: nil)
+        sut.refresh()
+        await waitUntil { self.sut.status != nil }
+        sut.isConfirmingStop = true
+
+        sut.stopUsingSharedSpace()
+
+        await waitUntil { self.sut.status == nil }
+        XCTAssertEqual(deps.recoveryLog, ["moveToLocalStorage"])
+        XCTAssertFalse(sut.isConfirmingStop)
+    }
+
+    func testParticipant_LeaveMovesThisIPhoneToLocalStorage() async {
+        deps.inspector.linked = facts(role: .participant, owner: "Alex")
+        sut.refresh()
+        await waitUntil { self.sut.status?.role == .participant }
+
+        sut.stopUsingSharedSpace()
+
+        await waitUntil { self.sut.status == nil }
+        XCTAssertEqual(deps.recoveryLog, ["moveToLocalStorage"])
+    }
+
+    func testStopSharing_Fails_KeepsTheStatusAndSaysWhy() async {
+        deps.inspector.linked = facts(role: .owner, owner: nil)
+        deps.failMove = true
+        sut.refresh()
+        await waitUntil { self.sut.status != nil }
+
+        sut.stopUsingSharedSpace()
+
+        await waitUntil { self.sut.error != nil }
+        XCTAssertNotNil(sut.status)
+    }
+
+    func testOffline_ShowsOffline() async {
+        sut.start()
+
+        deps.online.send(false)
+
+        await waitUntil { self.sut.syncLine == .offline }
+        sut.stop()
+    }
+
+    func testSyncStatus_ShowsSyncing() async {
+        sut.start()
+
+        deps.sync.send(.syncing)
+
+        await waitUntil { self.sut.syncLine == .syncing }
+        sut.stop()
+    }
+}
+
+// MARK: - Private Methods
+
+private extension SharedAccessViewModelTests {
+    func makeFolder(containing fileNames: [String]) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for name in fileNames {
+            try Data().write(to: folder.appendingPathComponent(name))
+        }
+        return folder
+    }
+
+    func facts(
+        role: SharedFileRole?,
+        owner: String?,
+        isInICloud: Bool = true,
+        isShared: Bool? = nil
+    ) -> SpaceFileFacts {
+        SpaceFileFacts(
+            url: URL(fileURLWithPath: "/tmp/Family space.keep"),
+            spaceName: "Family space",
+            isActiveFile: true,
+            isInICloud: isInICloud,
+            isShared: isShared ?? (role != nil),
+            role: role,
+            ownerName: owner.map { PersonNameComponents(givenName: $0) },
+            permission: .canEdit,
+            modificationDate: nil,
+            content: .readable
+        )
+    }
+}
+
+// MARK: - Fakes
+
+@MainActor
+private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
+    let inspector = FakeInspector()
+    let sharing = FakeSharing()
+    let sync = PassthroughSubject<SyncStatus, Never>()
+    let online = CurrentValueSubject<Bool, Never>(true)
+    var folder: URL? = FileManager.default.temporaryDirectory.appendingPathComponent("shared-access-tests")
+    private(set) var configured: [String] = []
+    private(set) var folderLookups = 0
+    private(set) var openedFiles: [URL] = []
+    private(set) var recoveryLog: [String] = []
+    var failMove = false {
+        didSet { recovery.moveError = failMove ? NSError(domain: "disk", code: 1) : nil }
+    }
+    private lazy var recovery = FakeRecovery { [weak self] in self?.recoveryLog.append($0) }
+    private lazy var configure = FakeConfigure { [weak self] in self?.configured.append($0) }
+
+    var spaceFileInspector: SpaceFileInspecting { inspector }
+    var cloudSharing: CloudSharingConfigurable { sharing }
+    var documentRecovery: DocumentRecovering { recovery }
+    var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { configure }
+    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> { sync.eraseToAnyPublisher() }
+    var analytics: any AnalyticsService { NoOpAnalyticsService() }
+    var isOnlinePublisher: AnyPublisher<Bool, Never> { online.eraseToAnyPublisher() }
+
+    func iCloudFolderURL() async -> URL? {
+        folderLookups += 1
+        return folder
+    }
+    func openIncomingFile(_ url: URL) { openedFiles.append(url) }
+}
+
+private final class FakeConfigure: ConfigureCloudSharingUseCase {
+    // MARK: - Constructors
+
+    init(log: @escaping (String) -> Void) {
+        self.log = log
+    }
+
+    // MARK: - Public Methods
+
+    func execute(folderURL: URL, fileName: String) async throws { log(fileName) }
+    func execute(folderURL: URL) async throws { log(folderURL.lastPathComponent) }
+
+    // MARK: - Private Variables
+
+    private let log: (String) -> Void
+}

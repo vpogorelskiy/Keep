@@ -1,0 +1,1925 @@
+# frozen_string_literal: true
+
+require_relative "app_identifiers"
+require_relative "app_store_connect"
+require_relative "app_store_metadata"
+require_relative "nightly_fix_task"
+require_relative "release_flow"
+require_relative "store_listing"
+require_relative "store_screenshot_upload"
+require_relative "store_screenshots"
+require_relative "store_tips"
+require_relative "xcode_cloud"
+require "etc"
+require "open3"
+require "shellwords"
+require "tmpdir"
+require "yaml"
+
+default_platform(:ios)
+
+IOS_ROOT = File.expand_path("..", __dir__)
+# Build and test lanes use the workspace: it also holds every package with tests (their test targets are in
+# `UnitTests.xctestplan`), and one container means one DerivedData per worktree (ADR 0052). Archives
+# come from it too: gym can't read a project in the JSON format (ADR 0058).
+XCODE_WORKSPACE = File.join(IOS_ROOT, "Keep.xcworkspace")
+SCHEME = "Keep"
+ICON_DATA_PACKAGES = %w[Icons SQLiteStore].freeze
+# Device type and runtime each worktree's own simulator is created from (see `worktree_simulator`).
+SIMULATOR = "iPhone 17"
+# Per-worktree logs of `build` and `test_package` (shared /tmp files were overwritten by other worktrees).
+LOGS_DIR = File.join(IOS_ROOT, "fastlane", "test_output", "logs")
+# Simulator console log captured during UI-test runs: the app process, without the XCTest and
+# accessibility traffic of the UI-test queries (otherwise ~95% of the lines). Info and debug lines of
+# the app's own Logger are in the per-test app logs instead.
+APP_CONSOLE_PREDICATE = 'process == "Keep" ' \
+                        'AND NOT subsystem BEGINSWITH "com.apple.dt.xctest" ' \
+                        'AND NOT subsystem BEGINSWITH "com.apple.accessibility"'.freeze
+
+# scan runs `xcodebuild -showBuildSettings` first; its default 3 s timeout runs out while other
+# worktrees are building.
+ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "120"
+ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "4"
+
+def spm_package_roots
+  Dir.glob(File.join(IOS_ROOT, "Packages", "**", "Package.swift"))
+     .map { |file| File.dirname(file) }
+     .reject { |dir| dir.split(File::SEPARATOR).any? { |part| ["build", ".build", "DerivedData", "checkouts", "SourcePackages"].include?(part) } }
+end
+
+def spm_packages_with_tests
+  spm_package_roots.select { |root| File.directory?(File.join(root, "Tests")) }
+end
+
+def package_name_from_path(path)
+  File.basename(path)
+end
+
+# --- Unit tests: one plan, one build ------------------------------------------------------------
+# `UnitTests.xctestplan` holds the app's unit tests and every package's test target, so `test_all`
+# builds all of them once, in the worktree's one DerivedData (ADR 0052). Each package must also be in
+# `Keep.xcworkspace`: Xcode doesn't offer the test targets of a package the project only
+# depends on.
+UNIT_TEST_PLAN = "UnitTests"
+# Affected-test selection and plan check, shared with Xcode Cloud (ADR 0054).
+TEST_SELECTION_SCRIPT = File.join(IOS_ROOT, "scripts", "test_selection.py")
+
+def package_test_target(package_path)
+  "#{package_name_from_path(package_path)}Tests"
+end
+
+# Fails when a package with `Tests/` is missing from the test plans or the workspace, or a UI suite from
+# `CI.xctestplan` or `scripts/ui_test_map.json`: xcodebuild would just not run those tests, or stop with
+# "isn't a member of the specified test plan". Same check as Xcode Cloud's `ci_post_clone.sh` (ADR 0054).
+def check_unit_test_plan
+  sh("python3", "-I", TEST_SELECTION_SCRIPT, "check", log: false)
+rescue FastlaneCore::Interface::FastlaneShellError
+  UI.user_error!("Test plans out of date (see the list above, .claude/rules/ios/unit-tests.md)")
+end
+
+# Unit-test targets in `UnitTests.xctestplan` are `parallelizable`: xcodebuild clones the worktree's simulator
+# once (`Clone 1 of ET-<worktree>`) and runs up to this many test-runner processes on it at a time, each taking
+# test classes. On the 8-core M1 Pro the gain flattens at 6 (2 cores left for xcodebuild and the rest of the
+# machine), and memory barely grows with the count (KEEP-156 measurements, ADR 0056).
+DEFAULT_UNIT_TEST_WORKERS = [Etc.nprocessors - 2, 2].max
+
+# The number of parallel unit-test workers: `test_workers:<n>`, else env `ET_TEST_WORKERS`, else the default.
+# 1 runs the classes one after another on the worktree's simulator, as before parallel testing.
+def unit_test_workers(options)
+  value = options[:test_workers].to_s.strip
+  value = ENV.fetch("ET_TEST_WORKERS", "").strip if value.empty?
+  return DEFAULT_UNIT_TEST_WORKERS if value.empty?
+  UI.user_error!("test_workers / ET_TEST_WORKERS must be a whole number of at least 1, got '#{value}'") unless value.match?(/\A[1-9]\d*\z/)
+
+  value.to_i
+end
+
+# `<Target>/<Class>/<test>(): <message>` for each failed test in the result bundle; empty when the bundle is
+# missing (e.g. the build failed) or unreadable.
+def result_bundle_failures(result_bundle)
+  require "json"
+  return [] unless File.exist?(result_bundle)
+
+  output, status = Open3.capture2(
+    "xcrun", "xcresulttool", "get", "test-results", "summary", "--path", result_bundle, err: File::NULL
+  )
+  return [] unless status.success?
+
+  JSON.parse(output).fetch("testFailures", []).map do |failure|
+    "#{failure['targetName']}/#{failure['testIdentifierString']}: #{failure['failureText']}"
+  end
+rescue JSON::ParserError
+  []
+end
+
+# Merges the private icon files from ~/.config/keep/icons/ into the Icons package catalog before
+# xcodebuild compiles its resources (KEEP-160). Scheme pre-actions do not run under CLI xcodebuild,
+# so the lanes merge here; the script warns and continues when the folder is absent.
+# `require_all: true` (store archives) fails instead of warning when any catalogue icon would be missing.
+def merge_private_icons(require_all: false)
+  args = require_all ? ["--require-all"] : []
+  sh("python3", "-I", File.join(File.dirname(IOS_ROOT), "scripts", "merge_icons.py"), *args)
+end
+
+# Runs `UnitTests.xctestplan` on `simulator` (only the targets in `only_testing`, when given) as one
+# `xcodebuild test` with up to `workers` parallel test runners. The whole output goes to `LOGS_DIR/<log_name>`,
+# the result bundle to `fastlane/test_output/<output_subdirectory>/`; a failure prints the failing tests and errors.
+def run_unit_tests(simulator:, log_name:, output_subdirectory:, workers:, only_testing: [])
+  merge_private_icons
+  output_dir = File.join(IOS_ROOT, "fastlane", "test_output", output_subdirectory)
+  result_bundle = File.join(output_dir, "#{UNIT_TEST_PLAN}.xcresult")
+  log_file = File.join(LOGS_DIR, log_name)
+  FileUtils.rm_rf(result_bundle)
+  FileUtils.mkdir_p(output_dir)
+  FileUtils.mkdir_p(LOGS_DIR)
+  only_testing_args = only_testing.map { |target| "-only-testing:#{target} " }.join
+  # Only the cap: `-parallel-testing-enabled YES` would also override a target the plan marks not parallelizable.
+  parallel_args = workers > 1 ? "-maximum-parallel-testing-workers #{workers} " : "-parallel-testing-enabled NO "
+  UI.message(workers > 1 ? "Unit tests: up to #{workers} parallel workers" : "Unit tests: serial (1 worker)")
+  begin
+    sh(
+      "set -o pipefail && xcodebuild test " \
+      "-workspace '#{XCODE_WORKSPACE}' " \
+      "-scheme #{SCHEME} " \
+      "-testPlan #{UNIT_TEST_PLAN} " \
+      "#{only_testing_args}" \
+      "#{parallel_args}" \
+      "-destination '#{simulator[:destination]}' " \
+      "-resultBundlePath '#{result_bundle}' " \
+      "2>&1 | tee '#{log_file}' | xcpretty --no-color"
+    )
+  rescue => e
+    # Compiler errors and assertion failures (`file:line: error:`), xcodebuild's own errors and failed tests
+    # (serial: `Test Case '…' failed`; parallel: `Test case '…' failed on 'Clone 1 of …'`);
+    # not the simulator's "… failed with error: …" log noise.
+    failures = `grep -E '(: error: |^xcodebuild: error|^Test [Cc]ase .* failed|✘ Test .* failed|\\*\\* (BUILD|TEST) FAILED)' '#{log_file}' 2>/dev/null | grep -v '^Note:' | sort -u`.strip
+    UI.error("Test errors:\n#{failures}") unless failures.empty?
+    # A parallel run's log has no assertion messages (the test runners' output stays in the result bundle).
+    messages = result_bundle_failures(result_bundle)
+    UI.error("Failure messages (result bundle):\n#{messages.join("\n")}") unless messages.empty?
+    UI.error("Full log: #{log_file}")
+    raise e
+  end
+end
+
+UI_TEST_TARGET = "KeepUITests"
+
+# The suites of `UITests.xctestplan`, in its order.
+UI_TEST_SUITES = begin
+  require "json"
+  plan = JSON.parse(File.read(File.join(IOS_ROOT, "KeepTests", "UITests.xctestplan")))
+  plan["testTargets"].find { |entry| entry.dig("target", "name") == UI_TEST_TARGET }.fetch("selectedTests").freeze
+end
+
+# Runs UI tests on `simulator` (from `worktree_simulator`). Besides scan's report and .xcresult,
+# `fastlane/test_output/<output_subdirectory>/` gets:
+# - `app-logs/<Suite>/<test>.log`: the app's `Logger` output per test (`BaseUITest` passes the path
+#   to the app; a failed test also carries it as an attachment in the .xcresult);
+# - `app-console.log`: the simulator's unified log for the app process (`APP_CONSOLE_PREDICATE`),
+#   system frameworks included (SQLite, crashes), for whatever the app's own Logger doesn't say;
+# - `build-logs/`: scan's xcodebuild logs.
+def run_ui_tests(
+  simulator:,
+  only_testing: nil,
+  output_subdirectory: "ui",
+  testplan: "UITests",
+  skip_testing: nil,
+  test_without_building: false
+)
+  merge_private_icons
+  output_directory = File.expand_path("../fastlane/test_output/#{output_subdirectory}", __dir__)
+  FileUtils.rm_rf(output_directory)
+  FileUtils.mkdir_p(output_directory)
+  app_logs_directory = File.join(output_directory, "app-logs")
+  console_log = File.join(output_directory, "app-console.log")
+
+  scan_options = {
+    workspace: XCODE_WORKSPACE,
+    scheme: SCHEME,
+    testplan: testplan,
+    destination: simulator[:destination],
+    result_bundle: true,
+    output_directory: output_directory,
+    buildlog_path: File.join(output_directory, "build-logs")
+  }
+  scan_options[:skip_testing] = skip_testing if skip_testing
+  scan_options[:only_testing] = only_testing if only_testing
+  scan_options[:test_without_building] = true if test_without_building
+
+  # xcodebuild forwards `TEST_RUNNER_<NAME>` to the test runner as `<NAME>`.
+  ENV["TEST_RUNNER_ET_APP_LOG_DIR"] = app_logs_directory
+  console_pid = start_app_console_log(simulator[:udid], console_log)
+  begin
+    scan(scan_options)
+  rescue => e
+    UI.error("UI tests failed. Per-test app logs: #{app_logs_directory}")
+    UI.error("App console log: #{console_log}")
+    raise e
+  ensure
+    stop_app_console_log(console_pid)
+    ENV.delete("TEST_RUNNER_ET_APP_LOG_DIR")
+  end
+end
+
+# Streams the app process's unified log from the simulator into `path`; returns the pid.
+def start_app_console_log(udid, path)
+  FileUtils.mkdir_p(File.dirname(path))
+  Process.spawn(
+    "xcrun", "simctl", "spawn", udid, "log", "stream",
+    "--level", "default", "--style", "compact",
+    "--predicate", APP_CONSOLE_PREDICATE,
+    out: path, err: File::NULL
+  )
+rescue SystemCallError => e
+  UI.important("Couldn't capture the app console log: #{e.message}")
+  nil
+end
+
+def stop_app_console_log(pid)
+  return unless pid
+
+  Process.kill("TERM", pid)
+  Process.wait(pid)
+rescue SystemCallError
+  nil
+end
+
+# Test methods of a UI-test suite, read from its source. Used to check `test:` names, because
+# xcodebuild runs zero tests (and passes) for a name that doesn't exist.
+def ui_test_methods(suite)
+  file = Dir.glob(File.join(IOS_ROOT, UI_TEST_TARGET, "**", "*.swift"))
+            .find { |path| File.read(path).match?(/class\s+#{Regexp.escape(suite)}\b/) }
+  return [] unless file
+
+  File.read(file).scan(/func\s+(test\w*)\s*\(/).flatten
+end
+
+# --- Serialized xcodebuild runs -----------------------------------------------------------------
+# Lanes that build or run tests take a machine-wide lock first, so worktrees queue instead of
+# building at the same time (parallel runs made -showBuildSettings time out and got test runners
+# killed before they connected). `ET_XCODE_SLOTS=<n>` allows n runs at once (default 1). Set it
+# machine-wide (`~/.zshenv`): a process only checks its own number of lock files, so mixed values let
+# a lane expecting to run alone run next to another.
+# `lock:false` skips the lock for one run. The OS releases a flock when fastlane exits, however it
+# exits, so a lock never goes stale.
+
+XCODE_LOCK_DIR = File.expand_path("~/Library/Caches/Keep-fastlane")
+XCODE_LOCK_POLL_SECONDS = 5
+XCODE_LOCK_REPORT_SECONDS = 60
+
+def with_xcode_lock(lane, options)
+  return yield if $xcode_lock_held || options[:lock].to_s == "false"
+
+  lock = acquire_xcode_lock(lane)
+  $xcode_lock_held = true
+  begin
+    yield
+  ensure
+    $xcode_lock_held = false
+    lock&.close
+  end
+end
+
+# Returns the open, locked file of a free slot, waiting (and saying who holds the slots) until one
+# is free. Returns nil when the lock files can't be used; the lane then runs unlocked.
+def acquire_xcode_lock(lane)
+  FileUtils.mkdir_p(XCODE_LOCK_DIR)
+  slots = [ENV.fetch("ET_XCODE_SLOTS", "1").to_i, 1].max
+  files = (1..slots).map do |slot|
+    File.open(File.join(XCODE_LOCK_DIR, "xcodebuild-#{slot}.lock"), File::RDWR | File::CREAT, 0o644)
+  end
+  started_at = Time.now
+  reported_at = nil
+  loop do
+    acquired = files.find { |file| file.flock(File::LOCK_EX | File::LOCK_NB) }
+    if acquired
+      (files - [acquired]).each(&:close)
+      acquired.truncate(0)
+      acquired.rewind
+      acquired.write(
+        "#{File.basename(WORKTREE_ROOT)}: #{lane} (pid #{Process.pid}, since #{Time.now.strftime('%H:%M:%S')})\n"
+      )
+      acquired.flush
+      UI.message("Got the xcodebuild lock after #{(Time.now - started_at).round}s") if reported_at
+      return acquired
+    end
+    if reported_at.nil? || Time.now - reported_at >= XCODE_LOCK_REPORT_SECONDS
+      holders = files.map { |file| File.read(file.path).strip }.reject(&:empty?)
+      UI.important(
+        "Waiting for other xcodebuild runs to finish (#{(Time.now - started_at).round}s so far): " \
+        "#{holders.join('; ')}"
+      )
+      reported_at = Time.now
+    end
+    sleep(XCODE_LOCK_POLL_SECONDS)
+  end
+rescue SystemCallError => e
+  UI.important("Couldn't take the xcodebuild lock (#{e.message}); running without it")
+  nil
+end
+
+# --- Screen screenshots -------------------------------------------------------------------------
+# Suites are discovered from file names, so a redesign worktree adds
+# `KeepUITests/Screenshots/<Screen>ScreenshotTests.swift` without touching this file.
+
+SCREENSHOT_TESTS_DIR = File.join(IOS_ROOT, "KeepUITests", "Screenshots")
+SCREENSHOT_SUITE_SUFFIX = "ScreenshotTests"
+# Worktree root (the repo checkout this Fastfile belongs to), falling back to the folder above ios/.
+WORKTREE_ROOT = begin
+  root = `git -C '#{IOS_ROOT}' rev-parse --show-toplevel 2>/dev/null`.strip
+  root.empty? ? File.dirname(IOS_ROOT) : root
+end
+# `<worktree>/screenshots/<Screen>/<State> — <Mode>.png`, git-ignored.
+SCREENSHOTS_OUTPUT_DIR = File.join(WORKTREE_ROOT, "screenshots")
+SCREENSHOT_APPEARANCES = %w[light dark].freeze
+
+def screenshot_screens
+  Dir.glob(File.join(SCREENSHOT_TESTS_DIR, "*#{SCREENSHOT_SUITE_SUFFIX}.swift"))
+     .map { |file| File.basename(file, ".swift").delete_suffix(SCREENSHOT_SUITE_SUFFIX) }
+     .reject(&:empty?)
+     .sort
+end
+
+# One simulator per worktree (`ET-<worktree folder>`), so worktrees running UI tests at the
+# same time don't fight over the shared one.
+def worktree_simulator_name
+  "ET-#{File.basename(WORKTREE_ROOT)}"
+end
+
+def simulator_runtime_version(runtime_identifier)
+  runtime_identifier.to_s.split("iOS-").last.to_s.split("-").map(&:to_i)
+end
+
+def simulator_devices
+  require "json"
+  JSON.parse(`xcrun simctl list devices -j`)["devices"].flat_map do |runtime, list|
+    list.map { |device| device.merge("runtime" => runtime) }
+  end
+end
+
+def find_simulator(name)
+  simulator_devices.find { |device| device["name"] == name }
+end
+
+def shutdown_simulator(udid)
+  # Exits non-zero when the device is already shut down; that's fine.
+  system("xcrun simctl shutdown '#{udid}' > /dev/null 2>&1")
+end
+
+# Device set where xcodebuild keeps the simulator clones of parallel testing.
+XCTEST_DEVICES_SET = File.expand_path("~/Library/Developer/XCTestDevices")
+
+# Clones xcodebuild made of the simulator `name` for parallel testing (`Clone <n> of <name>`). xcodebuild
+# deletes them when a run ends; a run that was killed leaves them booted.
+def simulator_clones(name)
+  require "json"
+  return [] unless File.directory?(XCTEST_DEVICES_SET)
+
+  output, status = Open3.capture2("xcrun", "simctl", "--set", XCTEST_DEVICES_SET, "list", "devices", "-j", err: File::NULL)
+  return [] unless status.success?
+
+  pattern = /\AClone \d+ of #{Regexp.escape(name)}\z/
+  JSON.parse(output)["devices"].values.flatten.select { |device| device["name"].to_s.match?(pattern) }
+rescue JSON::ParserError
+  []
+end
+
+# Shuts down and deletes the clones of the simulator `name` that a killed run left behind. Best effort:
+# a clone that can't be deleted is reported, and `cleanup_worktree` tries again.
+def delete_simulator_clones(name)
+  simulator_clones(name).each do |clone|
+    system("xcrun", "simctl", "--set", XCTEST_DEVICES_SET, "shutdown", clone["udid"], out: File::NULL, err: File::NULL)
+    next if system("xcrun", "simctl", "--set", XCTEST_DEVICES_SET, "delete", clone["udid"], out: File::NULL, err: File::NULL)
+
+    UI.important("Couldn't delete simulator clone '#{clone['name']}' (#{clone['udid']})")
+  end
+end
+
+def derived_data_root
+  custom = `defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation 2>/dev/null`.strip
+  custom.empty? ? File.expand_path("~/Library/Developer/Xcode/DerivedData") : File.expand_path(custom)
+end
+
+# DerivedData folders whose project or package lives inside `root`. Xcode records the path in
+# each folder's info.plist (`WorkspacePath`), so other worktrees' folders are never matched.
+def derived_data_dirs_for(root)
+  prefix = File.join(File.realpath(root), "")
+  Dir.glob(File.join(derived_data_root, "*", "info.plist")).filter_map do |plist|
+    workspace = `plutil -extract WorkspacePath raw -o - '#{plist}' 2>/dev/null`.strip
+    next if workspace.empty?
+    workspace = File.realpath(workspace) rescue workspace
+    File.dirname(plist) if workspace.start_with?(prefix)
+  end
+end
+
+# Returns the UDID of the simulator called `name`, creating it from the newest iOS runtime's
+# `base_device` the first time, and boots it unless `boot:` is false.
+def ensure_simulator(name:, base_device: SIMULATOR, boot: true)
+  devices = simulator_devices.reject { |device| device["isAvailable"] == false }
+  device = devices.find { |candidate| candidate["name"] == name }
+  unless device
+    base = devices
+           .select { |candidate| candidate["name"] == base_device && candidate["runtime"].include?("iOS") }
+           .max_by { |candidate| simulator_runtime_version(candidate["runtime"]) }
+    UI.user_error!("No '#{base_device}' simulator to copy the device type and runtime from") unless base
+
+    UI.message("Creating simulator '#{name}' (#{base_device})")
+    udid = sh("xcrun simctl create '#{name}' '#{base['deviceTypeIdentifier']}' '#{base['runtime']}'", log: false).strip
+    device = { "udid" => udid, "name" => name }
+  end
+
+  sh("xcrun simctl bootstatus '#{device['udid']}' -b > /dev/null", log: false) if boot
+  device["udid"]
+end
+
+# The simulator a lane runs on: this worktree's own (`ET-<worktree folder>`), or `device:<name>`.
+# Every lane uses it, so worktrees running lanes at the same time never share a simulator.
+def worktree_simulator(options, boot: true)
+  name = options[:device].to_s.strip
+  name = worktree_simulator_name if name.empty?
+  udid = ensure_simulator(name: name, boot: boot)
+  { name: name, udid: udid, destination: "platform=iOS Simulator,id=#{udid}" }
+end
+
+# Shuts the lane's simulator down so an idle worktree doesn't hold its memory, unless
+# `keep_simulator:true` was passed (quicker repeat runs). Clones of it that a killed parallel test run left
+# behind are deleted either way: the next run makes new ones.
+def release_simulator(simulator, options)
+  if options[:keep_simulator].to_s == "true"
+    UI.message("Leaving simulator '#{simulator[:name]}' booted")
+  else
+    shutdown_simulator(simulator[:udid])
+  end
+  delete_simulator_clones(simulator[:name])
+end
+
+# Runs the block with the worktree simulator (`{ name:, udid:, destination: }`), then releases it
+# (also on failure).
+def with_worktree_simulator(options)
+  simulator = worktree_simulator(options)
+  yield simulator
+ensure
+  release_simulator(simulator, options) if simulator
+end
+
+def override_status_bar(udid)
+  sh(
+    "xcrun simctl status_bar '#{udid}' override --time 9:41 --dataNetwork wifi --wifiMode active " \
+    "--wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100",
+    log: false
+  )
+end
+
+def app_store_connect_api_key_from_env
+  key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"]
+  issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"]
+  key_filepath = ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"]
+
+  return nil if [key_id, issuer_id, key_filepath].any?(&:nil?) || [key_id, issuer_id, key_filepath].any?(&:empty?)
+
+  app_store_connect_api_key(
+    key_id: key_id,
+    issuer_id: issuer_id,
+    key_filepath: key_filepath,
+    duration: 1200,
+    in_house: false
+  )
+end
+
+# `test_package configuration:<Release|…>`: `xcodebuild test` in the package folder, so only the package and
+# its dependencies are built in that configuration, not the app (benchmarks). Debug runs go through
+# `run_unit_tests`. This is the one path that makes a second DerivedData folder for the worktree.
+def run_spm_package_tests(package_path:, package_name:, destination:, configuration:)
+  merge_private_icons
+  output_dir = File.expand_path("../fastlane/test_output/spm/#{package_name}", __dir__)
+  result_bundle = File.join(output_dir, "#{package_name}.xcresult")
+  log_file = File.join(LOGS_DIR, "#{package_name}-tests.log")
+  FileUtils.mkdir_p(output_dir)
+  FileUtils.mkdir_p(LOGS_DIR)
+
+  # Packages with more than one product (e.g. a FeatureNameApi sibling target) get an
+  # Xcode-autogenerated scheme named after the bare package that only builds that one
+  # product, with no Test action — only "#{package_name}-Package" carries the test action
+  # in that case. Try the bare name first since that's correct for single-product packages,
+  # and fall back to the "-Package" umbrella scheme if Xcode didn't wire up the Test action.
+  schemes_to_try = [package_name, "#{package_name}-Package"]
+  # A Release run (benchmarks) keeps testability on so `@testable import` still compiles. It also turns
+  # on the test hooks that Debug gets from `DEBUG` and `ALLOW_IAP_BYPASS`, by defining `ALLOW_IAP_BYPASS`
+  # and `TEST_HOOKS` (see `#if DEBUG || TEST_HOOKS`) but not `DEBUG`, which would switch on debug-only work
+  # in dependencies (e.g. automerge-swift's decoder tracing).
+  configuration_args = "-configuration #{configuration} ENABLE_TESTABILITY=YES " \
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALLOW_IAP_BYPASS TEST_HOOKS' "
+
+  Dir.chdir(package_path) do
+    schemes_to_try.each_with_index do |scheme, index|
+      FileUtils.rm_rf(result_bundle)
+      begin
+        sh(
+          "set -o pipefail && xcodebuild test " \
+          "-scheme #{scheme} " \
+          "#{configuration_args}" \
+          "-destination '#{destination}' " \
+          "-resultBundlePath '#{result_bundle}' " \
+          "2>&1 | tee '#{log_file}'"
+        )
+        return
+      rescue => e
+        log_contents = File.exist?(log_file) ? File.read(log_file) : ""
+        not_configured_for_testing = log_contents.include?("is not currently configured for the test action")
+        next if not_configured_for_testing && index < schemes_to_try.length - 1
+
+        failures = `grep -E '(error:|: error| FAILED)' '#{log_file}' 2>/dev/null | grep -v '^Note:'`.strip
+        UI.error("Test errors:\n#{failures}") unless failures.empty?
+        raise e
+      end
+    end
+  end
+end
+
+# Body of the `screen_screenshots` lane (options are described there).
+def capture_screen_screenshots(options)
+  merge_private_icons
+  available = screenshot_screens
+  UI.user_error!("No *#{SCREENSHOT_SUITE_SUFFIX}.swift files in #{SCREENSHOT_TESTS_DIR}") if available.empty?
+
+  screen = options[:screen].to_s.strip
+  screen = screen.delete_suffix(SCREENSHOT_SUITE_SUFFIX)
+  unless screen.empty? || available.include?(screen)
+    UI.user_error!("Unknown screen: #{screen}. Available: #{available.join(', ')}")
+  end
+
+  state = options[:state].to_s.strip
+  UI.user_error!("state: needs screen:") if !state.empty? && screen.empty?
+  test_method = state.empty? || state.start_with?("test") ? state : "test_#{state}"
+
+  appearance = options[:appearance].to_s.strip.downcase
+  appearances =
+    case appearance
+    when "", "both" then SCREENSHOT_APPEARANCES
+    when *SCREENSHOT_APPEARANCES then [appearance]
+    else UI.user_error!("appearance: must be light, dark or both")
+    end
+
+  only_testing =
+    if screen.empty?
+      available.map { |name| "#{UI_TEST_TARGET}/#{name}#{SCREENSHOT_SUITE_SUFFIX}" }
+    elsif test_method.empty?
+      ["#{UI_TEST_TARGET}/#{screen}#{SCREENSHOT_SUITE_SUFFIX}"]
+    else
+      ["#{UI_TEST_TARGET}/#{screen}#{SCREENSHOT_SUITE_SUFFIX}/#{test_method}"]
+    end
+
+  simulator = worktree_simulator(options)
+  udid = simulator[:udid]
+  override_status_bar(udid)
+
+  # Clear only what this run captures, so older screenshots of other screens stay.
+  output_directory = screen.empty? ? SCREENSHOTS_OUTPUT_DIR : File.join(SCREENSHOTS_OUTPUT_DIR, screen)
+  if test_method.empty?
+    FileUtils.rm_rf(output_directory)
+  end
+  FileUtils.mkdir_p(SCREENSHOTS_OUTPUT_DIR)
+
+  started_at = Time.now
+  failure = nil
+  # One run per appearance, with the simulator itself switched (switching from inside a test
+  # doesn't reliably reach the app). Later runs reuse the first run's build.
+  appearances.each_with_index do |mode, index|
+    sh("xcrun simctl ui '#{udid}' appearance #{mode}", log: false)
+    ENV["TEST_RUNNER_SCREENSHOT_OUTPUT_DIR"] = SCREENSHOTS_OUTPUT_DIR
+    ENV["TEST_RUNNER_SCREENSHOT_APPEARANCE"] = mode
+    begin
+      run_ui_tests(
+        only_testing: only_testing,
+        output_subdirectory: File.join("screenshots", screen.empty? ? "all" : screen, mode),
+        testplan: "Screenshots",
+        simulator: simulator,
+        test_without_building: index.positive? && failure.nil?
+      )
+    rescue => e
+      failure ||= e
+    ensure
+      ENV.delete("TEST_RUNNER_SCREENSHOT_OUTPUT_DIR")
+      ENV.delete("TEST_RUNNER_SCREENSHOT_APPEARANCE")
+    end
+  end
+  sh("xcrun simctl ui '#{udid}' appearance light", log: false)
+  release_simulator(simulator, options)
+
+  captured = Dir.glob(File.join(output_directory, "**", "*.png"))
+                .select { |file| File.mtime(file) >= started_at }
+                .sort
+  if captured.empty?
+    UI.important("No screenshots captured")
+  else
+    UI.success("Captured #{captured.count} screenshot(s):")
+    captured.each { |file| puts file }
+  end
+  raise failure if failure
+end
+
+# Swift packages don't inherit a project configuration's flags and get no `.when(configuration: .debug)`
+# defines in Beta. From the command line this reaches every target; `$(inherited)` keeps what SwiftPM
+# sets (SWIFT_PACKAGE and others). ADR 0034.
+BETA_SWIFT_CONDITIONS = "SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ALLOW_IAP_BYPASS'"
+
+# --- TestFlight and App Store -------------------------------------------------------------------
+# The Beta and Release apps are separate App Store Connect records, each with its own build numbers.
+# Passed explicitly: the Appfile's app_identifier is the Release app, and pilot would otherwise look
+# up the Release app for "What to Test" and the groups even when it uploads the Beta IPA.
+BETA_APP_IDENTIFIER = keep_bundle_identifier("Beta")
+RELEASE_APP_IDENTIFIER = keep_bundle_identifier("Release")
+# Build configuration and App Store export profile of each app. The profile is named here because gym can't
+# detect it: it reads the project through the xcodeproj gem, which doesn't know the JSON format (ADR 0058).
+STORE_APPS = {
+  # The Beta configuration itself signs with the Ad Hoc profile so it can be installed from Xcode.
+  BETA_APP_IDENTIFIER => { configuration: "Beta", export_profile: "Keep Beta TestFlight" },
+  RELEASE_APP_IDENTIFIER => { configuration: "Release", export_profile: "Keep App Store" },
+}.freeze
+# The internal group "Close circle" has automatic distribution: App Store Connect adds every processed build to
+# it and refuses an explicit assignment ("Cannot add internal group to a build", 2026-12-02), so no lane assigns
+# a group.
+BETA_PROCESSING_TIMEOUT_SECONDS = 3600
+# The Beta app's primary locale in App Store Connect; "What to Test" is written for it.
+TESTFLIGHT_NOTES_LOCALE = "en-US"
+
+# Build numbers: `beta` and `release` leave the Xcode project alone. Each run reserves the next number
+# for its app machine-wide and passes it to xcodebuild as CURRENT_PROJECT_VERSION, so worktrees
+# uploading in parallel never pick the same number and branches get no "Bumped build number" commits.
+# Next = max(latest App Store Connect upload, last number reserved on this Mac, project value) + 1,
+# taken under a flock. The reservation file covers a run in another worktree that's still archiving
+# (App Store Connect sees a build only once its upload starts). A number that's never uploaded leaves
+# a gap, which App Store Connect accepts. ADR 0043.
+BUILD_NUMBER_LOCK_TIMEOUT_SECONDS = 300
+
+def reserve_build_number(app_identifier:, api_key:)
+  # Before the lock: xcodebuild can take a while, and other worktrees wait for it.
+  in_project = project_build_number(app_identifier)
+  lock_path = File.join(XCODE_LOCK_DIR, "build-number-#{app_identifier}.lock")
+  reservation_path = File.join(XCODE_LOCK_DIR, "build-number-#{app_identifier}.txt")
+  begin
+    FileUtils.mkdir_p(XCODE_LOCK_DIR)
+    lock = File.open(lock_path, File::RDWR | File::CREAT, 0o644)
+  rescue SystemCallError => e
+    UI.user_error!("Can't open the build-number lock #{lock_path} (#{e.message}). No build number reserved.")
+  end
+  begin
+    wait_for_build_number_lock(lock, app_identifier)
+    latest = latest_app_store_connect_build_number(app_identifier, api_key)
+    reserved = reserved_build_number(reservation_path)
+    number = [latest, reserved, in_project].max + 1
+    write_reserved_build_number(reservation_path, number)
+    UI.success(
+      "Reserved build #{number} for #{app_identifier} " \
+      "(App Store Connect #{latest}, reserved on this Mac #{reserved}, project #{in_project})"
+    )
+    number
+  ensure
+    lock.close
+  end
+end
+
+def wait_for_build_number_lock(lock, app_identifier)
+  started_at = Time.now
+  reported = false
+  until lock.flock(File::LOCK_EX | File::LOCK_NB)
+    holder = File.read(lock.path).strip
+    if Time.now - started_at > BUILD_NUMBER_LOCK_TIMEOUT_SECONDS
+      UI.user_error!(
+        "The #{app_identifier} build-number lock is still held after #{BUILD_NUMBER_LOCK_TIMEOUT_SECONDS}s " \
+        "by: #{holder}. Stop that run or try again. No build number reserved."
+      )
+    end
+    unless reported
+      UI.important("Waiting for another run to reserve its #{app_identifier} build number: #{holder}")
+      reported = true
+    end
+    sleep(1)
+  end
+  lock.truncate(0)
+  lock.rewind
+  lock.write("#{File.basename(WORKTREE_ROOT)} (pid #{Process.pid}, since #{Time.now.strftime('%H:%M:%S')})\n")
+  lock.flush
+  UI.message("Got the #{app_identifier} build-number lock after #{(Time.now - started_at).round}s") if reported
+end
+
+# Latest build uploaded to App Store Connect (any version, still processing included). Without it
+# the lane stops instead of guessing: a number used on another Mac or by CI can't be seen otherwise.
+def latest_app_store_connect_build_number(app_identifier, api_key)
+  options = { app_identifier: app_identifier, initial_build_number: 0 }
+  options[:api_key] = api_key if api_key
+  value = begin
+    latest_testflight_build_number(options)
+  rescue StandardError => e
+    UI.user_error!(
+      "Couldn't read the latest #{app_identifier} build from App Store Connect: #{e.message}. " \
+      "Set APP_STORE_CONNECT_API_KEY_KEY_ID, APP_STORE_CONNECT_API_KEY_ISSUER_ID and " \
+      "APP_STORE_CONNECT_API_KEY_KEY_FILEPATH (or log in with an Apple ID) and run again. " \
+      "No build number reserved."
+    )
+  end
+  Integer(value.to_s, 10)
+rescue ArgumentError
+  UI.user_error!("App Store Connect's latest #{app_identifier} build number '#{value}' isn't a whole number")
+end
+
+def reserved_build_number(path)
+  return 0 unless File.exist?(path)
+
+  text = File.read(path).strip
+  Integer(text, 10)
+rescue ArgumentError, SystemCallError => e
+  UI.user_error!(
+    "Can't read the reserved build number in #{path} (#{e.message}). " \
+    "Fix or delete the file; App Store Connect then sets the floor."
+  )
+end
+
+def write_reserved_build_number(path, number)
+  temp_path = "#{path}.#{Process.pid}.tmp"
+  File.write(temp_path, "#{number}\n")
+  File.rename(temp_path, path)
+rescue SystemCallError => e
+  UI.user_error!("Can't write the reserved build number to #{path} (#{e.message}). No build number reserved.")
+end
+
+# The app `app:beta` (default) or `app:release` stands for.
+def store_app_identifier(options)
+  case options.fetch(:app, "beta").to_s
+  when "beta" then BETA_APP_IDENTIFIER
+  when "release" then RELEASE_APP_IDENTIFIER
+  else UI.user_error!("app: is beta or release, not '#{options[:app]}'")
+  end
+end
+
+# The build number committed in the project for `app_identifier`'s configuration.
+def project_build_number(app_identifier)
+  value = app_build_setting(STORE_APPS.fetch(app_identifier)[:configuration], "CURRENT_PROJECT_VERSION")
+  Integer(value, 10)
+rescue ArgumentError
+  UI.user_error!("CURRENT_PROJECT_VERSION of #{app_identifier} is '#{value}', not a whole number. No build number reserved.")
+end
+
+# A build setting of the app target as Xcode resolves it (xcconfig files included), so the lanes don't
+# depend on the project file's format (ADR 0058).
+def app_build_setting(configuration, key)
+  value = app_build_settings(configuration)[key]
+  UI.user_error!("The #{SCHEME} target has no #{key} in the #{configuration} configuration") if value.nil?
+  value
+end
+
+# Uses the timeout and retries of scan's own `-showBuildSettings` (top of this file).
+def app_build_settings(configuration)
+  require "json"
+  command = [
+    "xcodebuild", "-workspace", XCODE_WORKSPACE, "-scheme", SCHEME, "-configuration", configuration,
+    "-showBuildSettings", "-json"
+  ].shelljoin
+  output = FastlaneCore::Project.run_command(
+    command,
+    timeout: FastlaneCore::Project.xcode_build_settings_timeout,
+    retries: FastlaneCore::Project.xcode_build_settings_retries
+  )
+  target = JSON.parse(output).find { |entry| entry["target"] == SCHEME }
+  UI.user_error!("xcodebuild -showBuildSettings listed no #{SCHEME} target (#{configuration})") unless target
+  target["buildSettings"]
+rescue JSON::ParserError, Timeout::Error => e
+  UI.user_error!("Couldn't read the #{configuration} build settings from xcodebuild -showBuildSettings: #{e.class}. Its errors are above.")
+end
+
+# Runs `xcodebuild <action>` on the app scheme for this worktree's simulator (created if missing, not
+# booted), or with `for_device:true` for any iOS device, unsigned. `configuration:` picks the build
+# configuration (default Debug; Beta also gets its compile flags). The whole output goes to
+# `LOGS_DIR/<log_name>`; a failure prints its errors.
+def xcodebuild_app(action:, log_name:, options:)
+  merge_private_icons
+  for_device = options[:for_device].to_s == "true"
+  destination = for_device ? "generic/platform=iOS" : worktree_simulator(options, boot: false)[:destination]
+  configuration = options[:configuration] || "Debug"
+  build_settings = [
+    (BETA_SWIFT_CONDITIONS if configuration == "Beta"),
+    ("CODE_SIGNING_ALLOWED=NO" if for_device),
+  ].compact.join(" ")
+  FileUtils.mkdir_p(LOGS_DIR)
+  log_file = File.join(LOGS_DIR, log_name)
+  begin
+    sh(
+      "set -o pipefail && xcodebuild #{action} " \
+      "-workspace '#{XCODE_WORKSPACE}' " \
+      "-scheme #{SCHEME} " \
+      "-destination '#{destination}' " \
+      "-configuration #{configuration} #{build_settings} " \
+      "2>&1 | tee '#{log_file}' | xcpretty --no-color"
+    )
+  rescue => e
+    errors = `grep ' error:' '#{log_file}' 2>/dev/null | grep -v '^Note:'`.strip
+    UI.error("Build errors:\n#{errors}") unless errors.empty?
+    UI.error("Full log: #{log_file}")
+    raise e
+  end
+end
+
+# --- Affected tests and Xcode Cloud (ADR 0054) -----------------------------------------------------
+# `scripts/test_selection.py` picks the tests a branch affects; Xcode Cloud's `ci_post_clone.sh` runs the
+# same script, so `affected_tests run:true` and the cloud's "PR Tests" run choose the same tests.
+CLOUD_TESTS_OUTPUT_DIR = File.join(IOS_ROOT, "fastlane", "test_output", "cloud")
+ICON_DATA_TEST_TARGETS = ICON_DATA_PACKAGES.map { |package| "#{package}Tests" }.freeze
+
+def affected_test_selection(base, head = "HEAD")
+  require "json"
+  JSON.parse(sh("python3", "-I", TEST_SELECTION_SCRIPT, "affected", "--base", base, "--head", head, "--json", log: false))
+end
+
+# Whether a cloud run of `run_sha` tested `head`'s code: the same commit, or an ancestor with nothing
+# test-relevant since (e.g. only backlog or docs commits on top, which start no run).
+def cloud_run_covers?(run_sha, head)
+  return true if run_sha == head
+  return false unless system("git", "-C", IOS_ROOT, "merge-base", "--is-ancestor", run_sha, head, out: File::NULL, err: File::NULL)
+
+  affected_test_selection(run_sha, head)["empty"]
+end
+
+def print_test_selection(selection, base)
+  if selection["full"]
+    UI.message("Affected since #{base}: everything (#{selection['reasons'].first})")
+  elsif selection["empty"]
+    UI.message("Affected since #{base}: no tests")
+  else
+    UI.message("Affected since #{base}: changed packages #{selection['changed_packages'].join(', ').then { |s| s.empty? ? 'none' : s }}")
+    UI.message("  Unit targets: #{selection['unit_targets'].join(', ').then { |s| s.empty? ? 'none' : s }}")
+    UI.message("  UI suites: #{selection['ui_suites'].join(', ').then { |s| s.empty? ? 'none' : s }}")
+    local_ui = selection["local_ui_suites"].join(", ").then { |s| s.empty? ? selection["local_ui_reason"] : s }
+    UI.message("  Local UI check: #{local_ui}")
+  end
+end
+
+# Runs a local task check: compile the UI test target, run the affected unit targets, then only the one
+# edited-feature UI suite identified by test_selection.py (ADR 0063). With no single suite, or several,
+# it stops before UI tests and says to ask the user. Takes the xcodebuild lock.
+def run_test_selection_locally(selection, options)
+  if selection["empty"]
+    UI.success("No tests affected; nothing to run")
+    return
+  end
+  full = selection["full"]
+  unit_targets = selection["unit_targets"]
+  ui_suites = selection["local_ui_suites"]
+  build_ui_tests
+  validate_icons if full || (unit_targets & ICON_DATA_TEST_TARGETS).any?
+  check_unit_test_plan
+  workers = unit_test_workers(options)
+  with_xcode_lock("affected tests", options) do
+    with_worktree_simulator(options) do |simulator|
+      unless unit_targets.empty?
+        run_unit_tests(
+          simulator: simulator,
+          log_name: "affected-unit-tests.log",
+          output_subdirectory: "affected/unit",
+          workers: workers,
+          only_testing: full ? [] : unit_targets
+        )
+      end
+      unless ui_suites.empty?
+        run_ui_tests(
+          simulator: simulator,
+          output_subdirectory: "affected/ui",
+          only_testing: ui_suites.map { |suite| "#{UI_TEST_TARGET}/#{suite}" }
+        )
+      end
+      if ui_suites.empty? && (!selection["ui_suites"].empty? || full)
+        UI.user_error!(
+          "Local UI tests need a decision: #{selection['local_ui_reason']}. " \
+          "Ask the user before running them, then run the approved suite with ui_test_suite."
+        )
+      end
+    end
+  end
+end
+
+def cloud_tests_api_token
+  key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"].to_s
+  issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"].to_s
+  key_filepath = ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"].to_s
+  if [key_id, issuer_id, key_filepath].any?(&:empty?)
+    UI.user_error!(
+      "cloud_tests needs APP_STORE_CONNECT_API_KEY_KEY_ID, APP_STORE_CONNECT_API_KEY_ISSUER_ID and " \
+      "APP_STORE_CONNECT_API_KEY_KEY_FILEPATH. Or run the tests locally: cloud_tests local:true"
+    )
+  end
+  Spaceship::ConnectAPI::Token.create(key_id: key_id, issuer_id: issuer_id, filepath: key_filepath, duration: 1200)
+end
+
+def cloud_tests_log(level, message)
+  case level
+  when :success then UI.success(message)
+  when :important then UI.important(message)
+  when :error then UI.error(message)
+  else UI.message(message)
+  end
+end
+
+# The identifiers Info.plist and the entitlements take from `Config/*.xcconfig` (ADR 0060). Xcode builds an
+# empty one without a word, and the app would ship without iCloud Drive, tips or its file type.
+APP_IDENTIFIER_SETTINGS = %w[PRODUCT_BUNDLE_IDENTIFIER KEEP_APP_STORE_ID KEEP_DOCUMENT_TYPE KEEP_ICLOUD_CONTAINER KEEP_TIP_PRODUCT_PREFIX KEEP_TIPS_ENABLED].freeze
+
+def check_app_identifier_settings(configuration)
+  settings = app_build_settings(configuration)
+  empty = APP_IDENTIFIER_SETTINGS.select { |key| settings[key].to_s.strip.empty? }
+  return if empty.empty?
+
+  UI.user_error!("Empty in the #{configuration} configuration: #{empty.join(', ')}. See ios/Config/ (ADR 0060).")
+end
+
+# Signed archive and App Store `.ipa` of one of `STORE_APPS`, in `fastlane/build`. `options` are gym's.
+def archive_app(app_identifier, **options)
+  merge_private_icons(require_all: true)
+  app = STORE_APPS.fetch(app_identifier)
+  check_app_identifier_settings(app[:configuration])
+  gym(
+    workspace: XCODE_WORKSPACE,
+    scheme: SCHEME,
+    configuration: app[:configuration],
+    export_method: "app-store",
+    skip_profile_detection: true,
+    export_options: {
+      provisioningProfiles: { app_identifier => app[:export_profile] },
+      # Keep the reserved number: Xcode's export must not pick its own.
+      manageAppVersionAndBuildNumber: false
+    },
+    output_directory: "./fastlane/build",
+    # The worktree's own copy of xcodebuild's full output; gym's default (~/Library/Logs/gym) is shared by
+    # every worktree, so the next archive anywhere overwrote the one a failed nightly needed.
+    buildlog_path: File.join(LOGS_DIR, "gym"),
+    **options
+  )
+end
+
+# Archives the Beta configuration with `build_number` and uploads it to TestFlight; shared by `beta` and
+# `nightly_beta`, which differ only in tests, notes and the nightly tag. `wait_for_processing:` returns only
+# once App Store Connect has processed the build (otherwise once "What to Test" is set). The internal group gets
+# the build through its automatic distribution either way.
+def upload_beta_build(build_number:, api_key:, changelog:, wait_for_processing:)
+  upload_store_build(
+    app_identifier: BETA_APP_IDENTIFIER,
+    build_number: build_number,
+    api_key: api_key,
+    changelog: changelog,
+    wait_for_processing: wait_for_processing
+  )
+end
+
+# Archives `app_identifier`'s configuration (STORE_APPS) with `build_number` and uploads it with pilot. Beta
+# builds get the Beta Swift flags. pilot distributes to no group and submits nothing: not for beta review and,
+# since it can't, not for App Review either (`release`, ADR 0068).
+def upload_store_build(app_identifier:, build_number:, api_key:, changelog:, wait_for_processing:)
+  conditions = app_identifier == BETA_APP_IDENTIFIER ? "#{BETA_SWIFT_CONDITIONS} " : ""
+  archive_app(
+    app_identifier,
+    xcargs: "#{conditions}CURRENT_PROJECT_VERSION=#{build_number}",
+    export_xcargs: provisioning_xcargs
+  )
+
+  pilot_options = { app_identifier: app_identifier, skip_waiting_for_build_processing: !wait_for_processing }
+  if wait_for_processing
+    # After processing, pilot sets "What to Test" and, without `groups:`, distributes to nobody: internal
+    # testers get the build from the group's automatic distribution, and nothing goes to beta review.
+    pilot_options.merge!(
+      distribute_external: false,
+      submit_beta_review: false,
+      wait_processing_timeout_duration: BETA_PROCESSING_TIMEOUT_SECONDS
+    )
+  end
+  pilot_options[:api_key] = api_key if api_key
+  # Without waiting, pilot still waits until the build appears when there's a changelog, sets
+  # "What to Test", then stops. `changelog:` alone only updates localizations the build already
+  # has, and builds of this app get none (pilot still logs success), so the text also goes in
+  # `localized_build_info` for the app's primary locale, which creates the localization.
+  if changelog
+    pilot_options[:changelog] = changelog
+    pilot_options[:localized_build_info] = { TESTFLIGHT_NOTES_LOCALE => { whats_new: changelog } }
+  end
+  pilot(pilot_options)
+  UI.success("Uploaded #{app_identifier} build #{build_number}")
+end
+
+# The ref `affected_tests` and `cloud_tests` diff against by default: the open PR's base branch (a release
+# branch for review fixes, ADR 0068), otherwise origin/main.
+def default_test_base
+  ReleaseFlow.test_base(lambda {
+    out, _err, status = Open3.capture3("gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName",
+                                       chdir: WORKTREE_ROOT)
+    status.success? ? out : nil
+  })
+rescue SystemCallError
+  "origin/main"
+end
+
+# `-allowProvisioningUpdates` for the export, plus the App Store Connect API key when it's set, so
+# xcodebuild can refresh profiles without an Xcode account login (the unattended nightly run).
+def provisioning_xcargs
+  args = ["-allowProvisioningUpdates"]
+  key_id, issuer_id, key_path = %w[KEY_ID ISSUER_ID KEY_FILEPATH].map { |name| ENV["APP_STORE_CONNECT_API_KEY_#{name}"].to_s }
+  unless [key_id, issuer_id, key_path].any?(&:empty?)
+    args += [
+      "-authenticationKeyPath", File.expand_path(key_path),
+      "-authenticationKeyID", key_id,
+      "-authenticationKeyIssuerID", issuer_id
+    ]
+  end
+  args.shelljoin
+end
+
+# --- App Store listing (ADR 0061) -----------------------------------------------------------------
+
+FASTLANE_DIR = File.join(IOS_ROOT, "fastlane")
+
+def ensure_listing_is_complete!
+  problems = AppStoreMetadata.problems(FASTLANE_DIR)
+  UI.user_error!("App Store metadata:\n#{problems.join("\n")}") unless problems.empty?
+end
+
+# The key for deliver and a client for everything else.
+def app_store_listing_access
+  api_key = app_store_connect_api_key_from_env
+  unless api_key
+    UI.user_error!("Set APP_STORE_CONNECT_API_KEY_KEY_ID, APP_STORE_CONNECT_API_KEY_ISSUER_ID and " \
+                   "APP_STORE_CONNECT_API_KEY_KEY_FILEPATH")
+  end
+  [api_key, AppStoreConnect.new(Spaceship::ConnectAPI::Token.from(hash: api_key))]
+end
+
+def app_store_app_id(client, bundle_id)
+  app = client.list("/v1/apps?filter[bundleId]=#{bundle_id}")
+              .find { |item| item.dig("attributes", "bundleId") == bundle_id }
+  UI.user_error!("No app #{bundle_id} in App Store Connect") unless app
+  app["id"]
+end
+
+# `app:release`, `app:beta` or both (the default): each has its own tips.
+def tip_apps(options)
+  apps = { release: RELEASE_APP_IDENTIFIER, beta: BETA_APP_IDENTIFIER }
+  return apps if options[:app].to_s.empty?
+
+  chosen = apps.slice(options[:app].to_sym)
+  UI.user_error!("app: must be release or beta") if chosen.empty?
+  chosen
+end
+
+def print_changes(title, lines)
+  UI.important("#{title}: #{lines.length}")
+  lines.each { |line| UI.message("  #{line}") }
+end
+
+# AppStoreConnect's errors and refusals read better without a stack trace.
+def reporting_app_store_errors
+  yield
+rescue AppStoreConnect::Error, RuntimeError => e
+  UI.user_error!(e.message)
+end
+
+# --- Nightly TestFlight beta --------------------------------------------------------------------
+# `nightly_beta` runs in a dedicated worktree on detached origin/main (ios/scripts/nightly/). It
+# uploads only when the app changed since the last nightly upload. The marker is an annotated tag
+# `nightly/keep-<version>-<build>` on the uploaded commit, pushed to origin. Manual `beta` uploads neither
+# read nor move it, so the nightly notes always cover everything since the previous nightly.
+# ADR 0055, runbook doc/NIGHTLY_BETA.md.
+NIGHTLY_TAG_PREFIX = "nightly/"
+# Commits that change the app: anything under ios/ except its docs. backlog/, design/ and docs/ are
+# outside ios/ already.
+NIGHTLY_PATHSPEC = ["ios/", ":(exclude)ios/doc/"].freeze
+TESTFLIGHT_NOTES_LIMIT = 4000
+NIGHTLY_NOTES_LINE_LIMIT = 160
+BACKLOG_TASK_DIRS = %w[backlog/tasks backlog/archive/tasks].freeze
+NightlyCommit = Struct.new(:sha, :subject)
+
+def git_output(*args)
+  out, err, status = Open3.capture3("git", "-C", WORKTREE_ROOT, *args)
+  UI.user_error!("git #{args.join(' ')} failed: #{err.strip}") unless status.success?
+  out
+end
+
+def ensure_clean_worktree!(moment)
+  dirty = git_output("status", "--porcelain").strip
+  return if dirty.empty?
+
+  UI.user_error!(
+    "#{WORKTREE_ROOT} has uncommitted changes #{moment}:\n#{dirty}\n" \
+    "The nightly builds committed code only. Clean the worktree and run again."
+  )
+end
+
+# The newest nightly tag in the history of `commit`, or nil when there's none.
+def last_nightly_tag(commit = "HEAD")
+  out, _err, status = Open3.capture3(
+    "git", "-C", WORKTREE_ROOT, "describe", "--abbrev=0", "--match", "#{NIGHTLY_TAG_PREFIX}*", commit
+  )
+  status.success? ? out.strip : nil
+end
+
+# Non-merge commits since `base_tag` that touch the app, newest first.
+def nightly_app_commits(base_tag)
+  git_output("log", "--no-merges", "--format=%h%x1f%s", "#{base_tag}..HEAD", "--", *NIGHTLY_PATHSPEC)
+    .lines
+    .map(&:chomp)
+    .reject(&:empty?)
+    .map do |line|
+      sha, subject = line.split("\x1f", 2)
+      NightlyCommit.new(sha, subject.to_s.strip)
+    end
+end
+
+# The `title:` of backlog task KEEP-<number>, or nil when the task file or its title can't be read.
+def backlog_task_title(number)
+  file = BACKLOG_TASK_DIRS
+         .flat_map { |dir| Dir.glob(File.join(WORKTREE_ROOT, dir, "keep-*.md")) }
+         .find { |path| File.basename(path).match?(/\Akeep-0*#{number} - /i) }
+  return nil unless file
+
+  # The YAML front matter between the first two `---` lines (long titles are folded over several lines).
+  front_matter = File.read(file)[/\A---\s*\n(.*?)\n---\s*$/m, 1]
+  data = front_matter && YAML.safe_load(front_matter, permitted_classes: [Date, Time])
+  title = data.is_a?(Hash) ? data["title"] : nil
+  title.is_a?(String) && !title.strip.empty? ? title.strip : nil
+rescue Psych::Exception, SystemCallError => e
+  UI.important("Couldn't read the title of KEEP-#{number} (#{e.message}); using its commit subject")
+  nil
+end
+
+# "What to Test" for the nightly: the tasks the commits name (with their backlog titles), then the
+# subjects of commits without a task id, then the range. Plain text; TestFlight shows no Markdown.
+def nightly_release_notes(base_tag, commits)
+  head = git_output("rev-parse", "--short", "HEAD").strip
+  tasks = {}
+  others = []
+  commits.each do |commit|
+    ids = commit.subject.scan(/\b(?:KEEP|WAGE)-(\d+)\b/i).flatten.map(&:to_i).uniq
+    others << commit.subject if ids.empty?
+    ids.each { |id| tasks[id] ||= commit.subject.sub(/\A(?:KEEP|WAGE)-\d+:?\s*/i, "") }
+  end
+  lines = tasks.map { |id, subject| "- KEEP-#{format('%03d', id)}: #{backlog_task_title(id) || subject}" }
+  lines += others.uniq.map { |subject| "- #{subject}" }
+  lines = lines.map { |line| line.length > NIGHTLY_NOTES_LINE_LIMIT ? "#{line[0, NIGHTLY_NOTES_LINE_LIMIT - 1]}…" : line }
+  fit_testflight_notes(
+    "Changes since #{base_tag}:",
+    lines,
+    "#{head} · #{base_tag}..#{head} · #{commits.count} app commit#{commits.count == 1 ? '' : 's'}"
+  )
+end
+
+# Drops lines from the end (replaced by "… and N more") until the text fits TestFlight's limit.
+def fit_testflight_notes(header, lines, footer)
+  kept = lines.dup
+  loop do
+    dropped = lines.count - kept.count
+    body = dropped.positive? ? kept + ["… and #{dropped} more"] : kept
+    text = [header, *body, "", footer].join("\n")
+    return text if text.length <= TESTFLIGHT_NOTES_LIMIT
+    return text[0, TESTFLIGHT_NOTES_LIMIT] if kept.empty?
+
+    kept.pop
+  end
+end
+
+# "keep-" because the Keep app restarted its build numbers at 1: without it, its tags would collide with the
+# `nightly/<version>-<build>` tags of the Keep builds.
+def nightly_tag(build_number)
+  version = app_build_setting(STORE_APPS.fetch(BETA_APP_IDENTIFIER)[:configuration], "MARKETING_VERSION")
+  "#{NIGHTLY_TAG_PREFIX}keep-#{version}-#{build_number}"
+end
+
+def create_and_push_nightly_tag(tag, message, commit = "HEAD")
+  git_output("tag", "-a", tag, "-m", message, commit)
+  git_output("push", "origin", "refs/tags/#{tag}")
+end
+
+# First tag only: marks `commit` (default HEAD) as already shipped, so the first nightly lists the
+# app changes after it.
+def bootstrap_nightly_tag(commit)
+  out, _err, status = Open3.capture3("git", "-C", WORKTREE_ROOT, "rev-parse", "--verify", "--quiet", "#{commit}^{commit}")
+  UI.user_error!("commit:#{commit} isn't a commit in this repository") unless status.success?
+  sha = out.strip
+  existing = last_nightly_tag(sha)
+  UI.user_error!("#{existing} already marks the last nightly build; bootstrap only creates the first tag") if existing
+
+  latest = latest_app_store_connect_build_number(BETA_APP_IDENTIFIER, app_store_connect_api_key_from_env)
+  tag = nightly_tag(latest)
+  create_and_push_nightly_tag(
+    tag,
+    "Nightly base (bootstrap). Latest TestFlight build was #{latest}; the first nightly lists the app changes after this commit.",
+    sha
+  )
+  UI.success("Tagged #{sha[0, 8]} as #{tag} and pushed it")
+end
+
+# Logs a nightly step's duration even when it fails.
+def nightly_timed(label)
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  yield
+ensure
+  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  UI.message("Nightly #{label}: #{format('%.1f', elapsed)} s")
+end
+
+# Failed test stages and their current result-bundle failures. The lane clears each stage's output before
+# starting it, so a preflight failure can't pick up a previous night's bundle. Stage errors travel separately.
+def nightly_test_failure_details(stage_errors)
+  stage_errors.to_h do |stage, _error|
+    bundles = if stage == "unit tests"
+      Dir.glob(File.join(IOS_ROOT, "fastlane", "test_output", "unit", "**", "*.xcresult"))
+    else
+      Dir.glob(File.join(IOS_ROOT, "fastlane", "test_output", "ui", "**", "*.xcresult"))
+    end
+    [stage, bundles.flat_map { |bundle| result_bundle_failures(bundle) }.uniq]
+  end
+end
+
+def nightly_stage_errors(stage_errors)
+  stage_errors.to_h do |stage, error|
+    message = error.message.to_s.lines.first.to_s.strip
+    [stage, message.empty? ? error.class.name : message]
+  end
+end
+
+# One line for the wrapper's failure notification and last-run.json (ET_NIGHTLY_STATUS_FILE, set by
+# nightly_beta.sh).
+def write_nightly_status(text)
+  path = ENV["ET_NIGHTLY_STATUS_FILE"].to_s
+  return if path.empty?
+
+  File.write(path, "#{text}\n")
+rescue SystemCallError => e
+  UI.important("Couldn't write the nightly status to #{path}: #{e.message}")
+end
+
+platform :ios do
+  desc "Incremental debug build for simulator — fast sanity check after changes"
+  desc "Builds for this worktree's simulator (created if missing, not booted). device:<name> overrides it"
+  desc "configuration:<Debug|Beta|Release> builds another configuration (default Debug); for_device:true builds unsigned for a device"
+  lane :build do |options|
+    with_xcode_lock("build", options) do
+      xcodebuild_app(action: "build", log_name: "build.log", options: options)
+    end
+  end
+
+  desc "Compile the app and its test targets without running anything. `build` skips the UI test target"
+  desc "Options as for `build`. Log: fastlane/test_output/logs/build-for-testing.log"
+  lane :build_ui_tests do |options|
+    with_xcode_lock("build_ui_tests", options) do
+      xcodebuild_app(action: "build-for-testing", log_name: "build-for-testing.log", options: options)
+    end
+  end
+
+  desc "Run the unit tests of the app and all SPM packages: UnitTests.xctestplan, one build"
+  desc "Log: fastlane/test_output/logs/unit-tests.log; result bundle: fastlane/test_output/unit/"
+  desc "Test lanes run on this worktree's simulator and shut it down afterwards"
+  desc "(device:<name> uses another simulator, keep_simulator:true leaves it booted)"
+  desc "Build and test lanes wait for each other across worktrees (lock:false skips that)"
+  desc "Test classes run in parallel (default: CPU cores - 2 workers): test_workers:<n> or env ET_TEST_WORKERS (1 = serial)"
+  lane :test_all do |options|
+    validate_icons
+    check_unit_test_plan
+    workers = unit_test_workers(options)
+    with_xcode_lock("test_all", options) do
+      with_worktree_simulator(options) do |simulator|
+        run_unit_tests(simulator: simulator, log_name: "unit-tests.log", output_subdirectory: "unit", workers: workers)
+      end
+    end
+  end
+
+  desc "Run all UI test suites"
+  lane :ui_test_all do |options|
+    with_xcode_lock("ui_test_all", options) do
+      with_worktree_simulator(options) do |simulator|
+        run_ui_tests(simulator: simulator)
+      end
+    end
+  end
+
+  desc "Run UI test suites, or single tests of one suite"
+  desc "suite:<Suite>[,<Suite>...] runs whole suites; test:<testMethod>[,<testMethod>...] (with one suite)"
+  desc "re-runs only those tests. Output: fastlane/test_output/ui/<Suite>[/<tests>]/, with app-logs/"
+  lane :ui_test_suite do |options|
+    suites = options[:suite].to_s.split(",").map(&:strip).reject(&:empty?)
+    tests = options[:test].to_s.split(",").map(&:strip).reject(&:empty?)
+    UI.user_error!("Pass suite name, e.g. fastlane ui_test_suite suite:AccountsUITests") if suites.empty?
+
+    unknown = suites - UI_TEST_SUITES
+    unless unknown.empty?
+      UI.user_error!("Unknown UI test suite: #{unknown.join(', ')}. Available: #{UI_TEST_SUITES.join(', ')}")
+    end
+
+    if tests.empty?
+      only_testing = suites.map { |suite| "#{UI_TEST_TARGET}/#{suite}" }
+      output_subdirectory = "ui/#{suites.join('+')}"
+    else
+      UI.user_error!("test: needs exactly one suite:") unless suites.count == 1
+      suite = suites.first
+      available = ui_test_methods(suite)
+      missing = tests - available
+      unless missing.empty?
+        UI.user_error!("#{suite} has no test #{missing.join(', ')}. Available: #{available.join(', ')}")
+      end
+      only_testing = tests.map { |test| "#{UI_TEST_TARGET}/#{suite}/#{test}" }
+      output_subdirectory = "ui/#{suite}/#{tests.join('+')}"
+    end
+
+    with_xcode_lock("ui_test_suite #{suites.join(',')}", options) do
+      with_worktree_simulator(options) do |simulator|
+        run_ui_tests(
+          simulator: simulator,
+          only_testing: only_testing,
+          output_subdirectory: output_subdirectory
+        )
+      end
+    end
+  end
+
+  desc "Show which tests the branch's changes affect since base:<ref> (default: the open PR's base branch, else origin/main): unit targets + UI suites"
+  desc "Same selection as Xcode Cloud's PR run (ADR 0054). run:true compiles UI tests, runs affected units and one edited-feature UI suite; ask before more (ADR 0063)"
+  lane :affected_tests do |options|
+    base = options[:base] || default_test_base
+    selection = affected_test_selection(base)
+    print_test_selection(selection, base)
+    run_test_selection_locally(selection, options) if options[:run].to_s == "true"
+  end
+
+  desc "Wait for the Xcode Cloud \"PR Tests\" run of the pushed HEAD (starts one if the push didn't), print failures"
+  desc "Cancelled by Apple (usage limit), errored, timed out or API down: local fallback compiles UI tests, runs affected units and one edited-feature UI suite; ask before more (ADR 0063)"
+  desc "local:true (or env ET_CLOUD_TESTS=off, or a PR into release/*) skips the cloud; fallback:false never runs locally; start:false only waits"
+  desc "base:<ref> as for affected_tests (default: the open PR's base branch, else origin/main)"
+  desc "timeout_minutes:<n> (default 150; a full run takes ~50). Result bundles: fastlane/test_output/cloud/<run>/. ADR 0054"
+  lane :cloud_tests do |options|
+    base = options[:base] || default_test_base
+    selection = affected_test_selection(base)
+    print_test_selection(selection, base)
+    if selection["empty"]
+      UI.success("No tests affected; no cloud run needed")
+      next
+    end
+    local_reason = XcodeCloud.forced_local_reason(options[:local]) || ReleaseFlow.local_tests_reason(base)
+    if local_reason
+      UI.important("Running the affected tests locally (#{local_reason})")
+      run_test_selection_locally(selection, options)
+      next
+    end
+
+    head = sh("git", "-C", IOS_ROOT, "rev-parse", "HEAD", log: false).strip
+    branch = sh("git", "-C", IOS_ROOT, "rev-parse", "--abbrev-ref", "HEAD", log: false).strip
+    if sh("git", "-C", IOS_ROOT, "branch", "-r", "--contains", head, log: false).strip.empty?
+      UI.user_error!("HEAD #{head[0, 8]} isn't pushed. Push the branch first: the PR push starts the cloud run")
+    end
+
+    token = cloud_tests_api_token
+    client = XcodeCloud::Client.new(
+      token: lambda {
+        token.refresh! if token.expired?
+        token.text
+      },
+      log: ->(message) { UI.important(message) }
+    )
+    runner = XcodeCloud::CloudTests.new(
+      client: client,
+      workflow_name: ENV.fetch("ET_XCODE_CLOUD_WORKFLOW", "PR Tests"),
+      product_name: ENV["ET_XCODE_CLOUD_PRODUCT"],
+      branch: branch,
+      head: -> { `git -C '#{IOS_ROOT}' rev-parse HEAD`.strip },
+      covers: ->(run_sha, head_sha) { cloud_run_covers?(run_sha, head_sha) },
+      log: ->(level, message) { cloud_tests_log(level, message) },
+      output_dir: CLOUD_TESTS_OUTPUT_DIR,
+      local_run: ->(_reason) { run_test_selection_locally(selection, options) }
+    )
+    begin
+      runner.run(
+        start: options[:start].to_s != "false",
+        fallback: options[:fallback].to_s != "false",
+        timeout_minutes: (options[:timeout_minutes] || XcodeCloud::CloudTests::DEFAULT_TIMEOUT_MINUTES).to_i
+      )
+    rescue XcodeCloud::ConfigError, XcodeCloud::TestsFailed, XcodeCloud::NoResult => e
+      UI.user_error!(e.message)
+    end
+  end
+
+  desc "List Xcode Cloud runs of every workflow and worktree: queued and running first, then recent ones"
+  desc "Each line: run number, status, elapsed time (or duration and age), PR and branch, commit, workflow"
+  desc "limit:<n> runs to read (default 15); active:true shows only queued and running runs. Starts nothing"
+  lane :cloud_status do |options|
+    token = cloud_tests_api_token
+    client = XcodeCloud::Client.new(
+      token: lambda {
+        token.refresh! if token.expired?
+        token.text
+      },
+      log: ->(message) { UI.important(message) }
+    )
+    begin
+      product = XcodeCloud.find_product(client, ENV["ET_XCODE_CLOUD_PRODUCT"])
+      page = client.get(
+        "/v1/ciProducts/#{product['id']}/buildRuns",
+        "sort" => "-number",
+        "limit" => (options[:limit] || 15).to_s,
+        "include" => "workflow,pullRequest,sourceBranchOrTag"
+      )
+    rescue XcodeCloud::ConfigError, XcodeCloud::Unavailable => e
+      UI.user_error!(e.message)
+    end
+    runs = page.fetch("data", [])
+    active = runs.count { |run| XcodeCloud::ACTIVE_PROGRESS.include?(run.dig("attributes", "executionProgress")) }
+    UI.message("Xcode Cloud (#{product.dig('attributes', 'name')}): #{active} queued or running, #{runs.length} runs read")
+    lines = XcodeCloud.status_lines(page, now: Time.now, active_only: options[:active].to_s == "true")
+    if lines.empty?
+      UI.message("No runs to show")
+    else
+      lines.each { |line| puts line }
+    end
+  end
+
+  desc "Capture screen screenshots (light + dark) on this worktree's own simulator"
+  desc "Options: screen:<Screen> state:<test method> appearance:light|dark|both device:<simulator name>"
+  desc "keep_simulator:true leaves the simulator booted afterwards (it is shut down by default)"
+  desc "Output: <worktree>/screenshots/<Screen>/<State> — <Light|Dark>.png (git-ignored)"
+  lane :screen_screenshots do |options|
+    with_xcode_lock("screen_screenshots", options) do
+      capture_screen_screenshots(options)
+    end
+  end
+
+  desc "Remove what this worktree leaves outside git: its simulator, its DerivedData, build and test output"
+  desc "Run before deleting the worktree. dry_run:true only lists what would be removed"
+  lane :cleanup_worktree do |options|
+    dry_run = options[:dry_run].to_s == "true"
+    remove = lambda do |label, path|
+      if dry_run
+        UI.message("Would remove #{label}: #{path}")
+      else
+        UI.message("Removing #{label}: #{path}")
+        FileUtils.rm_rf(path)
+      end
+    end
+
+    simulator_name = worktree_simulator_name
+    simulator = find_simulator(simulator_name)
+    if simulator.nil?
+      UI.message("No simulator '#{simulator_name}'")
+    elsif dry_run
+      UI.message("Would delete simulator '#{simulator_name}' (#{simulator['udid']})")
+    else
+      UI.message("Deleting simulator '#{simulator_name}' (#{simulator['udid']})")
+      shutdown_simulator(simulator["udid"])
+      sh("xcrun simctl delete '#{simulator['udid']}'", log: false)
+    end
+
+    # Clones of it that a killed parallel unit-test run left behind (`release_simulator` deletes them too).
+    simulator_clones(simulator_name).each do |clone|
+      if dry_run
+        UI.message("Would delete simulator clone '#{clone['name']}' (#{clone['udid']})")
+      else
+        UI.message("Deleting simulator clone '#{clone['name']}' (#{clone['udid']})")
+        system("xcrun", "simctl", "--set", XCTEST_DEVICES_SET, "shutdown", clone["udid"], out: File::NULL, err: File::NULL)
+        sh("xcrun", "simctl", "--set", XCTEST_DEVICES_SET, "delete", clone["udid"], log: false)
+      end
+    end
+
+    derived_data_dirs_for(WORKTREE_ROOT).each { |dir| remove.call("DerivedData", dir) }
+
+    artefacts = [
+      SCREENSHOTS_OUTPUT_DIR,
+      File.join(IOS_ROOT, "fastlane", "test_output"),
+      File.join(IOS_ROOT, "fastlane", "build"),
+      File.join(IOS_ROOT, "build"),
+    ] + Dir.glob(File.join(IOS_ROOT, "Packages", "**", "{.build,build}"))
+    # Package folders get `build/` and `.build/` from package-folder builds (`test_package
+    # configuration:Release`, SwiftPM); both git-ignored. Nested matches go with their parent.
+    artefacts = artefacts.select { |path| File.exist?(path) }
+    artefacts.reject { |path| artefacts.any? { |other| path.start_with?(File.join(other, "")) } }
+             .each { |path| remove.call("build output", path) }
+
+    UI.success(dry_run ? "Dry run: nothing was removed" : "Worktree cleanup done")
+  end
+
+  desc "Check the module graph and raw colors, then Swift changed since the merge-base with origin/main"
+  desc "(layout rules + SwiftLint, changed lines only). Options: base:<ref> compares with another ref."
+  desc "Rules: .claude/rules/ios/swift-style.md"
+  lane :lint do |options|
+    # The whole codebase, not only the changed lines: which package may depend on which (ADR 0057), and
+    # no color outside the design tokens.
+    sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_module_graph.py"))
+    sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_raw_colors.py"))
+    script = File.join(IOS_ROOT, "scripts", "check_swift_style.py")
+    sh("python3", "-I", script, "--base", options[:base] || "origin/main")
+  end
+
+  desc "Check category icon data: names/keywords in all 21 locales, default icons in the catalogue, golden queries"
+  desc "Runs scripts/validate_icon_metadata.py; also part of test_all and test_package for Icons/SQLiteStore"
+  lane :validate_icons do
+    script = File.join(File.dirname(IOS_ROOT), "scripts", "validate_icon_metadata.py")
+    sh("python3", "-I", script)
+  end
+
+  desc "Run the unit tests of one or more SPM packages: their targets of UnitTests.xctestplan, one xcodebuild run,"
+  desc "in the worktree's DerivedData. package:<Dir> or packages:<DirA>,<DirB> (directory names; both may be given)"
+  desc "Log: fastlane/test_output/logs/<Dir>-tests.log, or packages-tests.log for several"
+  desc "Test classes run in parallel like test_all: test_workers:<n> or env ET_TEST_WORKERS (1 = serial)"
+  desc "Options: configuration:Release builds optimized (benchmarks), with testability kept on, in each package's folder"
+  lane :test_package do |options|
+    packages = [options[:package], *options[:packages].to_s.split(",")].map { |name| name.to_s.strip }
+                                                                         .reject(&:empty?).uniq
+    UI.user_error!("Pass package names, e.g. fastlane test_package package:Accounts or packages:Accounts,Tags") if packages.empty?
+
+    roots = packages.to_h do |package|
+      matches = spm_package_roots.select { |path| package_name_from_path(path) == package }
+      UI.user_error!("Package not found: #{package}") if matches.empty?
+      UI.user_error!("Package has no Tests target: #{package}") unless File.directory?(File.join(matches.first, "Tests"))
+      [package, matches.first]
+    end
+
+    validate_icons if (packages & ICON_DATA_PACKAGES).any?
+
+    package_folder_run = !["", "Debug"].include?(options[:configuration].to_s)
+    check_unit_test_plan unless package_folder_run
+    workers = unit_test_workers(options)
+    with_xcode_lock("test_package #{packages.join(',')}", options) do
+      with_worktree_simulator(options) do |simulator|
+        if package_folder_run
+          roots.each do |package, root|
+            run_spm_package_tests(
+              package_path: root,
+              package_name: package,
+              destination: simulator[:destination],
+              configuration: options[:configuration]
+            )
+          end
+        else
+          name = packages.one? ? packages.first : "packages"
+          run_unit_tests(
+            simulator: simulator,
+            log_name: "#{name}-tests.log",
+            output_subdirectory: File.join("spm", name),
+            workers: workers,
+            only_testing: roots.values.map { |root| package_test_target(root) }
+          )
+        end
+      end
+    end
+  end
+
+  desc "App Store screenshots of every store language, composed and checked; uploads nothing (KEEP-037)"
+  desc "Captures AppStoreScreenshotTests per language on this worktree's iPhone 17 with generated data"
+  desc "(scripts/store_screenshots/make_fixtures.py), then composes the Penpot layout at 6.9\" and 6.3\""
+  desc "(compose.swift) into fastlane/screenshots/<locale>/ and checks count, sizes and alpha. About 4 min a language"
+  desc "languages:<a,b> (default: all of scripts/store_screenshots/languages.json); capture:false recomposes from"
+  desc "the last captures (fastlane/test_output/store_screenshots/captures); keep_simulator:true leaves it booted"
+  lane :store_screenshots do |options|
+    # Composing alone doesn't build or test, so it doesn't wait for other worktrees.
+    if options[:capture].to_s == "false"
+      make_store_screenshots(options)
+    else
+      with_xcode_lock("store_screenshots", options) { make_store_screenshots(options) }
+    end
+  end
+
+  desc "Reserve and print the next build number of app:beta (default) or app:release, without building or uploading"
+  desc "beta and release reserve theirs the same way: machine-wide lock, max(App Store Connect, this Mac, project) + 1"
+  desc "An unused number leaves a gap, which App Store Connect accepts. Fails when App Store Connect can't be read"
+  lane :build_number do |options|
+    app_identifier = store_app_identifier(options)
+    reserve_build_number(app_identifier: app_identifier, api_key: app_store_connect_api_key_from_env)
+  end
+
+  desc "Signed App Store archive and .ipa of app:beta (default) or app:release in fastlane/build, without uploading"
+  desc "Checks signing and the project after build changes. Keeps the committed build number; reserves none"
+  lane :archive do |options|
+    with_xcode_lock("archive", options) do
+      app_identifier = store_app_identifier(options)
+      xcargs = BETA_SWIFT_CONDITIONS if app_identifier == BETA_APP_IDENTIFIER
+      archive_app(app_identifier, xcargs: xcargs)
+    end
+  end
+
+  desc "Run all UI tests, then build and upload to TestFlight"
+  desc "A UI test failure stops the lane before a build number is reserved (skip_ui_tests:true skips the run)"
+  desc "Build number: reserved like build_number app:beta, passed to xcodebuild; the Xcode project doesn't change"
+  desc "Waits for processing (5-20 min); skip_distribution:true returns once \"What to Test\" is set instead"
+  desc "The internal group \"Close circle\" gets every build through its automatic distribution (\"Automatic for Xcode builds\" covers fastlane uploads); no lane assigns it"
+  desc "TestFlight \"What to Test\": changelog:\"text\" or changelog_file:<path relative to ios/fastlane>"
+  lane :beta do |options|
+    ui_test_all unless options[:skip_ui_tests].to_s == "true"
+
+    # For CI or team signing, consider fastlane match instead of automatic signing.
+    api_key = app_store_connect_api_key_from_env
+    build_number = reserve_build_number(app_identifier: BETA_APP_IDENTIFIER, api_key: api_key)
+    changelog = options[:changelog] || (options[:changelog_file] && File.read(options[:changelog_file]))
+    upload_beta_build(
+      build_number: build_number,
+      api_key: api_key,
+      changelog: changelog,
+      wait_for_processing: options[:skip_distribution].to_s != "true"
+    )
+  end
+
+  desc "Nightly TestFlight upload of this worktree's HEAD, only when the app changed since the last nightly/* tag"
+  desc "Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/main; runbook doc/NIGHTLY_BETA.md"
+  desc "Changes = non-merge commits touching ios/ except ios/doc/. None: exits successfully before any test or build"
+  desc "Otherwise the full suites locally (test_all, ui_test_all; not the affected selection or Xcode Cloud), then like beta with generated \"What to Test\"; then tags HEAD nightly/keep-<version>-<build> and pushes the tag"
+  desc "UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main and starts a plan-only Orca workspace"
+  desc "Any failure tags nothing, so the next run covers all pending changes. dry_run:true prints the notes and stops before the tests"
+  desc "bootstrap:true creates the first tag (latest TestFlight build number) on HEAD, or on commit:<ref>, without building"
+  lane :nightly_beta do |options|
+    stage = "checks"
+    base_tag = nil
+    tested_sha = nil
+    test_errors = []
+    begin
+      if options[:bootstrap].to_s == "true"
+        stage = "bootstrap"
+        bootstrap_nightly_tag(options[:commit] || "HEAD")
+        next
+      end
+      dry_run = options[:dry_run].to_s == "true"
+      ensure_clean_worktree!("before the nightly run") unless dry_run
+
+      base_tag = last_nightly_tag
+      unless base_tag
+        UI.user_error!(
+          "No #{NIGHTLY_TAG_PREFIX}* tag in HEAD's history. Create the first one with " \
+          "`bundle exec fastlane nightly_beta bootstrap:true` (doc/NIGHTLY_BETA.md)."
+        )
+      end
+      commits = nightly_app_commits(base_tag)
+      if commits.empty?
+        UI.success("No app changes since #{base_tag}; nothing to test or upload")
+        write_nightly_status("No app changes since #{base_tag}")
+        next
+      end
+      notes = nightly_release_notes(base_tag, commits)
+      UI.message("What to Test (#{notes.length} characters):\n#{notes}")
+      if dry_run
+        UI.success("Dry run: #{commits.count} app commit(s) since #{base_tag}; stopping before the tests")
+        write_nightly_status("Dry run: #{commits.count} app commit(s) since #{base_tag}")
+        next
+      end
+
+      tested_sha = git_output("rev-parse", "HEAD").strip
+      stage = "unit tests"
+      begin
+        FileUtils.rm_rf(File.join(IOS_ROOT, "fastlane", "test_output", "unit"))
+        FileUtils.rm_f(File.join(LOGS_DIR, "unit-tests.log"))
+        nightly_timed(stage) { test_all }
+      rescue StandardError => e
+        test_errors << [stage, e]
+      end
+      stage = "UI tests"
+      begin
+        FileUtils.rm_rf(File.join(IOS_ROOT, "fastlane", "test_output", "ui"))
+        nightly_timed(stage) { ui_test_all }
+      rescue StandardError => e
+        test_errors << [stage, e]
+      end
+      unless test_errors.empty?
+        stage = test_errors.map(&:first).join(" and ")
+        raise test_errors.first.last
+      end
+
+      stage = "build and upload"
+      api_key = app_store_connect_api_key_from_env
+      build_number = reserve_build_number(app_identifier: BETA_APP_IDENTIFIER, api_key: api_key)
+      # Before the upload: if reading the version fails, no build is left without its tag.
+      tag = nightly_tag(build_number)
+      # Waits for processing, so a build that fails it isn't tagged.
+      upload_beta_build(build_number: build_number, api_key: api_key, changelog: notes, wait_for_processing: true)
+      stage = "tagging (build #{build_number} is uploaded; push #{tag} by hand, see doc/NIGHTLY_BETA.md)"
+      create_and_push_nightly_tag(tag, "Nightly TestFlight build #{build_number}\n\n#{notes}")
+      stage = "final check (build #{build_number} is uploaded and #{tag} pushed)"
+      ensure_clean_worktree!("after the upload")
+      UI.success("Uploaded build #{build_number} and pushed #{tag}")
+      write_nightly_status("Uploaded build #{build_number} and pushed #{tag}")
+    rescue StandardError => e
+      if test_errors.any?
+        fix = NightlyFixTask.create(
+          repo: WORKTREE_ROOT,
+          stage: stage,
+          failures: nightly_test_failure_details(test_errors),
+          stage_errors: nightly_stage_errors(test_errors),
+          base_tag: base_tag,
+          tested_sha: tested_sha.to_s,
+          log_path: ENV["ET_NIGHTLY_LOG"].to_s,
+          log: ->(message) { UI.message("Fix task: #{message}") }
+        )
+        write_nightly_status("#{stage} failed (#{fix.status_suffix})")
+      else
+        write_nightly_status("#{stage} failed: #{e.message.to_s.lines.first.to_s.strip}")
+      end
+      raise
+    end
+  end
+
+  desc "Fails while the KEEP_APP_STORE_ID build setting still holds its placeholder. `release` runs it first"
+  lane :check_release_links do
+    app_store_id = app_build_setting("Release", "KEEP_APP_STORE_ID")
+    if app_store_id.match?(/\A0*\z/)
+      UI.user_error!("KEEP_APP_STORE_ID = '#{app_store_id}'. Set the real id in ios/Config/Shared.xcconfig first (KEEP-161).")
+    end
+    UI.success("The App Store id is set")
+  end
+
+  desc "Check the tracked App Store listing offline: every store language, Apple's length limits, age rating, tips"
+  desc "Files: fastlane/metadata/, fastlane/age_rating.json, fastlane/in_app_purchases.yml"
+  lane :check_metadata do
+    problems = AppStoreMetadata.problems(File.join(IOS_ROOT, "fastlane"))
+    UI.user_error!("App Store metadata:\n#{problems.join("\n")}") unless problems.empty?
+    UI.success("App Store metadata is complete and within Apple's limits")
+  end
+
+  desc "Upload the Release app's listing from fastlane/metadata/: texts, categories, age rating, App Review information"
+  desc "Never uploads a build or screenshots and never submits for review. dry_run:true only lists the differences"
+  desc "Review contact: env KEEP_REVIEW_FIRST_NAME, KEEP_REVIEW_LAST_NAME, KEEP_REVIEW_PHONE, KEEP_REVIEW_EMAIL"
+  lane :upload_metadata do |options|
+    ensure_listing_is_complete!
+    dry_run = options[:dry_run].to_s == "true"
+    missing = StoreListing.missing_contact_variables(ENV)
+    UI.user_error!("Set #{missing.join(', ')} (App Review contact)") unless missing.empty? || dry_run
+    UI.important("Not set yet, needed to upload: #{missing.join(', ')}") unless missing.empty?
+    contact = StoreListing.review_contact(ENV) if missing.empty?
+
+    api_key, client = app_store_listing_access
+    reporting_app_store_errors do
+      app_id = app_store_app_id(client, RELEASE_APP_IDENTIFIER)
+      # Also stops here, before anything is written, when no version can be edited.
+      print_changes("Differences in App Store Connect",
+                    StoreListing.differences(client: client, app_id: app_id, root: FASTLANE_DIR, contact: contact))
+    end
+    next UI.success("Dry run: nothing was uploaded") if dry_run
+
+    upload_to_app_store(
+      StoreListing.deliver_options(root: FASTLANE_DIR, app_identifier: RELEASE_APP_IDENTIFIER, contact: contact)
+                  .merge(api_key: api_key)
+    )
+    UI.success("Uploaded. Check it with: fastlane verify_metadata")
+  end
+
+  desc "Create or update the tip purchases from fastlane/in_app_purchases.yml in the Release and Beta apps"
+  desc "app:release or app:beta for one of them. dry_run:true only lists what would change"
+  desc "A product ID can't be used again once created, even after deleting the purchase"
+  lane :upload_tips do |options|
+    ensure_listing_is_complete!
+    dry_run = options[:dry_run].to_s == "true"
+    _, client = app_store_listing_access
+    tips = StoreTips.new(client: client, root: FASTLANE_DIR)
+    reporting_app_store_errors do
+      tip_apps(options).each do |app, bundle_id|
+        lines = tips.sync(app_id: app_store_app_id(client, bundle_id), app: app, apply: !dry_run)
+        print_changes(dry_run ? "#{bundle_id}, would change" : "#{bundle_id}, changed", lines)
+      end
+    end
+    UI.success(dry_run ? "Dry run: nothing was uploaded" : "Uploaded. Check it with: fastlane verify_metadata")
+  end
+
+  desc "Read App Store Connect back and fail on any difference from the tracked listing and tips"
+  desc "tips:false checks only the listing; app:release or app:beta limits the tips to one app"
+  lane :verify_metadata do |options|
+    ensure_listing_is_complete!
+    missing = StoreListing.missing_contact_variables(ENV)
+    UI.important("#{missing.join(', ')} not set: the contact is only checked for being filled in") unless missing.empty?
+    contact = StoreListing.review_contact(ENV) if missing.empty?
+
+    _, client = app_store_listing_access
+    differences = []
+    reporting_app_store_errors do
+      app_id = app_store_app_id(client, RELEASE_APP_IDENTIFIER)
+      differences += StoreListing.differences(client: client, app_id: app_id, root: FASTLANE_DIR, contact: contact)
+      unless options[:tips].to_s == "false"
+        tips = StoreTips.new(client: client, root: FASTLANE_DIR)
+        tip_apps(options).each do |app, bundle_id|
+          id = app_store_app_id(client, bundle_id)
+          differences += tips.sync(app_id: id, app: app, apply: false) + tips.incomplete(app_id: id)
+        end
+      end
+    end
+    UI.user_error!("App Store Connect differs:\n#{differences.join("\n")}") unless differences.empty?
+    UI.success("App Store Connect matches the repo")
+  end
+
+  desc "Upload the App Store screenshots in fastlane/screenshots/<locale>/ to the Release app's editable version"
+  desc "Checks the local set first (14 per store language, store sizes, no alpha) and replaces each language's"
+  desc "screenshots. Never uploads a build or metadata, never submits. dry_run:true only lists what App Store Connect"
+  desc "holds. Afterwards reads it back and fails unless every language has 7 screenshots in each of the 2 sizes"
+  lane :upload_screenshots do |options|
+    locales = store_screenshot_locales(options[:languages])
+    check_store_screenshots(locales)
+    dry_run = options[:dry_run].to_s == "true"
+    api_key, client = app_store_listing_access
+    version_id = nil
+    reporting_app_store_errors do
+      app_id = app_store_app_id(client, RELEASE_APP_IDENTIFIER)
+      # Also stops here, before anything is written, when no version can be edited.
+      version_id = StoreListing.editable(client, app_id).first["id"]
+      remote = StoreScreenshotUpload.remote(client, version_id)
+      print_changes("Screenshots in App Store Connect now", StoreScreenshotUpload.summary(remote, locales))
+      if dry_run
+        problems = StoreScreenshotUpload.problems(remote, locales) +
+                   StoreScreenshotUpload.out_of_order(client, version_id).map { |set| "#{set}: out of order" }
+        problems.empty? ? UI.success("App Store Connect holds the full set") : print_changes("Not the full set", problems)
+      end
+    end
+    next UI.success("Dry run: nothing was uploaded") if dry_run
+
+    # deliver uploads every locale folder it finds: hand it only the requested ones.
+    Dir.mktmpdir("store-screenshots") do |dir|
+      locales.each { |locale| FileUtils.cp_r(File.join(STORE_SCREENSHOTS_OUTPUT_DIR, locale), dir) }
+      upload_to_app_store(
+        StoreScreenshotUpload.deliver_options(screenshots_path: dir, app_identifier: RELEASE_APP_IDENTIFIER)
+                             .merge(api_key: api_key)
+      )
+    end
+    # The upload takes longer than the API token lives (20 minutes): read back with a new one.
+    _, client = app_store_listing_access
+    reporting_app_store_errors do
+      # deliver uploads in parallel, so a set comes out in random order: sort it by file name (01_… to 07_…).
+      print_changes("Reordered", StoreScreenshotUpload.reorder(client, version_id))
+      remote = StoreScreenshotUpload.remote(client, version_id)
+      print_changes("Screenshots in App Store Connect after the upload", StoreScreenshotUpload.summary(remote, locales))
+      problems = StoreScreenshotUpload.problems(remote, locales) +
+                 StoreScreenshotUpload.out_of_order(client, version_id).map { |set| "#{set}: out of order" }
+      UI.user_error!("Upload incomplete:\n#{problems.join("\n")}") unless problems.empty?
+    end
+    UI.success("Uploaded #{locales.count} languages; App Store Connect holds the full set")
+  end
+
+  desc "App Store upload of a release/ios-<x.y.z> branch (ADR 0068): checks, all unit and UI tests, build, upload, tag"
+  desc "Refuses a dirty tree, another branch, a branch version other than MARKETING_VERSION, a HEAD that isn't the"
+  desc "branch's head on origin, and the KEEP_APP_STORE_ID placeholder. Then test_all + ui_test_all (skip_tests:true skips)"
+  desc "Build number reserved like build_number app:release (ADR 0043). pilot uploads and waits for processing, then the lane"
+  desc "tags the built commit ios/<x.y.z>+<build> and pushes the tag. Never submits: App Review is submitted by hand"
+  desc "dry_run:true runs the checks only"
+  lane :release do |options|
+    git = ReleaseFlow::Git.new(WORKTREE_ROOT)
+    preflight = ReleaseFlow.preflight(git: git, marketing_version: app_build_setting("Release", "MARKETING_VERSION"))
+    problems = preflight.problems.dup
+    begin
+      check_release_links
+    rescue FastlaneCore::Interface::FastlaneError => e
+      problems << e.message
+    end
+    UI.user_error!("Not uploading:\n- #{problems.join("\n- ")}") unless problems.empty?
+
+    version = preflight.version
+    sha = preflight.sha
+    UI.success("#{preflight.branch} at #{sha[0, 8]}, version #{version}: the upload gets #{ReleaseFlow.build_tag(version, '<build>')}")
+    next UI.success("Dry run: the checks passed; nothing was tested, built, uploaded or tagged") if options[:dry_run].to_s == "true"
+
+    unless options[:skip_tests].to_s == "true"
+      test_all
+      ui_test_all
+    end
+    # The tests take over an hour: the build must still be the commit they tested and the tag will mark.
+    ensure_clean_worktree!("before the build")
+    head = git_output("rev-parse", "HEAD").strip
+    UI.user_error!("HEAD moved from #{sha[0, 8]} to #{head[0, 8]} during the tests. Run again.") unless head == sha
+
+    api_key = app_store_connect_api_key_from_env
+    build_number = reserve_build_number(app_identifier: RELEASE_APP_IDENTIFIER, api_key: api_key)
+    tag = ReleaseFlow.build_tag(version, build_number)
+    # Waits for processing, so a build that fails it isn't tagged.
+    upload_store_build(
+      app_identifier: RELEASE_APP_IDENTIFIER,
+      build_number: build_number,
+      api_key: api_key,
+      changelog: nil,
+      wait_for_processing: true
+    )
+    begin
+      ReleaseFlow.tag_and_push(git: git, tag: tag, commit: sha, message: "App Store build #{build_number} of Keep #{version}")
+    rescue ReleaseFlow::Error => e
+      UI.user_error!("Build #{build_number} is uploaded and processed, but not tagged. #{e.message}")
+    end
+    UI.success("Uploaded build #{build_number} of #{version} from #{sha[0, 8]} and pushed #{tag}. " \
+               "Submit it for review in App Store Connect.")
+  end
+
+  desc "After App Review approves version:<x.y.z>: tag the approved build's commit ios/v<x.y.z> and push the tag (ADR 0068)"
+  desc "Reads the version's build from App Store Connect and finds its commit through ios/<x.y.z>+<build>; stops when"
+  desc "that tag is missing or ios/v<x.y.z> marks another commit (tags are never moved). dry_run:true tags nothing"
+  lane :tag_approved_release do |options|
+    version = options[:version].to_s
+    UI.user_error!("version:<x.y.z> is required, e.g. version:1.0.0") unless ReleaseFlow.valid_version?(version)
+
+    _, client = app_store_listing_access
+    build_number = nil
+    begin
+      build_number = ReleaseFlow.approved_build(client, app_store_app_id(client, RELEASE_APP_IDENTIFIER), version)
+      status, tag, commit = ReleaseFlow.tag_approved(
+        git: ReleaseFlow::Git.new(WORKTREE_ROOT),
+        version: version,
+        build_number: build_number,
+        dry_run: options[:dry_run].to_s == "true"
+      )
+    rescue ReleaseFlow::Error, AppStoreConnect::Error => e
+      UI.user_error!(e.message)
+    end
+    subject = git_output("log", "-1", "--format=%h %s", commit).strip
+    case status
+    when :created then UI.success("Tagged #{subject} (build #{build_number}) as #{tag} and pushed it")
+    when :exists then UI.success("#{tag} already marks #{subject} (build #{build_number}); nothing to do")
+    else UI.success("Dry run: would tag #{subject} (build #{build_number}) as #{tag}")
+    end
+  end
+end

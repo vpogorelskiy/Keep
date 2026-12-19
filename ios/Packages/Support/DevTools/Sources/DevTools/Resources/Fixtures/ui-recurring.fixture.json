@@ -1,0 +1,20 @@
+{
+  "categories": [
+    { "id": "fixture-ui-bills", "name": "Bills", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-books", "name": "Books", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-food", "name": "Food", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-groceries", "name": "Groceries", "type": "expense", "icon": "folder" },
+    { "id": "fixture-ui-salary", "name": "Salary", "type": "income", "icon": "folder" }
+  ],
+  "accounts": [
+    { "id": "fixture-ui-main", "name": "Main Card", "type": "debitCard", "currencyCode": "USD" },
+    { "id": "fixture-ui-savings", "name": "Savings", "type": "bankAccount", "currencyCode": "USD" }
+  ],
+  "favorites": [
+    { "id": "fixture-ui-lunch", "type": "expense", "amount": "12.50", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-food", "description": "Daily Lunch", "order": 0 }
+  ],
+  "recurringRules": [
+    { "id": "fixture-ui-recurring-gym", "type": "expense", "amount": "30", "accountId": "fixture-ui-main", "categoryId": "fixture-ui-bills",
+      "description": "Gym", "frequency": "monthly", "startDaysAgo": 0, "generateFromDaysAgo": 0 }
+  ]
+}

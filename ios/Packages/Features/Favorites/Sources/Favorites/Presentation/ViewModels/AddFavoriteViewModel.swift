@@ -1,0 +1,443 @@
+import AccountsApi
+import Assets
+import CategoriesApi
+import Combine
+import CoreDomain
+import CoreUI
+import CoreUtilities
+import Factory
+import FavoritesApi
+import Foundation
+import TagsApi
+import TransactionsApi
+
+/// Cross-module use cases the favorite form reads. Integration supplies them through
+/// `FavoritesViewsFactoryImplDeps`.
+public protocol AddFavoriteViewModelDeps {
+    var observeAccountsUseCase: ObserveAccountsUseCase { get }
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
+    var getTransactionsUseCase: GetTransactionsUseCase { get }
+    var getRecentTagsUseCase: GetRecentTagsUseCase { get }
+    var getTagsUseCase: GetTagsUseCase { get }
+}
+
+/// Add / Edit Favorite. Laid out like Add Transaction: type, name, amount card with a keypad
+/// (empty = "Any amount"), category or a transfer's destination account, tags.
+@MainActor
+public final class AddFavoriteViewModel: ObservableObject {
+    public typealias Deps = AddFavoriteViewModelDeps
+
+    /// What the form was opened for.
+    public enum Mode: Equatable {
+        case create(prefill: AddFavoritePrefill)
+        case createFromTransaction(id: String)
+        case edit(favoriteId: String)
+    }
+
+    // MARK: - Public Variables
+
+    @Published public var type: TransactionType = .expense {
+        didSet {
+            guard type != oldValue else { return }
+            setCategory(categoryId: nil)
+        }
+    }
+    /// Keypad input ("12.5"); empty means "Any amount".
+    @Published public private(set) var amount: String = ""
+    @Published public var description: String = ""
+    @Published public var tags: [String] = []
+    @Published public private(set) var error: String?
+    @Published public private(set) var isLoading = true
+
+    public lazy var categoryRowViewModel: SelectionRowViewModel = {
+        SelectionRowViewModel(
+            state: .empty(placeholder: Strings.Common.category),
+            showClearButton: false
+        )
+    }()
+
+    public lazy var fromAccountRowViewModel: SelectionRowViewModel = {
+        SelectionRowViewModel(
+            state: .empty(placeholder: Strings.Favorites.formAccount),
+            showClearButton: false
+        )
+    }()
+
+    public lazy var toAccountRowViewModel: SelectionRowViewModel = {
+        SelectionRowViewModel(
+            state: .empty(placeholder: Strings.Common.favoriteToAccount),
+            showClearButton: false
+        )
+    }()
+
+    /// The tag row: selected tags, then suggestions (the same row as Add Transaction).
+    public var tagChips: [TagChipState] {
+        TagChipState.row(selected: tags, recent: recentTags, all: allTags)
+    }
+
+    public var isEditing: Bool {
+        if case .edit = mode { return true }
+        return false
+    }
+
+    public var hasAmount: Bool {
+        !amount.isEmpty
+    }
+
+    /// Currency of the source account ("USD"), or empty while it's unknown.
+    public var fromCurrencyCode: String {
+        fromAccountId.flatMap { id in accounts.first { $0.id == id }?.currencyCode } ?? ""
+    }
+
+    public var isFormValid: Bool {
+        guard let fromAccountId else { return false }
+        // The amount is optional, but a typed one must parse (and be within `Amount.maxInputMagnitude`).
+        guard amount.isEmpty || Amount(string: amount) != nil else { return false }
+        if type == .transfer {
+            guard let toAccountId, toAccountId != fromAccountId else { return false }
+        } else {
+            guard categoryId != nil else { return false }
+        }
+        return true
+    }
+
+    // MARK: - Constructors
+
+    nonisolated public init(
+        deps: Deps,
+        mode: Mode
+    ) {
+        self.deps = deps
+        self.mode = mode
+    }
+
+    // MARK: - Public Methods
+
+    /// Loads the favorite or prefill and starts observing accounts and categories. Safe to call
+    /// more than once.
+    public func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
+        Task {
+            await loadData()
+        }
+    }
+
+    public func setCategory(categoryId: String?) {
+        self.categoryId = categoryId
+        updateCategoryRowViewModel()
+    }
+
+    public func setFromAccountId(accountId: String?) {
+        fromAccountId = accountId
+        updateAccountRowViewModels()
+    }
+
+    public func setToAccountId(accountId: String?) {
+        toAccountId = accountId
+        updateAccountRowViewModels()
+    }
+
+    public func pressKey(_ key: KeypadKey) {
+        amount = AmountInputBuffer.applying(key, to: amount)
+    }
+
+    /// Back to "Any amount".
+    public func clearAmount() {
+        amount = ""
+    }
+
+    public func toggleTag(_ tag: String) {
+        guard let tag = TagName.normalized(tag) else { return }
+        if tags.contains(tag) {
+            tags.removeAll { $0 == tag }
+        } else {
+            tags = (tags + [tag]).sorted()
+        }
+    }
+
+    public func dismissError() {
+        error = nil
+    }
+
+    public func saveFavorite() async -> Bool {
+        guard isFormValid, let fromAccountId else {
+            error = type == .transfer ? Strings.Favorites.errorAccountRequired : Strings.Favorites.errorCategoryRequired
+            return false
+        }
+        error = nil
+        let name = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let amountValue = Amount(string: amount)
+        let persistedCategoryId = type == .transfer ? nil : categoryId
+        let persistedToAccountId = type == .transfer ? toAccountId : nil
+
+        do {
+            if let original = editingOriginal {
+                var updated = original
+                updated.type = type
+                updated.amount = amountValue
+                updated.accountId = fromAccountId
+                updated.toAccountId = persistedToAccountId
+                updated.categoryId = persistedCategoryId
+                updated.description = name.isEmpty ? nil : name
+                updated.tags = TagName.normalized(tags)
+                updated.updatedAt = Date()
+                try await updateFavoriteUseCase.execute(favorite: updated)
+            } else {
+                let favorite = Favorite(
+                    type: type,
+                    amount: amountValue,
+                    accountId: fromAccountId,
+                    toAccountId: persistedToAccountId,
+                    categoryId: persistedCategoryId,
+                    description: name.isEmpty ? nil : name,
+                    tags: TagName.normalized(tags),
+                    order: nextOrder
+                )
+                try await createFavoriteUseCase.execute(favorite: favorite)
+            }
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Deletes the favorite being edited. Returns `false` (and sets `error`) on failure.
+    public func deleteFavorite() async -> Bool {
+        guard case .edit(let favoriteId) = mode else { return false }
+        do {
+            try await deleteFavoriteUseCase.execute(id: favoriteId)
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    // MARK: - Private Variables
+
+    private let deps: Deps
+    private let mode: Mode
+
+    @Injected(\.createFavoriteUseCase)
+    private var createFavoriteUseCase: CreateFavoriteUseCase
+    @Injected(\.updateFavoriteUseCase)
+    private var updateFavoriteUseCase: UpdateFavoriteUseCase
+    @Injected(\.deleteFavoriteUseCase)
+    private var deleteFavoriteUseCase: DeleteFavoriteUseCase
+    @Injected(\.getFavoritesUseCase)
+    private var getFavoritesUseCase: GetFavoritesUseCase
+    @Injected(\.userDefaultsStorage)
+    private var userDefaultsStorage: UserDefaultsStorageProtocol
+
+    private var editingOriginal: Favorite?
+    private var categoryId: String?
+    private var fromAccountId: String?
+    private var toAccountId: String?
+    private var nextOrder: Int = 0
+    private var accounts: [Account] = []
+    private var categories: [SpendingCategory] = []
+    private var recentTags: [String] = []
+    @Published private var allTags: [String] = []
+
+    private var cancellables = Set<AnyCancellable>()
+    private var hasStarted = false
+    private var prefetchFinished = false
+    private var didReceiveCategoriesSnapshot = false
+    private var didReceiveAccountsSnapshot = false
+}
+
+// MARK: - FavoriteFormContext
+
+extension AddFavoriteViewModel: FavoriteFormContext {
+    public var currentTransactionType: TransactionType { type }
+
+    public var newCategoryShortcutType: CategoryType {
+        type.categoryType ?? .expense
+    }
+}
+
+// MARK: - Private Methods
+
+private extension AddFavoriteViewModel {
+    func startObservingAccountsAndCategories() {
+        deps.observeCategoriesUseCase.execute()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] categories in
+                guard let self else { return }
+                self.categories = categories
+                self.didReceiveCategoriesSnapshot = true
+                self.updateCategoryRowViewModel()
+                self.finishLoadingIfReady()
+            }
+            .store(in: &cancellables)
+
+        deps.observeAccountsUseCase.execute()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] accounts in
+                guard let self else { return }
+                self.accounts = accounts
+                self.didReceiveAccountsSnapshot = true
+                if self.fromAccountId == nil {
+                    self.fromAccountId = self.preferredAccountId(in: accounts)
+                }
+                self.updateAccountRowViewModels()
+                self.finishLoadingIfReady()
+            }
+            .store(in: &cancellables)
+    }
+
+    func finishLoadingIfReady() {
+        guard prefetchFinished, didReceiveCategoriesSnapshot, didReceiveAccountsSnapshot else { return }
+        isLoading = false
+    }
+
+    /// The account a new favorite starts with: the default one, then the last used, then the first.
+    func preferredAccountId(in accounts: [Account]) -> String? {
+        let candidates = [userDefaultsStorage.defaultAccountId, userDefaultsStorage.lastUsedAccountId]
+        let preferred = candidates.compactMap { $0 }.first { id in accounts.contains { $0.id == id } }
+        return preferred ?? accounts.first?.id
+    }
+
+    func loadTagSuggestions() async {
+        recentTags = deps.getRecentTagsUseCase.execute()
+        do {
+            allTags = try await deps.getTagsUseCase.execute().map(\.name)
+        } catch {
+            Logger.shared.error("Failed to load tags: \(error.localizedDescription)")
+        }
+    }
+
+    func loadData() async {
+        startObservingAccountsAndCategories()
+        await loadTagSuggestions()
+        do {
+            switch mode {
+            case .edit(let favoriteId):
+                let existingFavorites = try await getFavoritesUseCase.execute()
+                guard let favorite = existingFavorites.first(where: { $0.id == favoriteId }) else {
+                    error = Strings.Favorites.errorFavoriteNotFound
+                    isLoading = false
+                    return
+                }
+                editingOriginal = favorite
+                apply(FormFields(
+                    type: favorite.type,
+                    description: favorite.description,
+                    amount: favorite.amount,
+                    accountId: favorite.accountId,
+                    toAccountId: favorite.toAccountId,
+                    categoryId: favorite.categoryId
+                ))
+                tags = favorite.tags.sorted()
+            case .create(let prefill):
+                apply(FormFields(
+                    type: prefill.type,
+                    description: prefill.description,
+                    amount: prefill.amount,
+                    accountId: prefill.accountId,
+                    toAccountId: nil,
+                    categoryId: prefill.categoryId
+                ))
+                nextOrder = try await nextFavoriteOrder()
+            case .createFromTransaction(let transactionId):
+                if let transaction = try await deps.getTransactionsUseCase
+                    .execute(predicates: [.transactionId(transactionId)]).first {
+                    applyTransaction(transaction)
+                } else if let split = CoreDomain.Transaction.mergedSplit(
+                    try await deps.getTransactionsUseCase.execute(predicates: [.groupId(transactionId)])
+                ) {
+                    // A split row of the Transactions list passes the split's `groupId` (ADR 0067).
+                    applyTransaction(split)
+                } else {
+                    Logger.shared.info("[AddFavorite] Transaction \(transactionId) no longer exists; empty form")
+                }
+                nextOrder = try await nextFavoriteOrder()
+            }
+            prefetchFinished = true
+            finishLoadingIfReady()
+        } catch {
+            // Not tracked: this view model has no analytics dependency, and the error is on screen.
+            Logger.shared.error("[AddFavorite] Can't load the form: \(error)")
+            self.error = error.localizedDescription
+            isLoading = false
+        }
+    }
+
+    func applyTransaction(_ transaction: CoreDomain.Transaction) {
+        let accountId: String?
+        let amount: Amount?
+        switch transaction.type {
+        case .expense, .transfer:
+            accountId = transaction.fromAccountId
+            amount = transaction.fromAmount
+        case .income:
+            accountId = transaction.toAccountId
+            amount = transaction.toAmount
+        }
+        apply(FormFields(
+            type: transaction.type,
+            description: transaction.description,
+            amount: amount,
+            accountId: accountId,
+            toAccountId: transaction.type == .transfer ? transaction.toAccountId : nil,
+            categoryId: transaction.categoryId
+        ))
+    }
+
+    /// Sets the form's fields; `type` first, because changing it clears the category.
+    func apply(_ fields: FormFields) {
+        if let type = fields.type { self.type = type }
+        if let description = fields.description { self.description = description }
+        if let amount = fields.amount { self.amount = amount.magnitude.plainString() }
+        if let accountId = fields.accountId { fromAccountId = accountId }
+        toAccountId = fields.toAccountId
+        categoryId = fields.categoryId
+        updateCategoryRowViewModel()
+        updateAccountRowViewModels()
+    }
+
+    func nextFavoriteOrder() async throws -> Int {
+        let existingFavorites = try await getFavoritesUseCase.execute()
+        return (existingFavorites.map(\.order).max() ?? -1) + 1
+    }
+
+    func updateCategoryRowViewModel() {
+        if let categoryId, let category = categories.first(where: { $0.id == categoryId }) {
+            categoryRowViewModel.state = .loaded(
+                icon: category.icon,
+                title: category.name,
+                colorHex: nil
+            )
+        } else {
+            categoryRowViewModel.state = .empty(placeholder: Strings.Common.category)
+        }
+        objectWillChange.send()
+    }
+
+    func updateAccountRowViewModels() {
+        fromAccountRowViewModel.state = rowState(accountId: fromAccountId, placeholder: Strings.Favorites.formAccount)
+        toAccountRowViewModel.state = rowState(accountId: toAccountId, placeholder: Strings.Common.favoriteToAccount)
+        objectWillChange.send()
+    }
+
+    func rowState(accountId: String?, placeholder: String) -> SelectionRowViewModel.State {
+        guard let accountId, let account = accounts.first(where: { $0.id == accountId }) else {
+            return .empty(placeholder: placeholder)
+        }
+        return .loaded(icon: account.icon, title: account.name, colorHex: account.color)
+    }
+}
+
+// MARK: - FormFields
+
+/// The values a favorite, a prefill or a transaction puts into the form; `nil` keeps the default.
+private struct FormFields {
+    let type: TransactionType?
+    let description: String?
+    let amount: Amount?
+    let accountId: String?
+    let toAccountId: String?
+    let categoryId: String?
+}

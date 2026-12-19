@@ -1,0 +1,64 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "Budgets",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17)],
+    products: [
+        .library(
+            name: "Budgets",
+            targets: ["Budgets"]
+        )
+    ],
+    dependencies: [
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/Analytics"),
+        .package(path: "../../Support/TestSupport"),
+        .package(path: "../../Services/StorageApi"),
+        .package(path: "../BudgetsApi"),
+        .package(path: "../AccountsApi"),
+        .package(path: "../CategoriesApi"),
+        .package(path: "../CurrenciesApi"),
+        .package(path: "../TransactionsApi"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+    ],
+    targets: [
+        .target(
+            name: "Budgets",
+            dependencies: [
+                .product(name: "BudgetsApi", package: "BudgetsApi"),
+                .product(name: "AccountsApi", package: "AccountsApi"),
+                .product(name: "CategoriesApi", package: "CategoriesApi"),
+                .product(name: "CurrenciesApi", package: "CurrenciesApi"),
+                .product(name: "TransactionsApi", package: "TransactionsApi"),
+                "CoreDomain",
+                "CoreUI",
+                "CoreUtilities",
+                "Assets",
+                "Analytics",
+                "StorageApi",
+                .product(name: "Factory", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "BudgetsTests",
+            dependencies: [
+                "Budgets",
+                "TestSupport",
+                "CoreDomain",
+                "CoreUI",
+                "Analytics",
+                .product(name: "AccountsApi", package: "AccountsApi"),
+                .product(name: "BudgetsApi", package: "BudgetsApi"),
+                .product(name: "CategoriesApi", package: "CategoriesApi"),
+                .product(name: "CurrenciesApi", package: "CurrenciesApi"),
+                .product(name: "TransactionsApi", package: "TransactionsApi")
+            ]
+        )
+    ]
+)

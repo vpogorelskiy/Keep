@@ -1,0 +1,41 @@
+Keep er et familiebudsjett og en utgiftsapp der dataene blir hos deg. Ingen konto, ingen reklame, ikke noe abonnement. Alle funksjoner er gratis.
+
+DEL MED FAMILIEN
+• Del budsjettet med familien gjennom din egen iCloud Drive
+• Alle redigerer fra sin egen iPhone, også uten nett, og endringene slås sammen
+• Du velger hvem du inviterer. Alle du inviterer, kan se og endre alt du deler
+
+LEGG INN EN UTGIFT PÅ SEKUNDER
+• Automatisk registrering av kjøp med Apple Pay: sett opp en snarvei én gang, så kommer betalinger i butikk inn som utkast du bekrefter (krever iOS 27 eller nyere)
+• Siri og Snarveier: noter en utgift, inntekt eller overføring uten å åpne appen
+• Taleinnlegging: hold inne +-knappen og si hva du har brukt
+• Favoritter for det du kjøper ofte
+• Del én kvittering på flere kategorier
+
+PLANLEGG MÅNEDEN
+• Angi forventet inntekt og hva du vil bruke per kategori
+• Se hva som er igjen, hva det blir per dag og hva du har spart
+• Fast husleie, regninger og lønn: legges til automatisk eller som utkast du bekrefter, med påminnelser om du vil
+
+SE HVOR PENGENE GÅR
+• Utgifter og inntekter per kategori, med underkategorier
+• Diagrammer og trender sammenlignet med forrige periode
+• Kontosaldoer og nettoformue
+
+LAGET FOR HVERDAGEN
+• Flere kontoer i ulike valutaer, med valutakurser eller dine egne
+• Overføringer mellom kontoer
+• Tagger
+• Lyst og mørkt utseende
+
+DATAENE ER DINE
+• Oppføringene blir på din iPhone, eller i din egen skylagring hvis du deler dem
+• Det finnes ingen Keep-server, så oppføringene sendes aldri til utvikleren
+• Virker uten nett
+• Lås appen med Face ID, Touch ID eller koden din
+• Importer fra CSV og eksporter til CSV når du vil
+• Bruksstatistikk og krasjrapporter er valgfrie og avslått til du samtykker
+
+Deling krever iCloud Drive. Taleinnlegging skjer på enheten der språket ditt støtter det; ellers behandler Apple opptaket. Valutakurser krever internettforbindelse.
+
+Icons8: icons8.com

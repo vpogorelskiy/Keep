@@ -1,0 +1,41 @@
+Keep é um app de orçamento familiar e controle de gastos que deixa os dados com você. Sem conta, sem anúncios, sem assinatura. Todos os recursos são gratuitos.
+
+COMPARTILHE COM A FAMÍLIA
+• Compartilhe seu orçamento com a família pelo seu próprio iCloud Drive
+• Cada pessoa edita no próprio iPhone, mesmo offline, e as alterações são combinadas
+• Você escolhe quem convidar. Todas as pessoas convidadas podem ver e alterar tudo o que você compartilha
+
+ADICIONE UMA DESPESA EM SEGUNDOS
+• Registro automático das compras com Apple Pay: configure um atalho uma vez e os pagamentos em lojas chegam como rascunhos para você confirmar (requer iOS 27 ou posterior)
+• Siri e Atalhos: anote uma despesa, receita ou transferência sem abrir o app
+• Entrada por voz: segure o botão + e diga quanto gastou
+• Favoritos para o que você compra sempre
+• Divida um recibo entre várias categorias
+
+PLANEJE SEU MÊS
+• Defina a receita esperada e quanto quer gastar por categoria
+• Veja o que sobra, quanto isso dá por dia e quanto você poupou
+• Aluguel, contas e salário recorrentes: adicionados automaticamente ou como rascunhos para confirmar, com lembretes se quiser
+
+VEJA PARA ONDE VAI O DINHEIRO
+• Despesas e receitas por categoria, com subcategorias
+• Gráficos e tendências comparados com o período anterior
+• Saldos das contas e patrimônio líquido
+
+FEITO PARA A VIDA REAL
+• Várias contas em moedas diferentes, com taxas de câmbio ou as suas
+• Transferências entre contas
+• Tags
+• Aparência clara e escura
+
+OS DADOS SÃO SEUS
+• Seus registros ficam no seu iPhone, ou no seu próprio armazenamento na nuvem se você os compartilhar
+• Não existe servidor do Keep, então seus registros nunca são enviados ao desenvolvedor
+• Funciona offline
+• Bloqueie o app com Face ID, Touch ID ou seu código
+• Importe de CSV e exporte para CSV quando quiser
+• Estatísticas de uso e relatórios de falhas são opcionais e ficam desativados até você concordar
+
+O compartilhamento precisa do iCloud Drive. A entrada por voz funciona no aparelho se o seu idioma permitir; caso contrário, a Apple processa a gravação. Taxas de câmbio precisam de conexão com a internet.
+
+Icons8: icons8.com

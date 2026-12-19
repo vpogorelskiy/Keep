@@ -1,0 +1,191 @@
+# SwiftLint Configuration for Keep
+# Enforces class structure rules and code style
+
+# Paths to include/exclude
+included:
+  - Keep
+  - Packages
+
+excluded:
+  - Packages/**/Tests
+  - Build
+  - DerivedData
+  - .build
+  - "**/.build"
+  - "**/Build"
+  - "**/DerivedData"
+
+# Opt-in rules
+opt_in_rules:
+  - array_init
+  - attributes
+  - closure_end_indentation
+  - closure_spacing
+  - collection_alignment
+  - contains_over_first_not_nil
+  - empty_count
+  - empty_string
+  - explicit_init
+  - extension_access_modifier
+  - fallthrough
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - joined_default_parameter
+  - literal_expression_end_indentation
+  - lower_acl_than_parent
+  - modifier_order
+  - multiline_arguments
+  - multiline_function_chains
+  - multiline_literal_brackets
+  - multiline_parameters
+  - operator_usage_whitespace
+  - overridden_super_call
+  - pattern_matching_keywords
+  - prefer_self_type_over_type_of_self
+  - private_action
+  - private_outlet
+  - prohibited_super_call
+  - redundant_nil_coalescing
+  - redundant_type_annotation
+  - single_test_class
+  - sorted_first_last
+  - sorted_imports
+  - static_operator
+  - toggle_bool
+  - trailing_closure
+  - unavailable_function
+  - unneeded_parentheses_in_closure_argument
+  - vertical_parameter_alignment_on_call
+  - vertical_whitespace_closing_braces
+  - vertical_whitespace_opening_braces
+  - yoda_condition
+
+# Disabled rules
+disabled_rules:
+  - todo
+  - line_length # Handled by formatter
+
+# Rule configurations
+file_length:
+  warning: 400
+  error: 500
+  ignore_comment_only_lines: true
+
+type_body_length:
+  warning: 300
+  error: 400
+
+function_body_length:
+  warning: 40
+  error: 60
+
+cyclomatic_complexity:
+  warning: 10
+  error: 20
+
+nesting:
+  type_level: 2
+
+identifier_name:
+  min_length:
+    warning: 2
+    error: 1
+  max_length:
+    warning: 40
+    error: 50
+  excluded:
+    - id
+    - vm
+    - i
+    - x
+    - y
+    - db
+
+type_name:
+  min_length: 3
+  max_length:
+    warning: 40
+    error: 50
+  excluded:
+    - ID
+
+# Force mark comments for type organization
+mark:
+  severity: warning
+
+custom_rules:
+  account_type_raw_value_init:
+    name: "AccountType(rawValue:)"
+    regex: 'AccountType\(rawValue:'
+    excluded: ".*/AccountType\\.swift"
+    message: "Read stored account types with AccountType(storedValue:): it maps retired and unknown values (ADR 0025)."
+    severity: error
+
+  # Correctness checks from .claude/rules/ios/swift-correctness.md (KEEP-092). Silence a deliberate
+  # exception with `// swiftlint:disable:next <rule>` plus the reason.
+  empty_catch:
+    name: "Empty catch"
+    regex: '\bcatch\b[^{\n]*\{\s*(?:(?://[^\n]*|/\*[\s\S]*?\*/)\s*)*\}'
+    message: "Don't swallow errors, not even with only a comment: log with Logger (an ignored error such as CancellationError at .info, with a comment why; trackError where analytics.md asks) (swift-correctness.md)."
+    severity: warning
+  catch_only_shows_error:
+    name: "catch that only shows the error"
+    regex: '\bcatch\b[^{\n]*\{\s*(?:self\.)?(?:error|errorMessage)\s*=[^\n]*\n\s*\}'
+    message: "A catch that only puts the error on screen leaves no trace: also log it with Logger (and trackError where analytics.md asks) (swift-correctness.md)."
+    severity: warning
+  no_print:
+    name: "print"
+    regex: '(?<![\w.])(print|debugPrint)\('
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use os.Logger instead of print (swift-correctness.md)."
+    severity: warning
+  try_optional_save_decode:
+    name: "try? on save or decode"
+    regex: 'try\?\s[^\n]*?\.(save|decode)\('
+    excluded_match_kinds: [comment, doccomment]
+    message: "try? hides a failed save or decode. Catch and log it, or handle the failure explicitly (swift-correctness.md)."
+    severity: warning
+  fixed_font_size:
+    name: "Fixed font size"
+    regex: '\.font\(\s*(Font)?\.system\(\s*size:'
+    excluded: ".*/CoreUI/DesignSystem/.*"
+    excluded_match_kinds: [comment, doccomment]
+    message: "Fixed sizes don't follow Dynamic Type: use an AppFonts text style; for an SF Symbol use a text style or @ScaledMetric (swift-correctness.md)."
+    severity: warning
+  hardcoded_white_black:
+    name: "Hard-coded white or black"
+    regex: '\bColor\.(white|black)\b(?!\s*\.opacity)|\.(foregroundColor|foregroundStyle|tint|fill|stroke|background)\(\s*\.(white|black)\b'
+    excluded_match_kinds: [comment, doccomment]
+    message: "Use a ColorToken (e.g. .onAccent on accent fills) so dark mode works; scrims use AppColors.Background.dimming (swift-correctness.md)."
+    severity: warning
+  onappear_task:
+    name: "Task in onAppear"
+    regex: '\.onAppear\s*\{\s*Task\s*\{'
+    excluded_match_kinds: [comment, doccomment]
+    message: "Use .task { … } (cancelled with the view) instead of an unstored Task in onAppear (swift-correctness.md)."
+    severity: warning
+  foreach_indices:
+    name: "ForEach over indices"
+    regex: 'ForEach\([^)\n]*\.indices'
+    excluded_match_kinds: [comment, doccomment]
+    message: "ForEach needs stable ids: iterate Identifiable elements or pass id: of a stable key, not indices (swift-correctness.md)."
+    severity: warning
+  a11y_label_interpolation:
+    name: "Interpolated accessibility label"
+    regex: '\.accessibilityLabel\(\s*(Text\(\s*)?"[^"\n]*\\\('
+    excluded_match_kinds: [comment, doccomment]
+    message: "Use accessibilityLabel(name) + accessibilityValue(value), or a localized format string, not an interpolated label (swift-correctness.md)."
+    severity: warning
+
+# Custom rules for class structure (disabled for now as they can be too strict)
+# Re-enable selectively after manual code review
+# custom_rules:
+#   class_mark_structure:
+#     name: "Class Structure MARKs"
+#     regex: '(class|struct)\s+\w+[^{]*\{(?![\s\S]*//\s*MARK:\s*-\s*(Public Variables|Constructors|Public Methods|Private Variables))'
+#     message: "Classes and structs must have proper MARK comments"
+#     severity: warning
+
+reporter: "xcode" # Use Xcode-compatible output format

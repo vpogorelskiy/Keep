@@ -1,0 +1,375 @@
+{
+  "categories": [
+    {
+      "id": "food",
+      "name": "Food & Drink",
+      "type": "expense",
+      "icon": "cutlery"
+    },
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "type": "expense",
+      "parentCategoryId": "food",
+      "icon": "salad"
+    },
+    {
+      "id": "restaurants",
+      "name": "Restaurants & cafes",
+      "type": "expense",
+      "parentCategoryId": "food",
+      "icon": "cafe"
+    },
+    {
+      "id": "housing",
+      "name": "Housing",
+      "type": "expense",
+      "icon": "real-estate"
+    },
+    {
+      "id": "transport",
+      "name": "Transport",
+      "type": "expense",
+      "icon": "bus"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment",
+      "type": "expense"
+    },
+    {
+      "id": "salary",
+      "name": "Salary",
+      "type": "income"
+    },
+    {
+      "id": "public_transport",
+      "name": "Public transport",
+      "type": "expense",
+      "icon": "bus",
+      "parentCategoryId": "transport"
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "type": "expense",
+      "icon": "heart-with-pulse"
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness & gym",
+      "type": "expense",
+      "icon": "dumbbell",
+      "parentCategoryId": "health"
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming services",
+      "type": "expense",
+      "icon": "tv-show",
+      "parentCategoryId": "entertainment"
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "type": "expense",
+      "icon": "bag"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "fixture-favorites-checking",
+      "name": "Checking",
+      "type": "debitCard",
+      "currencyCode": "USD",
+      "initialBalance": "2400.00",
+      "icon": "bank-cards"
+    },
+    {
+      "id": "fixture-favorites-cash",
+      "name": "Cash",
+      "type": "cash",
+      "currencyCode": "USD",
+      "initialBalance": "180.00",
+      "icon": "cash-in-hand"
+    },
+    {
+      "id": "fixture-favorites-euro",
+      "name": "Euro Account",
+      "type": "bankAccount",
+      "currencyCode": "EUR",
+      "initialBalance": "900.00",
+      "icon": "bank-cards"
+    },
+    {
+      "id": "fixture-favorites-savings",
+      "name": "Savings",
+      "type": "bankAccount",
+      "currencyCode": "USD",
+      "initialBalance": "5200.00",
+      "icon": "safe"
+    },
+    {
+      "id": "fixture-home-credit",
+      "name": "Credit Card",
+      "type": "creditCard",
+      "currencyCode": "USD",
+      "initialBalance": "-450.20",
+      "icon": "card-teal"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "fixture-home-salary",
+      "type": "income",
+      "amount": "3900.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "salary",
+      "description": "Salary",
+      "daysAgo": 0,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-home-rent",
+      "type": "expense",
+      "amount": "1200.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "housing",
+      "description": "Rent",
+      "daysAgo": 0,
+      "time": "08:30"
+    },
+    {
+      "id": "fixture-home-groceries",
+      "type": "expense",
+      "amount": "520.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "daysAgo": 0,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-home-restaurants",
+      "type": "expense",
+      "amount": "340.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "restaurants",
+      "description": "Dinner",
+      "daysAgo": 0,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-home-transport",
+      "type": "expense",
+      "amount": "130.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "transport",
+      "description": "Metro pass",
+      "daysAgo": 0,
+      "time": "10:00"
+    },
+    {
+      "id": "fixture-home-cinema",
+      "type": "expense",
+      "amount": "150.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "entertainment",
+      "description": "Cinema",
+      "daysAgo": 0,
+      "time": "10:30"
+    },
+    {
+      "id": "fixture-home-prev-salary",
+      "type": "income",
+      "amount": "4200.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "salary",
+      "description": "Salary",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "08:00"
+    },
+    {
+      "id": "fixture-home-prev-rent",
+      "type": "expense",
+      "amount": "1200.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "housing",
+      "description": "Rent",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "08:30"
+    },
+    {
+      "id": "fixture-home-prev-groceries",
+      "type": "expense",
+      "amount": "640.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-home-prev-restaurants",
+      "type": "expense",
+      "amount": "360.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "restaurants",
+      "description": "Dinner",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "09:30"
+    },
+    {
+      "id": "fixture-home-prev-transport",
+      "type": "expense",
+      "amount": "210.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "transport",
+      "description": "Metro pass",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "10:00"
+    },
+    {
+      "id": "fixture-home-prev-concert",
+      "type": "expense",
+      "amount": "850.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "entertainment",
+      "description": "Concert",
+      "monthsAgo": 1,
+      "daysAgo": 0,
+      "time": "10:30"
+    }
+  ],
+  "favorites": [
+    {
+      "id": "fixture-favorites-coffee",
+      "type": "expense",
+      "amount": "4.50",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "restaurants",
+      "description": "Coffee",
+      "order": 0
+    },
+    {
+      "id": "fixture-favorites-lunch",
+      "type": "expense",
+      "amount": "15.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "restaurants",
+      "description": "Lunch",
+      "order": 1
+    },
+    {
+      "id": "fixture-favorites-groceries",
+      "type": "expense",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "groceries",
+      "description": "Groceries",
+      "order": 2
+    },
+    {
+      "id": "fixture-favorites-transport",
+      "type": "expense",
+      "amount": "2.50",
+      "accountId": "fixture-favorites-euro",
+      "categoryId": "public_transport",
+      "description": "Transport",
+      "order": 3
+    },
+    {
+      "id": "fixture-favorites-books",
+      "type": "expense",
+      "accountId": "fixture-favorites-cash",
+      "categoryId": "shopping",
+      "description": "Books",
+      "order": 4
+    },
+    {
+      "id": "fixture-favorites-gym",
+      "type": "expense",
+      "amount": "50.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "fitness",
+      "description": "Gym",
+      "order": 5
+    },
+    {
+      "id": "fixture-favorites-streaming",
+      "type": "expense",
+      "amount": "9.99",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "streaming",
+      "description": "Streaming",
+      "order": 6
+    },
+    {
+      "id": "fixture-favorites-savings-transfer",
+      "type": "transfer",
+      "amount": "100.00",
+      "accountId": "fixture-favorites-checking",
+      "toAccountId": "fixture-favorites-savings",
+      "description": "Savings",
+      "order": 7
+    },
+    {
+      "id": "fixture-favorites-salary",
+      "type": "income",
+      "amount": "2500.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "salary",
+      "description": "Salary",
+      "order": 8
+    },
+    {
+      "id": "fixture-home-rent",
+      "type": "expense",
+      "amount": "950.00",
+      "accountId": "fixture-favorites-checking",
+      "categoryId": "housing",
+      "description": "Rent",
+      "order": 9
+    }
+  ],
+  "budgetLines": [
+    {
+      "kind": "income",
+      "amount": "4200",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "housing",
+      "amount": "1200",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "groceries",
+      "amount": "600",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "food",
+      "amount": "300",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "category",
+      "categoryId": "transport",
+      "amount": "250",
+      "currencyCode": "USD"
+    },
+    {
+      "kind": "other",
+      "amount": "750",
+      "currencyCode": "USD"
+    }
+  ]
+}

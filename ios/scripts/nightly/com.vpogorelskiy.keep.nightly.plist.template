@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template for ~/Library/LaunchAgents/com.vpogorelskiy.keep.nightly.plist. Don't copy it by hand:
+  install_nightly.sh fills in __REPO__, __HOME__, __HOUR__ and __MINUTE__ and loads the agent.
+  Runbook: ios/doc/NIGHTLY_BETA.md.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.vpogorelskiy.keep.nightly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>__REPO__/ios/scripts/nightly/nightly_beta.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>KEEP_NIGHTLY_REPO</key>
+    <string>__REPO__</string>
+  </dict>
+  <!-- A run missed while the Mac slept starts at the next wake. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>__HOUR__</integer>
+    <key>Minute</key>
+    <integer>__MINUTE__</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/KeepNightly/launchd.out</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/KeepNightly/launchd.out</string>
+</dict>
+</plist>

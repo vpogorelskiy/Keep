@@ -1,0 +1,31 @@
+import Combine
+import Foundation
+
+/// The Space's merchant → category mappings (`MerchantCategory`), stored locally and in the synced
+/// document.
+public protocol MerchantCategoryRepository {
+    /// Every mapping, sorted by merchant (case- and diacritic-insensitive), whether or not its
+    /// category still exists.
+    func getMerchantCategories() async throws -> [MerchantCategory]
+
+    /// The mapping of `merchant` (looked up by `MerchantKey.id(for:)`), or nil when there is none or
+    /// the merchant is empty.
+    func getMerchantCategory(merchant: String) async throws -> MerchantCategory?
+
+    /// Inserts the mapping or replaces the one with its id, in the store, then in the document. A
+    /// mapping deleted before (tombstoned in the document) is restored first, so it can be learned again.
+    func saveMerchantCategory(_ mapping: MerchantCategory) async throws
+
+    /// Deletes the mapping from the store and the document. Nothing happens when it doesn't exist.
+    func deleteMerchantCategory(id: String) async throws
+
+    /// Emits every mapping (as `getMerchantCategories`) whenever they change.
+    var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> { get }
+
+    /// Re-reads storage and re-emits through `merchantCategoriesPublisher`. Called after bulk data resets.
+    func refresh() async
+}
+
+public extension MerchantCategoryRepository {
+    func refresh() async {}
+}

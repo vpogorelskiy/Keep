@@ -1,0 +1,268 @@
+{
+  "categories": [
+    {
+      "id": "salary",
+      "name": "Salary / wages",
+      "type": "income",
+      "icon": "cash-in-hand"
+    },
+    {
+      "id": "housing",
+      "name": "Housing",
+      "type": "expense",
+      "icon": "real-estate"
+    },
+    {
+      "id": "rent_mortgage",
+      "name": "Rent / mortgage",
+      "type": "expense",
+      "icon": "house",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "utilities",
+      "name": "Utilities",
+      "type": "expense",
+      "icon": "electrical",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "internet_phone",
+      "name": "Internet & phone",
+      "type": "expense",
+      "icon": "tv-antenna",
+      "parentCategoryId": "housing"
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "type": "expense",
+      "icon": "cutlery"
+    },
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "type": "expense",
+      "icon": "salad",
+      "parentCategoryId": "food"
+    },
+    {
+      "id": "restaurants",
+      "name": "Restaurants & cafes",
+      "type": "expense",
+      "icon": "cafe",
+      "parentCategoryId": "food"
+    },
+    {
+      "id": "transport",
+      "name": "Transport",
+      "type": "expense",
+      "icon": "transportation"
+    },
+    {
+      "id": "ride_hailing",
+      "name": "Ride-hailing & taxis",
+      "type": "expense",
+      "icon": "taxi",
+      "parentCategoryId": "transport"
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "type": "expense",
+      "icon": "heart-with-pulse"
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness & gym",
+      "type": "expense",
+      "icon": "dumbbell",
+      "parentCategoryId": "health"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment & lifestyle",
+      "type": "expense",
+      "icon": "hot-air-balloon"
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming services",
+      "type": "expense",
+      "icon": "tv-show",
+      "parentCategoryId": "entertainment"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "fixture-demo-card",
+      "name": "Everyday Card",
+      "type": "debitCard",
+      "currencyCode": "USD",
+      "initialBalance": "2400.00",
+      "icon": "bank-cards"
+    },
+    {
+      "id": "fixture-demo-savings",
+      "name": "Euro Savings",
+      "type": "bankAccount",
+      "currencyCode": "EUR",
+      "initialBalance": "5200.00",
+      "icon": "safe"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "fixture-recurring-tx-groceries",
+      "type": "expense",
+      "amount": "64.20",
+      "accountId": "fixture-demo-card",
+      "categoryId": "groceries",
+      "description": "Supermarket",
+      "daysAgo": 0,
+      "time": "08:15"
+    },
+    {
+      "id": "fixture-recurring-tx-lunch",
+      "type": "expense",
+      "amount": "14.80",
+      "accountId": "fixture-demo-card",
+      "categoryId": "restaurants",
+      "description": "Lunch",
+      "daysAgo": 1,
+      "time": "13:10"
+    },
+    {
+      "id": "fixture-recurring-tx-taxi",
+      "type": "expense",
+      "amount": "22.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "ride_hailing",
+      "daysAgo": 1,
+      "time": "19:40"
+    },
+    {
+      "id": "fixture-recurring-tx-salary",
+      "type": "income",
+      "amount": "4200.00",
+      "accountId": "fixture-demo-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "daysAgo": 2,
+      "time": "09:00"
+    }
+  ],
+  "recurringRules": [
+    {
+      "id": "fixture-recurring-rent",
+      "shared": true,
+      "type": "expense",
+      "amount": "1200",
+      "accountId": "fixture-demo-card",
+      "categoryId": "rent_mortgage",
+      "description": "Rent",
+      "frequency": "monthly",
+      "startDaysAgo": 20,
+      "addAutomatically": true,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-recurring-salary",
+      "type": "income",
+      "amount": "4200",
+      "accountId": "fixture-demo-card",
+      "categoryId": "salary",
+      "description": "Salary",
+      "frequency": "monthly",
+      "startDaysAgo": 2,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-recurring-netflix",
+      "type": "expense",
+      "amount": "15.99",
+      "accountId": "fixture-demo-card",
+      "categoryId": "streaming",
+      "description": "Netflix",
+      "frequency": "monthly",
+      "startDaysAgo": 5,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-recurring-yoga",
+      "type": "expense",
+      "amount": "12",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fitness",
+      "description": "Yoga class",
+      "frequency": "weekly",
+      "startDaysAgo": 3,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-recurring-phone",
+      "type": "expense",
+      "amount": "25",
+      "accountId": "fixture-demo-card",
+      "categoryId": "internet_phone",
+      "description": "Phone plan",
+      "frequency": "monthly",
+      "startDaysAgo": 0,
+      "generateFromDaysAgo": 0,
+      "time": "07:00"
+    },
+    {
+      "id": "fixture-recurring-electricity",
+      "type": "expense",
+      "accountId": "fixture-demo-card",
+      "categoryId": "utilities",
+      "description": "Electricity",
+      "frequency": "monthly",
+      "startDaysAgo": 0,
+      "generateFromDaysAgo": 0,
+      "time": "07:00"
+    },
+    {
+      "id": "fixture-recurring-groceries",
+      "type": "expense",
+      "categoryId": "groceries",
+      "description": "Groceries",
+      "frequency": "weekly",
+      "startDaysAgo": 1,
+      "time": "09:00"
+    },
+    {
+      "id": "fixture-recurring-gym",
+      "type": "expense",
+      "amount": "45",
+      "accountId": "fixture-demo-card",
+      "categoryId": "fitness",
+      "description": "Gym membership",
+      "frequency": "monthly",
+      "startDaysAgo": 200,
+      "endDaysAgo": 30,
+      "time": "09:00"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "fixture-recurring-siri-coffee",
+      "type": "expense",
+      "amount": "4.50",
+      "accountId": "fixture-demo-card",
+      "categoryId": "restaurants",
+      "description": "Coffee",
+      "spokenText": "Coffee four fifty",
+      "daysAgo": 0,
+      "time": "07:30"
+    },
+    {
+      "id": "fixture-recurring-siri-taxi",
+      "type": "expense",
+      "spokenText": "Taxi to the airport twenty eight",
+      "isInterpreting": true,
+      "daysAgo": 0,
+      "time": "07:45"
+    }
+  ]
+}

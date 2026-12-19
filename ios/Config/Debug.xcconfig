@@ -1,0 +1,9 @@
+// The app target's base configuration for Debug (ADR 0060). Fastlane reads the bundle identifier here.
+
+#include "Shared.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = com.vpogorelskiy.keep.dev
+// A tip's product id is this prefix, a dot and the tier. The tips of Products.storekit (the mock service answers in Debug).
+KEEP_TIP_PRODUCT_PREFIX = com.vpogorelskiy.keep.tip
+// Whether the build offers tips (Support Keep, the support card). Tips on: the mock service answers (UI tests turn them off with `-dev.mock.donationOutcome off`).
+KEEP_TIPS_ENABLED = YES

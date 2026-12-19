@@ -1,0 +1,19 @@
+project_name: "Keep"
+default_status: "To Do"
+statuses: ["To Do", "In Progress", "In Review", "Done"]
+labels: ["design", "sync", "data", "submission", "tech", "voice", "harness", "idea"]
+projects: ["ios", "android", "web", "shared"]
+definition_of_done: ["Build green and unit tests of every touched package pass (n/a without code changes)", "Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)", "Lint reports nothing on the changes (n/a without Swift changes)", "Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant"]
+date_format: yyyy-mm-dd
+max_column_width: 20
+auto_open_browser: false
+default_port: 6420
+remote_operations: false
+auto_commit: false
+filesystem_only: false
+zero_padded_ids: 3
+bypass_git_hooks: false
+check_active_branches: true
+active_branch_days: 30
+onStatusChange: 'python3 -I scripts/backlog_orca_status.py "$TASK_ID" "$NEW_STATUS"'
+task_prefix: "KEEP"

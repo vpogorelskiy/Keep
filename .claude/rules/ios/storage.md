@@ -1,0 +1,61 @@
+---
+paths:
+  - "ios/Packages/Services/SQLiteStore/**/*.swift"
+  - "ios/Packages/Services/AutomergeStore/**/*.swift"
+  - "ios/Packages/Services/AutomergeStoreApi/**/*.swift"
+  - "ios/Packages/Services/StorageApi/**/*.swift"
+  - "ios/Packages/App/Integration/Sources/Integration/DI/Container+StorageRegistration.swift"
+  - "ios/Packages/Core/CoreDomain/**/*.swift"
+---
+
+# Storage: SQLite (GRDB) + Automerge
+
+Overview: `ios/doc/ARCHITECTURE.md` → Storage. File format shared with other platforms:
+`docs/contracts/sync-document.md`. Decisions: `ios/doc/decisions/` (local store: ADR 0039).
+
+Before changing hydration, sync, document open/save or repositories, read the package README:
+`ios/Packages/Services/SQLiteStore/README.md`, `ios/Packages/Services/AutomergeStore/README.md`,
+`ios/Packages/Services/StorageApi/README.md`.
+
+- **Wiring:** features see only `StorageApi` (contracts and the Factory keys in `Container+StorageApi.swift`).
+  The implementations are registered by the composition root in `Container+StorageRegistration.swift`
+  (Integration, through `AutoRegistering`). A new repository gets its key in `StorageApi` and its registration
+  there; never add SQLiteStore or AutomergeStore to a feature's manifest.
+
+- Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
+  transaction per call), reload their publisher, then write the document, through `SyncWriteGate`.
+  Never add a repository that queries Automerge directly.
+- **Filters and totals run in SQL.** A new `TransactionPredicate` case gets its clause in
+  `TransactionFilter`, its in-memory meaning in `matches(_:)`, and a case in `TransactionFilterParityTests`.
+  Don't filter transactions in memory, and don't sum transactions you didn't fetch for display: totals of a
+  period, balances and Overview figures come from SQL (`TransactionSummary`, the store's aggregates). Summing
+  rows already on screen (a list's per-day totals) is fine: it's cheap and always matches what's shown.
+- **Schema changes:** add a migration to `LocalStoreMigrator` (never edit a shipped one) with a test in
+  `LocalStoreMigratorTests`. Local-only tables (`favorite`, `tag`, `draft`, `recurring_rule_local`,
+  `recurring_reminder`) keep every row. Synced tables (`transaction`, `transaction_tag`, `account`,
+  `category`, `recurring_rule`, `budget_line`, `merchant_category`) may be dropped and recreated, but then
+  all of them are emptied, so the next launch rebuilds them from the document.
+- **New synced entity:** add a `DocumentCollection` case (its raw value is a file-format key and never
+  changes), a layout in `DocumentSchema.layout(for:)` if fields are grouped, set-valued or derived, a
+  table and record, handling in `LocalStoreChangeApplier`, `LocalStoreHydrationService` (snapshot, rebuild,
+  repository refresh) and `DocumentRecoveryService`. Update `docs/contracts/sync-document.md`. A collection
+  added after documents exist sets `mergesConflictingMaps` (two devices may create its root map offline;
+  like `RecurringRule`), and the migration adding its table empties the synced tables: a device on an older
+  build marked versions as reflected without reading the collection (KEEP-104, migration `v4`).
+- A path that empties the synced tables to force a rebuild (a migration, a failed write) also forgets the
+  reflected heads when that rebuild fails (`markReflected(Data())`); otherwise a later launch applies only the
+  changes since versions the store never got.
+- **Money is `Amount`** (Int64 ten-thousandths), stored as INTEGER. Never build one from a computed
+  `Double`; parse input with `Amount(string:)` / `TransactionValidation.parsedAmount`. Dates are INTEGER
+  milliseconds (`StoredValue`), the document's precision.
+- **Balances are computed** (`TransactionQueries.balances`); there's no stored balance to keep in step.
+- A failed or cancelled document open must never write to the file being opened. While no valid
+  document is open, `SyncWriteGate` refuses repository writes before they reach the store (ADR 0033).
+- Favorites, drafts, private recurring rules and reminder settings are local-only (store only), not in
+  the shared document (ADRs 0015, 0037, 0041). Shared recurring rules are synced; their occurrence ids
+  (`OccurrenceID`) are part of the file format.
+- A follow-up write that records an outcome (a skipped day, a tombstone, a "confirmed" mark) runs only
+  after the save it describes succeeded; written first, a failed save leaves data claiming something that
+  never happened (KEEP-077: a draft's day skipped before its transaction failed to save, then the draft lost).
+- A write under a deterministic id (occurrence ids) checks `isDeleted` first: the document silently
+  refuses writes to tombstoned ids and the store row is then removed.
