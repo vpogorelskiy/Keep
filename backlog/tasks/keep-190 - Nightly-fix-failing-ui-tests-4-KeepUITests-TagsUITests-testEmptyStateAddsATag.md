@@ -3,9 +3,11 @@ id: KEEP-190
 title: >-
   Nightly: fix failing ui tests (4):
   KeepUITests/TagsUITests/testEmptyStateAddsATag()
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T01:36:00Z'
+updated_date: '2026-12-19T18:10:00Z'
 labels:
   - nightly-fix
   - tech
@@ -44,16 +46,67 @@ UI tests:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Fix the cause so this passes: KeepUITests/TagsUITests/testEmptyStateAddsATag(): XCTAssertTrue failed
-- [ ] #2 Fix the cause so this passes: KeepUITests/TagsUITests/testListShowsCountsAndRenamesATag(): XCTAssertTrue failed
-- [ ] #3 Fix the cause so this passes: KeepUITests/TagsUITests/testNewUnusedTagIsDeletedWithUndo(): XCTAssertTrue failed
-- [ ] #4 Fix the cause so this passes: KeepUITests/TagsUITests/testRenameOntoAnExistingTagAsksForAnotherName(): XCTAssertTrue failed
+- [x] #1 Fix the cause so this passes: KeepUITests/TagsUITests/testEmptyStateAddsATag(): XCTAssertTrue failed
+- [x] #2 Fix the cause so this passes: KeepUITests/TagsUITests/testListShowsCountsAndRenamesATag(): XCTAssertTrue failed
+- [x] #3 Fix the cause so this passes: KeepUITests/TagsUITests/testNewUnusedTagIsDeletedWithUndo(): XCTAssertTrue failed
+- [x] #4 Fix the cause so this passes: KeepUITests/TagsUITests/testRenameOntoAnExistingTagAsksForAnotherName(): XCTAssertTrue failed
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Cause (research 2026-12-19)
+
+The four tests are the ones that submit the New Tag / Rename alert through `TagsUITests.submitNameAlert`. In all four, the Add/Save tap went to y=506 or 519, where the button sits when the software keyboard is hidden. With the keyboard up it is at about y=359. The alert's action never ran (no `alert_action_tapped` in the app log) and the alert stayed open.
+
+The recording of `testEmptyStateAddsATag` shows why: while XCUITest typed, the keyboard minimized, the alert re-centred lower, and the keyboard came back before the tap arrived. A race in the test, not an app defect. A user taps the button they see.
+
+Likely trigger, NOT proven: `ET-keep-nightly` has `AutomaticMinimizationEnabled = true` in `com.apple.keyboard.preferences`, written during that run (01:25, the Tags tests ran about 02:24). This worktree's simulator had no such key. Not reproduced: the four tests pass here unchanged, and two of them also passed after setting the key to true (it read false after the run, so it may not have held).
+
+## Plan (test code only, no app code)
+
+1. `ios/KeepUITests/TagsUITests.swift`, `submitNameAlert`:
+   - Tap the text field only when it has text to delete. An empty alert field is already focused, and the extra tap opened the AutoFill menu in the recording (`TagsScreenshotTests.test_deletedUndo` types without it).
+   - After typing, wait until the keyboard is up and the button's frame has stopped moving, then tap.
+   - Assert that the alert's button was really tapped (the alert closes; for "name exists" it comes back with the message), so a miss fails with a clear message instead of a missing row.
+2. `ios/KeepUITests/Screenshots/TagsScreenshotTests.swift`, `test_renameNameExists`: the same wait before tapping Save.
+3. Time-boxed (30 min): try again to reproduce with the minimization setting on this worktree's simulator, confirming it holds during the test. If it reproduces, prove the fix against it. If not, record that and rely on step 4.
+4. Run the four tests three times locally, then the PR's cloud tests. The next nightly is the real confirmation.
+
+Rejected:
+- Setting the simulator keyboard preference in the Fastlane lanes: it rests on the unproven trigger, and the setting is rewritten by the system.
+- Submitting with the return key: SwiftUI alerts don't guarantee it runs the intended button.
+- Retrying the tap or raising timeouts: hides the race.
+
+## Failure paths
+
+No app code changes, so no new user-visible, logging or tracking paths. In the test helper: if the keyboard never appears or the button never settles within 5 s, or the tap doesn't close the alert, the test fails with a message naming which.
+
+If XCUITest reports no keyboard on a host where the hardware keyboard is used, the wait must require only a stable button frame rather than fail; check this in step 1.
+
+## Tests per AC
+
+- AC1 `testEmptyStateAddsATag`, AC2 `testListShowsCountsAndRenamesATag`, AC3 `testNewUnusedTagIsDeletedWithUndo`, AC4 `testRenameOntoAnExistingTagAsksForAnotherName`: each passes three local runs and in the PR's cloud run.
+- Screenshot suite change: compiles (`fastlane build_ui_tests`).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19 research: nightly results are in ~/Developer/keep-nightly/ios/fastlane/test_output/ui (the next nightly overwrites them). Tags tests passed in the nightlies that ran them from 2026-12-04 to 12-17 on Xcode 27.2; Tags app code has only comment changes since nightly/keep-1.0.0-13. Local unchanged runs on 2026-12-19: the four tests pass. During research the worktree simulator ET-KEEP-190 got AutomaticMinimizationEnabled written (reads false afterwards).
+
+Plan written, waiting for the user's approval. No code changed.
+
+2026-12-19: plan approved by the user. Work moved to the Keep repository (workspace orca/workspaces/Keep/KEEP-190-Nightly-UI-Fix). The keep-nightly worktree belongs to the old ExpenseTracker repo, so its runs test this fix only once the nightly is pointed at Keep.
+
+2026-12-19 reproduced: with AutomaticMinimizationEnabled re-written every second on the worktree simulator during the test, testEmptyStateAddsATag fails with the old helper (last tap at y=506, no alert_action_tapped, BaseUITest.swift:175, as on the nightly) and passes with the new one. What sets the value on the nightly simulator is still unknown. The setting was set back to false afterwards.
+Verification: the four tests passed three local runs (12 of 12); build_ui_tests and lint pass. No app code changed, so no unit tests or docs apply, and the screenshot change is compile-checked only.
+<!-- SECTION:NOTES:END -->
