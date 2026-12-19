@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-19T17:15:00Z'
+updated_date: '2026-12-19T18:39:00Z'
 labels:
   - tech
   - sync
@@ -220,6 +220,8 @@ Manual two-device check (for the user, on real iCloud):
 Docs after an architecture review (no code change): ownership trees in the AutomergeStore and AppleFileStorage READMEs, the open/save/remote-change flows, and ADR 0073's consequence corrected with "Known gaps for a second provider". The same five gaps are in KEEP-154.
 
 2026-12-19: the branch moved to the public Keep repository as PR #1 (12 commits replayed onto its `main`). PR #92 and PR #109 above are in the previous, private repository. Green here: build, test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped), lint. AC3 still waits on the user's two-device iCloud check.
+
+2026-12-19: TestFlight beta 1.0.0 (14) uploaded from 86b12148 without UI tests. Then, in this repository, green on the same commit: test_all, SharedAccessUITests (7), AppLaunchUITests (7). AC3 now waits only on the manual two-device iCloud check on build 14.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
