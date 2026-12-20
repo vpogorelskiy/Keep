@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T19:08:00Z'
+updated_date: '2026-12-20T20:13:00Z'
 labels:
   - android
   - skip
@@ -48,19 +48,19 @@ Build times (cold and incremental), the APK size of the empty shell, and every s
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 android/ builds an APK that launches a placeholder screen on an Android emulator
-- [ ] #2 CoreDomain, CoreUtilities and StorageApi build for Android, and CoreDomain's XCTests pass with skip android test
-- [ ] #3 fastlane build and test_all stay green and the iOS app size does not change
-- [ ] #4 android/README.md lists the setup, commands and toolchain versions; root AGENTS.md lists android/ in the layout table
-- [ ] #5 The notes record build times, the APK size and the setup problems
+- [x] #1 android/ builds an APK that launches a placeholder screen on an Android emulator
+- [x] #2 CoreDomain, CoreUtilities and StorageApi build for Android, and CoreDomain's XCTests pass with skip android test
+- [x] #3 fastlane build and test_all stay green and the iOS app size does not change
+- [x] #4 android/README.md lists the setup, commands and toolchain versions; root AGENTS.md lists android/ in the layout table
+- [x] #5 The notes record build times, the APK size and the setup problems
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -112,3 +112,21 @@ Tests per AC
 
 PR: draft with --base skip. No CI on skip, so tests run locally.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Phase 1 (2026-12-20) passed. Versions: skip 1.9.27, Swift 6.4.2 (Xcode 27.2), Swift Android SDK 6.4.2, NDK r30, swiftly 1.2.0, Gradle 9.9.4, Homebrew openjdk 27 (skip checkup/emulator), Android Studio 2026.2.3, emulator API 34 google_apis arm64-v8a. Probe app outside the repo: skip android build (2:05 cold, packages cached partly), skip android test ran XCTest and Swift Testing, OpenCombine 0.14 built and passed, gradle assembleDebug (6:22 cold) launched on the emulator; template debug APK 233 MB. skiptools/skip#735 and skipstone#244 did not reproduce. Setup problems: 'skip checkup' fails with adb not found until platform-tools is installed ('skip android emulator create' installs it) and ANDROID_HOME/platform-tools is on PATH; brew needs 'brew trust skiptools/skip'.
+
+Phases 2-4 (2026-12-20).
+Verified: the debug APK launches on emulator-34 (API 34, arm64) and shows the placeholder; skip android build passes for CoreDomain, CoreUtilities, StorageApi; skip android test CoreDomain ran 128 of 128 declared XCTest methods, 0 failures; fastlane build, lint, test_all (2884: 2880 passed, 4 skipped) green; no tracked Package.resolved changed. No screenshot file is kept: the screen is the words Keep and Android shell (KEEP-129).
+Build times (M1 Pro 16 GB, clean copy, SwiftPM and Gradle download caches warm): cold assembleDebug 186 s, no change 29 s, one-line Swift change 31 s, assembleRelease after debug 387 s.
+APK size: debug 265-290 MB (arm64 only). Release 469 MB = three ABIs (armeabi-v7a 143, arm64-v8a 157, x86_64 153 MB of unstripped libraries, stored uncompressed; Skip's template sets keepDebugSymbols). arm64 alone: 157 MB as built, about 80 MB after llvm-strip, 29 MB zipped. Largest: _FoundationICU 46 MB, libKeep 23 MB, FoundationNetworking 16 MB.
+Setup problems and fixes: (1) a skipstone target without a Skip dependency gets a broken build.gradle.kts (skiptools/skip#154): CoreDomain depends on SkipFuse. (2) Skip declares an internal UserDefaults alias (SharedPreferences) in modules using it: UserDefaultsStorage.init takes Foundation.UserDefaults? and resolves .standard in the body. (3) NumberFormatter on Android gives 2 fraction digits for every currency (JPY, KWD wrong): Amount.fractionDigits uses Decimal.FormatStyle on Android. (4) SkipFuse has no os_log: Logger writes through AndroidLogging on Android. (5) Android builds rewrite tracked ios/Packages/**/Package.resolved: the scripts restore them.
+Deviations from the plan: the skipstone plugin is on the main targets only (native XCTest does not need it on test targets); Darwin/ removed (cold build passed without it); UserDefaultsStorage and Amount changes are beyond the planned guards; android/Package.resolved is committed (generator ignored it).
+For KEEP-139: CoreUtilities tests do not compile for Android (UserDefaults ambiguous in two test files); CurrencyFormatter is unchecked for the NumberFormatter difference.
+For KEEP-132: OpenCombine builds and passed a publisher probe; its last release is from 2023.
+
+iOS app size (fastlane archive app:release, both built at the same path, origin/skip 681acbb8 vs 532459df): main binary 18,358,800 bytes both; IPA 25,815,468 vs 25,815,423; no Skip or OpenCombine files or symbols. (Built at different worktree paths the binary differs by 16 KB, from #file path strings.)
+DoD: no screen changes in the iOS app, so no Penpot comparison or UI tests (#2). Lint clean (#3). No CI on skip: test_all run locally instead of cloud_tests.
+<!-- SECTION:NOTES:END -->
