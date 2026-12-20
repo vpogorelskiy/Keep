@@ -1,0 +1,13 @@
+# Android app
+
+Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. A shell so far (KEEP-129); setup,
+commands and versions are in `README.md`. Work on it goes to the `skip` branch (`../AGENTS.md`).
+
+- Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
+  nothing for Android (ADR `../ios/doc/decisions/0076`).
+- Shared code stays in `../ios/Packages`. Guard Apple-only code so the Apple branch doesn't change
+  (`#if canImport(…)`, `#if os(Android)`), then run `fastlane test_all` in `../ios`.
+- A package the app uses gets the gated block at the end of its `Package.swift` and
+  `Sources/<Target>/Skip/skip.yml`. It needs `SkipFuse` among its dependencies (skiptools/skip#154).
+- Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).
+- Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
