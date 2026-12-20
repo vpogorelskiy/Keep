@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:36:00Z'
+updated_date: '2026-12-20T11:46:00Z'
 labels:
   - tech
   - android
@@ -16,6 +16,7 @@ references:
   - https://github.com/hmlongco/Factory
   - https://swiftpackageindex.com/hmlongco/Factory
   - .claude/skills/ios-add-feature-module/SKILL.md
+  - https://github.com/vpogorelskiy/Keep/pull/5
 type: chore
 project: ios
 ordinal: 2000
@@ -49,10 +50,10 @@ KEEP-120 and KEEP-119 rewrite many manifests. Land this between them, or right a
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -109,4 +110,8 @@ Implementation (2026-12-20)
 - Removed two pre-existing trailing commas in AppReview/Package.swift, which lint reports once the file is changed.
 
 Local verification: fastlane build, build_ui_tests, lint and archive app:release green; test_all green (run before the trailing-comma fix, which build, build_ui_tests and the archive cover).
+
+cloud_tests (2026-12-20) gave no result: Xcode Cloud started no run for the push, and the lane sees no open PR for the branch in Xcode Cloud. PRs #1-#5 of vpogorelskiy/Keep have no checks, and the latest listed runs are for a PR #109, so the workflow looks connected to an earlier repository (inference). The affected selection is everything: 33 unit targets (covered by test_all) and 25 UI suites, which need the user's decision locally (ADR 0063).
+
+Three AppLaunchUITests passed locally (testAllTabsVisible, testAddTabPresentsFormFromEveryTabWithoutChangingSelection, testGearOpensSettingsFromEveryTabAndKeepsSelection). DoD #2 is n/a: no screen changes; build_ui_tests is green. The other UI tests of the affected selection have not run; the PR stays a draft until the user decides how to cover them. DoD #4: only the feature-module skill needed a change.
 <!-- SECTION:NOTES:END -->
