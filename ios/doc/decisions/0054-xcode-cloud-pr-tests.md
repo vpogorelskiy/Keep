@@ -1,6 +1,7 @@
 # 0054. PRs run their affected tests in Xcode Cloud, with a local fallback (2026-12-01)
 
-Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11) and KEEP-180 (2026-12-14, ADR 0068)
+Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068) and KEEP-124
+(2026-12-20, ADR 0074)
 
 **Decision:**
 - An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/`. It runs only the tests
@@ -66,9 +67,9 @@ name, `ET_XCODE_CLOUD_WORKFLOW` / `ET_XCODE_CLOUD_PRODUCT` override):
 
 | Setting | Value |
 |---|---|
-| Start condition | Pull Request Changes only, source branch any, target branch `main`; auto-cancel builds: on. No Branch Changes condition (Xcode requires one while it's the only condition; delete it once the PR condition exists) |
+| Start condition | Pull Request Changes only, source branch any, target branches `main` and `skip`; auto-cancel builds: on. No Branch Changes condition (Xcode requires one while it's the only condition; delete it once the PR condition exists) |
 | Files and folders | start if any file matches: `ios/Packages`, `ios/Keep`, `ios/Keep.xcodeproj`, `ios/Keep.xcworkspace`, `ios/KeepTests`, `ios/KeepUITests`, `ios/ci_scripts`, `ios/scripts` |
-| Manual start | pull requests from any branch into `main` (`manualPullRequestStartCondition`; the lane starts runs through the API). Manual branch runs aren't allowed: Xcode Cloud refuses a branch that no start condition covers |
+| Manual start | pull requests from any branch into `main` or `skip` (`manualPullRequestStartCondition`; the lane starts runs through the API). Manual branch runs aren't allowed: Xcode Cloud refuses a branch that no start condition covers |
 | Environment | Xcode: latest release; macOS: latest; clean build: off |
 | Action | Test: workspace `ios/Keep.xcworkspace`, scheme `Keep`, test plan `CI`, destination iPhone 17 simulator (latest iOS) |
 | Post-actions | none |
@@ -128,3 +129,7 @@ ADR 0063: it compiles the UI test target, runs the affected unit tests, and runs
 changed files identify exactly one edited-feature suite. It does not add the smoke suite or dependents'
 suites. With no single feature suite, or when several would be needed, it fails before UI tests and tells
 the agent to ask the user. `affected_tests run:true` uses the same narrow local rule.
+
+**Update (2026-12-20, KEEP-124):** PRs into `skip`, the integration branch of the Android (Skip) work, run the
+same workflow (ADR 0074): both start conditions name `main` and `skip`. Nothing else changes: the selection
+diffs against the PR's target commit.

@@ -52,7 +52,7 @@ Planned sibling: an Android or Flutter app, with its own `AGENTS.md`.
   `backlog task list --plain`, `backlog task view KEEP-12 --plain`; install with `brew install backlog-md`).
 - Plans, notes and the final summary go **into the task**, never into plan files (`doc/plans/`,
   `.claude/plans/`, `.claude/PRPs/`), also when using `/plan` or `/prp-plan`. Unscheduled ideas are drafts.
-- Branches: `KEEP-<n>-<Short-Topic>` off `main`. Start tasks with the `backlog-start` skill; finish with
+- Branches: `KEEP-<n>-<Short-Topic>` off `main` (a `skip-branch` task: off `skip`, below). Start tasks with the `backlog-start` skill; finish with
   `/merge-pr` (user-run: sets Done, merges, cleans up the workspace).
 - iOS releases (ADR `ios/doc/decisions/0068`, `/ios-release`) are the exceptions: a fix for a version in App Review
   is a task whose branch starts from `release/ios-<x.y.z>` and whose PR targets it. `merge/ios-*` (release branch
@@ -63,9 +63,27 @@ Planned sibling: an Android or Flutter app, with its own `AGENTS.md`.
 - On the task's own branch, commit, push and open its PR without asking. Commit after each phase once its build
   and unit tests pass; push and open the PR as a draft when every phase is done, then fix what the cloud tests
   report (`backlog-task` skill, step Work). Each push to an open PR can start a CI run, so don't push per
-  commit. Ask first for anything else:
+  commit. A clean sync of `skip` needs no go-ahead either (below). Ask first for anything else:
   commits on `main` outside `backlog/`, pushes to `main` or another branch, force-pushes, merging
   (`/merge-pr`).
+
+## The `skip` branch
+
+Integration branch for the Android app built with Skip, until its shell runs (milestone m-8, ADR
+`ios/doc/decisions/0074`).
+
+- **Only Skip-specific changes go there** (skipstone plugin, `skip.yml`, Android builds of dependencies,
+  `android/`). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it. Anything
+  that builds and helps iOS on its own (refactors, Combine removal, seams) goes to `main` and reaches `skip`
+  through a sync.
+- **Sync** before a `skip` task starts and at least weekly: `python3 -I scripts/sync_skip.py` merges `main` into
+  `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
+  Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
+- **Finished tasks:** `/merge-pr` merges into `skip` and copies the PR's `backlog/` changes to `main`, where the
+  planning checkout looks.
+- **CI:** PRs into `skip` run "PR Tests" like PRs into `main` (ADR 0054).
+- **Lifetime:** KEEP-141 merges `skip` into `main` once the Android shell builds; after that Android tasks branch
+  off `main` like any other. A no-go in KEEP-113 deletes it.
 
 ## Maintaining the agent setup
 
