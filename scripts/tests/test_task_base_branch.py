@@ -66,6 +66,21 @@ class BaseProblemTests(unittest.TestCase):
     def test_plain_task_may_not_target_skip(self):
         self.assertIn("skip-branch", hook.base_problem(PLAIN, f"{CREATE} --base skip"))
 
+    def test_a_body_that_mentions_another_base_does_not_count(self):
+        body = '--body "$(cat <<\'EOF\'\nA skip task\'s PR takes `--base skip`, others --base main.\nEOF\n)"'
+        self.assertIsNone(hook.base_problem(PLAIN, f"{CREATE} {body}"))
+        self.assertIsNone(hook.base_problem(SKIP, f"{CREATE} --base skip {body}"))
+
+    def test_flags_of_the_next_command_do_not_count(self):
+        self.assertIsNone(hook.base_problem(SKIP, f"{CREATE} --base skip && grep -B 2 x log"))
+        self.assertIsNotNone(hook.base_problem(SKIP, f"{CREATE} ; git log --base skip"))
+
+    def test_line_continuations_are_one_command(self):
+        self.assertIsNone(hook.base_problem(SKIP, f"{CREATE} \\\n  --base skip \\\n  --title x"))
+
+    def test_the_words_in_a_quoted_message_are_not_a_pr(self):
+        self.assertIsNone(hook.base_problem(SKIP, 'git commit -m "block gh pr create without a base"'))
+
 
 class HookTests(unittest.TestCase):
     """The PreToolUse hook end to end, with the branch and the task stubbed."""

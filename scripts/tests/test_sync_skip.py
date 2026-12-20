@@ -104,7 +104,16 @@ class CleanSyncTests(SyncTestCase):
         self.assertTrue(self.worktree.exists())
         lanes = Lanes()
         self.sync(lanes)
-        self.assertEqual(lanes.ran, [])
+        self.assertEqual(lanes.ran, ["cleanup_worktree"])
+        self.assertFalse(self.worktree.exists())
+
+    def test_failed_build_of_an_up_to_date_skip_asks_for_a_task_and_is_cleaned_up_next_time(self):
+        with self.assertRaises(sync_skip.SyncError) as raised:
+            self.sync(Lanes(build=False), build_anyway=True)
+        self.assertIn("skip task", str(raised.exception))
+        lanes = Lanes()
+        self.sync(lanes, build_anyway=True)
+        self.assertEqual(lanes.ran, ["cleanup_worktree", "build", "cleanup_worktree"])
         self.assertFalse(self.worktree.exists())
 
 

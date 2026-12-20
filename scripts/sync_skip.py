@@ -126,7 +126,14 @@ def finish(repo: Path, worktree: Path, run_lane: LaneRunner) -> None:
         say(f"Warning: cleanup_worktree failed; {worktree} is kept. Run the lane there, or --abort.")
 
 
-def has_stopped_sync(repo: Path, worktree: Path) -> bool:
+def discard(repo: Path, worktree: Path, run_lane: LaneRunner) -> None:
+    """Remove a worktree with nothing to keep, even when the cleanup fails."""
+    if not run_lane(worktree, "cleanup_worktree"):
+        say(f"Warning: cleanup_worktree failed; check for the simulator ET-{worktree.name} and its DerivedData.")
+    remove_worktree(repo, worktree)
+
+
+def has_stopped_sync(repo: Path, worktree: Path, run_lane: LaneRunner) -> bool:
     """Whether `worktree` holds a sync to finish; removes one that has nothing left to push."""
     if not worktree.exists():
         git(repo, "worktree", "prune")
@@ -136,7 +143,7 @@ def has_stopped_sync(repo: Path, worktree: Path) -> bool:
     if merge_in_progress(worktree):
         raise conflict_error(worktree)
     if is_ancestor(worktree, "HEAD", TARGET_REF):
-        remove_worktree(repo, worktree)
+        discard(repo, worktree, run_lane)
         return False
     if not is_ancestor(worktree, TARGET_REF, "HEAD"):
         raise SyncError(f"{TARGET} moved on {REMOTE} since the sync in {worktree} started. Run --abort, then again.")
@@ -162,7 +169,7 @@ def sync(repo: Path, worktree: Path = DEFAULT_WORKTREE, run_lane: LaneRunner = r
          build_anyway: bool = False) -> None:
     with single_run(worktree):
         fetch(repo)
-        if not has_stopped_sync(repo, worktree):
+        if not has_stopped_sync(repo, worktree, run_lane):
             up_to_date = is_ancestor(repo, SOURCE_REF, TARGET_REF)
             if up_to_date and not build_anyway:
                 say(f"{TARGET} already has {SOURCE}; nothing to sync.")
@@ -175,7 +182,10 @@ def sync(repo: Path, worktree: Path = DEFAULT_WORKTREE, run_lane: LaneRunner = r
         say(f"Building the iOS app in {worktree}")
         if not run_lane(worktree, "build"):
             log = worktree / "ios" / "fastlane" / "test_output" / "logs" / "build.log"
-            raise SyncError(f"The iOS build failed (log: {log}).\n{stopped_text(worktree)}")
+            advice = stopped_text(worktree) if pushes else (
+                f"{TARGET} already has {SOURCE} and doesn't build: fix it with a skip task. "
+                "--abort removes the worktree.")
+            raise SyncError(f"The iOS build failed (log: {log}).\n{advice}")
         if not pushes:
             say(f"{TARGET} already has {SOURCE} and builds.")
         else:
@@ -200,9 +210,7 @@ def abort(repo: Path, worktree: Path = DEFAULT_WORKTREE, run_lane: LaneRunner = 
             return
         if merge_in_progress(worktree):
             git(worktree, "merge", "--abort")  # also brings back a Fastfile with conflict markers
-        if not run_lane(worktree, "cleanup_worktree"):
-            say(f"Warning: cleanup_worktree failed; check for the simulator ET-{worktree.name} and its DerivedData.")
-        remove_worktree(repo, worktree)
+        discard(repo, worktree, run_lane)
         say("Sync dropped; nothing was pushed.")
 
 

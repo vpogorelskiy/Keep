@@ -37,6 +37,7 @@ import argparse
 import importlib.util
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -55,8 +56,8 @@ def _load_sibling(name: str):
 
 
 bases = _load_sibling("task_base_branch")
-# `--base <branch>`, `--base=<branch>`, `-B <branch>` or `-B<branch>`, quoted or not.
-BASE_FLAG = re.compile(r"""(?:^|\s)(?:--base(?:\s+|=)|-B(?:\s+|=)?)["']?([^\s"';&|)]+)""")
+# Where one shell command ends, as `shlex` splits them.
+SEPARATORS = {";", "&&", "||", "|", "&", "(", ")"}
 
 
 def sh(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -142,10 +143,44 @@ def check(task_id: str | None, require: str | None) -> tuple[int, str]:
     return (1 if errors else 0), "\n".join(lines)
 
 
+def pr_create_arguments(command: str) -> list[str] | None:
+    """The arguments of the `gh pr create` that `command` runs, or None when the words are only quoted text."""
+    lexer = shlex.shlex(command.replace("\\\n", " "), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        words = list(lexer)
+    except ValueError:  # unbalanced quotes
+        words = command.split()
+    for start in range(len(words) - 2):
+        if words[start:start + 3] == ["gh", "pr", "create"]:
+            arguments = []
+            for word in words[start + 3:]:
+                if word in SEPARATORS:
+                    break
+                arguments.append(word)
+            return arguments
+    return None
+
+
+def named_base(arguments: list[str]) -> str:
+    """The branch `--base x`, `--base=x`, `-B x` or `-Bx` names, or `main`."""
+    base = bases.DEFAULT_BRANCH
+    for index, word in enumerate(arguments):
+        if word in ("--base", "-B") and index + 1 < len(arguments):
+            base = arguments[index + 1]
+        elif word.startswith("--base="):
+            base = word.removeprefix("--base=")
+        elif word.startswith("-B") and len(word) > 2:
+            base = word[2:].removeprefix("=")
+    return base
+
+
 def base_problem(task: dict, command: str) -> str | None:
     """Why `gh pr create` in `command` targets the wrong branch for `task`, or None."""
-    found = BASE_FLAG.findall(command)
-    base = found[-1] if found else bases.DEFAULT_BRANCH
+    arguments = pr_create_arguments(command)
+    if arguments is None:
+        return None
+    base = named_base(arguments)
     required = bases.base_for_task(task)
     if required == bases.SKIP_BRANCH and base != required:
         return f"{task['id']} is labelled {bases.SKIP_LABEL}: its PR targets {required}. Add --base {required}."
