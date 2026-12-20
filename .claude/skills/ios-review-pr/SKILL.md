@@ -35,7 +35,8 @@ Every agent reviews the same diff, fetched here. Agents don't run `git diff` the
 
 - **PR mode:** `gh pr view <pr> --json number,title,body,baseRefName,headRefName,headRefOid,files`, then
   `gh pr diff <pr>`.
-- **Local mode:** base = `origin/HEAD`, falling back to `main`; `mb=$(git merge-base <base> HEAD)`, then
+- **Local mode:** base = `origin/skip` when `python3 -I scripts/task_base_branch.py` prints `skip`, otherwise
+  `origin/HEAD`, falling back to `main`; `mb=$(git merge-base <base> HEAD)`, then
   `git diff $mb` and `git diff --name-only $mb` (includes uncommitted work), plus untracked files from
   `git ls-files --others --exclude-standard`.
 - **Big diffs** (over ~1500 lines): save the diff to the scratchpad directory and give agents its path.
