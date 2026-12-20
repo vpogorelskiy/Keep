@@ -25,15 +25,19 @@ every phase is implemented, so Xcode Cloud can test it (ADR 0054).
 A missing implementation plan is only a warning there (tasks migrated with an open PR have none).
 
 Hook mode: on a `KEEP-<n>-…` branch, `gh pr create --draft` is blocked (exit 2) when --require draft fails, and
-`gh pr ready` or a non-draft `gh pr create` when --require review fails. A `git commit`, or a PR from a branch
-without a task ID, only gets a warning. On `main`, or without the `backlog` CLI, the hook does nothing.
+`gh pr ready` or a non-draft `gh pr create` when --require review fails. It also blocks a `gh pr create` whose
+`--base` doesn't fit the task: `skip` for a task labelled `skip-branch`, never `skip` for any other (see
+`task_base_branch.py`). A `git commit`, or a PR from a branch without a task ID, only gets a warning. On
+`main`, or without the `backlog` CLI, the hook does nothing.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -41,6 +45,19 @@ from pathlib import Path
 
 # Branches made before the rename to Keep (ADR 0059) still start with `WAGE-<n>`: same number, new prefix.
 TASK_ID = re.compile(r"^(?:KEEP|WAGE)-(\d+)(?=-|$)", re.IGNORECASE)
+
+
+def _load_sibling(name: str):
+    """Import a script next to this one: `python3 -I` leaves the script's folder off `sys.path`."""
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().with_name(f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bases = _load_sibling("task_base_branch")
+# Where one shell command ends, as `shlex` splits them.
+SEPARATORS = {";", "&&", "||", "|", "&", "(", ")"}
 
 
 def sh(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -126,6 +143,55 @@ def check(task_id: str | None, require: str | None) -> tuple[int, str]:
     return (1 if errors else 0), "\n".join(lines)
 
 
+def pr_create_arguments(command: str) -> list[str] | None:
+    """The arguments of the `gh pr create` that `command` runs, or None when the words are only quoted text."""
+    lexer = shlex.shlex(command.replace("\\\n", " "), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        words = list(lexer)
+    except ValueError:  # unbalanced quotes
+        words = command.split()
+    for start in range(len(words) - 2):
+        if words[start:start + 3] == ["gh", "pr", "create"]:
+            arguments = []
+            for word in words[start + 3:]:
+                if word in SEPARATORS:
+                    break
+                arguments.append(word)
+            return arguments
+    return None
+
+
+def named_base(arguments: list[str]) -> str:
+    """The branch `--base x`, `--base=x`, `-B x` or `-Bx` names, or `main`."""
+    base = bases.DEFAULT_BRANCH
+    for index, word in enumerate(arguments):
+        if word in ("--base", "-B") and index + 1 < len(arguments):
+            base = arguments[index + 1]
+        elif word.startswith("--base="):
+            base = word.removeprefix("--base=")
+        elif word.startswith("-B") and len(word) > 2:
+            base = word[2:].removeprefix("=")
+    return base
+
+
+def base_problem(task: dict, command: str) -> str | None:
+    """Why `gh pr create` in `command` targets the wrong branch for `task`, or None."""
+    arguments = pr_create_arguments(command)
+    if arguments is None:
+        return None
+    base = named_base(arguments)
+    required = bases.base_for_task(task)
+    if required == bases.SKIP_BRANCH and base != required:
+        return f"{task['id']} is labelled {bases.SKIP_LABEL}: its PR targets {required}. Add --base {required}."
+    if required != bases.SKIP_BRANCH and base == bases.SKIP_BRANCH:
+        return (
+            f"{task['id']} has no {bases.SKIP_LABEL} label: only Skip-specific tasks target {bases.SKIP_BRANCH}. "
+            "Drop --base, or label the task."
+        )
+    return None
+
+
 def run_hook() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -142,6 +208,14 @@ def run_hook() -> int:
     branch = current_branch()
     if branch in ("main", "HEAD"):
         return 0
+
+    if is_create and TASK_ID.match(branch):
+        root = repo_root()
+        task = load_task(root, task_id_for_branch(root, branch))
+        problem = base_problem(task, command) if task else None  # a missing task is reported below
+        if problem:
+            print(problem, file=sys.stderr)
+            return 2
 
     require = ("draft" if is_draft else "review") if is_pr else None
     code, report = check(None, require)

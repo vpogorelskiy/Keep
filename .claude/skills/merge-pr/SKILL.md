@@ -15,16 +15,18 @@ left. Don't retry the merge, don't force anything, don't fix the task's content 
 
 ```bash
 git status --porcelain                  # must be empty
-gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,headRefName
+gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName
 gh pr checks                            # "no checks reported" is fine; failing or pending checks stop
 python3 -I scripts/check_backlog_task.py --require review
+python3 -I scripts/task_base_branch.py  # `skip`: baseRefName must be `skip`; `main`: it must not be `skip`
 ```
 
 **Release-flow PRs** (`headRefName` `merge/ios-*` or `version/ios-*`, ADR `ios/doc/decisions/0068`) belong to no
 task: skip the task check and step 2, merge as in step 3, then delete the branch. Skip steps 4–5 unless this is an
 Orca workspace of its own.
 
-Stop if the PR isn't `OPEN`, is a draft, isn't `MERGEABLE`, a check fails, or the task check fails. The task
+Stop if the PR isn't `OPEN`, is a draft, isn't `MERGEABLE`, a check fails, the task check fails, or the base
+doesn't match the task. The task
 check prints the task ID; for a branch without a `KEEP-` prefix it finds the task through the PR URL in its
 references. If it lists unchecked items or a missing summary, show them and ask the user how to proceed.
 
@@ -49,11 +51,24 @@ gh pr view <number> --json state        # must be MERGED
 git push origin --delete <headRefName>  # the repo doesn't delete merged branches
 ```
 
+The PR merges into its base branch. **Never delete `skip`** here: when it's the head (KEEP-141 merges it into
+`main`), leave out the last command; that task deletes the branch after asking.
+
 Don't pass `--delete-branch` to `gh pr merge`: it tries to switch branches, which fails in a worktree.
 
-Then update the planning checkout, if the PR's base is `main` and the checkout is on `main` and clean (first entry
-of `git worktree list`): `git -C <main checkout> pull --ff-only`. Skip this with a note if it's on another branch
-or dirty. A PR into `release/ios-*` (a review fix) needs no pull; tell the user to run `/ios-release merge-back`.
+Then update the planning checkout (first entry of `git worktree list`), depending on the PR's base:
+
+- **`main`:** `git -C <main checkout> pull --ff-only`, if it's on `main` and clean. Skip with a note otherwise.
+- **`skip`:** `main` doesn't see the task as Done (ADR `ios/doc/decisions/0075`), so copy the PR's `backlog/`
+  changes there. This commits on `main` in the planning checkout and pushes it (running `/merge-pr` is the
+  go-ahead):
+
+  ```bash
+  python3 -I scripts/backlog_to_main.py "$(gh pr view <number> --json mergeCommit --jq .mergeCommit.oid)" --task KEEP-<n>
+  ```
+
+  If it stops, the PR stays merged: report its message and that the command is still to be run, then go on.
+- **`release/ios-*`** (a review fix): no pull; tell the user to run `/ios-release merge-back`.
 
 ## 4. Clean up
 

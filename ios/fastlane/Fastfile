@@ -1002,14 +1002,22 @@ def upload_store_build(app_identifier:, build_number:, api_key:, changelog:, wai
   UI.success("Uploaded #{app_identifier} build #{build_number}")
 end
 
-# The ref `affected_tests` and `cloud_tests` diff against by default: the open PR's base branch (a release
-# branch for review fixes, ADR 0068), otherwise origin/main.
+# The ref `affected_tests`, `cloud_tests` and `lint` diff against by default: the open PR's base branch (a
+# release branch for review fixes, ADR 0068; `skip`, ADR 0075), else the base of the branch's task, else
+# origin/main.
 def default_test_base
-  ReleaseFlow.test_base(lambda {
+  pr_base = lambda do
     out, _err, status = Open3.capture3("gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName",
                                        chdir: WORKTREE_ROOT)
     status.success? ? out : nil
-  })
+  end
+  task_base = lambda do
+    out, err, status = Open3.capture3("python3", "-I", File.join(WORKTREE_ROOT, "scripts", "task_base_branch.py"),
+                                      chdir: WORKTREE_ROOT)
+    UI.important("Can't tell the task's base branch (#{err.strip}); comparing with origin/main") unless status.success?
+    status.success? ? out : nil
+  end
+  ReleaseFlow.test_base(pr_base, task_base)
 rescue SystemCallError
   "origin/main"
 end
@@ -1334,7 +1342,7 @@ platform :ios do
     end
   end
 
-  desc "Show which tests the branch's changes affect since base:<ref> (default: the open PR's base branch, else origin/main): unit targets + UI suites"
+  desc "Show which tests the branch's changes affect since base:<ref> (default: the open PR's base branch, else the task's, else origin/main): unit targets + UI suites"
   desc "Same selection as Xcode Cloud's PR run (ADR 0054). run:true compiles UI tests, runs affected units and one edited-feature UI suite; ask before more (ADR 0063)"
   lane :affected_tests do |options|
     base = options[:base] || default_test_base
@@ -1346,7 +1354,7 @@ platform :ios do
   desc "Wait for the Xcode Cloud \"PR Tests\" run of the pushed HEAD (starts one if the push didn't), print failures"
   desc "Cancelled by Apple (usage limit), errored, timed out or API down: local fallback compiles UI tests, runs affected units and one edited-feature UI suite; ask before more (ADR 0063)"
   desc "local:true (or env ET_CLOUD_TESTS=off, or a PR into release/*) skips the cloud; fallback:false never runs locally; start:false only waits"
-  desc "base:<ref> as for affected_tests (default: the open PR's base branch, else origin/main)"
+  desc "base:<ref> as for affected_tests (default: the open PR's base branch, else the task's, else origin/main)"
   desc "timeout_minutes:<n> (default 150; a full run takes ~50). Result bundles: fastlane/test_output/cloud/<run>/. ADR 0054"
   lane :cloud_tests do |options|
     base = options[:base] || default_test_base
@@ -1496,8 +1504,8 @@ platform :ios do
     UI.success(dry_run ? "Dry run: nothing was removed" : "Worktree cleanup done")
   end
 
-  desc "Check the module graph and raw colors, then Swift changed since the merge-base with origin/main"
-  desc "(layout rules + SwiftLint, changed lines only). Options: base:<ref> compares with another ref."
+  desc "Check the module graph and raw colors, then Swift changed since the merge-base with the branch's base"
+  desc "(layout rules + SwiftLint, changed lines only). base:<ref> as for affected_tests"
   desc "Rules: .claude/rules/ios/swift-style.md"
   lane :lint do |options|
     # The whole codebase, not only the changed lines: which package may depend on which (ADR 0057), and
@@ -1505,7 +1513,7 @@ platform :ios do
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_module_graph.py"))
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_raw_colors.py"))
     script = File.join(IOS_ROOT, "scripts", "check_swift_style.py")
-    sh("python3", "-I", script, "--base", options[:base] || "origin/main")
+    sh("python3", "-I", script, "--base", options[:base] || default_test_base)
   end
 
   desc "Check category icon data: names/keywords in all 21 locales, default icons in the catalogue, golden queries"
