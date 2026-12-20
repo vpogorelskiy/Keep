@@ -1,9 +1,11 @@
 ---
 id: KEEP-125
 title: Package manifests on swift-tools-version 6.0 and Factory 3.x
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:25:00Z'
+updated_date: '2026-12-20T10:55:00Z'
 labels:
   - tech
   - android
