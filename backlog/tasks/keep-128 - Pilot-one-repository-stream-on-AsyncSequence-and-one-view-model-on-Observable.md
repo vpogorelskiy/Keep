@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:30:00Z'
+updated_date: '2026-12-20T11:38:00Z'
 labels:
   - tech
   - android
@@ -158,4 +158,6 @@ For the follow-up tasks:
 - AC #2, "does not import Combine": true for both Tags view models and for the whole Tags and TagsApi packages.
 
 - 2026-12-20: `test_all` 2,880 passed, 0 failed; `build_ui_tests` green; 6 Tags UI tests passed (list and rename, new and undo, delete used, search and add, empty state, picker).
+
+- 2026-12-20: the 2 remaining Tags UI tests ran too (rename onto an existing tag, picker close). `cloud_tests` got no Xcode Cloud run: the lane finds no open PR for the branch although PR #4 is open (PR numbers restarted at #1, the last cloud run was for PR #109, so Xcode Cloud may still point at the old repository; not confirmed). Waiting for the user's decision on running AppIntentsUITests and AppLaunchUITests locally.
 <!-- SECTION:NOTES:END -->
