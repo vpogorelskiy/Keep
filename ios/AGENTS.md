@@ -19,7 +19,7 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | Tests the branch affects (the selection Xcode Cloud runs) | `bundle exec fastlane affected_tests` (`run:true`: affected unit tests plus one edited-feature UI suite; ask before more) |
 | Affected tests in Xcode Cloud, after pushing | `bundle exec fastlane cloud_tests` (local fallback has the same narrow UI rule; `local:true` or env `ET_CLOUD_TESTS=off` forces local; PRs into `release/*` always run locally; ADR 0054, 0068) |
 | Xcode Cloud runs of all worktrees: queued, running, recent | `bundle exec fastlane cloud_status` (`active:true` only queued and running; `limit:<n>`) |
-| Lint changed Swift (layout rules + SwiftLint), the module graph and raw colors (`scripts/check_raw_colors.py`, also in Xcode Cloud) | `bundle exec fastlane lint` |
+| Lint Swift changed since the branch's base (the PR's, else the task's; `base:<ref>`) with layout rules + SwiftLint, the module graph and raw colors (`scripts/check_raw_colors.py`, also in Xcode Cloud) | `bundle exec fastlane lint` |
 | Check category icon data (also run by `test_all` and Icons/SQLiteStore tests) | `bundle exec fastlane validate_icons` |
 | Screenshots of a screen (light + dark) | `bundle exec fastlane screen_screenshots screen:<Screen> [state:<state>]` |
 | App Store screenshots for the listing, from the Penpot boards (never uploads; ADR 0065) | `ios-store-screenshots-penpot` skill: `scripts/store_screenshots/mockup_texts.py` → rows built and exported in Penpot → `penpot/finalize_export.swift` → `fastlane/screenshots/<locale>/` |

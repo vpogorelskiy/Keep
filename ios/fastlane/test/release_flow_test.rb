@@ -32,6 +32,16 @@ class ReleaseFlowNamesTest < Minitest::Test
     assert_equal "origin/main", ReleaseFlow.test_base(-> { "" })
   end
 
+  def test_test_base_without_a_pr_uses_the_tasks_base
+    assert_equal "origin/skip", ReleaseFlow.test_base(-> {}, -> { "skip\n" })
+    assert_equal "origin/main", ReleaseFlow.test_base(-> { "" }, -> { "main\n" })
+    assert_equal "origin/main", ReleaseFlow.test_base(-> {}, -> {})
+  end
+
+  def test_test_base_prefers_the_pr_base_to_the_tasks
+    assert_equal "origin/main", ReleaseFlow.test_base(-> { "main" }, -> { flunk "the PR already names the base" })
+  end
+
   def test_release_branch_bases_test_locally
     assert_match(/release\/ios-1\.0\.0 have no Xcode Cloud run/, ReleaseFlow.local_tests_reason("origin/release/ios-1.0.0"))
     assert ReleaseFlow.local_tests_reason("release/ios-1.0.0")

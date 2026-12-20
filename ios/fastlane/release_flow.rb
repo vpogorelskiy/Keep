@@ -192,10 +192,13 @@ module ReleaseFlow
     [:created, tag, commit]
   end
 
-  # The ref `cloud_tests` and `affected_tests` diff against: the open PR's base branch (a release branch for
-  # review fixes), or origin/main. `pr_base` runs `gh pr view` and returns its base branch name or nil.
-  def test_base(pr_base)
+  # The ref `cloud_tests`, `affected_tests` and `lint` diff against: the open PR's base branch (a release branch
+  # for review fixes, `skip` for a skip task), else the base of the branch's task, else origin/main. `pr_base`
+  # runs `gh pr view`, `task_base` scripts/task_base_branch.py (`lint` runs before the PR exists); both return
+  # a branch name or nil.
+  def test_base(pr_base, task_base = -> {})
     base = pr_base.call.to_s.strip
+    base = task_base.call.to_s.strip if base.empty?
     base.empty? ? "origin/main" : "origin/#{base}"
   end
 
