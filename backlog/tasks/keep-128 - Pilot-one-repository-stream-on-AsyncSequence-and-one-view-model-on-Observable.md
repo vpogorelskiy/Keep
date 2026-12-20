@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T10:56:00Z'
+updated_date: '2026-12-20T10:59:00Z'
 labels:
   - tech
   - android
@@ -74,7 +74,8 @@ Pilot feature: **Tags** (one repository observation, two small view models, deps
 
 ### Phase 2: view models
 - `TagsListViewModel` and `TagsPickerViewModel`: `@MainActor @Observable final class`, no `import Combine`. `start()` + `AnyCancellable` becomes `func observeTags() async` (a `for await` loop), run from `.task`; a reappearing view subscribes again and gets the current value.
-- Views: `@StateObject` -> `@State`. `@State` evaluates the view-model argument on every view rebuild and drops the extra instance; acceptable because inits only store and bind.
+- Views: `@StateObject` -> `@State`. Measured with Xcode 27.2 (macOS test program, view rendered 5 times): a model that is the property's default value is created once (`@State` is a lazy macro now), a model passed through the view's `init`, as our factories do, is created 5 times and SwiftUI keeps the first. So "view model inits only store and bind" is a requirement of the pattern (goes into the ADR and the rule); an init that must do real work means creating the model in `.task`.
+- Private bookkeeping that no view reads (e.g. `confirmedDeletion`) is `@ObservationIgnored`.
 - Both view models are migrated (AC #2 asks for one): they share the use case, so migrating only one leaves the other consuming the stream from an ObservableObject.
 
 ### Phase 3: rules, ADR, estimate
@@ -95,3 +96,9 @@ Pilot feature: **Tags** (one repository observation, two small view models, deps
 - #4: table in the notes.
 - #5: `fastlane build`, `test_all`, `lint`; also `build_ui_tests`, the Tags UI tests and `cloud_tests` (two screens change their state ownership). No visual change, so no new screenshots.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20: plan approved by the user, including both Tags view models, the measured @State result and @ObservationIgnored for private bookkeeping.
+<!-- SECTION:NOTES:END -->
