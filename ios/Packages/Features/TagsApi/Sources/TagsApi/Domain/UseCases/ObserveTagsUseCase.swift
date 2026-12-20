@@ -1,8 +1,10 @@
-import Combine
 import CoreDomain
 
-/// The tag list as `GetTagsUseCase` returns it, republished when transactions (synced ones included)
-/// or this device's unused tags change.
+/// Follows the tag list that ``GetTagsUseCase`` returns.
 public protocol ObserveTagsUseCase {
-    func execute() -> AnyPublisher<[TagUsage], Never>
+    /// Streams the current list first, then the new one when transactions (synced ones included) or this
+    /// device's unused tags change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled.
+    func execute() -> AsyncStream<[TagUsage]>
 }

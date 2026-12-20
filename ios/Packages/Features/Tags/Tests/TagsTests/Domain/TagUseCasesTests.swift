@@ -1,4 +1,3 @@
-import Combine
 import CoreDomain
 @testable import Tags
 import XCTest
@@ -22,14 +21,13 @@ final class TagUseCasesTests: XCTestCase {
         XCTAssertEqual(tags, [TagUsage(name: "food", count: 3), TagUsage(name: "kids", count: 0)])
     }
 
-    func testObservePassesRepositoryUpdatesThrough() {
-        var received: [[TagUsage]] = []
-        let cancellable = ObserveTagsUseCaseImpl(tagRepository: repository).execute().sink { received.append($0) }
-        defer { cancellable.cancel() }
+    func testObservePassesRepositoryUpdatesThrough() async {
+        var updates = ObserveTagsUseCaseImpl(tagRepository: repository).execute().makeAsyncIterator()
 
-        repository.usageSubject.send([TagUsage(name: "beach", count: 1)])
+        repository.usageUpdates.send([TagUsage(name: "beach", count: 1)])
 
-        XCTAssertEqual(received, [[TagUsage(name: "beach", count: 1)]])
+        let received = await updates.next()
+        XCTAssertEqual(received, [TagUsage(name: "beach", count: 1)])
     }
 
     // MARK: - Rename

@@ -43,6 +43,16 @@ final class ObservedQuery<Value: Sendable>: @unchecked Sendable {
 
     // MARK: - Public Methods
 
+    /// Streams the current value, then every later one, until the reading task is cancelled.
+    ///
+    /// Only the newest unread value is kept: each is a whole snapshot, so a slow reader can skip some.
+    func updates() -> AsyncStream<Value> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Value.self, bufferingPolicy: .bufferingNewest(1))
+        let subscription = subject.sink { continuation.yield($0) }
+        continuation.onTermination = { _ in subscription.cancel() }
+        return stream
+    }
+
     /// Reads the value again and publishes it; returns once it's published.
     func reload() async {
         await enqueueReload(coalescing: false).value

@@ -64,8 +64,15 @@ Inits only store and bind values. Work that runs at launch goes behind `start()`
 
 ## State
 
-ViewModels are `@MainActor final class …: ObservableObject` with `@Published` state. Don't introduce
-`@Observable` (the Observation / Swift 6 migration is a separate task).
+New ViewModels are `@MainActor @Observable final class`, with services through `init(deps:)` and no
+`import Combine` (ADR 0074; Tags is the reference). Private state no view reads is `@ObservationIgnored`. The view
+owns its ViewModel with `@State`.
+
+A stream is a function returning `AsyncStream` (`tagUsageUpdates()`): the current value first, then each change. The
+ViewModel reads it in an `async` method (`observeTags()`) that the view calls from `.task`.
+
+Existing ViewModels stay `ObservableObject` with `@Published` and `@StateObject` until their migration task
+(KEEP-134 to 136). Don't migrate one in passing.
 
 ## Comments and documentation
 
@@ -192,12 +199,13 @@ protocol AccountDetailsViewModelDeps {
 }
 
 @MainActor
-final class AccountDetailsViewModel: ObservableObject {
+@Observable
+final class AccountDetailsViewModel {
     typealias Deps = AccountDetailsViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var state: AccountDetailsViewState = .idle
+    private(set) var state: AccountDetailsViewState = .idle
 
     // MARK: - Constructors
 
@@ -229,7 +237,7 @@ struct AccountDetailsScreen: View {
     // MARK: - Constructors
 
     init(viewModel: AccountDetailsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -242,7 +250,7 @@ struct AccountDetailsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: AccountDetailsViewModel
+    @State private var viewModel: AccountDetailsViewModel
     @State private var isEditing = false
     @Environment(\.analyticsService) private var analytics
 

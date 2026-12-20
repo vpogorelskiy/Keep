@@ -10,9 +10,9 @@ import SwiftUI
 struct TagsListScreen: View {
     // MARK: - Constructors
 
-    /// `viewModel` is built once: the router rebuilds this view whenever Settings re-renders.
+    /// The router rebuilds this view whenever Settings re-renders; only the first `viewModel` is kept.
     init(viewModel: @autoclosure @escaping () -> TagsListViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
     }
 
     // MARK: - UI Structure
@@ -79,7 +79,7 @@ struct TagsListScreen: View {
             )
             .toast($viewModel.toast)
             .task {
-                viewModel.start()
+                await viewModel.observeTags()
             }
             .trackScreen(.tagsList)
     }
@@ -152,7 +152,7 @@ struct TagsListScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: TagsListViewModel
+    @State private var viewModel: TagsListViewModel
     @State private var isSearchPresented = false
     @Environment(\.analyticsService)
     private var analytics

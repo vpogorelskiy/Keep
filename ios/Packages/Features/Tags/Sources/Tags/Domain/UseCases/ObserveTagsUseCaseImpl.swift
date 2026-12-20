@@ -1,4 +1,3 @@
-import Combine
 import CoreDomain
 import TagsApi
 
@@ -11,8 +10,8 @@ public struct ObserveTagsUseCaseImpl: ObserveTagsUseCase {
 
     // MARK: - Public Methods
 
-    public func execute() -> AnyPublisher<[TagUsage], Never> {
-        tagRepository.tagUsagePublisher
+    public func execute() -> AsyncStream<[TagUsage]> {
+        tagRepository.tagUsageUpdates()
     }
 
     // MARK: - Private Variables

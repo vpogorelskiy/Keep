@@ -1,10 +1,10 @@
 import Analytics
 import Assets
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import Foundation
+import Observation
 import TagsApi
 
 @MainActor
@@ -49,19 +49,20 @@ struct TagDeletion: Identifiable, Equatable {
 /// a name another tag has (tags are never merged); delete with a confirmation sheet for a used tag, or at
 /// once with Undo for an unused one.
 @MainActor
-final class TagsListViewModel: ObservableObject {
+@Observable
+final class TagsListViewModel {
     typealias Deps = TagsListViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var tags: [TagUsage] = []
-    @Published private(set) var hasLoaded = false
-    @Published var searchText = ""
-    @Published var editor: TagNameEditor?
-    @Published var editorText = ""
-    @Published var pendingDeletion: TagDeletion?
-    @Published var errorMessage: String?
-    @Published var toast: Toast?
+    private(set) var tags: [TagUsage] = []
+    private(set) var hasLoaded = false
+    var searchText = ""
+    var editor: TagNameEditor?
+    var editorText = ""
+    var pendingDeletion: TagDeletion?
+    var errorMessage: String?
+    var toast: Toast?
 
     /// The tags matching the search, in list order.
     var rows: [TagUsage] {
@@ -98,15 +99,12 @@ final class TagsListViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Starts following the tag list; calling it again does nothing.
-    func start() {
-        guard tagsCancellable == nil else { return }
-        tagsCancellable = deps.observeTagsUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] tags in
-                self?.tags = tags
-                self?.hasLoaded = true
-            }
+    /// Follows the tag list until the calling task is cancelled.
+    func observeTags() async {
+        for await tags in deps.observeTagsUseCase.execute() {
+            self.tags = tags
+            hasLoaded = true
+        }
     }
 
     func startCreating() {
@@ -187,8 +185,7 @@ final class TagsListViewModel: ObservableObject {
 
     private let deps: Deps
     private let alertTransition: Duration
-    private var tagsCancellable: AnyCancellable?
-    private var confirmedDeletion: TagDeletion?
+    @ObservationIgnored private var confirmedDeletion: TagDeletion?
 
     // MARK: - Constants
 

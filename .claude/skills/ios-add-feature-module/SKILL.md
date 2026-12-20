@@ -72,7 +72,8 @@ Factory's package is `Factory`, its product and module `FactoryKit` (`import Fac
   `self.syncableStorage()`, …): add `StorageApi` to the manifest, never `SQLiteStore` or `AutomergeStore`.
   Integration registers the implementations, so the feature's unit tests register a mock for every key they
   resolve (an unregistered key stops the test).
-- ViewModel: `@MainActor final class FeatureViewModel: ObservableObject` with `@Published` state.
+- ViewModel: `@MainActor @Observable final class FeatureViewModel` with `init(deps:)`, owned by the view's `@State`;
+  streams are read in `.task` (ADR 0074, reference: Tags).
 - ViewState: `enum FeatureViewState: Equatable { case idle, loading, loaded(...), error(String) }`.
 
 ## 3. Api package contents (views features)

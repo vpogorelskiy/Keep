@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -15,13 +14,6 @@ import StorageApi
 /// favorite, draft or rule's next occurrence can't bring a removed tag back. The changed transactions
 /// and shared rules then go to the document, one batch each, through `SyncWriteGate`.
 public final class TagRepositorySQLiteImpl: TagRepository {
-    // MARK: - Public Variables
-
-    /// Every tag with its count, by name; republished when transactions or local tags change.
-    public var tagUsagePublisher: AnyPublisher<[TagUsage], Never> {
-        usage.publisher
-    }
-
     // MARK: - Constructors
 
     public init(
@@ -46,6 +38,10 @@ public final class TagRepositorySQLiteImpl: TagRepository {
 
     public func tagUsage() async throws -> [TagUsage] {
         try await store.writer.read(Self.fetchUsage)
+    }
+
+    public func tagUsageUpdates() -> AsyncStream<[TagUsage]> {
+        usage.updates()
     }
 
     /// Every tag name, used or not, sorted.
