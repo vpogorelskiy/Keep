@@ -22,6 +22,7 @@ references:
     backlog/tasks/keep-119 -
     Integration-module-as-the-composition-root-AppUI-and-features-see-only-Api-packages-storage-wiring-out-of-features.md
   - https://skip.dev/docs/modules/skip-model/
+  - https://github.com/vpogorelskiy/Keep/pull/4
 type: spike
 project: ios
 ordinal: 5000
