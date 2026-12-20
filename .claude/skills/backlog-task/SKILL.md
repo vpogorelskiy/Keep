@@ -7,8 +7,10 @@ description: Lifecycle of a Backlog.md task in Keep (KEEP-<n>): pick or create i
 
 The backlog lives in `backlog/` (Backlog.md, ADR `ios/doc/decisions/0023`). Every change belongs to one task:
 **one task = one Orca workspace = one branch `KEEP-<n>-<Short-Topic>` = one PR.**
-A fix for an iOS version in App Review is the exception to "off `main`": its branch starts from
-`release/ios-<x.y.z>` and its PR targets that branch (ADR `ios/doc/decisions/0068`, step Work 2).
+Two exceptions to "off `main`", both in the branch's start and in its PR's base:
+- A task labelled `skip-branch` (Skip-specific work) uses `skip` (The `skip` branch, below).
+- A fix for an iOS version in App Review starts from `release/ios-<x.y.z>` and its PR targets that branch
+  (ADR `ios/doc/decisions/0068`, step Work 2).
 
 Use the `backlog` MCP server (`task_view`, `task_edit`, `task_create`, `task_list`, `task_search`, …). Without
 MCP (Codex without the server, scripts), use the CLI: `backlog task view KEEP-12 --plain`,
@@ -39,7 +41,10 @@ A status change on the task's own branch also moves its Orca workspace on the bo
 
 ## 2. Start
 
-1. Read the task, its dependencies (all Done?) and linked docs (`backlog/docs/`, ADRs).
+1. Read the task, its dependencies (all Done?) and linked docs (`backlog/docs/`, ADRs). For a `skip-branch`
+   task, before the first commit: `git fetch origin skip`, then `git log --oneline origin/skip..HEAD` lists
+   nothing (commits there mean the branch was cut from `main`: stop and ask), and `git merge --ff-only
+   origin/skip`.
 2. Set status **In Progress** and assign yourself (`@claude`, `@codex`).
 3. Research, then write the plan into the task (`planSet` / `--plan`). **Plans live only in the task**,
    never in `doc/plans/`, `.claude/plans/` or `.claude/PRPs/` (this also applies to `/plan` and `/prp-plan`).
@@ -62,7 +67,9 @@ Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
 2. **When every phase is implemented:** lint, push the branch and open a **draft** PR without asking:
    `gh pr create --draft` (the hook allows it once the task is In Progress and has a plan). A branch that
    started from `release/ios-<x.y.z>` (a review fix) opens it with `--base release/ios-<x.y.z>`; after it's merged,
-   the user runs `/ios-release merge-back`. `cloud_tests` and `affected_tests` diff against the PR's base. Add the PR URL to
+   the user runs `/ios-release merge-back`. A `skip-branch` task opens it with `--base skip` (the hook blocks any
+   other base, and `--base skip` for every other task). `lint`, `cloud_tests` and `affected_tests` diff against
+   the PR's base, or the task's base while there's no PR. Add the PR URL to
    the task (`addReferences` / `--add-ref`). Opening the PR starts its Xcode Cloud run (not for a PR into a release
    branch: `cloud_tests` runs its tests locally, ADR 0068).
 3. **Run `fastlane cloud_tests`** (in the background, up to ~60 min). It waits for the PR's run of the affected
@@ -83,6 +90,26 @@ Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
 - Record deviations, decisions and findings with notes (`notesAppend` / `--append-notes`).
 - Work outside the ACs: ask whether to widen this task or create a follow-up; don't do it silently.
 - Task-file changes travel with the branch. Once a task is In Progress, only its branch edits it.
+
+## The `skip` branch
+
+What it is, what may go there and when it ends: root `AGENTS.md` → The `skip` branch (ADR
+`ios/doc/decisions/0075`).
+
+**Sync** (`main` into `skip`): before a `skip` task starts (`backlog-start` does it) and at least weekly. Nothing
+schedules it: when you work on a `skip` task and the last sync is over a week old
+(`git log -1 --format=%cr --grep='^Merge main into skip' origin/skip`), run it, then `git merge origin/skip`
+into your branch.
+
+```bash
+python3 -I scripts/sync_skip.py            # from any checkout; builds the iOS app, so in the background
+```
+
+It merges `origin/main` into `origin/skip` in its own worktree, builds the app and pushes `skip` only when the
+build passes. Running it is the one push to `skip` that needs no go-ahead. On a conflict or a failed build it
+keeps the worktree and names it: tell the user what conflicts or fails, resolve it with them there, commit
+(the merge commit, or a fix on top), then run the script again. `--abort` drops the attempt. Never resolve a
+conflict on your own and push it, and never rebase or force-push `skip`: task branches are cut from it.
 
 ## After a review
 
@@ -114,11 +141,13 @@ After `ios-review-pr` (or any review) on the task's changes:
    `gh pr ready` (and a non-draft `gh pr create`) on a `KEEP-` branch until it does. A task without iOS changes
    may skip the draft and open the PR here directly. The In Review commit changes only `backlog/`: give it
    `[ci skip]` (step Work, 5).
-5. Merging is `/merge-pr` (the user runs it): it sets Done, merges and cleans up the workspace.
+5. Merging is `/merge-pr` (the user runs it): it sets Done, merges into the PR's base and cleans up the
+   workspace. For a PR into `skip` it also copies the task's `backlog/` changes to `main`.
 
 ## Committing task files
 
 Agents may commit changes under `backlog/` without being asked: on the task branch, and on `main` from the
 planning checkout (task creation and refinement only). On the task branch they also commit code, push and
-open the PR without asking (push once the task's local checks pass, not per commit). Commits on `main`
-outside `backlog/`, pushes to other branches, force-pushes and merging still need the user's go-ahead.
+open the PR without asking (push once the task's local checks pass, not per commit). A clean sync of `skip`
+(`sync_skip.py`) needs no go-ahead either. Commits on `main` outside `backlog/`, any other push to another
+branch, force-pushes and merging still need the user's go-ahead.

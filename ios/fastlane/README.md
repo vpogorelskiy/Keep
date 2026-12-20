@@ -81,7 +81,7 @@ re-runs only those tests. Output: fastlane/test_output/ui/<Suite>[/<tests>]/, wi
 [bundle exec] fastlane ios affected_tests
 ```
 
-Show which tests the branch's changes affect since base:<ref> (default: the open PR's base branch, else origin/main): unit targets + UI suites
+Show which tests the branch's changes affect since base:<ref> (default: the open PR's base branch, else the task's, else origin/main): unit targets + UI suites
 
 Same selection as Xcode Cloud's PR run (ADR 0054). run:true compiles UI tests, runs affected units and one edited-feature UI suite; ask before more (ADR 0063)
 
@@ -97,7 +97,7 @@ Cancelled by Apple (usage limit), errored, timed out or API down: local fallback
 
 local:true (or env ET_CLOUD_TESTS=off, or a PR into release/*) skips the cloud; fallback:false never runs locally; start:false only waits
 
-base:<ref> as for affected_tests (default: the open PR's base branch, else origin/main)
+base:<ref> as for affected_tests (default: the open PR's base branch, else the task's, else origin/main)
 
 timeout_minutes:<n> (default 150; a full run takes ~50). Result bundles: fastlane/test_output/cloud/<run>/. ADR 0054
 
@@ -143,9 +143,9 @@ Run before deleting the worktree. dry_run:true only lists what would be removed
 [bundle exec] fastlane ios lint
 ```
 
-Check the module graph and raw colors, then Swift changed since the merge-base with origin/main
+Check the module graph and raw colors, then Swift changed since the merge-base with the branch's base
 
-(layout rules + SwiftLint, changed lines only). Options: base:<ref> compares with another ref.
+(layout rules + SwiftLint, changed lines only). base:<ref> as for affected_tests
 
 Rules: .claude/rules/ios/swift-style.md
 
