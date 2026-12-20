@@ -1,5 +1,5 @@
 import CurrenciesApi
-import Factory
+import FactoryKit
 import SwiftUI
 
 struct CurrenciesRouterModifier: ViewModifier {

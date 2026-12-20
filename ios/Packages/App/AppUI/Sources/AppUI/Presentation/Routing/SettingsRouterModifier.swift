@@ -5,7 +5,7 @@ import CoreUI
 import CoreUtilities
 import CurrenciesApi
 import ExportApi
-import Factory
+import FactoryKit
 import RecurringApi
 import SettingsApi
 import SharedAccessApi

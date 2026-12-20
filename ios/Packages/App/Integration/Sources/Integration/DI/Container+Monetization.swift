@@ -1,7 +1,7 @@
 import Analytics
 import AppReview
 import CoreUtilities
-import Factory
+import FactoryKit
 import Monetization
 import MonetizationApi
 

@@ -2,7 +2,7 @@ import AccountsApi
 import CategoriesApi
 import CoreDomain
 import CurrenciesApi
-import Factory
+import FactoryKit
 import FavoritesApi
 import HelpApi
 import RecurringApi

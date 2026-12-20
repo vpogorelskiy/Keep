@@ -1,5 +1,5 @@
 import Analytics
-import Factory
+import FactoryKit
 import SettingsApi
 import StorageApi
 

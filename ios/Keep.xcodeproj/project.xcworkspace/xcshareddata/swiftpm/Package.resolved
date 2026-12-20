@@ -1,5 +1,5 @@
 {
-  "originHash" : "5cd8b7457a03a113ecd9d6f0b4749b45cc85a3c14dc78f00cad25ef9f6d796df",
+  "originHash" : "96f00f48768a84c80c33aad0371641b60b85619f37114460bb3b7abf8057c3b3",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hmlongco/Factory",
       "state" : {
-        "revision" : "ccc898f21992ebc130bc04cc197460a5ae230bcf",
-        "version" : "2.5.3"
+        "revision" : "aea67902eade2baa8d1ece9b9be067893005dd69",
+        "version" : "3.7.1"
       }
     },
     {

@@ -3,7 +3,7 @@ import Assets
 import CategoriesApi
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import FavoritesApi
 import Icons
 import XCTest

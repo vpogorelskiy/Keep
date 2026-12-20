@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 /// App lock (ADR 0035): Face ID, Touch ID or the device passcode before the app shows data, and a
@@ -23,7 +23,7 @@ let package = Package(
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
         .package(path: "../../Support/TestSupport"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -38,7 +38,7 @@ let package = Package(
                 "Assets",
                 "CoreUI",
                 "CoreUtilities",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),
@@ -46,5 +46,6 @@ let package = Package(
             name: "AppLockTests",
             dependencies: ["AppLock", "AppLockApi", "Analytics", "Assets", "CoreUtilities", "TestSupport"]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

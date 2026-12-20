@@ -6,7 +6,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Foundation
 import SwiftUI
 import TransactionsApi

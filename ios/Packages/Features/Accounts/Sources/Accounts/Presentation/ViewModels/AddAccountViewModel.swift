@@ -4,7 +4,7 @@ import Assets
 import Combine
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import IconPickerApi
 import Icons

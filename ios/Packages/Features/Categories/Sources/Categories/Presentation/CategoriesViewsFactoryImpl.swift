@@ -1,6 +1,6 @@
 import CategoriesApi
 import CoreDomain
-import Factory
+import FactoryKit
 import SwiftUI
 
 public final class CategoriesViewsFactoryImpl: CategoriesViewsFactory {

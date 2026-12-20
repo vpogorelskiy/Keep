@@ -3,7 +3,7 @@ import Assets
 import Combine
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Foundation
 import HelpApi
 import SettingsApi

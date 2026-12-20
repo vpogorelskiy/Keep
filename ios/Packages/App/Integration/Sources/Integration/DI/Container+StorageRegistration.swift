@@ -6,7 +6,7 @@ import AutomergeStoreApi
 import CoreDomain
 import CoreUtilities
 import DevTools
-import Factory
+import FactoryKit
 import Foundation
 import SQLiteStore
 import StorageApi

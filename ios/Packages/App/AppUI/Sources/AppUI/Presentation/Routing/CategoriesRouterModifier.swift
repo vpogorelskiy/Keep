@@ -2,7 +2,7 @@ import Assets
 import CategoriesApi
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 struct CategoriesRouterModifier: ViewModifier {

@@ -4,7 +4,7 @@ import CategoriesApi
 import Combine
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 public enum CategoriesScreenMode {

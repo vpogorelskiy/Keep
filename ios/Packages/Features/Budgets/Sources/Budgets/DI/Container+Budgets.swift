@@ -1,6 +1,6 @@
 import BudgetsApi
 import CoreDomain
-import Factory
+import FactoryKit
 import StorageApi
 
 public extension Container {

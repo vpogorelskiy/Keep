@@ -1,6 +1,6 @@
 import AboutApi
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Resolves `AboutActions` pushes inside the Settings sheet: the Open-source libraries list and a

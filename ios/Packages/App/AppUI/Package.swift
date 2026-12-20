@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -40,7 +40,7 @@ let package = Package(
         .package(path: "../../Services/AppLock"),
         .package(path: "../../Services/Monetization"),
         .package(path: "../../Services/StorageApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -73,7 +73,7 @@ let package = Package(
                 "TransactionsApi",
                 "VoiceInputApi",
                 "WalletPaymentsApi",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")],
             swiftSettings: [
@@ -99,8 +99,9 @@ let package = Package(
                 "StorageApi",
                 "TestSupport",
                 "TransactionsApi",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

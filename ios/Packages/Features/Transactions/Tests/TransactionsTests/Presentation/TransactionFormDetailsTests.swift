@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 import TestSupport
 import XCTest
 @testable import Transactions

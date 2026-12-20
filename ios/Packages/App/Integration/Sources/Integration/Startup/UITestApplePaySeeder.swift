@@ -1,6 +1,6 @@
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import WalletPayments
 

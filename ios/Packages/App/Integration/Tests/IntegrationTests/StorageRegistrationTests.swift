@@ -1,6 +1,6 @@
 import AutomergeStore
 import CoreDomain
-import Factory
+import FactoryKit
 import SQLiteStore
 import StorageApi
 import XCTest

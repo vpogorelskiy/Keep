@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -23,7 +23,7 @@ let package = Package(
         .package(path: "../CurrenciesApi"),
         .package(path: "../../Core/Analytics"),
         .package(path: "../../Support/TestSupport"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "IconPickerApi", package: "IconPickerApi"),
                 "StorageApi",
                 "Analytics",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),
@@ -47,5 +47,6 @@ let package = Package(
             name: "AccountsTests",
             dependencies: ["Accounts", "Analytics", "CoreUtilities", "CurrenciesApi", "Icons", "TestSupport"]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

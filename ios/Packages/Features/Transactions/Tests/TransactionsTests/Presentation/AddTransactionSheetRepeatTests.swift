@@ -5,7 +5,7 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import FavoritesApi
 import HelpApi
 import RecurringApi
