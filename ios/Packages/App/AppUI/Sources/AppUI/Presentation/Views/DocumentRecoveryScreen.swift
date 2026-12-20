@@ -2,7 +2,7 @@ import Analytics
 import Assets
 import CoreUI
 #if ALLOW_IAP_BYPASS
-import Factory
+import FactoryKit
 #endif
 import StorageApi
 import SwiftUI

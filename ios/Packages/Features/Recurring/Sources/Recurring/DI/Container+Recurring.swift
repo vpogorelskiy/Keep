@@ -1,6 +1,6 @@
 import Analytics
 import CoreDomain
-import Factory
+import FactoryKit
 import Foundation
 import RecurringApi
 import StorageApi

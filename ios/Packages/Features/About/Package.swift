@@ -14,7 +14,7 @@ let package = Package(
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Services/Monetization"),
         .package(path: "../AboutApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -25,7 +25,7 @@ let package = Package(
                 "Assets",
                 "CoreUI",
                 "Monetization",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),

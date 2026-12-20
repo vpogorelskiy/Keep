@@ -1,5 +1,5 @@
 import CoreUI
-import Factory
+import FactoryKit
 import SettingsApi
 import SwiftUI
 

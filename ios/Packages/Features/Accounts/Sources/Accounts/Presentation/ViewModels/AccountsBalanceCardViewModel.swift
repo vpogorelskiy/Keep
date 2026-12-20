@@ -3,7 +3,7 @@ import Analytics
 import Combine
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 
 /// Home's Balance card: net worth, assets and liabilities from `AccountsSummary` (ADR 0024),

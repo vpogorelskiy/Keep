@@ -8,7 +8,7 @@ import CategoriesApi
 import CurrenciesApi
 import DevTools
 import ExportApi
-import Factory
+import FactoryKit
 import Favorites
 import FavoritesApi
 import Help

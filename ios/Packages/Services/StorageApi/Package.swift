@@ -12,14 +12,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core/CoreDomain"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
             name: "StorageApi",
             dependencies: [
                 .product(name: "CoreDomain", package: "CoreDomain"),
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             swiftSettings: [
                 .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))

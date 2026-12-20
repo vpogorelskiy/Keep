@@ -1,7 +1,7 @@
 import Assets
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 
 /// Supplies the Currencies use cases' Deps from this module's container.
 private struct ContainerCurrenciesDeps:

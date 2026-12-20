@@ -1,5 +1,5 @@
 import CoreUtilities
-import Factory
+import FactoryKit
 
 public extension Container {
     var appReviewService: Factory<AppReviewService> {

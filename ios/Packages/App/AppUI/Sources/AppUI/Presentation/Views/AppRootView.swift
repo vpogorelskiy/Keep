@@ -3,7 +3,7 @@ import AppLock
 import Assets
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// The app root: installs the environment and hosts the tab bar (`MainTabView`).

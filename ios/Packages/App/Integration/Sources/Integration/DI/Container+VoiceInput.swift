@@ -4,7 +4,7 @@ import Analytics
 import Categories
 import CategoriesApi
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import Tags
 import TagsApi

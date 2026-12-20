@@ -3,7 +3,7 @@ import Assets
 import CategoriesApi
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Shared by swipe deletion and the Edit form, built on CoreUI's `ConfirmationSheet`. Self-contained:

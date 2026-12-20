@@ -24,7 +24,7 @@ let package = Package(
         .package(path: "../HelpApi"),
         .package(path: "../SettingsApi"),
         .package(path: "../../Core/Analytics"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -41,7 +41,7 @@ let package = Package(
                 .product(name: "CurrenciesApi", package: "CurrenciesApi"),
                 .product(name: "HelpApi", package: "HelpApi"),
                 "Analytics",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")],
             swiftSettings: [
@@ -62,7 +62,7 @@ let package = Package(
                 .product(name: "CurrenciesApi", package: "CurrenciesApi"),
                 .product(name: "AppLockApi", package: "AppLock"),
                 .product(name: "HelpApi", package: "HelpApi"),
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ]
         )
     ],

@@ -64,7 +64,7 @@ let package = Package(
         .package(path: "../../Services/SQLiteStore"),
         .package(path: "../../Services/StorageApi"),
         .package(url: "https://github.com/automerge/automerge-swift", from: "0.6.1"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -122,7 +122,7 @@ let package = Package(
                 "VoiceInputApi",
                 "WalletPayments",
                 "WalletPaymentsApi",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             swiftSettings: [
                 // Developer tools: Debug gets them here, Beta from Fastlane (ADR 0034).
@@ -150,7 +150,7 @@ let package = Package(
                 "SQLiteStore",
                 "StorageApi",
                 "TestSupport",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             swiftSettings: [
                 // The developer-tools tests (document diagnostics) compile where the tools do.

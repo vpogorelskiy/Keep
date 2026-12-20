@@ -1,7 +1,7 @@
 import Analytics
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import TransactionsApi
 import WalletPaymentsApi

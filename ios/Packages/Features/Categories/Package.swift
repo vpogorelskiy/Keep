@@ -22,7 +22,7 @@ let package = Package(
         .package(path: "../CategoriesApi"),
         .package(path: "../IconPickerApi"),
         .package(path: "../../Core/Analytics"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -37,7 +37,7 @@ let package = Package(
                 .product(name: "IconPickerApi", package: "IconPickerApi"),
                 "StorageApi",
                 "Analytics",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),

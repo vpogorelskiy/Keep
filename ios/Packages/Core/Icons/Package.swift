@@ -14,7 +14,7 @@ let package = Package(
     dependencies: [
         .package(path: "../Assets"),
         .package(path: "../CoreUtilities"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -22,7 +22,7 @@ let package = Package(
             dependencies: [
                 "Assets",
                 "CoreUtilities",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             path: "Sources/Icons",
             resources: [

@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 import TagsApi
 import TestSupport
 import XCTest

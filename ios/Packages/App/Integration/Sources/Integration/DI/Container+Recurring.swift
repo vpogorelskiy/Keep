@@ -6,7 +6,7 @@ import CategoriesApi
 import Combine
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import Recurring
 import RecurringApi

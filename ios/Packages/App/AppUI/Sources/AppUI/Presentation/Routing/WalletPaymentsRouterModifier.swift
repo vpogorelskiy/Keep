@@ -1,7 +1,7 @@
 import Assets
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 import WalletPaymentsApi
 

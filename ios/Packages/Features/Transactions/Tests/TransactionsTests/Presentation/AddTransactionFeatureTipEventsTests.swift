@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 import HelpApi
 import TestSupport
 import XCTest

@@ -25,7 +25,7 @@ let package = Package(
         .package(path: "../RecurringApi"),
         .package(path: "../TagsApi"),
         .package(path: "../TransactionsApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -43,7 +43,7 @@ let package = Package(
                 .product(name: "CategoriesApi", package: "CategoriesApi"),
                 .product(name: "TagsApi", package: "TagsApi"),
                 .product(name: "TransactionsApi", package: "TransactionsApi"),
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),

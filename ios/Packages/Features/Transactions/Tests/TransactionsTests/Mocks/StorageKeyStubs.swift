@@ -1,4 +1,4 @@
-import Factory
+import FactoryKit
 import StorageApi
 
 /// In-memory repositories for the StorageApi keys that the view models reach through use cases the
