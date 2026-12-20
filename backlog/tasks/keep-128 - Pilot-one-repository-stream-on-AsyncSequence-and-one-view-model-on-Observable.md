@@ -3,11 +3,11 @@ id: KEEP-128
 title: >-
   Pilot: one repository stream on AsyncSequence and one view model on
   @Observable
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:38:00Z'
+updated_date: '2026-12-20T16:57:00Z'
 labels:
   - tech
   - android
@@ -57,7 +57,7 @@ Skip Fuse has no Combine. The app has about 155 `AnyPublisher`, 58 `.sink` and 4
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -160,4 +160,29 @@ For the follow-up tasks:
 - 2026-12-20: `test_all` 2,880 passed, 0 failed; `build_ui_tests` green; 6 Tags UI tests passed (list and rename, new and undo, delete used, search and add, empty state, picker).
 
 - 2026-12-20: the 2 remaining Tags UI tests ran too (rename onto an existing tag, picker close). `cloud_tests` got no Xcode Cloud run: the lane finds no open PR for the branch although PR #4 is open (PR numbers restarted at #1, the last cloud run was for PR #109, so Xcode Cloud may still point at the old repository; not confirmed). Waiting for the user's decision on running AppIntentsUITests and AppLaunchUITests locally.
+
+- 2026-12-20: merged `main` (KEEP-125: tools 6.0, Factory 3) into the branch and tested the result locally: `build`, `lint` and `build_ui_tests` green, all 8 Tags UI tests passed. `test_all`: 2,880 passed, 3 skipped, 1 failed (`ContinuousUptimeClockTests.testIncludesTimeAsleep`, AppLock). Before the merge `test_all` had no failures (AC #5).
+- That failure comes from the dev Mac's clocks, not from this change: measured outside the app, `CLOCK_MONOTONIC` sits a constant 6.1 s behind the raw uptime, and the test's tolerance (500 ppm of uptime) was 4.2 s after 2 h 20 min. The user decided against a follow-up task.
+- AppIntentsUITests and AppLaunchUITests: 11 passed, before the merge of `main`; not rerun after it.
+- `cloud_tests` gave no result (see above), so the user approved local runs in its place.
+- DoD #2: no visual change intended, so no screenshots were taken.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Pilot for leaving Combine: one repository stream on `AsyncStream` and both Tags view models on `@Observable`.
+
+**Changed**
+- `TagRepository.tagUsageUpdates()` and `ObserveTagsUseCase` return an `AsyncStream` (current list first, then each change; ends when the reading task is cancelled), fed by `ObservedQuery.updates()`.
+- `TagsListViewModel` and `TagsPickerViewModel` are `@Observable`, don't import Combine and read the stream from `.task`; their views own them with `@State`.
+- `AnyPublisher.following` (Integration) is a temporary bridge for Settings' tag count, until KEEP-133. `AsyncStreamStub` (TestSupport) is the stream double for tests.
+- ADR 0074 records the pattern and the rejected alternatives; `ios/AGENTS.md`, the Swift rules, ARCHITECTURE and two skills follow it.
+
+**Verified locally, with `main` (KEEP-125) merged in**
+- `build`, `lint`, `build_ui_tests` green; 8 Tags UI tests passed.
+- `test_all`: 2,880 passed, 1 failed: an AppLock clock test that depends on the Mac's clock drift (details in the notes).
+- AppIntentsUITests and AppLaunchUITests (11) passed before that merge. No Xcode Cloud run.
+
+**Next:** KEEP-133 to KEEP-136 do the remaining migration; the per-package estimate and the open questions are in the notes.
+<!-- SECTION:FINAL_SUMMARY:END -->
