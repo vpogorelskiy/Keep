@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T10:57:00Z'
+updated_date: '2026-12-20T11:36:00Z'
 labels:
   - tech
   - android
@@ -41,10 +41,10 @@ KEEP-120 and KEEP-119 rewrite many manifests. Land this between them, or right a
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every Package.swift under ios/Packages uses swift-tools-version 6.0 and Swift 5 language mode
-- [ ] #2 Factory resolves to 3.x in Package.resolved and every package that uses it
-- [ ] #3 fastlane build, test_all and lint are green
-- [ ] #4 The ios-add-feature-module skill's manifest template matches the new header and Factory version
+- [x] #1 Every Package.swift under ios/Packages uses swift-tools-version 6.0 and Swift 5 language mode
+- [x] #2 Factory resolves to 3.x in Package.resolved and every package that uses it
+- [x] #3 fastlane build, test_all and lint are green
+- [x] #4 The ios-add-feature-module skill's manifest template matches the new header and Factory version
 <!-- AC:END -->
 
 ## Definition of Done
@@ -96,3 +96,17 @@ Tests per AC
 - AC4: diff of the skill template against a migrated manifest.
 No new unit tests: behavior does not change.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementation (2026-12-20)
+- Phase 1 (tools 6.0, Swift 5 mode): test_all 2877 tests, 2873 passed, 4 skipped, 0 failed.
+- Phase 2 (Factory 3.7.1): the only source change is import Factory -> import FactoryKit (130 files); no call-site fixes. test_all: same counts. No warnings in DI code.
+- Plan correction: swift-docc-plugin does not appear in any Package.resolved (SwiftPM prunes it), so there is no new dependency.
+- Keep.xcodeproj's Package.resolved is not rewritten by the lanes; it matched the workspace file before and was copied from it again.
+- swift package resolve also pruned stale grdb.swift and automerge-swift pins from 11 per-package Package.resolved files (those packages no longer depend on them). No other version moved.
+- Removed two pre-existing trailing commas in AppReview/Package.swift, which lint reports once the file is changed.
+
+Local verification: fastlane build, build_ui_tests, lint and archive app:release green; test_all green (run before the trailing-comma fix, which build, build_ui_tests and the archive cover).
+<!-- SECTION:NOTES:END -->
