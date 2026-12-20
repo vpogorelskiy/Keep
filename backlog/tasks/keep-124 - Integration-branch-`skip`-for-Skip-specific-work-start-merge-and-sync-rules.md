@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T10:56:00Z'
+updated_date: '2026-12-20T11:14:00Z'
 labels:
   - tech
   - android
@@ -55,18 +55,18 @@ Skip-specific tasks branch off a long-lived `skip` branch and merge back into it
 <!-- AC:BEGIN -->
 - [ ] #1 A `skip` branch exists on origin, created from `main`
 - [ ] #2 `backlog-start` starts a task labelled `skip-branch` off `skip`, and its PR targets `skip`; tasks without the label still start off `main`
-- [ ] #3 `/merge-pr` merges a PR into its base branch and still sets the task to Done
+- [x] #3 `/merge-pr` merges a PR into its base branch and still sets the task to Done
 - [ ] #4 A documented sync step merges `main` into `skip` and runs the iOS build
 - [ ] #5 PRs into `skip` run the iOS build and tests in CI
-- [ ] #6 Root AGENTS.md and the backlog skills describe the branch, what may go there, the sync routine and when the branch ends
+- [x] #6 Root AGENTS.md and the backlog skills describe the branch, what may go there, the sync routine and when the branch ends
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -106,3 +106,22 @@ This task's PR targets `main` (the rules must be where the planning checkout rea
 - AC 5: the throwaway PR gets a "PR Tests" check.
 - AC 6: read AGENTS.md and the skills against the rules in the description.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20: plan approved (all four decisions). Phases 1-5 done; phase 6 (create `skip`, CI, throwaway PR) needs the user.
+
+Deviations from the plan:
+- `scripts/backlog_to_main.py` instead of shell steps in `/merge-pr`. It copies everything the PR changed under `backlog/` (not only its task file), so follow-up tasks created on `skip` reach `main` too.
+- The hook also refuses base `skip` for a task without the label.
+- `default_test_base` falls back to the task's base while there is no PR (`lint` runs before the PR is opened).
+
+Verified: 49 script tests (Python 3.9 and the default one), `release_flow_test.rb` and `xcode_cloud_test.rb`, `fastlane lint`, `fastlane affected_tests` (no tests). Walk-through for AC 3 with the real `backlog` CLI in a throwaway repo: Done and a follow-up reached `main`, the next sync merged cleanly. The first real merge into `skip` is KEEP-129.
+
+Not exercised yet: `orca worktree create --base-branch origin/skip`, the sync's real iOS build.
+
+DoD: no app package or screen changed (1, 2: n/a); no Swift changed (3).
+
+Follow-ups, not done: `/ios-beta` still writes its notes from `origin/main...HEAD`, which on a skip branch includes all of `skip`. Nothing schedules the weekly sync.
+<!-- SECTION:NOTES:END -->
