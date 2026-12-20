@@ -1,7 +1,7 @@
 ---
 id: KEEP-129
 title: Skip Fuse shell in android/ building the shared core packages
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
@@ -21,6 +21,7 @@ references:
   - >-
     backlog/tasks/keep-113 -
     Skip-Swift-on-Android-as-an-alternative-to-the-Flutter-migration.md
+  - https://github.com/vpogorelskiy/Keep/pull/6
 type: spike
 project: android
 ordinal: 6000
@@ -130,3 +131,18 @@ For KEEP-132: OpenCombine builds and passed a publisher probe; its last release 
 iOS app size (fastlane archive app:release, both built at the same path, origin/skip 681acbb8 vs 532459df): main binary 18,358,800 bytes both; IPA 25,815,468 vs 25,815,423; no Skip or OpenCombine files or symbols. (Built at different worktree paths the binary differs by 16 KB, from #file path strings.)
 DoD: no screen changes in the iOS app, so no Penpot comparison or UI tests (#2). Lint clean (#3). No CI on skip: test_all run locally instead of cloud_tests.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Android shell exists and the three core packages build for Android.
+
+**Changed**
+- android/: Skip Fuse app (placeholder screen), Gradle project, scripts, README, AGENTS.md; listed in the root layout table.
+- CoreDomain, CoreUtilities, StorageApi: Android part of the manifests behind KEEP_ANDROID=1, skip.yml, Apple-only code guarded, OpenCombine and swift-crypto on Android (ADR 0076).
+- Fixed on Android: currency fraction digits (Foundation reported 2 for every currency).
+
+**Verified locally:** APK launches on an emulator; CoreDomain 128/128 on Android; fastlane build, lint, test_all green; iOS Release binary the same size as before. No CI on skip.
+
+**Follow-ups:** CoreUtilities tests and CurrencyFormatter on Android (KEEP-139); Release APK size and library stripping (KEEP-113).
+<!-- SECTION:FINAL_SUMMARY:END -->
