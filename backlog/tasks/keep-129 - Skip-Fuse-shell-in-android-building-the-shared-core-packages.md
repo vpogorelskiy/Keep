@@ -1,9 +1,11 @@
 ---
 id: KEEP-129
 title: Skip Fuse shell in android/ building the shared core packages
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:25:00Z'
+updated_date: '2026-12-20T18:09:00Z'
 labels:
   - android
   - skip
@@ -60,3 +62,53 @@ Build times (cold and incremental), the APK size of the empty shell, and every s
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Awaiting the user's approval (decisions D1-D3).
+
+Findings (2026-12-20)
+- The Mac has no Android tooling: no skip, adb, emulator, Android Studio or Swift Android SDK. Present: Xcode 27.2 / Swift 6.4.2, JDK 21, Homebrew, 163 GB free.
+- The three packages don't compile for Android as they are. CoreDomain: 9 repository protocols use Combine (KEEP-128 moved only TagRepository; the rest is KEEP-133, after the go/no-go), CryptoKit in 2 value objects, OSAllocatedUnfairLock in Amount. CoreUtilities: Combine, UIKit, UserNotifications, SwiftUI, os.log. StorageApi: Combine, os, UniformTypeIdentifiers.
+- Skip's own "iOS unaffected" switch (SKIP_ZERO=1) is opt-out: every iOS build (Xcode, fastlane, Xcode Cloud) would have to set it, or it resolves the Skip packages and runs the skipstone plugin.
+- Known upstream risks with Swift 6.4: skiptools/skip#735 (swift build fails on duplicate static libraries in a new Fuse app), skiptools/skipstone#244 (skip android test can't find the test binary; that repo is now archived, the tool moved to skiptools/skip). Docs disagree on whether Fuse tests run XCTest.
+
+Decisions for the user
+- D1 Gating: opt-in. The manifests add Skip packages, plugin and Android-only dependencies only when the environment has KEEP_ANDROID=1, which the android/ scripts set. iOS resolves exactly what it does today. Rejected: SKIP_ZERO opt-out (above); unconditional Skip dependencies (changes iOS resolution, adds plugin trust to CI).
+- D2 Combine on Android: guard the publisher members with #if canImport(Combine), so Android gets the protocols without streams until KEEP-133. Rejected: OpenCombine (a new dependency with its own Android porting risk, for a stopgap); doing KEEP-133 first (large refactor before the go/no-go). Consequence: KEEP-132 needs its fakes to use its own AsyncStream, and main's KEEP-133 will meet these guards in a sync.
+- D3 Installs on this Mac: brew tap skiptools/skip (third-party tap) + skip, Android Studio, swiftly with the matching swift.org toolchain, the Swift Android SDK, one arm64 emulator image. Includes accepting the Android SDK licences.
+
+Phase 1: toolchain and risk check (stop and report if it fails)
+- Install (D3), run `skip checkup --native`, record versions.
+- In a temporary folder outside the repo, `skip init` a native app; build it, launch it on the emulator, run its XCTests with `skip android test`. This answers the Swift 6.4 risks before any repo change. A workaround such as `--build-system native` or a pinned older toolchain is recorded; no workaround means asking the user.
+
+Phase 2: android/ shell
+- android/ is the Skip app package (Package.swift, Sources/, Skip.env, Darwin/, Android/), generated with `skip init`, placeholder screen only. Darwin/ is the generator's unused iOS project: keep it unless the Android build works without it. ios/ project and workspace untouched.
+- android/scripts/ wrappers set KEEP_ANDROID=1.
+
+Phase 3: shared packages (CoreDomain, CoreUtilities, StorageApi)
+- Gated block at the end of each manifest: skip + skip-fuse, skipstone plugin on targets and test targets, swift-crypto for CoreDomain; Sources/<Target>/Skip/skip.yml with mode: native.
+- Guards: Combine members (D2); CryptoKit -> swift-crypto on Android; OSAllocatedUnfairLock -> NSLock on Android; UIKit/UserNotifications/SwiftUI files behind canImport; os.log -> SkipFuse's logger on Android; UniformTypeIdentifiers members behind canImport.
+- app shell links the three by path (../ios/Packages/...). `skip android build`, then `skip android test` for CoreDomain.
+
+Phase 4: docs
+- android/README.md (setup, commands, versions, APK size), android/AGENTS.md, root AGENTS.md layout table, ADR for D1 and D2 with the rejected alternatives. .gitignore entries for Gradle output.
+
+Failure paths
+- No new runtime I/O or user-facing states; the shell shows a static screen.
+- Toolchain or upstream bug blocks the build: phase 1 finds it before repo changes; report, with the version and issue link.
+- SHA-256/SHA-1 differs between CryptoKit and swift-crypto (would break occurrence IDs across platforms): the MerchantKey and OccurrenceID vector tests run on both.
+- An Android build writes Skip pins into a tracked ios/Packages/*/Package.resolved: not committed; the wrapper scripts restore it, README says so.
+- skip.yml reported as an unhandled file in the iOS build: check the build log; handle in the manifest.
+- A guard silently removes something from iOS: every guard is canImport/os(Android) so the Apple branch is unchanged; build + test_all prove it.
+
+Tests per AC
+- AC1: build the APK, launch on the emulator, screenshot in the notes.
+- AC2: `skip android build` of the three packages; `skip android test` output for CoreDomain, test count compared with the iOS run (guards against 0 tests executed).
+- AC3: `fastlane build` and `fastlane test_all` green; no diff in any Package.resolved; Release archive size before and after.
+- AC4: README and AGENTS.md reviewed against the commands actually run (re-run them from a clean android/.build).
+- AC5: notes with cold and incremental build times, APK size (debug and release), setup problems and fixes.
+
+PR: draft with --base skip. No CI on skip, so tests run locally.
+<!-- SECTION:PLAN:END -->
