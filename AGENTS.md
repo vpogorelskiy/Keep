@@ -70,7 +70,7 @@ Planned sibling: an Android or Flutter app, with its own `AGENTS.md`.
 ## The `skip` branch
 
 Integration branch for the Android app built with Skip, until its shell runs (milestone m-8, ADR
-`ios/doc/decisions/0074`).
+`ios/doc/decisions/0075`).
 
 - **Only Skip-specific changes go there** (skipstone plugin, `skip.yml`, Android builds of dependencies,
   `android/`). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it. Anything

@@ -11,8 +11,8 @@ Repo tooling. Run with `python3 -I scripts/<name>.py`.
 | `make_card_icons.py` | Draw Keep's own card icons (`card-<colour>.svg`, shipped as vectors) into `icon_manual/`; no dependencies |
 | `validate_icon_metadata.py` | Check icon names/keywords per locale, default-category coverage and golden queries |
 | `check_backlog_task.py` | Check the branch's Backlog.md task before a PR (`--require review`) or after `/merge-pr` (`--require done`); `--hook` for Claude Code |
-| `task_base_branch.py` | Print a task's base branch: `skip` with the label `skip-branch`, else `main` (ADR 0074); the task hook refuses a PR into another one |
-| `sync_skip.py` | Merge `main` into `skip` in its own worktree, build the iOS app, push when it passes (`--abort`, `--build`; ADR 0074) |
+| `task_base_branch.py` | Print a task's base branch: `skip` with the label `skip-branch`, else `main` (ADR 0075); the task hook refuses a PR into another one |
+| `sync_skip.py` | Merge `main` into `skip` in its own worktree, build the iOS app, push when it passes (`--abort`, `--build`; ADR 0075) |
 | `backlog_to_main.py` | After a PR into `skip` was merged, copy its `backlog/` changes to `main` and push (run by `/merge-pr`) |
 | `backlog_orca_status.py` | Backlog.md `onStatusChange` hook: mirror a task's status onto its Orca workspace |
 | `apple-pay-shortcut/make_shortcuts.py` | Make the signed "Keep Apple Pay" shortcut per build (dev, beta, release) from `apple-pay-shortcut/template.plist`, to share as iCloud links (KEEP-103, ADR 0046; steps in `apple-pay-shortcut/README.md`) |

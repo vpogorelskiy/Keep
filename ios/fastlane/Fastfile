@@ -1003,7 +1003,7 @@ def upload_store_build(app_identifier:, build_number:, api_key:, changelog:, wai
 end
 
 # The ref `affected_tests`, `cloud_tests` and `lint` diff against by default: the open PR's base branch (a
-# release branch for review fixes, ADR 0068; `skip`, ADR 0074), else the base of the branch's task, else
+# release branch for review fixes, ADR 0068; `skip`, ADR 0075), else the base of the branch's task, else
 # origin/main.
 def default_test_base
   pr_base = lambda do

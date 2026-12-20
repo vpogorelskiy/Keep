@@ -59,7 +59,7 @@ Don't pass `--delete-branch` to `gh pr merge`: it tries to switch branches, whic
 Then update the planning checkout (first entry of `git worktree list`), depending on the PR's base:
 
 - **`main`:** `git -C <main checkout> pull --ff-only`, if it's on `main` and clean. Skip with a note otherwise.
-- **`skip`:** `main` doesn't see the task as Done (ADR `ios/doc/decisions/0074`), so copy the PR's `backlog/`
+- **`skip`:** `main` doesn't see the task as Done (ADR `ios/doc/decisions/0075`), so copy the PR's `backlog/`
   changes there. This commits on `main` in the planning checkout and pushes it (running `/merge-pr` is the
   go-ahead):
 

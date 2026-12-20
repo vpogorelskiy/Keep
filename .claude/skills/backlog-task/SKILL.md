@@ -94,7 +94,7 @@ Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
 ## The `skip` branch
 
 What it is, what may go there and when it ends: root `AGENTS.md` → The `skip` branch (ADR
-`ios/doc/decisions/0074`).
+`ios/doc/decisions/0075`).
 
 **Sync** (`main` into `skip`): before a `skip` task starts (`backlog-start` does it) and at least weekly. Nothing
 schedules it: when you work on a `skip` task and the last sync is over a week old

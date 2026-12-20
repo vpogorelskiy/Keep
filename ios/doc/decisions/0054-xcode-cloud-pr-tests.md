@@ -1,7 +1,7 @@
 # 0054. PRs run their affected tests in Xcode Cloud, with a local fallback (2026-12-01)
 
 Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068) and KEEP-124
-(2026-12-20, ADR 0074)
+(2026-12-20, ADR 0075)
 
 **Decision:**
 - An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/`. It runs only the tests
@@ -131,5 +131,5 @@ suites. With no single feature suite, or when several would be needed, it fails 
 the agent to ask the user. `affected_tests run:true` uses the same narrow local rule.
 
 **Update (2026-12-20, KEEP-124):** PRs into `skip`, the integration branch of the Android (Skip) work, run the
-same workflow (ADR 0074): both start conditions name `main` and `skip`. Nothing else changes: the selection
+same workflow (ADR 0075): both start conditions name `main` and `skip`. Nothing else changes: the selection
 diffs against the PR's target commit.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-After a PR was merged into `skip`, copy its `backlog/` changes to `main` and push them (ADR 0074).
+After a PR was merged into `skip`, copy its `backlog/` changes to `main` and push them (ADR 0075).
 
 The planning checkout is on `main`, and `backlog` there doesn't see a status set only on `skip`: without this,
 a finished `skip` task and its follow-ups stay invisible until `skip` is merged. `/merge-pr` runs it.

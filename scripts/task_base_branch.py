@@ -6,7 +6,7 @@ Usage (from the repo root):
   python3 -I scripts/task_base_branch.py KEEP-129    # a given task
   python3 -I scripts/task_base_branch.py             # the task of the current branch (`main` without an ID)
 
-The `skip` branch holds the Skip-specific work of the Android plan (root AGENTS.md, ADR 0074). A task that
+The `skip` branch holds the Skip-specific work of the Android plan (root AGENTS.md, ADR 0075). A task that
 starts from `release/ios-<x.y.z>` (ADR 0068) gets that base from whoever starts it, not from this script.
 Fails, rather than answering `main`, when the `backlog` CLI is missing or the task isn't found.
 """

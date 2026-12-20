@@ -3,7 +3,7 @@ id: doc-001
 title: Android app with Skip - plan overview
 type: specification
 created_date: '2026-12-19T16:42:00Z'
-updated_date: '2026-12-20T11:08:00Z'
+updated_date: '2026-12-20T16:25:00Z'
 tags:
   - android
   - skip
@@ -179,7 +179,7 @@ the `skip` branch is deleted.
 
 ## Branches
 
-The rules are in the root `AGENTS.md` (The `skip` branch); the reasons in ADR `ios/doc/decisions/0074`.
+The rules are in the root `AGENTS.md` (The `skip` branch); the reasons in ADR `ios/doc/decisions/0075`.
 
 - Only Skip-specific changes go to `skip`; their tasks carry the label `skip-branch`.
 - Anything that builds and helps iOS on its own goes to `main` and reaches `skip` through a sync
