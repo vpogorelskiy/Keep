@@ -1,11 +1,11 @@
 ---
 id: KEEP-124
 title: Integration branch `skip` for Skip-specific work (start, merge and sync rules)
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T18:01:00Z'
+updated_date: '2026-12-20T18:02:00Z'
 labels:
   - tech
   - android
