@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -23,7 +23,7 @@ let package = Package(
         .package(path: "../CurrenciesApi"),
         .package(path: "../CategoriesApi"),
         .package(path: "../WalletPaymentsApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "CurrenciesApi", package: "CurrenciesApi"),
                 .product(name: "CategoriesApi", package: "CategoriesApi"),
                 .product(name: "WalletPaymentsApi", package: "WalletPaymentsApi"),
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),
@@ -59,5 +59,6 @@ let package = Package(
                 .product(name: "CategoriesApi", package: "CategoriesApi")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

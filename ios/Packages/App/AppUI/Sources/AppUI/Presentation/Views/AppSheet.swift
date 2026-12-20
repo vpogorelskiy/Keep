@@ -3,7 +3,7 @@ import Assets
 import BudgetsApi
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import FavoritesApi
 import SharedAccessApi
 import SwiftUI

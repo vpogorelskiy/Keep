@@ -1,7 +1,7 @@
 import Analytics
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import Integration
 import SwiftUI
 

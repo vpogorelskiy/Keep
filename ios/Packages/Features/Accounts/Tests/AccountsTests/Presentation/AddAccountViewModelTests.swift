@@ -1,7 +1,7 @@
 import AccountsApi
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import Icons
 import TestSupport
 import XCTest

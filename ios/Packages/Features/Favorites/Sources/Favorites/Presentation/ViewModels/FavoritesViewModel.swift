@@ -5,7 +5,7 @@ import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import FavoritesApi
 import Foundation
 import Icons

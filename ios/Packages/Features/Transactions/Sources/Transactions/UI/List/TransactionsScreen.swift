@@ -3,7 +3,7 @@ import Assets
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 #if DEBUG
 import PreviewMocks
 #endif

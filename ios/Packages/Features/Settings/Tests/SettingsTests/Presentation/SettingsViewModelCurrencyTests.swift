@@ -1,7 +1,7 @@
 import Combine
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 @testable import Settings
 import SettingsApi
 import TestSupport

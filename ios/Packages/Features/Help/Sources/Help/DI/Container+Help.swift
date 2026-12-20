@@ -1,6 +1,6 @@
 import Analytics
 import CoreUI
-import Factory
+import FactoryKit
 import HelpApi
 
 public extension Container {

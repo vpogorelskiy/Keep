@@ -5,7 +5,7 @@ import CategoriesApi
 import CoreUI
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Monetization
 import Overview
 import OverviewApi

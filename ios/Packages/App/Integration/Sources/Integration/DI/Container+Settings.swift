@@ -3,7 +3,7 @@ import AppLockApi
 import Combine
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Help
 import HelpApi
 import Recurring

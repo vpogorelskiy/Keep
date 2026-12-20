@@ -1,6 +1,6 @@
 import AboutApi
 import Analytics
-import Factory
+import FactoryKit
 
 public extension Container {
     var aboutViewsFactory: Factory<AboutViewsFactory> {

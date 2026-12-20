@@ -1,7 +1,7 @@
 import AccountsApi
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import StorageApi
 
 extension Container {

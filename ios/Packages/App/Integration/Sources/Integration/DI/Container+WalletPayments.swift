@@ -8,7 +8,7 @@ import CoreUI
 import CoreUtilities
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Foundation
 import StorageApi
 import Transactions

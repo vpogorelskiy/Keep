@@ -1,5 +1,5 @@
 import CoreUtilities
-import Factory
+import FactoryKit
 import MonetizationApi
 
 public extension Container {

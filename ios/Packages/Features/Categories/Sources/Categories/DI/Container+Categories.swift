@@ -1,7 +1,7 @@
 import Analytics
 import CategoriesApi
 import CoreDomain
-import Factory
+import FactoryKit
 import Icons
 import StorageApi
 

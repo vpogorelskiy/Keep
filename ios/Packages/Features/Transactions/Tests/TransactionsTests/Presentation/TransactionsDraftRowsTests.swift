@@ -4,7 +4,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import TestSupport
 import XCTest
 @testable import Transactions

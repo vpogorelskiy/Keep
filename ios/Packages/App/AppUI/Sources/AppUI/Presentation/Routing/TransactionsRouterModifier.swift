@@ -1,7 +1,7 @@
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import SwiftUI
 import TransactionsApi
 

@@ -2,7 +2,7 @@ import AccountsApi
 import Assets
 import CoreUI
 import CurrenciesApi
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Routes the add/edit account form's pickers, wired to the form's `AccountFormContext`.

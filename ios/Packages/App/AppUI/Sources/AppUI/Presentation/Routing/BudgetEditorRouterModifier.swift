@@ -1,6 +1,6 @@
 import BudgetsApi
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// The budget plan editor sheet: its root and the pushed category picker.

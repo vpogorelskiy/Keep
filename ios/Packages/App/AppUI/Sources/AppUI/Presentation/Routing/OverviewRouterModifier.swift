@@ -1,6 +1,6 @@
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import OverviewApi
 import SwiftUI
 

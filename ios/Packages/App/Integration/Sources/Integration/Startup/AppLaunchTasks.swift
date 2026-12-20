@@ -6,7 +6,7 @@ import CoreUtilities
 import Currencies
 import CurrenciesApi
 import DevTools
-import Factory
+import FactoryKit
 import Help
 import MonetizationApi
 import RecurringApi

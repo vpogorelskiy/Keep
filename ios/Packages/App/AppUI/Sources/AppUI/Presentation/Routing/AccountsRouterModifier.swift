@@ -1,7 +1,7 @@
 import AccountsApi
 import Assets
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Resolves `AccountsActions` pushes: the account form (add/edit) and the Accounts list itself from

@@ -2,7 +2,7 @@ import AboutApi
 import Analytics
 import Assets
 import CoreUI
-import Factory
+import FactoryKit
 import Monetization
 import SwiftUI
 import UIKit

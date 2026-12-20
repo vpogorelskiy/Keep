@@ -2,7 +2,7 @@ import Accounts
 import AccountsApi
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 
 private struct ContainerCurrenciesViewsFactoryDeps: CurrenciesViewsFactoryImplDeps {
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }

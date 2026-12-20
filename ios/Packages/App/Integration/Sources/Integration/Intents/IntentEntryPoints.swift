@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 import VoiceInput
 import VoiceInputApi
 import WalletPayments

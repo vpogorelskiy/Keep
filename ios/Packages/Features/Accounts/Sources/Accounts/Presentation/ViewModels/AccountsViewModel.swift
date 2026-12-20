@@ -4,7 +4,7 @@ import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Foundation
 
 /// Services from other modules that `AccountsViewModel` needs: exchange rates for the net worth,

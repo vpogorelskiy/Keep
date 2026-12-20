@@ -2,7 +2,7 @@ import Accounts
 import AccountsApi
 import Categories
 import CategoriesApi
-import Factory
+import FactoryKit
 import Favorites
 import FavoritesApi
 import Tags
