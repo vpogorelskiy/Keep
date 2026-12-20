@@ -1,7 +1,7 @@
 import AccountsApi
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Cross-feature services the Currencies screens need; Integration supplies them.

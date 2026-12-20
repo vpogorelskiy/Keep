@@ -1,32 +1,15 @@
 {
+  "originHash" : "e54b844971dc4cac27c501687eb245e325f736987472c05cba0969665fc1a043",
   "pins" : [
-    {
-      "identity" : "automerge-swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/automerge/automerge-swift",
-      "state" : {
-        "revision" : "aa45d17ac92cef2b8ded63b47e65a28dc85e3418",
-        "version" : "0.7.2"
-      }
-    },
     {
       "identity" : "factory",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hmlongco/Factory",
       "state" : {
-        "revision" : "ccc898f21992ebc130bc04cc197460a5ae230bcf",
-        "version" : "2.5.3"
-      }
-    },
-    {
-      "identity" : "grdb.swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/groue/GRDB.swift",
-      "state" : {
-        "revision" : "ba709ef3c4976c5bde0eea7e997d6a7e31ac1c8d",
-        "version" : "7.12.1"
+        "revision" : "aea67902eade2baa8d1ece9b9be067893005dd69",
+        "version" : "3.7.1"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

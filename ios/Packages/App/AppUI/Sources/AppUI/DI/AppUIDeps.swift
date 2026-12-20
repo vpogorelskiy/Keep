@@ -4,7 +4,7 @@ import BudgetsApi
 import CategoriesApi
 import CurrenciesApi
 import ExportApi
-import Factory
+import FactoryKit
 import FavoritesApi
 import HelpApi
 import IconPickerApi

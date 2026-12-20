@@ -3,7 +3,7 @@ import AccountsApi
 import Analytics
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 
 private struct ContainerAccountsViewModelDeps: AccountsViewModelDeps {
     var observeCurrenciesUseCase: ObserveCurrenciesUseCase { Container.shared.observeCurrenciesUseCase() }

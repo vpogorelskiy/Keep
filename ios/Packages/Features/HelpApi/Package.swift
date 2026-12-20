@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -10,16 +10,17 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core/Assets"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
             name: "HelpApi",
             dependencies: [
                 "Assets",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

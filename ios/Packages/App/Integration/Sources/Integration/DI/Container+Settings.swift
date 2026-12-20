@@ -3,7 +3,7 @@ import AppLockApi
 import Combine
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Help
 import HelpApi
 import Recurring
@@ -30,8 +30,7 @@ private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     }
     /// Tags belong to the Tags feature, which Settings can't import.
     var tagCount: AnyPublisher<Int, Never> {
-        Container.shared.observeTagsUseCase()
-            .execute()
+        AnyPublisher.following { Container.shared.observeTagsUseCase().execute() }
             .map(\.count)
             .eraseToAnyPublisher()
     }

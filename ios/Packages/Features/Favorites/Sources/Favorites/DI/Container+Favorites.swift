@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 import FavoritesApi
 import StorageApi
 

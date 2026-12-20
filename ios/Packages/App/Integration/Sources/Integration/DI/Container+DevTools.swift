@@ -1,6 +1,6 @@
 import AppUI
 import DevTools
-import Factory
+import FactoryKit
 import RecurringApi
 
 /// Registered in `autoRegister()`.

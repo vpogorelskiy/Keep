@@ -5,7 +5,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Combine
 @testable import Transactions
 

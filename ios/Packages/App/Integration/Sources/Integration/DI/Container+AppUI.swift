@@ -6,7 +6,7 @@ import Combine
 import CoreUI
 import Currencies
 import DevTools
-import Factory
+import FactoryKit
 import Foundation
 import Help
 import IntroGuide

@@ -2,7 +2,7 @@ import Analytics
 import Combine
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import Foundation
 import Settings
 import SettingsApi

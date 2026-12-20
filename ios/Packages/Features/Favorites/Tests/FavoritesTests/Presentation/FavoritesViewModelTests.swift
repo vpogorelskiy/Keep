@@ -3,7 +3,7 @@ import CategoriesApi
 import Combine
 import CoreDomain
 import CoreUtilities
-import Factory
+import FactoryKit
 import FavoritesApi
 import XCTest
 @testable import Favorites

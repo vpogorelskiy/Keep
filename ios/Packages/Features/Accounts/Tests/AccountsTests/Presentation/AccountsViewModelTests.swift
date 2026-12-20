@@ -3,7 +3,7 @@ import Assets
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 import TestSupport
 import XCTest
 @testable import Accounts

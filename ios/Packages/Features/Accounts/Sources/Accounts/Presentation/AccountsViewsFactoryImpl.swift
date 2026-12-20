@@ -1,6 +1,6 @@
 import AccountsApi
 import CoreDomain
-import Factory
+import FactoryKit
 import SwiftUI
 
 public final class AccountsViewsFactoryImpl: AccountsViewsFactory {

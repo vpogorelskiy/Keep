@@ -1,4 +1,5 @@
 {
+  "originHash" : "aa2dec3c8f0f87c01012506cad5a9181c875564f999898a761e8753edc1671b9",
   "pins" : [
     {
       "identity" : "automerge-swift",
@@ -14,10 +15,10 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hmlongco/Factory",
       "state" : {
-        "revision" : "ccc898f21992ebc130bc04cc197460a5ae230bcf",
-        "version" : "2.5.3"
+        "revision" : "aea67902eade2baa8d1ece9b9be067893005dd69",
+        "version" : "3.7.1"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

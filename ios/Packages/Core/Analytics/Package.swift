@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -11,14 +11,14 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0"),
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
         .package(path: "../CoreUtilities")
     ],
     targets: [
         .target(
             name: "Analytics",
             dependencies: [
-                .product(name: "Factory", package: "Factory"),
+                .product(name: "FactoryKit", package: "Factory"),
                 .product(name: "CoreUtilities", package: "CoreUtilities")
             ],
             path: "Sources/Analytics"
@@ -31,5 +31,6 @@ let package = Package(
             ],
             path: "Tests/AnalyticsTests"
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

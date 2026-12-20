@@ -1,7 +1,6 @@
 import AutomergeStore
-import Combine
 import CoreDomain
-import Factory
+import FactoryKit
 import SQLiteStore
 import StorageApi
 import XCTest
@@ -79,10 +78,6 @@ final class StorageRegistrationTests: XCTestCase {
 }
 
 private final class TagRepositoryStub: TagRepository {
-    // MARK: - Public Variables
-
-    var tagUsagePublisher: AnyPublisher<[TagUsage], Never> { Empty().eraseToAnyPublisher() }
-
     // MARK: - Public Methods
 
     func getAllTags() async throws -> [String] { [] }
@@ -90,6 +85,7 @@ private final class TagRepositoryStub: TagRepository {
     func saveAll(_ tags: [String]) async throws {}
     func deleteTag(_ name: String) async throws {}
     func tagUsage() async throws -> [TagUsage] { [] }
+    func tagUsageUpdates() -> AsyncStream<[TagUsage]> { AsyncStream { $0.finish() } }
     func renameTag(_ name: String, to newName: String) async throws {}
     func removeTag(_ name: String) async throws {}
 }

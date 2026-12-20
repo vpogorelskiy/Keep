@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -21,7 +21,7 @@ let package = Package(
         .package(path: "../../Core/CoreUtilities"),
         .package(path: "../../Support/TestSupport"),
         .package(path: "../../Services/StorageApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -35,7 +35,7 @@ let package = Package(
                 "CoreUI",
                 "CoreUtilities",
                 "StorageApi",
-                .product(name: "Factory", package: "Factory")
+                .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
         ),
@@ -51,5 +51,6 @@ let package = Package(
                 "TestSupport"
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

@@ -3,7 +3,7 @@ import AppLockApi
 import Assets
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 import Monetization
 import SettingsApi
 import StorageApi

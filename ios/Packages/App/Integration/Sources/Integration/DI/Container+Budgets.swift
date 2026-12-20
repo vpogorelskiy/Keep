@@ -8,7 +8,7 @@ import CategoriesApi
 import CoreUtilities
 import Currencies
 import CurrenciesApi
-import Factory
+import FactoryKit
 import Transactions
 import TransactionsApi
 

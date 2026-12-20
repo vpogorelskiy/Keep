@@ -15,6 +15,12 @@ final class TagsPickerViewModelTests: XCTestCase {
         analytics = MockAnalyticsService()
     }
 
+    override func tearDown() async throws {
+        observation?.cancel()
+        observation = nil
+        try await super.tearDown()
+    }
+
     // MARK: - Sections
 
     func testSectionsAreSelectedRecentAndTheRest() async {
@@ -55,9 +61,23 @@ final class TagsPickerViewModelTests: XCTestCase {
     func testRecentStaysAsFirstLoadedWhenTheListChanges() async {
         let sut = await makeStartedSUT(tags: ["family", "kids"], selected: [], recent: ["family"])
 
-        observe.subject.send([.init(name: "family", count: 1), .init(name: "kids", count: 1), .init(name: "new", count: 0)])
+        observe.updates.send([.init(name: "family", count: 1), .init(name: "kids", count: 1), .init(name: "new", count: 0)])
         await waitUntil { sut.allSection == ["kids", "new"] }
 
+        XCTAssertEqual(sut.recentSection, ["family"])
+    }
+
+    func testObservingAgainKeepsRecentAndPicksUpTheCurrentTags() async {
+        let sut = await makeStartedSUT(tags: ["family", "kids"], selected: [], recent: ["family"])
+        observation?.cancel()
+        await observation?.value
+        XCTAssertEqual(observe.updates.activeStreamCount, 0)
+        observe.updates.send([.init(name: "family", count: 1), .init(name: "new", count: 0)])
+        XCTAssertEqual(sut.allSection, ["kids"], "nothing arrives after the cancellation")
+
+        startObserving(sut)
+
+        await waitUntil { sut.allSection == ["new"] }
         XCTAssertEqual(sut.recentSection, ["family"])
     }
 
@@ -134,17 +154,23 @@ final class TagsPickerViewModelTests: XCTestCase {
     private var observe: StubObserveTagsUseCase!
     private var create: SpyCreateTagUseCase!
     private var analytics: MockAnalyticsService!
+    private var observation: Task<Void, Never>?
 }
 
 // MARK: - Private Methods
 
 private extension TagsPickerViewModelTests {
+    /// Reads the tag list as the view's `.task` does.
+    func startObserving(_ sut: TagsPickerViewModel) {
+        observation = Task { await sut.observeTags() }
+    }
+
     func makeStartedSUT(
         tags: [String],
         selected: [String],
         recent: [String]
     ) async -> TagsPickerViewModel {
-        observe.subject.send(tags.map { TagUsage(name: $0, count: 1) })
+        observe.updates.send(tags.map { TagUsage(name: $0, count: 1) })
         let sut = TagsPickerViewModel(
             deps: TestTagsViewModelDeps(
                 observe: observe,
@@ -156,7 +182,7 @@ private extension TagsPickerViewModelTests {
             ),
             selectedTags: selected
         )
-        sut.start()
+        startObserving(sut)
         await waitUntil { sut.hasLoaded }
         return sut
     }

@@ -17,22 +17,53 @@ final class TagsListViewModelTests: XCTestCase {
         analytics = MockAnalyticsService()
     }
 
+    override func tearDown() async throws {
+        observation?.cancel()
+        observation = nil
+        try await super.tearDown()
+    }
+
     // MARK: - List and search
 
     func testListFollowsTheTagsLive() async {
         let sut = await makeStartedSUT(tags: [.init(name: "food", count: 3), .init(name: "kids", count: 0)])
 
-        observe.subject.send([.init(name: "food", count: 4)])
+        observe.updates.send([.init(name: "food", count: 4)])
         await waitUntil { sut.tags == [.init(name: "food", count: 4)] }
 
         XCTAssertFalse(sut.isEmpty)
+    }
+
+    func testCancellingTheObservationStopsFollowingTheTags() async {
+        let work = TagUsage(name: "work", count: 1)
+        let sut = await makeStartedSUT(tags: [work])
+        XCTAssertEqual(observe.updates.activeStreamCount, 1)
+
+        observation?.cancel()
+        await observation?.value
+        observe.updates.send([])
+
+        XCTAssertEqual(observe.updates.activeStreamCount, 0)
+        XCTAssertEqual(sut.tags, [work])
+    }
+
+    func testObservingAgainPicksUpTheCurrentTags() async {
+        let sut = await makeStartedSUT(tags: [])
+        observation?.cancel()
+        await observation?.value
+        let beach = TagUsage(name: "beach", count: 1)
+        observe.updates.send([beach])
+
+        startObserving(sut)
+
+        await waitUntil { sut.tags == [beach] }
     }
 
     func testNoTagsIsEmptyOnceLoaded() async {
         let sut = makeSUT()
         XCTAssertFalse(sut.isEmpty, "not empty before the list arrives")
 
-        sut.start()
+        startObserving(sut)
         await waitUntil { sut.hasLoaded }
 
         XCTAssertTrue(sut.isEmpty)
@@ -315,11 +346,17 @@ final class TagsListViewModelTests: XCTestCase {
     private var rename: SpyRenameTagUseCase!
     private var delete: SpyDeleteTagUseCase!
     private var analytics: MockAnalyticsService!
+    private var observation: Task<Void, Never>?
 }
 
 // MARK: - Private Methods
 
 private extension TagsListViewModelTests {
+    /// Reads the tag list as the view's `.task` does.
+    func startObserving(_ sut: TagsListViewModel) {
+        observation = Task { await sut.observeTags() }
+    }
+
     func makeSUT() -> TagsListViewModel {
         TagsListViewModel(
             deps: TestTagsViewModelDeps(
@@ -335,9 +372,9 @@ private extension TagsListViewModelTests {
     }
 
     func makeStartedSUT(tags: [TagUsage]) async -> TagsListViewModel {
-        observe.subject.send(tags)
+        observe.updates.send(tags)
         let sut = makeSUT()
-        sut.start()
+        startObserving(sut)
         await waitUntil { sut.hasLoaded && sut.tags == tags }
         return sut
     }

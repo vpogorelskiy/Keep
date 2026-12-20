@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// Tags: the ones top-level transactions use, plus the ones created on this device that nothing uses
@@ -15,8 +14,11 @@ public protocol TagRepository {
 
     /// Every tag with the number of top-level transactions using it (0 for unused local tags).
     func tagUsage() async throws -> [TagUsage]
-    /// `tagUsage()`, republished when transactions or tags change.
-    var tagUsagePublisher: AnyPublisher<[TagUsage], Never> { get }
+    /// Follows ``tagUsage()``: the current list first, then the new one when transactions or tags change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled. A slow reader
+    /// gets the latest list and misses the ones in between.
+    func tagUsageUpdates() -> AsyncStream<[TagUsage]>
     /// Renames the tag on every transaction, favorite, draft and recurring rule that has it, in one
     /// write; onto an existing tag it merges. `newName` is normalized; throws `TagNameError.empty` if
     /// nothing is left.

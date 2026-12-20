@@ -1,5 +1,5 @@
 import CoreDomain
-import Factory
+import FactoryKit
 
 // The storage keys features resolve. Implementations (SQLiteStore, AutomergeStore) are registered by the
 // composition root (`registerStorage()` in Integration), which Factory runs before the first resolve on

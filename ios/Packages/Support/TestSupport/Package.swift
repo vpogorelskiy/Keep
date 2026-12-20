@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 /// Helpers shared by the packages' unit test targets. Never a dependency of a non-test target.
@@ -16,5 +16,6 @@ let package = Package(
             name: "TestSupport",
             linkerSettings: [.linkedFramework("XCTest")]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

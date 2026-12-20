@@ -219,7 +219,7 @@ Service modules (e.g. VoiceInput) that have views follow the same factory patter
 - Add a `*Api` target (deps: `CoreUI`, `CoreDomain`) containing the `*Actions` enum and `*ViewsFactory` protocol.
 - The `*Actions` enum conforms to `ViewAction` and carries only CoreDomain types.
 - The main service target contains the view, view model, factory impl, and a `*ViewsFactoryImplDeps` protocol.
-- The factory impl wraps a private container view (`@StateObject`) so `NavigationPath` is never passed into the module.
+- The factory impl wraps a private container view (`@State`, or `@StateObject` for an `ObservableObject`) so `NavigationPath` is never passed into the module.
 - AppUI attaches an `.actionHandler` to the factory-built view to translate `*Actions` into navigation — pushes for stack screens, environment presenters for sheets.
 
 ```swift

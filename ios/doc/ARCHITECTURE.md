@@ -7,7 +7,8 @@ change when a layer, package or flow changes.
 ## Stack
 
 SwiftUI, iOS 17+, Swift 5.9 tools (Swift 5 language mode). Local SPM packages. MVVM with
-`ObservableObject` ViewModels and Combine; async/await for operations. DI with Factory 2.5.3.
+`ObservableObject` ViewModels and Combine, moving to `@Observable` and `AsyncStream` (Tags is done, ADR 0074);
+async/await for operations. DI with Factory 2.5.3.
 Storage: SQLite through GRDB 7 (local queries) + Automerge 0.7.2 (synced document). StoreKit 2 for the tip jar.
 Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds and tests.
 

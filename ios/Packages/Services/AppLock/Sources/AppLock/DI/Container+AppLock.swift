@@ -2,7 +2,7 @@ import Analytics
 import AppLockApi
 import CoreUI
 import CoreUtilities
-import Factory
+import FactoryKit
 
 public extension Container {
     /// The one App lock controller; `start()` runs from `AppLaunchTasks.runBeforeFirstFrame()`.

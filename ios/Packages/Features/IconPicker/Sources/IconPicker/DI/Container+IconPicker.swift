@@ -1,4 +1,4 @@
-import Factory
+import FactoryKit
 import IconPickerApi
 
 public extension Container {

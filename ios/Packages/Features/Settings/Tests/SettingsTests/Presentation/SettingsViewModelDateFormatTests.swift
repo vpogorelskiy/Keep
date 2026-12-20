@@ -2,7 +2,7 @@ import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import Factory
+import FactoryKit
 @testable import Settings
 import SettingsApi
 import XCTest

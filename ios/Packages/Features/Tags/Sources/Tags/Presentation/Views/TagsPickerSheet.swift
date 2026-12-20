@@ -15,7 +15,7 @@ struct TagsPickerSheet: View {
         viewModel: @autoclosure @escaping () -> TagsPickerViewModel
     ) {
         _selectedTags = selectedTags
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
     }
 
     // MARK: - UI Structure
@@ -63,7 +63,7 @@ struct TagsPickerSheet: View {
         }
         .presentationDetents([.medium, .large])
         .task {
-            viewModel.start()
+            await viewModel.observeTags()
         }
         .trackScreen(.tagsPicker)
     }
@@ -123,7 +123,7 @@ struct TagsPickerSheet: View {
     // MARK: - Private Variables
 
     @Binding private var selectedTags: [String]
-    @StateObject private var viewModel: TagsPickerViewModel
+    @State private var viewModel: TagsPickerViewModel
     @State private var isSearchPresented = false
     @Environment(\.dismiss)
     private var dismiss

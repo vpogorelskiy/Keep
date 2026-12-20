@@ -33,7 +33,7 @@ ios/Packages/Features/FeatureName/        # implementation
 `FeatureNameApi/Package.swift` depends only on Core packages and other `*Api` packages:
 
 ```swift
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -45,13 +45,24 @@ let package = Package(
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
     ],
-    targets: [.target(name: "FeatureNameApi", dependencies: ["CoreDomain", "CoreUI"])]
+    targets: [.target(name: "FeatureNameApi", dependencies: ["CoreDomain", "CoreUI"])],
+    swiftLanguageModes: [.v5]
 )
 ```
 
 `FeatureName/Package.swift` depends on `../FeatureNameApi` (a separate package, not a local target),
-Core packages, sibling `*Api` packages it needs, and Factory. Both packages set
-`defaultLocalization: "en"`; the implementation target declares `resources: [.process("Resources")]`.
+Core packages, sibling `*Api` packages it needs, and Factory. Both packages have the same header
+(tools 6.0, `swiftLanguageModes: [.v5]`) and set `defaultLocalization: "en"`; the implementation target
+declares `resources: [.process("Resources")]`.
+
+Factory's package is `Factory`, its product and module `FactoryKit` (`import FactoryKit`):
+
+```swift
+// dependencies:
+.package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
+// the target's dependencies:
+.product(name: "FactoryKit", package: "Factory")
+```
 
 ## 2. Domain
 
@@ -61,7 +72,8 @@ Core packages, sibling `*Api` packages it needs, and Factory. Both packages set
   `self.syncableStorage()`, …): add `StorageApi` to the manifest, never `SQLiteStore` or `AutomergeStore`.
   Integration registers the implementations, so the feature's unit tests register a mock for every key they
   resolve (an unregistered key stops the test).
-- ViewModel: `@MainActor final class FeatureViewModel: ObservableObject` with `@Published` state.
+- ViewModel: `@MainActor @Observable final class FeatureViewModel` with `init(deps:)`, owned by the view's `@State`;
+  streams are read in `.task` (ADR 0074, reference: Tags).
 - ViewState: `enum FeatureViewState: Equatable { case idle, loading, loaded(...), error(String) }`.
 
 ## 3. Api package contents (views features)

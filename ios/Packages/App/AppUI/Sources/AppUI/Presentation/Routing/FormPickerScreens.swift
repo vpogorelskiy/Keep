@@ -2,7 +2,7 @@ import AccountsApi
 import CategoriesApi
 import CoreDomain
 import CoreUI
-import Factory
+import FactoryKit
 import SwiftUI
 
 /// Cross-feature selection screens shared by the form sheets (transaction and

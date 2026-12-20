@@ -62,7 +62,8 @@ amounts (`TransactionSearchText`, CoreDomain); FTS5 (trigram) indexes it through
 Each `*RepositorySQLiteImpl` keeps the protocol's behaviour:
 
 1. The store write: one SQL transaction (a split, a batch or a tag rename is all-or-nothing).
-2. `ObservedQuery.reload()`: the publisher shows the write when the method returns.
+2. `ObservedQuery.reload()`: the publisher, or the stream (`updates()`, tags so far), shows the write when the
+   method returns.
 3. The document write (`SyncableStorageProtocol`).
 
 Steps 1–3 run inside `SyncWriteGate.write`, except for local-only data. Publishers also re-read when

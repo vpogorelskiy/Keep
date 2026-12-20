@@ -2,7 +2,7 @@ import AppUI
 import CoreUI
 import CoreUtilities
 import DevTools
-import Factory
+import FactoryKit
 import SQLiteStore
 import XCTest
 @testable import Integration
