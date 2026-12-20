@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T10:55:00Z'
+updated_date: '2026-12-20T10:57:00Z'
 labels:
   - tech
   - android
@@ -54,3 +54,45 @@ KEEP-120 and KEEP-119 rewrite many manifests. Land this between them, or right a
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Findings (2026-12-20)
+- 55 manifests, all tools 5.9; 29 depend on Factory `from: "2.3.0"` (resolved 2.5.3; one stale file 2.4.5). Toolchain: Swift 6.4.2, Xcode 27.2.
+- Latest Factory is 3.7.1 (tools 6.1, iOS 15.2). 3.x has no `Factory` product: it is `FactoryKit`, so 130 files change `import Factory` to `import FactoryKit`.
+- 3.x factory closures are plain `() -> T` (2.5.x: @Sendable). The repo already uses `self { MainActor.assumeIsolated { ... } }`, so no rewrite is expected; the build confirms it.
+- `AutoRegistering`, `Container.shared` (@TaskLocal), `reset()`, `@Injected`, `@LazyInjected`, `ParameterFactory` keep their API. 3.3.0 changes `.graph` scope only, which we don't use. `FactoryTesting` is not needed.
+- 3.x adds a dependency on swift-docc-plugin (and swift-docc-symbolkit), a build-time plugin that will appear in Package.resolved.
+- KEEP-119/120 have no task files here; the StorageApi seam is in place, so they look finished. KEEP-124 and KEEP-128 worktrees have no committed ios/ changes yet.
+
+Phase 1: manifests
+- All 55 `Package.swift`: `swift-tools-version: 6.0` plus `swiftLanguageModes: [.v5]` (last argument of `Package(...)`). No other setting changes.
+- Build and test (below), commit. Kept apart from phase 2 so a failure can be attributed.
+
+Phase 2: Factory 3
+- 29 manifests: `from: "3.7.1"`, product `FactoryKit` (package stays `Factory`).
+- `import Factory` -> `import FactoryKit` in sources, tests and `Keep/KeepApp.swift`; keep imports sorted.
+- Fix whatever else the build reports. A fix that would change behavior (scope, isolation, when something is created) is raised with the user first.
+- Package.resolved: the workspace and project files are updated by the Fastlane build. The tracked per-package files are updated with `swift package resolve --package-path <dir>` (resolution only, no xcodebuild); check that only Factory and the docc pins change.
+
+Phase 3: docs
+- `ios-add-feature-module` skill: manifest template header, `swiftLanguageModes`, `FactoryKit` product and import.
+- Grep `ios/doc`, AGENTS.md files and rules for stale mentions. No ADR: a dependency upgrade, and the Swift 5 language mode is already decided in the task.
+
+Failure paths
+- No new runtime I/O and no new user-facing states or logging.
+- Resolution fails or pins drift in Xcode Cloud (it uses the committed workspace Package.resolved): the cloud build fails; commit the resolved file from the local build.
+- Isolation or Sendable errors after the upgrade: compile time; fix at the call site.
+- A `MainActor.assumeIsolated` factory resolved off the main actor would trap, as today; covered by the existing Integration registration tests and UI tests.
+- Registration order or scope regression (unregistered storage key stops the app): Integration's StorageRegistration/ContainerRegistrations tests and app launch in UI tests.
+- Release-only compile differences: a Release archive (no upload).
+- Conflicts with KEEP-128 or other branches adding `import Factory` or a manifest: whoever merges second rebases; the build catches it.
+
+Tests per AC
+- AC1: a script check over every `ios/Packages/**/Package.swift` for the header and `swiftLanguageModes: [.v5]` (expect 55 of 55).
+- AC2: grep every tracked Package.resolved for the factory version (3.7.x, no 2.x), no `product(name: "Factory",` and no `import Factory` left.
+- AC3: `fastlane build`, `test_all` (the change reaches every package), `lint`; also `build_ui_tests` and `archive app:release`. Then draft PR and `cloud_tests` (affected unit and UI tests).
+- AC4: diff of the skill template against a migrated manifest.
+No new unit tests: behavior does not change.
+<!-- SECTION:PLAN:END -->
