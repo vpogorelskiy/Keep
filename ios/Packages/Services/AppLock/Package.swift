@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 /// App lock (ADR 0035): Face ID, Touch ID or the device passcode before the app shows data, and a
@@ -46,5 +46,6 @@ let package = Package(
             name: "AppLockTests",
             dependencies: ["AppLock", "AppLockApi", "Analytics", "Assets", "CoreUtilities", "TestSupport"]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
