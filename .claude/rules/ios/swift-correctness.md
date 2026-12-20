@@ -13,7 +13,12 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 
 - ViewModels are `@MainActor`. Write `@Published` only on the main actor: never from `Task.detached`, a
   background actor or a Combine sink without `receive(on: DispatchQueue.main)` (Settings sheet freeze, KEEP-017).
-- A view owns its ViewModel through `@StateObject`, created once. Don't build it inside `body` or a sheet's
+- An `@Observable` ViewModel is owned with `@State`. Passed through the view's `init`, it's created again on every
+  rebuild and SwiftUI keeps the first, so its `init` only stores and binds: no subscriptions, reads or `Task`s
+  (ADR 0074).
+- A `for await` loop over a repository stream runs in the view's `.task`, not in an unstored `Task` (it would keep the
+  ViewModel alive). `.task` runs again when the view comes back, so the loop must cope with a second first value.
+- A view owns an `ObservableObject` ViewModel through `@StateObject`, created once. Don't build it inside `body` or a sheet's
   content closure: each redraw makes a new one and drops its state and subscriptions.
 - `@Published` emits in `willSet`: in a `sink`, use the closure's value, not the property (still the old one).
 - No heavy work in `body`; derive it in the ViewModel.

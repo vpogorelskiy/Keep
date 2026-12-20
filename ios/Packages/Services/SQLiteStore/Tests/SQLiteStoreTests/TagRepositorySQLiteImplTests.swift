@@ -51,12 +51,38 @@ final class TagRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(usage, [])
     }
 
-    func testUsagePublisherFollowsTransactionWritesMadeElsewhere() async throws {
+    func testUsageUpdatesStartWithTheCurrentListAndShowAnOwnWriteOnceItReturns() async throws {
+        try await sut.addTag("kids")
+
+        let current = await sut.currentUsage()
+
+        XCTAssertEqual(current, [TagUsage(name: "kids", count: 0)])
+    }
+
+    func testUsageUpdatesStopWhenTheReadingTaskIsCancelled() async throws {
+        let sut = try XCTUnwrap(sut)
+        try await sut.addTag("kids")
+        var received: [[TagUsage]] = []
+        let reading = Task { for await usage in sut.tagUsageUpdates() { received.append(usage) } }
+        await waitUntil { !received.isEmpty }
+
+        reading.cancel()
+        await reading.value
+        try await sut.addTag("work")
+
+        XCTAssertEqual(received, [[TagUsage(name: "kids", count: 0)]])
+    }
+
+    func testUsageUpdatesFollowTransactionWritesMadeElsewhere() async throws {
+        let sut = try XCTUnwrap(sut)
+        var latest: [TagUsage] = []
+        let reading = Task { for await usage in sut.tagUsageUpdates() { latest = usage } }
+        defer { reading.cancel() }
         let repository = TransactionRepositorySQLiteImpl(store: store, automergeStorage: storage, analytics: NoOpAnalyticsService())
 
         try await repository.createTransaction(tagged("t1", ["trip"]))
 
-        await waitUntil { self.sut.currentUsage == [TagUsage(name: "trip", count: 1)] }
+        await waitUntil { latest == [TagUsage(name: "trip", count: 1)] }
     }
 
     // MARK: - Rename
@@ -454,10 +480,9 @@ private extension TagRepositorySQLiteImplTests {
 }
 
 private extension TagRepositorySQLiteImpl {
-    var currentUsage: [TagUsage] {
-        var value: [TagUsage] = []
-        let cancellable = tagUsagePublisher.sink { value = $0 }
-        cancellable.cancel()
-        return value
+    /// The list a new reader gets first.
+    func currentUsage() async -> [TagUsage]? {
+        var updates = tagUsageUpdates().makeAsyncIterator()
+        return await updates.next()
     }
 }

@@ -1,9 +1,9 @@
 import Analytics
 import Assets
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import TagsApi
 
 @MainActor
@@ -20,16 +20,17 @@ protocol TagsPickerViewModelDeps {
 /// has exactly that name. Which section a tag sits in is fixed when the picker opens, so toggling only moves
 /// the checkmark; a tag created here joins Selected. No delete.
 @MainActor
-final class TagsPickerViewModel: ObservableObject {
+@Observable
+final class TagsPickerViewModel {
     typealias Deps = TagsPickerViewModelDeps
 
     // MARK: - Public Variables
 
     /// The checked tags, sorted: what ✓ hands back.
-    @Published private(set) var selection: [String]
-    @Published private(set) var hasLoaded = false
-    @Published var searchText = ""
-    @Published var errorMessage: String?
+    private(set) var selection: [String]
+    private(set) var hasLoaded = false
+    var searchText = ""
+    var errorMessage: String?
 
     var selectedSection: [String] {
         selectedNames
@@ -78,14 +79,11 @@ final class TagsPickerViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Starts following the tag list; calling it again does nothing.
-    func start() {
-        guard tagsCancellable == nil else { return }
-        tagsCancellable = deps.observeTagsUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] usage in
-                self?.update(with: usage.map(\.name))
-            }
+    /// Follows the tag list until the calling task is cancelled.
+    func observeTags() async {
+        for await usage in deps.observeTagsUseCase.execute() {
+            update(with: usage.map(\.name))
+        }
     }
 
     func isSelected(_ tag: String) -> Bool {
@@ -140,10 +138,9 @@ final class TagsPickerViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var tagsCancellable: AnyCancellable?
-    @Published private var allTags: [String] = []
+    private var allTags: [String] = []
     /// Tags selected when the picker opened, plus tags created in it.
-    @Published private var selectedNames: [String]
+    private var selectedNames: [String]
     /// Recent tags as they were when the list first arrived.
     private var recentNames: [String] = []
 

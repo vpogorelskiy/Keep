@@ -1,17 +1,17 @@
-import Combine
 import CoreDomain
 import Foundation
 import TagsApi
+import TestSupport
 
 final class StubObserveTagsUseCase: ObserveTagsUseCase, @unchecked Sendable {
     // MARK: - Public Variables
 
-    let subject = CurrentValueSubject<[TagUsage], Never>([])
+    let updates = AsyncStreamStub<[TagUsage]>([])
 
     // MARK: - Public Methods
 
-    func execute() -> AnyPublisher<[TagUsage], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[TagUsage]> {
+        updates.makeStream()
     }
 }
 

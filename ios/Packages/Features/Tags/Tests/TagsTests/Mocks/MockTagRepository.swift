@@ -1,20 +1,16 @@
-import Combine
 import CoreDomain
 import Foundation
+import TestSupport
 
 final class MockTagRepository: TagRepository, @unchecked Sendable {
     // MARK: - Public Variables
 
     var usage: [TagUsage] = []
     var error: Error?
-    let usageSubject = PassthroughSubject<[TagUsage], Never>()
+    let usageUpdates = AsyncStreamStub<[TagUsage]>()
     private(set) var renamed: [(name: String, newName: String)] = []
     private(set) var removed: [String] = []
     private(set) var added: [String] = []
-
-    var tagUsagePublisher: AnyPublisher<[TagUsage], Never> {
-        usageSubject.eraseToAnyPublisher()
-    }
 
     // MARK: - Public Methods
 
@@ -34,6 +30,10 @@ final class MockTagRepository: TagRepository, @unchecked Sendable {
     func tagUsage() async throws -> [TagUsage] {
         if let error { throw error }
         return usage
+    }
+
+    func tagUsageUpdates() -> AsyncStream<[TagUsage]> {
+        usageUpdates.makeStream()
     }
 
     func renameTag(_ name: String, to newName: String) async throws {

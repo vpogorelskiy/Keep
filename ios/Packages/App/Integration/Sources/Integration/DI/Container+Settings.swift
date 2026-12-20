@@ -30,8 +30,7 @@ private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     }
     /// Tags belong to the Tags feature, which Settings can't import.
     var tagCount: AnyPublisher<Int, Never> {
-        Container.shared.observeTagsUseCase()
-            .execute()
+        AnyPublisher.following { Container.shared.observeTagsUseCase().execute() }
             .map(\.count)
             .eraseToAnyPublisher()
     }

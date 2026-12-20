@@ -123,8 +123,8 @@ final class IncrementalHydrationTests: XCTestCase {
         await service.applyExternalChanges(.all)
         let tags = TagRepositorySQLiteImpl(store: store, automergeStorage: storage)
         var published: [TagUsage] = []
-        let cancellable = tags.tagUsagePublisher.receive(on: DispatchQueue.main).sink { published = $0 }
-        defer { cancellable.cancel() }
+        let reading = Task { for await usage in tags.tagUsageUpdates() { published = usage } }
+        defer { reading.cancel() }
         await waitUntil { published == [TagUsage(name: "work", count: 1)] }
 
         document.transactions.append(transaction("t3", amount: 5, account: "cash", tags: ["beach"]))
