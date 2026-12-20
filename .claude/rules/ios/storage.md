@@ -3,6 +3,7 @@ paths:
   - "ios/Packages/Services/SQLiteStore/**/*.swift"
   - "ios/Packages/Services/AutomergeStore/**/*.swift"
   - "ios/Packages/Services/AutomergeStoreApi/**/*.swift"
+  - "ios/Packages/Services/AppleFileStorage/**/*.swift"
   - "ios/Packages/Services/StorageApi/**/*.swift"
   - "ios/Packages/App/Integration/Sources/Integration/DI/Container+StorageRegistration.swift"
   - "ios/Packages/Core/CoreDomain/**/*.swift"
@@ -15,12 +16,20 @@ Overview: `ios/doc/ARCHITECTURE.md` → Storage. File format shared with other p
 
 Before changing hydration, sync, document open/save or repositories, read the package README:
 `ios/Packages/Services/SQLiteStore/README.md`, `ios/Packages/Services/AutomergeStore/README.md`,
-`ios/Packages/Services/StorageApi/README.md`.
+`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/StorageApi/README.md`.
 
 - **Wiring:** features see only `StorageApi` (contracts and the Factory keys in `Container+StorageApi.swift`).
   The implementations are registered by the composition root in `Container+StorageRegistration.swift`
   (Integration, through `AutoRegistering`). A new repository gets its key in `StorageApi` and its registration
-  there; never add SQLiteStore or AutomergeStore to a feature's manifest.
+  there; never add SQLiteStore, AutomergeStore or AppleFileStorage to a feature's manifest.
+
+- **Storage providers move bytes only** (ADR 0073). AutomergeStore owns parsing, merging (remote contents,
+  conflict copies, a conditional write's version mismatch), incremental saving and compaction, and reaches the
+  file only through `SpaceFileProvider` / `SpaceFile` (`AutomergeStoreApi`). Apple file code (`UIDocument`,
+  `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never
+  imports Automerge or AutomergeStore. `fastlane lint` checks both sides. A new provider (Google Drive) is a new
+  package implementing the two protocols, registered in Integration; the seam needs some changes first (ADR 0073,
+  "Known gaps").
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
   transaction per call), reload their publisher, then write the document, through `SyncWriteGate`.

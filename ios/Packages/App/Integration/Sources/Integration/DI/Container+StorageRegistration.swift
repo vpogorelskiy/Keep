@@ -1,4 +1,5 @@
 import Analytics
+import AppleFileStorage
 import AppUI
 import AutomergeStore
 import AutomergeStoreApi
@@ -16,7 +17,20 @@ extension Container {
     // MARK: - Concrete stores
 
     var automergeStoreImpl: Factory<AutomergeStoreImpl> {
-        self { AutomergeStoreImpl(analytics: self.analyticsService()) }.singleton
+        self {
+            AutomergeStoreImpl(
+                analytics: self.analyticsService(),
+                fileProvider: self.spaceFileProvider()
+            )
+        }
+        .singleton
+    }
+
+    /// Where the space file lives: the sandbox and iCloud Drive.
+    ///
+    /// Another storage provider, such as Google Drive, is chosen here (ADR 0073).
+    var spaceFileProvider: Factory<AppleSpaceFileProvider> {
+        self { AppleSpaceFileProvider() }.singleton
     }
 
     var automergeStore: Factory<any AutomergeStoreApi.AutomergeStore> {
@@ -74,7 +88,9 @@ private extension Container {
     func registerDocumentStorage() {
         syncableStorage.register { self.automergeStoreImpl() }
         cloudSharingStorage.register { self.automergeStoreImpl() }
-        spaceFileInspector.register { self.automergeStoreImpl().spaceFileInspector }
+        spaceFileInspector.register {
+            SpaceFileInspector(fileProvider: self.spaceFileProvider()) { AutomergeStoreImpl.spaceFileContent(of: $0) }
+        }
         #if ALLOW_IAP_BYPASS
         documentDiagnostics.register { self.automergeStoreImpl() }
         localStoreDiagnostics.register { self.localStore() }

@@ -7,7 +7,8 @@ name behind it: two packages implement it, and Integration (the composition root
 |---|---|
 | Repository keys (`accountRepository`, `transactionRepository`, …; their protocols are in CoreDomain) | `SQLiteStore` |
 | `DocumentRecovering`, `DefaultDataSeeding` | `SQLiteStore` |
-| `SyncableStorageProtocol`, `CloudSharingConfigurable`, `SpaceFileInspecting`, `DocumentRebuilding`, `RebuildDocumentWriting`, `DocumentFailureSimulating` | `AutomergeStore` |
+| `SyncableStorageProtocol`, `CloudSharingConfigurable`, `DocumentRebuilding`, `RebuildDocumentWriting`, `DocumentFailureSimulating` | `AutomergeStore` |
+| `SpaceFileInspecting` | `AppleFileStorage` (`SpaceFileInspector`; the format check comes from `AutomergeStoreImpl.spaceFileContent(of:)`) |
 | `DocumentDiagnosticsProviding` (`ALLOW_IAP_BYPASS`, the Data Store Inspector, KEEP-176) | `AutomergeStore` |
 | `LocalStoreDiagnosticsProviding` (`ALLOW_IAP_BYPASS`, the Data Store Inspector, KEEP-176) | `SQLiteStore` |
 

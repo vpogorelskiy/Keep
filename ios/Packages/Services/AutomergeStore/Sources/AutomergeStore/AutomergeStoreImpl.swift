@@ -1,30 +1,27 @@
 import Analytics
 import Automerge
+import AutomergeStoreApi
 import Combine
 import CoreUtilities
 import Foundation
-import os
 import StorageApi
-import AutomergeStoreApi
 
 /// The store of the shared Automerge document: entities, tombstones, sharing and rebuilds.
 ///
-/// Opens the document from the local file or a shared file in the user's cloud drive, writes entities
-/// into it, merges the changes other devices made, and publishes what changed. A failed open never
-/// writes to the file being opened (ADR 0033).
+/// It reads and writes entities in the document, merges the changes other devices made, and publishes
+/// what changed. Space files are opened, switched and shared through a `SpaceFileProvider` (iCloud
+/// Drive today, ADR 0073). The store never touches a file directly. A failed open never writes to the
+/// file being opened (ADR 0033).
 public final class AutomergeStoreImpl {
 
     // MARK: - Constructors
 
-    public init(analytics: any AnalyticsService) {
+    public init(
+        analytics: any AnalyticsService,
+        fileProvider: SpaceFileProvider
+    ) {
         self.analytics = analytics
-        fileURLOverride = nil
-        bookmarkStore = BookmarkStore()
-        documentFileManager = DocumentFileManager()
-        documentFileAccessor = DocumentFileAccessor()
-        cloudSharingCoordinator = CloudSharingCoordinator()
-        localMigrationService = LocalMigrationService()
-        conflictResolver = DocumentConflictResolver()
+        self.fileProvider = fileProvider
         reflectedHeadsStore = ReflectedHeadsStore()
         snapshotStore = DocumentSnapshotStore()
         automaticOpenTimeLimit = Constants.automaticOpenTimeLimit
@@ -32,25 +29,13 @@ public final class AutomergeStoreImpl {
 
     init(
         analytics: any AnalyticsService = NoOpAnalyticsService(),
-        fileURLOverride: URL? = nil,
-        bookmarkStore: BookmarkStoring = BookmarkStore(),
-        documentFileManager: DocumentFileManaging = DocumentFileManager(),
-        documentFileAccessor: DocumentFileAccessing = DocumentFileAccessor(),
-        cloudSharingCoordinator: CloudSharingCoordinating = CloudSharingCoordinator(),
-        localMigrationService: LocalMigrating = LocalMigrationService(),
-        conflictResolver: DocumentConflictResolving = DocumentConflictResolver(),
+        fileProvider: SpaceFileProvider,
         reflectedHeadsStore: ReflectedHeadsStoring = ReflectedHeadsStore(),
         snapshotStore: DocumentSnapshotStoring = DocumentSnapshotStore(),
         automaticOpenTimeLimit: Duration = Constants.automaticOpenTimeLimit
     ) {
         self.analytics = analytics
-        self.fileURLOverride = fileURLOverride
-        self.bookmarkStore = bookmarkStore
-        self.documentFileManager = documentFileManager
-        self.documentFileAccessor = documentFileAccessor
-        self.cloudSharingCoordinator = cloudSharingCoordinator
-        self.localMigrationService = localMigrationService
-        self.conflictResolver = conflictResolver
+        self.fileProvider = fileProvider
         self.reflectedHeadsStore = reflectedHeadsStore
         self.snapshotStore = snapshotStore
         self.automaticOpenTimeLimit = automaticOpenTimeLimit
@@ -67,11 +52,11 @@ public final class AutomergeStoreImpl {
     }
 
     public var sharingFileURL: URL? {
-        bookmarkStore.resolveSharedFileURL()
+        fileProvider.linkedFileURL
     }
 
     public var hasSharedFileLink: Bool {
-        bookmarkStore.hasBookmark
+        fileProvider.hasLink
     }
 
     public var documentAvailability: DocumentAvailability {
@@ -86,37 +71,46 @@ public final class AutomergeStoreImpl {
         context?.automergeDoc.heads().raw()
     }
 
-    public var spaceFileInspector: SpaceFileInspecting {
-        SpaceFileInspector(bookmarks: bookmarkStore, fileAccessor: documentFileAccessor)
+    // MARK: - Public Methods
+
+    /// Returns whether `data` is a space document this app version can read.
+    ///
+    /// The storage provider's file inspector calls it, because it doesn't read the format itself.
+    public static func spaceFileContent(of data: Data) -> SpaceFileContent {
+        let document: Document
+        do {
+            document = try Document(data)
+        } catch {
+            Logger.shared.warning("[AutomergeStore] the file isn't a space document: \(error)")
+            return .unreadable
+        }
+        let version = DocumentSchema.formatVersion(of: document)
+        guard version <= DocumentSchema.currentFormatVersion else {
+            Logger.shared.warning("[AutomergeStore] the file has format version \(version), newer than \(DocumentSchema.currentFormatVersion)")
+            return .newerFormat
+        }
+        return .readable
     }
 
     // MARK: - Private Variables
 
     private let analytics: any AnalyticsService
-    private let fileURLOverride: URL?
-    private let bookmarkStore: BookmarkStoring
-    private let documentFileManager: DocumentFileManaging
-    private let documentFileAccessor: DocumentFileAccessing
-    private let cloudSharingCoordinator: CloudSharingCoordinating
-    private let localMigrationService: LocalMigrating
-    private let conflictResolver: DocumentConflictResolving
+    private let fileProvider: SpaceFileProvider
     private let reflectedHeadsStore: ReflectedHeadsStoring
     private let snapshotStore: DocumentSnapshotStoring
     private let automaticOpenTimeLimit: Duration
     private let diffWriter = AutomergeDiffWriter()
     private let entityReader = AutomergeEntityReader()
 
-    private lazy var lifecycle: KeepDocumentLifecycleManaging = KeepDocumentLifecycleManager(
-        conflictResolver: conflictResolver,
-        onExternalChange: { [weak self] changes in
-            self?.externalChangesSubject.send(changes)
-        }
-    )
+    // Lazy so the closure can capture `self` weakly after initialization.
+    private lazy var lifecycle = DocumentLifecycle { [weak self] changes in
+        self?.externalChangesSubject.send(changes)
+    }
 
     private var context: DocumentContext?
     private var isConfigured = false
-    /// The open shared file's modification date when it was last found readable.
-    private var verifiedModificationDate: Date?
+    /// The open shared file's version when it was last found readable.
+    private var verifiedVersion: SpaceFileVersion?
     #if ALLOW_IAP_BYPASS
     private var keepsFailingOpensValue = false
     #endif
@@ -130,6 +124,9 @@ public final class AutomergeStoreImpl {
     fileprivate enum Constants {
         /// The time limit of an open the user didn't start, including the wait for iCloud.
         static let automaticOpenTimeLimit: Duration = .seconds(15)
+        /// How often a write that found a newer remote file (a conditional-write provider) merges it
+        /// and tries again before failing.
+        static let maxWriteRetries = 3
     }
 }
 
@@ -145,7 +142,7 @@ extension AutomergeStoreImpl: AutomergeStore {
         do {
             try await runCancellableOpen(timeLimit: automaticOpenTimeLimit) { try await self.openDocument() }
         } catch {
-            let reason = DocumentFileAccessor.openError(from: error)
+            let reason = fileProvider.openError(from: error)
             availabilitySubject.send(.unavailable(reason))
             if reason == .cancelled {
                 Logger.shared.info("[AutomergeStore] open cancelled")
@@ -315,23 +312,22 @@ extension AutomergeStoreImpl: SyncableStorageProtocol {
 extension AutomergeStoreImpl: CloudSharingConfigurable {
     public func configureSharedFile(folderURL: URL, fileName: String) async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        context = try await cloudSharingCoordinator.configureSharedFile(
-            folderURL: folderURL,
+        let file = try fileProvider.createLinkedFile(
+            in: folderURL,
             fileName: fileName,
-            context: ctx,
-            deps: sharingDeps
+            contents: ctx.automergeDoc.save()
         )
+        context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
+        Logger.shared.info("Configured shared file: \(file.url.path)")
         analytics.track(.documentCreated(storage: .shared))
         syncStatusSubject.send(.synced)
     }
 
     public func configureSharedFile(destinationURL: URL) async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        context = try await cloudSharingCoordinator.configureSharedFile(
-            destinationURL: destinationURL,
-            context: ctx,
-            deps: sharingDeps
-        )
+        let file = try fileProvider.linkFile(at: destinationURL)
+        context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
+        Logger.shared.info("Configured shared file: \(destinationURL.path)")
         analytics.track(.documentOpened(storage: .shared))
         syncStatusSubject.send(.synced)
     }
@@ -342,29 +338,28 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         let newContext: DocumentContext
         do {
             newContext = try await runCancellableOpen {
-                try await self.cloudSharingCoordinator.openExistingSharedFile(
-                    url: url,
-                    deps: self.sharingDeps
-                ) { [availabilitySubject = self.availabilitySubject] in
+                try await self.openAndLinkSharedFile(at: url) { [availabilitySubject = self.availabilitySubject] in
                     availabilitySubject.send(.opening(isDownloading: true, origin: .userChosen))
                 }
             }
         } catch {
             availabilitySubject.send(previousAvailability)
             Logger.shared.error("[AutomergeStore] opening shared file \(url.lastPathComponent) failed: \(error)")
-            throw DocumentFileAccessor.openError(from: error)
+            throw fileProvider.openError(from: error)
         }
-        // The old document closes only after the new one is open. The completion captures it, which
-        // keeps it alive until the close has finished.
+        // The old document closes only after the new one is open. The task captures it, which keeps
+        // it alive until the close has finished.
         let oldContext = context
         context = newContext
-        oldContext?.keepDocument.close { _ in _ = oldContext }
+        if let oldContext {
+            Task { await oldContext.file.close() }
+        }
         isConfigured = true
         // Opening a file replaces the data on this device. The reflected heads don't cover this
         // device's writes since the last refresh, so a difference from them could keep rows the
         // opened file doesn't have: forgetting them makes the local store rebuild from the file.
         reflectedHeadsStore.reflectedHeads = nil
-        verifiedModificationDate = nil
+        verifiedVersion = nil
         await prepareOpenedDocument()
         availabilitySubject.send(.available)
         analytics.track(.documentOpened(storage: .shared))
@@ -381,28 +376,22 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
     public func openCopyLocally(from url: URL) async throws {
         let previousAvailability = availabilitySubject.value
         availabilitySubject.send(.opening(isDownloading: false, origin: .userChosen))
-        let localURL = fileURLOverride ?? documentFileManager.defaultLocalFileURL()
         let newContext: DocumentContext
         do {
             newContext = try await runCancellableOpen {
-                try await self.localMigrationService.migrateToLocal(
-                    from: url,
-                    localURL: localURL,
-                    currentContext: self.context,
-                    deps: self.sharingDeps
-                ) { [availabilitySubject = self.availabilitySubject] in
+                try await self.migrateToLocal(from: url) { [availabilitySubject = self.availabilitySubject] in
                     availabilitySubject.send(.opening(isDownloading: true, origin: .userChosen))
                 }
             }
         } catch {
             availabilitySubject.send(previousAvailability)
             Logger.shared.error("[AutomergeStore] opening a copy of \(url.lastPathComponent) failed: \(error)")
-            throw DocumentFileAccessor.openError(from: error)
+            throw fileProvider.openError(from: error)
         }
         context = newContext
         isConfigured = true
         reflectedHeadsStore.reflectedHeads = nil
-        verifiedModificationDate = nil
+        verifiedVersion = nil
         await prepareOpenedDocument()
         availabilitySubject.send(.available)
         analytics.track(.documentOpened(storage: .local))
@@ -410,20 +399,14 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
     }
 
     public func moveSharedDocumentToLocal() async throws {
-        guard let sharedURL = bookmarkStore.resolveSharedFileURL() else {
+        guard let sharedURL = fileProvider.linkedFileURL else {
             throw DocumentOpenError.sharedFileUnreachable
         }
-        let localURL = fileURLOverride ?? documentFileManager.defaultLocalFileURL()
         do {
-            context = try await localMigrationService.migrateToLocal(
-                from: sharedURL,
-                localURL: localURL,
-                currentContext: context,
-                deps: sharingDeps
-            ) {}
+            context = try await migrateToLocal(from: sharedURL) {}
         } catch {
             Logger.shared.error("[AutomergeStore] moving the shared document to local storage failed: \(error)")
-            throw DocumentFileAccessor.openError(from: error)
+            throw fileProvider.openError(from: error)
         }
         isConfigured = true
         availabilitySubject.send(.available)
@@ -433,14 +416,13 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
 
     public func disableSharing() async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        let localURL = fileURLOverride ?? documentFileManager.defaultLocalFileURL()
-        context = try await cloudSharingCoordinator.disableSharing(
-            localURL: localURL,
-            context: ctx,
-            deps: sharingDeps
-        )
+        fileProvider.unlink()
+        await lifecycle.close(ctx)
+        // Always write the current state to the local file so the next open reads fresh data.
+        let localFile = try fileProvider.replaceLocalFile(with: ctx.automergeDoc.save(), keepingBackup: false)
+        context = try await lifecycle.switch(to: localFile, injecting: ctx.automergeDoc, existing: nil)
         syncStatusSubject.send(.synced)
-        Logger.shared.info("Disabled iCloud sharing; reverted to local sandbox: \(localURL.path)")
+        Logger.shared.info("Disabled sharing; reverted to the local file: \(localFile.url.path)")
     }
 
     public func resetToNewDocument() async throws {
@@ -448,8 +430,13 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
             await lifecycle.close(ctx)
         }
         context = nil
-        let localURL = fileURLOverride ?? documentFileManager.defaultLocalFileURL()
-        context = try await cloudSharingCoordinator.resetToNewDocument(localURL: localURL, deps: sharingDeps)
+        fileProvider.unlink()
+        let newDocument = DocumentSchema.makeEmptyDocument()
+        // An erase discards the local file's data, so no backup is kept.
+        let localFile = try fileProvider.replaceLocalFile(with: newDocument.save(), keepingBackup: false)
+        context = try await lifecycle.switch(to: localFile, injecting: newDocument, existing: nil)
+        Logger.shared.info("Reset to new empty Automerge document at: \(localFile.url.path)")
+        // Erasing data also recovers from a document that couldn't be opened.
         isConfigured = true
         availabilitySubject.send(.available)
         analytics.track(.documentCreated(storage: .local))
@@ -472,22 +459,19 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
     }
 
     public func recheckOpenSharedFile() async {
-        guard availabilitySubject.value == .available, bookmarkStore.hasBookmark, let ctx = context else { return }
-        let check = await documentFileAccessor.checkOpenFile(
-            at: ctx.fileURL,
-            knownModificationDate: verifiedModificationDate
-        )
-        switch check {
-        case .fine(let modificationDate):
-            verifiedModificationDate = modificationDate
+        guard availabilitySubject.value == .available, fileProvider.hasLink, let ctx = context else { return }
+        switch await ctx.file.recheck(knownVersion: verifiedVersion) {
+        case .unchanged:
+            break
+        case let .changed(contents, version):
+            do {
+                try await Task.detached(priority: .utility) { try SpaceDocument.validate(contents) }.value
+                verifiedVersion = version
+            } catch {
+                await loseOpenSharedFile(ctx, reason: fileProvider.openError(from: error))
+            }
         case .lost(let reason):
-            Logger.shared.error("[AutomergeStore] the open shared file can no longer be used: \(reason)")
-            analytics.trackError(layer: .automerge, error: reason, operation: .open)
-            context = nil
-            isConfigured = false
-            verifiedModificationDate = nil
-            availabilitySubject.send(.unavailable(reason))
-            await lifecycle.closeDiscardingChanges(ctx)
+            await loseOpenSharedFile(ctx, reason: reason)
         }
     }
 
@@ -498,14 +482,12 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
 
     public func writeTemporaryDocumentCopy() throws -> URL {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        let data = try ctx.automergeDoc.save()
-        return try documentFileManager.writeTemporaryDocumentCopy(data: data)
+        return try fileProvider.writeTemporaryCopy(ctx.automergeDoc.save())
     }
 
     public func writeNewDocument(name: String) throws -> URL {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        let data = try ctx.automergeDoc.save()
-        return try documentFileManager.writeNewDocument(name: name, data: data)
+        return try fileProvider.writeNewDocument(name: name, contents: ctx.automergeDoc.save())
     }
 }
 
@@ -521,39 +503,31 @@ extension AutomergeStoreImpl: DocumentRebuilding {
     }
 
     public func adoptRebuiltDocumentLocally(_ data: Data) async throws {
-        let localURL = fileURLOverride ?? documentFileManager.defaultLocalFileURL()
-        let previousData = try? Data(contentsOf: localURL)
+        let previousData = fileProvider.localFileContents()
         let document = try Document(data)
         do {
-            try documentFileManager.replaceKeepingBackup(at: localURL, with: data)
-            context = try await lifecycle.switch(to: localURL, injecting: document, existing: context)
+            let localFile = try fileProvider.replaceLocalFile(with: data, keepingBackup: true)
+            context = try await lifecycle.switch(to: localFile, injecting: document, existing: context)
         } catch {
-            if let previousData {
-                try? previousData.write(to: localURL, options: .atomic)
-            } else {
-                try? FileManager.default.removeItem(at: localURL)
-            }
+            fileProvider.restoreLocalFile(previousData)
             Logger.shared.error("[AutomergeStore] adopting the rebuilt local document failed: \(error)")
             throw error
         }
-        bookmarkStore.clearBookmark()
+        fileProvider.unlink()
         await finishAdoptingRebuiltDocument()
         analytics.track(.documentCreated(storage: .local))
     }
 
     public func writeRebuiltDocumentToTemporaryFile(_ data: Data) throws -> URL {
-        try documentFileManager.writeTemporaryDocumentCopy(data: data)
+        try fileProvider.writeTemporaryCopy(data)
     }
 
     public func adoptRebuiltSharedFile(at url: URL) async throws {
         do {
-            context = try await cloudSharingCoordinator.openExistingSharedFile(
-                url: url,
-                deps: sharingDeps
-            ) {}
+            context = try await openAndLinkSharedFile(at: url) {}
         } catch {
             Logger.shared.error("[AutomergeStore] adopting the rebuilt shared file failed: \(error)")
-            throw DocumentFileAccessor.openError(from: error)
+            throw fileProvider.openError(from: error)
         }
         await finishAdoptingRebuiltDocument()
         analytics.track(.documentCreated(storage: .shared))
@@ -595,15 +569,6 @@ private extension AutomergeStoreImpl {
         syncStatusSubject.send(.synced)
     }
 
-    var sharingDeps: CloudSharingDependencies {
-        CloudSharingDependencies(
-            lifecycle: lifecycle,
-            fileManager: documentFileManager,
-            fileAccessor: documentFileAccessor,
-            bookmarks: bookmarkStore
-        )
-    }
-
     /// Configures the store when no open was ever attempted.
     ///
     /// While an open is in progress, or after it failed or was cancelled, this throws
@@ -633,11 +598,11 @@ private extension AutomergeStoreImpl {
         cancelCurrentOpen = { task.cancel() }
         defer { cancelCurrentOpen = nil }
 
-        let reachedLimit = OSAllocatedUnfairLock(initialState: false)
+        let reachedLimit = LockedFlag()
         let timer = timeLimit.map { limit in
             Task {
                 try await Task.sleep(for: limit)
-                reachedLimit.withLock { $0 = true }
+                reachedLimit.set()
                 task.cancel()
             }
         }
@@ -650,7 +615,7 @@ private extension AutomergeStoreImpl {
                 task.cancel()
             }
         } catch {
-            if reachedLimit.withLock({ $0 }) {
+            if reachedLimit.isSet {
                 throw DocumentOpenError.timedOut
             }
             throw error
@@ -662,59 +627,127 @@ private extension AutomergeStoreImpl {
         #if ALLOW_IAP_BYPASS
         try await applySimulatedFailure()
         #endif
-        let resolvedSharedURL = bookmarkStore.resolveSharedFileURL()
-        Logger.shared.info("[AutomergeStore] resolved shared URL: \(resolvedSharedURL?.lastPathComponent ?? "none")")
         let onDownloading = { [availabilitySubject] in availabilitySubject.send(.opening(isDownloading: true)) }
-
-        if resolvedSharedURL == nil, bookmarkStore.hasBookmark {
-            // Opening the sandbox file instead would show stale data and stop syncing silently.
-            Logger.shared.error("[AutomergeStore] sharing bookmark doesn't resolve — not falling back to the local file")
-            throw DocumentOpenError.sharedFileUnreachable
-        }
-
-        let url = fileURLOverride ?? resolvedSharedURL ?? documentFileManager.defaultLocalFileURL()
-        let isShared = fileURLOverride == nil && resolvedSharedURL != nil
-        Logger.shared.info("[AutomergeStore] opening document at: \(url.path)")
-        if !isShared {
-            let emptyDocData = (try? DocumentSchema.makeEmptyDocument().save()) ?? Data()
-            documentFileManager.ensureFileExists(at: url, initialData: emptyDocData)
-        }
-        let access = try await documentFileAccessor.prepare(url: url, isShared: isShared, onDownloading: onDownloading)
+        let (file, isShared) = try await fileProvider.currentFile(
+            initialContents: DocumentSchema.makeEmptyDocument().save(),
+            onDownloading: onDownloading
+        )
         try Task.checkCancellation()
-        var openedContext = try await lifecycle.open(at: url)
-        openedContext.scopedAccess = access
-        context = openedContext
+        Logger.shared.info("[AutomergeStore] opening document at: \(file.url.path)")
+        context = try await lifecycle.open(file)
         Logger.shared.info("[AutomergeStore] document opened successfully")
         analytics.track(.documentOpened(storage: isShared ? .shared : .local))
     }
 
     /// Saves the open document to its file.
     ///
-    /// Runs on the main actor because `UIDocument.save` is a UIKit call that stalls off the main thread.
-    /// Background callers hop here through the actor system.
-    @MainActor
+    /// When a conditional-write provider finds a newer remote file, the store merges it, publishes what
+    /// it brought in, and writes again, up to `Constants.maxWriteRetries` times (ADR 0073). iCloud never
+    /// reports a newer file.
     func saveDocument() async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
-        let success = await withCheckedContinuation { cont in
-            ctx.keepDocument.save(to: ctx.keepDocument.fileURL, for: .forOverwriting) {
-                cont.resume(returning: $0)
+        var retries = 0
+        while true {
+            let result: SpaceFileWriteResult
+            do {
+                result = try await ctx.file.write(expecting: ctx.session.version)
+            } catch {
+                Logger.shared.error("[AutomergeStore] writing '\(ctx.fileURL.lastPathComponent)' failed: \(error)")
+                throw trackedSaveFailure()
+            }
+            switch result {
+            case .written(let version):
+                ctx.session.version = version
+                Logger.shared.debug("Saved Automerge document to disk")
+                return
+            case let .versionMismatch(contents, version):
+                retries += 1
+                guard retries <= Constants.maxWriteRetries else {
+                    Logger.shared.error("[AutomergeStore] '\(ctx.fileURL.lastPathComponent)' kept changing remotely; giving up after \(Constants.maxWriteRetries) merges")
+                    throw trackedSaveFailure()
+                }
+                do {
+                    if let changes = try ctx.document.applyRemoteContents(contents) {
+                        externalChangesSubject.send(changes)
+                    }
+                } catch {
+                    Logger.shared.error("[AutomergeStore] the newer remote '\(ctx.fileURL.lastPathComponent)' can't be merged: \(error)")
+                    throw trackedSaveFailure()
+                }
+                ctx.session.version = version
+                Logger.shared.info("[AutomergeStore] merged a newer remote '\(ctx.fileURL.lastPathComponent)'; writing again")
             }
         }
-        guard success else {
-            analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
-            throw AutomergeStoreError.saveFailed
+    }
+
+    func trackedSaveFailure() -> AutomergeStoreError {
+        analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
+        return .saveFailed
+    }
+
+    /// Opens the existing file at `url` and links it once it opened. On failure nothing changes.
+    func openAndLinkSharedFile(
+        at url: URL,
+        onDownloading: @escaping () -> Void
+    ) async throws -> DocumentContext {
+        let file = try await fileProvider.existingFile(at: url, onDownloading: onDownloading)
+        let newContext = try await lifecycle.open(file)
+        do {
+            try fileProvider.link(url)
+        } catch {
+            await lifecycle.close(newContext)
+            throw error
         }
-        Logger.shared.debug("Saved Automerge document to disk")
+        Logger.shared.info("Opened existing shared file: \(url.path)")
+        return newContext
+    }
+
+    /// Moves the document at `url` into the local file when the user chooses local storage.
+    ///
+    /// Reads the file (waiting for the provider to download it if needed), writes its content to the
+    /// local file and opens it there; only then closes the current document and removes the link.
+    /// Nothing is written when the file can't be read: the error is thrown and the link is kept, so
+    /// the move runs again on the next attempt. An existing local file is kept as a backup.
+    func migrateToLocal(
+        from url: URL,
+        onDownloading: @escaping () -> Void
+    ) async throws -> DocumentContext {
+        let movedDocument: Document
+        if let context, context.fileURL.standardizedFileURL == url.standardizedFileURL {
+            movedDocument = context.automergeDoc
+        } else {
+            let file = try await fileProvider.existingFile(at: url, onDownloading: onDownloading)
+            let opened = try await lifecycle.open(file)
+            await lifecycle.close(opened)
+            Logger.shared.info("Loaded the shared document for migration from \(url.lastPathComponent)")
+            movedDocument = opened.automergeDoc
+        }
+        let localFile = try fileProvider.replaceLocalFile(with: movedDocument.save(), keepingBackup: true)
+        let newContext = try await lifecycle.switch(to: localFile, injecting: movedDocument, existing: context)
+        fileProvider.unlink()
+        Logger.shared.info("Migrated to local sandbox at \(localFile.url.path)")
+        return newContext
+    }
+
+    /// The open shared file can no longer be used: closes it without writing.
+    func loseOpenSharedFile(_ ctx: DocumentContext, reason: DocumentOpenError) async {
+        Logger.shared.error("[AutomergeStore] the open shared file can no longer be used: \(reason)")
+        analytics.trackError(layer: .automerge, error: reason, operation: .open)
+        context = nil
+        isConfigured = false
+        verifiedVersion = nil
+        availabilitySubject.send(.unavailable(reason))
+        await lifecycle.closeDiscardingChanges(ctx)
     }
 
     /// Brings a freshly opened document up to date before observers read it.
     ///
-    /// Creates missing collection maps and merges the iCloud conflict versions that offline edits on
-    /// other devices left. Observers see what the merge brought in through `changesSinceLastReflected()`.
+    /// Creates missing collection maps and merges the conflict copies that offline edits on other
+    /// devices left. Observers see what the merge brought in through `changesSinceLastReflected()`.
     func prepareOpenedDocument() async {
         guard let context else { return }
         let collectionsCreated = (try? DocumentSchema.ensureCollections(in: context.automergeDoc)) ?? false
-        let conflictsMerged = await lifecycle.resolveConflicts(in: context)
+        let conflictsMerged = lifecycle.resolveConflicts(in: context)
         guard collectionsCreated || conflictsMerged else { return }
         do {
             try await saveDocument()
@@ -751,7 +784,7 @@ extension AutomergeStoreImpl: DocumentFailureSimulating {
         guard let ctx = context else { return }
         context = nil
         isConfigured = false
-        verifiedModificationDate = nil
+        verifiedVersion = nil
         await lifecycle.closeDiscardingChanges(ctx)
         availabilitySubject.send(.unavailable(.readFailed(description: "Simulated")))
     }
@@ -759,7 +792,7 @@ extension AutomergeStoreImpl: DocumentFailureSimulating {
     private static var slowNextOpenKey: String { "dev.recovery.slowNextOpen" }
 
     private func applySimulatedFailure() async throws {
-        if slowsNextOpen, bookmarkStore.hasBookmark {
+        if slowsNextOpen, fileProvider.hasLink {
             slowsNextOpen = false
             // Ends when the open's time limit cancels it.
             try await Task.sleep(for: .seconds(3600))
@@ -825,6 +858,28 @@ private final class RebuildDocumentWriter: RebuildDocumentWriting {
 
     private let document: Document
     private let writer = AutomergeDiffWriter()
+}
+
+// MARK: - LockedFlag
+
+/// A flag set from one task and read from another.
+private final class LockedFlag: @unchecked Sendable {
+    // MARK: - Public Variables
+
+    var isSet: Bool {
+        lock.withLock { value }
+    }
+
+    // MARK: - Public Methods
+
+    func set() {
+        lock.withLock { value = true }
+    }
+
+    // MARK: - Private Variables
+
+    private let lock = NSLock()
+    private var value = false
 }
 
 // MARK: - Error

@@ -1,4 +1,4 @@
-import Automerge
+import AutomergeStoreApi
 import CoreUtilities
 import Foundation
 import StorageApi
@@ -19,20 +19,12 @@ protocol DocumentFileAccessing {
         onDownloading: @escaping () -> Void
     ) async throws -> SecurityScopedAccess?
 
-    /// Checks whether a file that is already open is still usable.
+    /// Checks whether a file that is already open is gone or now View only.
     ///
-    /// It isn't when the file is gone, no longer parses, or its owner changed the share to View only.
-    /// A read that fails for another reason, or a file iCloud evicted, doesn't make the open document
-    /// invalid.
-    ///
-    /// The file is parsed only when it changed since `knownModificationDate`. It is never written to.
-    func checkOpenFile(at url: URL, knownModificationDate: Date?) async -> OpenFileCheck
-}
-
-/// The result of re-checking a file that is already open.
-enum OpenFileCheck: Equatable {
-    case fine(modificationDate: Date?)
-    case lost(DocumentOpenError)
+    /// A file changed since `knownVersion` comes back with its bytes, for the store to check they still
+    /// parse. A read that fails for another reason, or a file iCloud evicted, doesn't make the open
+    /// document invalid and reports `.unchanged`. Never writes to the file.
+    func checkOpenFile(at url: URL, knownVersion: SpaceFileVersion?) async -> SpaceFileRecheck
 }
 
 // MARK: - Security-scoped access
@@ -132,7 +124,7 @@ extension DocumentFileAccessor: DocumentFileAccessing {
 // MARK: - Open file check
 
 extension DocumentFileAccessor {
-    func checkOpenFile(at url: URL, knownModificationDate: Date?) async -> OpenFileCheck {
+    func checkOpenFile(at url: URL, knownVersion: SpaceFileVersion?) async -> SpaceFileRecheck {
         let fileManager = fileManager
         let sharedPermission = sharedPermission
         return await Task.detached(priority: .utility) {
@@ -145,7 +137,7 @@ extension DocumentFileAccessor {
                 ])
             } catch {
                 let reason = Self.openError(from: error)
-                return reason == .missing ? .lost(.missing) : .fine(modificationDate: knownModificationDate)
+                return reason == .missing ? .lost(.missing) : .unchanged
             }
             // The owner changed the share to View only: this device can't write it any more (ADR 0038).
             if sharedPermission(url) == .readOnly {
@@ -153,12 +145,12 @@ extension DocumentFileAccessor {
                 return .lost(.accessDenied)
             }
             if values.isUbiquitousItem == true, values.ubiquitousItemDownloadingStatus == .notDownloaded {
-                return .fine(modificationDate: knownModificationDate)
+                return .unchanged
             }
             guard fileManager.fileExists(atPath: url.path) else { return .lost(.missing) }
-            let modificationDate = values.contentModificationDate
-            if let modificationDate, modificationDate == knownModificationDate {
-                return .fine(modificationDate: knownModificationDate)
+            let version = values.contentModificationDate.map(Self.version(of:))
+            if let version, version == knownVersion {
+                return .unchanged
             }
             let data: Data
             do {
@@ -166,14 +158,9 @@ extension DocumentFileAccessor {
             } catch {
                 // A read that fails for another reason doesn't make the open document invalid.
                 Logger.shared.warning("DocumentFileAccessor: re-check couldn't read '\(url.lastPathComponent)': \(error)")
-                return .fine(modificationDate: knownModificationDate)
+                return .unchanged
             }
-            do {
-                _ = try Document(data)
-            } catch {
-                return .lost(.unreadable(description: String(describing: error)))
-            }
-            return .fine(modificationDate: modificationDate)
+            return .changed(contents: data, version: version)
         }.value
     }
 }
@@ -181,6 +168,11 @@ extension DocumentFileAccessor {
 // MARK: - Internal Methods
 
 extension DocumentFileAccessor {
+    /// Returns the version of a file with this modification date.
+    static func version(of modificationDate: Date) -> SpaceFileVersion {
+        SpaceFileVersion(String(modificationDate.timeIntervalSinceReferenceDate))
+    }
+
     /// Returns the user's permission on a shared iCloud file, read fresh rather than from a cached URL.
     @Sendable
     static func sharedPermission(of url: URL) -> URLUbiquitousSharedItemPermissions? {

@@ -149,10 +149,7 @@ private extension MerchantCategoryDocumentTests {
     }
 
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
-            fileURLOverride: url,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: MockUserDefaultsStorage())
-        )
+        AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
     }
 
     func read(from document: Document) throws -> [MerchantCategory] {

@@ -55,6 +55,7 @@ let package = Package(
         .package(path: "../../Features/VoiceInputApi"),
         .package(path: "../../Features/WalletPayments"),
         .package(path: "../../Features/WalletPaymentsApi"),
+        .package(path: "../../Services/AppleFileStorage"),
         .package(path: "../../Services/AppLock"),
         .package(path: "../../Services/AppReview"),
         .package(path: "../../Services/AutomergeStore"),
@@ -62,6 +63,7 @@ let package = Package(
         .package(path: "../../Services/Monetization"),
         .package(path: "../../Services/SQLiteStore"),
         .package(path: "../../Services/StorageApi"),
+        .package(url: "https://github.com/automerge/automerge-swift", from: "0.6.1"),
         .package(url: "https://github.com/hmlongco/Factory", from: "2.3.0")
     ],
     targets: [
@@ -73,6 +75,7 @@ let package = Package(
                 "Accounts",
                 "AccountsApi",
                 "Analytics",
+                "AppleFileStorage",
                 "AppLock",
                 .product(name: "AppLockApi", package: "AppLock"),
                 "AppReview",
@@ -131,10 +134,13 @@ let package = Package(
             dependencies: [
                 "Integration",
                 "AccountsApi",
+                "AppleFileStorage",
                 "AppUI",
                 "AutomergeStore",
                 "AutomergeStoreApi",
+                .product(name: "Automerge", package: "automerge-swift"),
                 "CoreDomain",
+                "CoreUtilities",
                 "CoreUI",
                 "CoreUtilities",
                 "DevTools",
@@ -145,6 +151,10 @@ let package = Package(
                 "StorageApi",
                 "TestSupport",
                 .product(name: "Factory", package: "Factory")
+            ],
+            swiftSettings: [
+                // The developer-tools tests (document diagnostics) compile where the tools do.
+                .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))
             ]
         )
     ]

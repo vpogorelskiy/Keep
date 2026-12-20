@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-06T14:12:00Z'
-updated_date: '2026-12-01T12:30:00Z'
+updated_date: '2026-12-19T16:46:00Z'
 labels:
   - sync
   - android
@@ -46,6 +46,14 @@ A space can live in the user's Google Drive and sync through the Drive REST API 
 
 ### Failure paths
 Offline, token expired or revoked, file deleted or unshared, 412 retry exhausted (data kept locally, a visible "not synced" state), rate limits (backoff), a corrupt file (the existing recovery).
+
+### Known gaps in the seam (from KEEP-127)
+The merge-and-retry loop is ready, but the seam needs these changes before a Drive provider fits. Details: ADR 0073, "Known gaps".
+1. **Local file:** a `SpaceFileProvider` also owns the device's local file, and the store gets one provider for its lifetime. Delegate the local file to `AppleSpaceFileProvider`; to offer iCloud and Drive side by side, add a provider that picks one by the active link. Android also needs a provider for its app-private local file; KEEP-142 describes only files the user picks.
+2. **Integration uses the concrete type:** the `spaceFileProvider` factory returns `AppleSpaceFileProvider` because `SpaceFileInspector` needs its internals. Drive needs its own `SpaceFileInspecting` implementation.
+3. **Locations are `URL`s** in the seam and in `CloudSharingConfigurable`; Drive has file ids. This reaches the sharing screens.
+4. **Synchronous calls:** at least `createLinkedFile` has to become `async`, with its call in `AutomergeStoreImpl`.
+5. **Offline writes (decide in the plan):** a `write` that uploads directly fails offline as `saveFailed`. Suggested: write to a local cache and upload later; a 412 found during that upload is delivered through `spaceFileDidReceiveRemoteContents`.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

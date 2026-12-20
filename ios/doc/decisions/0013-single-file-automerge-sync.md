@@ -41,3 +41,7 @@ A broken entity now fails only its own id. A full rebuild is now led by the SQLi
 or its tombstones are skipped by `DocumentChangeExtractor`, so they no longer count as unknown changes.
 
 **Update (2026-12-13, KEEP-173): no split parents.** A split is now its parts, which share a plain `groupId` field (ADR 0067). There is no `childrenIds` to derive and no parent to repair or hide orphans of, so the "split child became top-level" fallback to a full rebuild is gone: `LocalStoreChangeApplier` deletes the changed ids that are gone and writes the others.
+
+**Update (2026-12-14, KEEP-127):** The file is reached through a storage-provider seam (ADR 0073):
+AutomergeStore keeps the document and the merge, and the iCloud file layer moved to `AppleFileStorage`. The
+conditional upload with merge-retry named above is part of that seam (`SpaceFile.write(expecting:)`).

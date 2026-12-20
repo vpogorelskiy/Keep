@@ -243,6 +243,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:Packages/Services/AppleFileStorage",
+        "identifier" : "AppleFileStorageTests",
+        "name" : "AppleFileStorageTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:Packages/Services/AutomergeStore",
         "identifier" : "AutomergeStoreTests",
         "name" : "AutomergeStoreTests"

@@ -37,7 +37,9 @@ let package = Package(
             name: "AutomergeStoreTests",
             dependencies: [
                 "AutomergeStore",
+                "Analytics",
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
+                .product(name: "Automerge", package: "automerge-swift"),
                 "CoreDomain",
                 "StorageApi",
                 "TestSupport"

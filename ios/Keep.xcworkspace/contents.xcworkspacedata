@@ -86,6 +86,9 @@
       location = "group:Packages/Services/AppLock">
    </FileRef>
    <FileRef
+      location = "group:Packages/Services/AppleFileStorage">
+   </FileRef>
+   <FileRef
       location = "group:Packages/Services/AutomergeStore">
    </FileRef>
    <FileRef

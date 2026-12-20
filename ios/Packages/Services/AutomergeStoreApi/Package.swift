@@ -7,11 +7,13 @@ let package = Package(
     products: [
         .library(name: "AutomergeStoreApi", targets: ["AutomergeStoreApi"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(path: "../StorageApi")
+    ],
     targets: [
         .target(
             name: "AutomergeStoreApi",
-            dependencies: []
+            dependencies: ["StorageApi"]
         ),
     ]
 )

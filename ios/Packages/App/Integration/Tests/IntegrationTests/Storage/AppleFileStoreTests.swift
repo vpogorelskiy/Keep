@@ -1,3 +1,4 @@
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
 import Combine
@@ -6,7 +7,7 @@ import CoreUtilities
 import StorageApi
 import XCTest
 
-final class AutomergeStoreTests: XCTestCase {
+final class AppleFileStoreTests: XCTestCase {
     var sut: AutomergeStoreImpl!
     var tempDirectory: URL!
     var testFileURL: URL!
@@ -25,9 +26,9 @@ final class AutomergeStoreTests: XCTestCase {
         try? fileManager.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
 
         testFileURL = tempDirectory.appendingPathComponent("test.\(AutomergeDocumentFileNaming.fileExtension)")
-        sut = AutomergeStoreImpl(
+        sut = AutomergeStoreImpl.appleFiles(
             fileURLOverride: testFileURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: mockDefaults),
+            bookmarks: BookmarkStore(userDefaultsStorage: mockDefaults),
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
     }
@@ -68,7 +69,7 @@ final class AutomergeStoreTests: XCTestCase {
 
         let sharedURL = tempDirectory.appendingPathComponent("shared.\(AutomergeDocumentFileNaming.fileExtension)")
 
-        let sharedWriter = AutomergeStoreImpl(
+        let sharedWriter = AutomergeStoreImpl.appleFiles(
             fileURLOverride: sharedURL,
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
@@ -117,7 +118,7 @@ final class AutomergeStoreTests: XCTestCase {
         let expectedSharedURL = sharedFolder.appendingPathComponent("MyShared.\(AutomergeDocumentFileNaming.fileExtension)")
         XCTAssertTrue(fileManager.fileExists(atPath: expectedSharedURL.path))
 
-        let reader = AutomergeStoreImpl(
+        let reader = AutomergeStoreImpl.appleFiles(
             fileURLOverride: expectedSharedURL,
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
@@ -139,7 +140,7 @@ final class AutomergeStoreTests: XCTestCase {
             return XCTFail("Expected sharingFileURL to be set after configureSharedFile")
         }
 
-        let externalWriter = AutomergeStoreImpl(
+        let externalWriter = AutomergeStoreImpl.appleFiles(
             fileURLOverride: sharedURL,
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
@@ -190,7 +191,7 @@ final class AutomergeStoreTests: XCTestCase {
         XCTAssertNil(sut.sharingFileURL)
 
         // After disableSharing, data is written back to the fileURLOverride (testFileURL)
-        let reader = AutomergeStoreImpl(
+        let reader = AutomergeStoreImpl.appleFiles(
             fileURLOverride: testFileURL,
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
@@ -203,7 +204,7 @@ final class AutomergeStoreTests: XCTestCase {
     func testNextLaunch_WithBookmark_LoadsSharedFile_KeepsSharing() async throws {
         let sharedURL = tempDirectory.appendingPathComponent("shared-premium.\(AutomergeDocumentFileNaming.fileExtension)")
 
-        let writer = AutomergeStoreImpl(
+        let writer = AutomergeStoreImpl.appleFiles(
             fileURLOverride: sharedURL,
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
@@ -226,8 +227,8 @@ final class AutomergeStoreTests: XCTestCase {
         )
         mockDefaults.set(bookmark, forKey: .iCloudSharingBookmark)
 
-        let newStore = AutomergeStoreImpl(
-            bookmarkStore: BookmarkStore(userDefaultsStorage: mockDefaults),
+        let newStore = AutomergeStoreImpl.appleFiles(
+            bookmarks: BookmarkStore(userDefaultsStorage: mockDefaults),
             documentFileManager: DocumentFileManager(fileManager: fileManager)
         )
         try await newStore.configure()

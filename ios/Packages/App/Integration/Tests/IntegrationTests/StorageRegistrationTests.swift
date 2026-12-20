@@ -53,6 +53,15 @@ final class StorageRegistrationTests: XCTestCase {
         XCTAssertTrue(container.documentRecovery() is DocumentRecoveryService)
     }
 
+    /// The store and the inspector must see the same link (bookmark), so they share one provider (ADR 0073).
+    func testSpaceFileProvider_isOneAppleProvider() {
+        let container = Container.shared
+        let provider = container.spaceFileProvider()
+
+        XCTAssertTrue(provider === container.spaceFileProvider(), "the key is a singleton")
+        XCTAssertEqual(String(describing: type(of: provider)), "AppleSpaceFileProvider")
+    }
+
     func testRegistrations_runAgainAfterReset() {
         _ = Container.shared.tagRepository()
         Container.shared.reset()

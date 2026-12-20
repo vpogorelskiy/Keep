@@ -1,3 +1,4 @@
+@testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
 import CoreDomain
@@ -67,9 +68,9 @@ final class DocumentRebuildTests: XCTestCase {
         let localURL = fileURL("local")
         let oldLocal = try DocumentSchema.makeEmptyDocument().save()
         try oldLocal.write(to: localURL)
-        let sut = AutomergeStoreImpl(
+        let sut = AutomergeStoreImpl.appleFiles(
             fileURLOverride: localURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: defaults),
+            bookmarks: BookmarkStore(userDefaultsStorage: defaults),
             documentFileManager: CorruptingFileManager(),
             reflectedHeadsStore: ReflectedHeadsStore(userDefaultsStorage: defaults),
             snapshotStore: FakeSnapshotStore()
@@ -165,8 +166,8 @@ final class DocumentRebuildTests: XCTestCase {
         let viewOnly = DocumentFileAccessor(sharedPermission: { _ in .readOnly })
         let canEdit = DocumentFileAccessor(sharedPermission: { _ in .readWrite })
 
-        let lost = await viewOnly.checkOpenFile(at: url, knownModificationDate: nil)
-        let fine = await canEdit.checkOpenFile(at: url, knownModificationDate: nil)
+        let lost = await viewOnly.checkOpenFile(at: url, knownVersion: nil)
+        let fine = await canEdit.checkOpenFile(at: url, knownVersion: nil)
 
         XCTAssertEqual(lost, .lost(.accessDenied))
         if case .lost = fine { XCTFail("an editable share must stay usable") }
@@ -221,9 +222,9 @@ private extension DocumentRebuildTests {
     }
 
     func makeStore(localURL: URL, snapshots: DocumentSnapshotStoring = FakeSnapshotStore()) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
+        AutomergeStoreImpl.appleFiles(
             fileURLOverride: localURL,
-            bookmarkStore: BookmarkStore(userDefaultsStorage: defaults),
+            bookmarks: BookmarkStore(userDefaultsStorage: defaults),
             reflectedHeadsStore: ReflectedHeadsStore(userDefaultsStorage: defaults),
             snapshotStore: snapshots
         )
