@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T18:09:00Z'
+updated_date: '2026-12-20T19:08:00Z'
 labels:
   - android
   - skip
@@ -66,7 +66,7 @@ Build times (cold and incremental), the APK size of the empty shell, and every s
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Awaiting the user's approval (decisions D1-D3).
+Approved by the user 2026-12-20 (D1, D2 with OpenCombine, D3 including the Android SDK licences).
 
 Findings (2026-12-20)
 - The Mac has no Android tooling: no skip, adb, emulator, Android Studio or Swift Android SDK. Present: Xcode 27.2 / Swift 6.4.2, JDK 21, Homebrew, 163 GB free.
@@ -76,12 +76,12 @@ Findings (2026-12-20)
 
 Decisions for the user
 - D1 Gating: opt-in. The manifests add Skip packages, plugin and Android-only dependencies only when the environment has KEEP_ANDROID=1, which the android/ scripts set. iOS resolves exactly what it does today. Rejected: SKIP_ZERO opt-out (above); unconditional Skip dependencies (changes iOS resolution, adds plugin trust to CI).
-- D2 Combine on Android: guard the publisher members with #if canImport(Combine), so Android gets the protocols without streams until KEEP-133. Rejected: OpenCombine (a new dependency with its own Android porting risk, for a stopgap); doing KEEP-133 first (large refactor before the go/no-go). Consequence: KEEP-132 needs its fakes to use its own AsyncStream, and main's KEEP-133 will meet these guards in a sync.
+- D2 Combine on Android: OpenCombine, an Android-only dependency under KEEP_ANDROID; `#if canImport(Combine)` around the imports only, so Android has the same protocols as iOS. Risk: last release April 2023, checked in phase 1; if it fails there, leave the publisher members out on Android and tell the user. KEEP-133 removes the dependency. Rejected: leaving the streams out (Android protocols would differ, KEEP-132 fakes would need their own streams); doing KEEP-133 first (large refactor before the go/no-go).
 - D3 Installs on this Mac: brew tap skiptools/skip (third-party tap) + skip, Android Studio, swiftly with the matching swift.org toolchain, the Swift Android SDK, one arm64 emulator image. Includes accepting the Android SDK licences.
 
 Phase 1: toolchain and risk check (stop and report if it fails)
 - Install (D3), run `skip checkup --native`, record versions.
-- In a temporary folder outside the repo, `skip init` a native app; build it, launch it on the emulator, run its XCTests with `skip android test`. This answers the Swift 6.4 risks before any repo change. A workaround such as `--build-system native` or a pinned older toolchain is recorded; no workaround means asking the user.
+- In a temporary folder outside the repo, `skip init` a native app; build it, launch it on the emulator, run its XCTests with `skip android test`, and build OpenCombine for Android with one publisher test. This answers the Swift 6.4 and OpenCombine risks before any repo change. A workaround such as `--build-system native` or a pinned older toolchain is recorded; no workaround means asking the user.
 
 Phase 2: android/ shell
 - android/ is the Skip app package (Package.swift, Sources/, Skip.env, Darwin/, Android/), generated with `skip init`, placeholder screen only. Darwin/ is the generator's unused iOS project: keep it unless the Android build works without it. ios/ project and workspace untouched.
@@ -89,7 +89,7 @@ Phase 2: android/ shell
 
 Phase 3: shared packages (CoreDomain, CoreUtilities, StorageApi)
 - Gated block at the end of each manifest: skip + skip-fuse, skipstone plugin on targets and test targets, swift-crypto for CoreDomain; Sources/<Target>/Skip/skip.yml with mode: native.
-- Guards: Combine members (D2); CryptoKit -> swift-crypto on Android; OSAllocatedUnfairLock -> NSLock on Android; UIKit/UserNotifications/SwiftUI files behind canImport; os.log -> SkipFuse's logger on Android; UniformTypeIdentifiers members behind canImport.
+- Guards: Combine imports -> OpenCombine on Android (D2); CryptoKit -> swift-crypto on Android; OSAllocatedUnfairLock -> NSLock on Android; UIKit/UserNotifications/SwiftUI files behind canImport; os.log -> SkipFuse's logger on Android; UniformTypeIdentifiers members behind canImport.
 - app shell links the three by path (../ios/Packages/...). `skip android build`, then `skip android test` for CoreDomain.
 
 Phase 4: docs
