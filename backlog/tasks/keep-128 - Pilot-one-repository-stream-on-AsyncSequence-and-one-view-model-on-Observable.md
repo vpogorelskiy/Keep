@@ -3,9 +3,11 @@ id: KEEP-128
 title: >-
   Pilot: one repository stream on AsyncSequence and one view model on
   @Observable
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:25:00Z'
+updated_date: '2026-12-20T10:56:00Z'
 labels:
   - tech
   - android
@@ -58,3 +60,38 @@ Skip Fuse has no Combine. The app has about 155 `AnyPublisher`, 58 `.sink` and 4
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Pilot feature: **Tags** (one repository observation, two small view models, deps already through init(deps:)). Rejected: Currencies (two stores with three publishers and larger view models; more work for the same pattern).
+
+### Phase 1: stream
+- `TagRepository.tagUsagePublisher` -> `func tagUsageUpdates() -> AsyncStream<[TagUsage]>`; `ObserveTagsUseCase.execute()` returns the same type. Each call makes a new stream: current value first, then changes, `.bufferingNewest(1)`.
+- `ObservedQuery` gets `updates()`, fed by its existing subject and released in `onTermination`. This keeps "reload() returns after the value is published". The Combine inside SQLiteStore stays until KEEP-133.
+  - Rejected: GRDB `ValueObservation.values(in:)` (loses that reload guarantee, changes what the repository observes); `subject.values` (still a Combine type at the API, and drops values without demand).
+- Settings' tag count is the only other caller: Integration bridges the stream to `AnyPublisher` with a small internal helper (task cancelled with the subscription), removed by KEEP-133.
+
+### Phase 2: view models
+- `TagsListViewModel` and `TagsPickerViewModel`: `@MainActor @Observable final class`, no `import Combine`. `start()` + `AnyCancellable` becomes `func observeTags() async` (a `for await` loop), run from `.task`; a reappearing view subscribes again and gets the current value.
+- Views: `@StateObject` -> `@State`. `@State` evaluates the view-model argument on every view rebuild and drops the extra instance; acceptable because inits only store and bind.
+- Both view models are migrated (AC #2 asks for one): they share the use case, so migrating only one leaves the other consuming the stream from an ObservableObject.
+
+### Phase 3: rules, ADR, estimate
+- ADR 0074: AsyncStream + @Observable. Rejected: OpenCombine; SkipModel's ObservableObject (publishers limited to Failure == Never); `some AsyncSequence<Element, Never>` (needs iOS 18); the two alternatives in phase 1.
+- `ios/AGENTS.md` (Swift rules), `swift-style.md` (State, example) and `swift-correctness.md` (state ownership): new and migrated view models use @Observable; the rest stay ObservableObject until KEEP-134 to 136.
+- Notes: streams, sinks, view models and @Injected view models per package, with an effort estimate. Tags needs no @Injected -> init(deps:) conversion, so that cost is estimated separately from the other packages.
+
+## Failure paths
+- Database read fails: ObservedQuery logs it (`Logger.error`) and publishes nothing; the list keeps what it shows (unchanged behavior). The stream has no error case.
+- Consumer cancelled (screen closed): the loop ends and the subscription is released; routine, no log, no UI.
+- Create / rename / delete errors: existing alerts, logging and trackError, untouched.
+- No new UI.
+
+## Tests per AC
+- #1: SQLiteStore `TagRepositorySQLiteImplTests`: current value and later writes arrive; cancelling the consuming task ends the loop and nothing arrives after it. Integration test for the bridge: values arrive, cancelling the subscription cancels the stream.
+- #2: both Tags view-model test files adapted (`waitUntil` on properties); new tests: cancelling `observeTags()` terminates the stub stream and later values don't change the view model; observing again picks up the current list. `grep "import Combine"` in the two view models finds nothing.
+- #3: review of the rule and ADR diff.
+- #4: table in the notes.
+- #5: `fastlane build`, `test_all`, `lint`; also `build_ui_tests`, the Tags UI tests and `cloud_tests` (two screens change their state ownership). No visual change, so no new screenshots.
+<!-- SECTION:PLAN:END -->
