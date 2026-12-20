@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:14:00Z'
+updated_date: '2026-12-20T11:15:00Z'
 labels:
   - tech
   - android
@@ -20,6 +20,7 @@ references:
   - >-
     backlog/tasks/keep-113 -
     Skip-Swift-on-Android-as-an-alternative-to-the-Flutter-migration.md
+  - https://github.com/vpogorelskiy/Keep/pull/3
 type: chore
 project: shared
 ordinal: 1000
