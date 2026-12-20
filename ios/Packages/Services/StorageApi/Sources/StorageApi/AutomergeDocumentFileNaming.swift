@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
+#endif
 
 /// The file name and extension of the Automerge document on disk.
 public enum AutomergeDocumentFileNaming {
@@ -29,6 +31,7 @@ public enum AutomergeDocumentFileNaming {
     }
 }
 
+#if canImport(UniformTypeIdentifiers)
 @available(iOS 14.0, macOS 11.0, *)
 extension UTType {
     /// The uniform type of a Keep document.
@@ -45,3 +48,4 @@ extension UTType {
         bundle.buildSettingValue(forKey: "KeepDocumentType")
     }
 }
+#endif

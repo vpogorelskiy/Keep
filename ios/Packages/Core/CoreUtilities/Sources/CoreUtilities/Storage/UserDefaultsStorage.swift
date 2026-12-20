@@ -24,12 +24,14 @@ public protocol UserDefaultsStorageProtocol: Sendable {
 
 /// Concrete implementation of UserDefaultsStorageProtocol using Foundation's UserDefaults.
 public final class UserDefaultsStorage: UserDefaultsStorageProtocol, @unchecked Sendable {
-    private let defaults: UserDefaults
+    private let defaults: Foundation.UserDefaults
 
     /// Creates a new UserDefaultsStorage instance.
-    /// - Parameter defaults: The UserDefaults instance to use. Defaults to `.standard`.
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
+    /// - Parameter defaults: The UserDefaults instance to use; `nil` means `.standard`.
+    // Spelled `Foundation.UserDefaults`: on Android Skip declares an internal `UserDefaults` alias backed by
+    // SharedPreferences, so `.standard` must be resolved in the body, not in a default argument.
+    public init(defaults: Foundation.UserDefaults? = nil) {
+        self.defaults = defaults ?? UserDefaults.standard
     }
 
     public func value<T>(forKey key: String) -> T? {

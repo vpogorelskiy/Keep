@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import UIKit
 
 /// `UIApplication` background tasks. iOS gives them some time (often about 30 s, not guaranteed);
@@ -39,3 +40,20 @@ private final class BackgroundTask {
         identifier = .invalid
     }
 }
+#else
+
+/// Stand-in where there is no `UIApplication`: Android has no intents to keep alive yet.
+@MainActor
+public final class UIApplicationBackgroundTasks: BackgroundTaskExtending {
+    // MARK: - Constructors
+
+    public init() {}
+
+    // MARK: - Public Methods
+
+    public func begin(name: String) -> () -> Void {
+        // Nothing was started, so there is nothing to end.
+        return { }
+    }
+}
+#endif

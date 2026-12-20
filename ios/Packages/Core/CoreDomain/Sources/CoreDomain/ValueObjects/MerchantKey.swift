@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// The one rule that turns an Apple Pay merchant into the id of its `MerchantCategory`

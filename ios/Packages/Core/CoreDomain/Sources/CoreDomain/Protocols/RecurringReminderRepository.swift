@@ -1,4 +1,8 @@
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import Foundation
 
 /// The reminder settings per recurring rule on this device (`RecurringReminder`).

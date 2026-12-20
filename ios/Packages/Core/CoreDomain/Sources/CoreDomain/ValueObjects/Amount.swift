@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(os)
 import os
+#else
+import Foundation
+#endif
 
 /// An exact monetary amount, stored as a whole number of ten-thousandths of a currency unit.
 ///
@@ -125,11 +129,19 @@ public struct Amount: Hashable, Sendable {
     public static func fractionDigits(currencyCode: String) -> Int {
         guard !currencyCode.isEmpty else { return scale }
         if let cached = fractionDigitsCache.withLock({ $0[currencyCode] }) { return cached }
+        #if os(Android)
+        // Foundation's `NumberFormatter` outside Apple platforms keeps 2 digits whatever the currency;
+        // the format style asks ICU, so count what it prints.
+        let style = Decimal.FormatStyle.Currency(code: currencyCode, locale: Locale(identifier: Constants.posixLocale))
+        let parts = Decimal(1).formatted(style).split(separator: ".")
+        let digits = min(parts.count == 2 ? parts[1].filter(\.isNumber).count : 0, scale)
+        #else
         let formatter = NumberFormatter()
         formatter.locale = Locale(identifier: Constants.posixLocale)
         formatter.numberStyle = .currency
         formatter.currencyCode = currencyCode
         let digits = min(formatter.maximumFractionDigits, scale)
+        #endif
         fractionDigitsCache.withLock { $0[currencyCode] = digits }
         return digits
     }
@@ -247,3 +259,27 @@ extension Sequence where Element == Amount {
         reduce(.zero, +)
     }
 }
+
+#if !canImport(os)
+/// Android stand-in for `os.OSAllocatedUnfairLock`, with the part of its API used above.
+private final class OSAllocatedUnfairLock<State>: @unchecked Sendable {
+    // MARK: - Constructors
+
+    init(initialState: State) {
+        state = initialState
+    }
+
+    // MARK: - Public Methods
+
+    func withLock<Result>(_ body: (inout State) -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return body(&state)
+    }
+
+    // MARK: - Private Variables
+
+    private let lock = NSLock()
+    private var state: State
+}
+#endif

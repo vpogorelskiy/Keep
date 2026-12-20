@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(UserNotifications)
 import UserNotifications
+#endif
 
 /// Sets the number on the app icon (drafts waiting for review, ADR 0069). iOS shows it only while the
 /// user allows badges (full notification permission with Badges on); otherwise the call changes nothing
@@ -10,6 +12,7 @@ public protocol AppBadgeSetting {
     func setBadgeCount(_ count: Int) async throws
 }
 
+#if canImport(UserNotifications)
 /// `UNUserNotificationCenter`-backed badge.
 @MainActor
 public final class UserNotificationBadgeSetter: AppBadgeSetting {
@@ -29,6 +32,8 @@ public final class UserNotificationBadgeSetter: AppBadgeSetting {
 
     private let center: UNUserNotificationCenter
 }
+
+#endif
 
 /// Never touches the app icon. The app uses it under UI tests, so the simulator's icon stays as it
 /// was; previews and unit tests use it too.

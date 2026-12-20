@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(os)
 import os.log
+#else
+import SkipFuse
+#endif
 
 /// Simple logging utility. Writes to the unified log (subsystem: the app's bundle
 /// identifier), and also to a text file once
@@ -12,7 +16,12 @@ public final class Logger {
     // MARK: - Constructors
 
     private init() {
-        self.osLog = OSLog(subsystem: Self.subsystem(bundleIdentifier: Bundle.main.bundleIdentifier), category: "General")
+        let subsystem = Self.subsystem(bundleIdentifier: Bundle.main.bundleIdentifier)
+        #if canImport(os)
+        self.osLog = OSLog(subsystem: subsystem, category: "General")
+        #else
+        self.androidLog = AndroidLogging.Logger(subsystem: subsystem, category: "General")
+        #endif
     }
 
     // MARK: - Public Methods
@@ -68,7 +77,11 @@ public final class Logger {
 
     // MARK: - Private Variables
 
+    #if canImport(os)
     private let osLog: OSLog
+    #else
+    private let androidLog: AndroidLogging.Logger
+    #endif
     private let fileQueue = DispatchQueue(label: "keep.logger.file")
     private var mirrorHandle: FileHandle?
     private let timestampFormatter: ISO8601DateFormatter = {
@@ -92,7 +105,11 @@ private extension Logger {
         let fileName = (file as NSString).lastPathComponent
         let logMessage = "[\(levelString(level))] [\(fileName):\(line)] \(function) - \(message)"
 
+        #if canImport(os)
         os_log("%{public}@", log: osLog, type: level, logMessage)
+        #else
+        androidLog.log(level: level, logMessage)
+        #endif
         writeToMirror(logMessage)
 
 //        #if DEBUG

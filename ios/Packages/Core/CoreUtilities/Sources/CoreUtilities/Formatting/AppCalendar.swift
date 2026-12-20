@@ -1,4 +1,8 @@
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import Foundation
 
 /// The calendar the app computes weeks with: the device calendar with the user's first day of the week.
