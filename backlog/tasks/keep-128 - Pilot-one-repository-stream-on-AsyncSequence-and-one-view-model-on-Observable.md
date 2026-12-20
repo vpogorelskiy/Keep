@@ -3,11 +3,11 @@ id: KEEP-128
 title: >-
   Pilot: one repository stream on AsyncSequence and one view model on
   @Observable
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T16:57:00Z'
+updated_date: '2026-12-20T17:00:00Z'
 labels:
   - tech
   - android
