@@ -1,11 +1,11 @@
 ---
 id: KEEP-125
 title: Package manifests on swift-tools-version 6.0 and Factory 3.x
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:46:00Z'
+updated_date: '2026-12-20T16:27:00Z'
 labels:
   - tech
   - android
@@ -114,4 +114,27 @@ Local verification: fastlane build, build_ui_tests, lint and archive app:release
 cloud_tests (2026-12-20) gave no result: Xcode Cloud started no run for the push, and the lane sees no open PR for the branch in Xcode Cloud. PRs #1-#5 of vpogorelskiy/Keep have no checks, and the latest listed runs are for a PR #109, so the workflow looks connected to an earlier repository (inference). The affected selection is everything: 33 unit targets (covered by test_all) and 25 UI suites, which need the user's decision locally (ADR 0063).
 
 Three AppLaunchUITests passed locally (testAllTabsVisible, testAddTabPresentsFormFromEveryTabWithoutChangingSelection, testGearOpensSettingsFromEveryTabAndKeepsSelection). DoD #2 is n/a: no screen changes; build_ui_tests is green. The other UI tests of the affected selection have not run; the PR stays a draft until the user decides how to cover them. DoD #4: only the feature-module skill needed a change.
+
+UI tests (2026-12-20): the user decided that no further UI test run is needed for this task. cloud_tests has no result (see above), so the PR is marked ready without it.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed
+- All 55 Package.swift files are on swift-tools-version 6.0 with swiftLanguageModes: [.v5].
+- Factory 2.5.3 -> 3.7.1 (product FactoryKit) in 29 manifests; 130 Swift files change import Factory to import FactoryKit. No call-site changes.
+- All 27 tracked Package.resolved files resolve Factory 3.7.1; stale grdb.swift and automerge-swift pins pruned from 11 per-package files.
+- ios-add-feature-module skill template updated; two trailing commas removed from AppReview/Package.swift.
+
+Why
+Phase 0 of the Android (Skip) plan: Factory builds for Android only from 3.x.
+
+Verification
+- build, build_ui_tests, lint and archive app:release (no upload) green.
+- test_all: 2873 passed, 4 skipped, 0 failed.
+- Three AppLaunchUITests tests passed. The rest of the 25 selected UI suites were not run (user's decision), and cloud_tests gave no result.
+
+Follow-ups
+- Xcode Cloud starts no runs for PRs in vpogorelskiy/Keep; check which repository the PR Tests workflow is connected to.
+<!-- SECTION:FINAL_SUMMARY:END -->
