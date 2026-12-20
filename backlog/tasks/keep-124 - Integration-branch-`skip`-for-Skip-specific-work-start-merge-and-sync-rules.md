@@ -1,9 +1,11 @@
 ---
 id: KEEP-124
 title: Integration branch `skip` for Skip-specific work (start, merge and sync rules)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:25:00Z'
+updated_date: '2026-12-20T10:56:00Z'
 labels:
   - tech
   - android
@@ -66,3 +68,41 @@ Skip-specific tasks branch off a long-lived `skip` branch and merge back into it
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Plan (awaiting approval)
+
+This task's PR targets `main` (the rules must be where the planning checkout reads them).
+
+### Decisions to approve
+1. **Done state reaches `main` at merge time.** `backlog` on `main` doesn't see a status set only on `skip` (checked in a throwaway repo, backlog 1.55.3), so dependencies such as KEEP-113 on KEEP-130..132 would look open until KEEP-141. After merging a PR into `skip`, `/merge-pr` commits that task's file to `main` and pushes. Identical content on both sides, so the next sync merges it cleanly.
+2. **Agents may push `skip` for one thing only:** a sync merge of `main` without conflicts whose iOS build passes. A conflicted sync is reported and resolved with the user; the resolution is in the merge commit.
+3. **CI:** add `skip` to the target branches of the Xcode Cloud "PR Tests" workflow (start and manual start conditions; App Store Connect, done by the user or by Claude in Chrome when asked). PRs into `skip` then use compute hours like PRs into `main`.
+4. **Base branch is enforced, not only documented:** the PreToolUse hook blocks creating a PR for a `skip-branch` task unless its base is `skip`.
+
+### Phases
+1. `scripts/task_base_branch.py KEEP-n` (label `skip-branch` -> `skip`, else `main`), used by the hook in `check_backlog_task.py`; unit tests.
+2. `scripts/sync_skip.py`: temporary worktree of `origin/skip`, `git merge origin/main`, list conflicts, else `fastlane build`, push only if it passes, remove the worktree (kept on conflict or build failure). Unit tests on temporary repos.
+3. Skills: `backlog-start` (base from the script, sync first for a skip task, skip base in the agent prompt), `backlog-task` (PR base, sync routine), `merge-pr` (no `main` pull for a `skip` base, copy the task file to `main`, never delete `skip` as a head branch), `ios-review-pr` (diff base).
+4. `fastlane lint` defaults to the PR's base (`default_test_base`), so it doesn't report all of `skip` as changed; update the lane description and `ios/AGENTS.md`.
+5. Docs: root AGENTS.md (Tasks: the branch, what may go there, sync before a skip task and at least weekly, ends with KEEP-141), new ADR (next free number) with rejected alternatives, ADR 0054's workflow table, doc-001 Branches section.
+6. Create `skip` from `origin/main` and push (ask first), set up CI, check it with a throwaway draft PR into `skip`, then close it and delete its branch (ask first). The first sync after this PR merges brings the rules into `skip`.
+
+### Failure paths
+- Sync conflicts: files listed, nothing pushed, worktree kept, non-zero exit.
+- Sync build fails, or `skip` moved during the build (push rejected): nothing forced; reported.
+- `origin/skip` missing, fetch fails, `backlog` CLI missing or task not found: the scripts stop with the reason; no silent fallback to `main`.
+- `/merge-pr` can't commit to `main` (checkout not on `main`, dirty, push rejected): the PR stays merged, the skill stops and prints the commands.
+- No cloud run for a PR into `skip`: `cloud_tests` already falls back to local tests.
+- All errors are script or skill output; no app code or UI changes.
+
+### Tests per AC
+- AC 1: `git ls-remote origin skip` equals the `main` commit it was cut from.
+- AC 2: unit tests of `task_base_branch.py` and the hook (with and without the label, wrong base); dry run of the backlog-start steps for KEEP-129.
+- AC 3: walk through the `merge-pr` steps in a throwaway repo for a `skip` base (task Done on both branches, next sync clean). The first real merge is KEEP-129.
+- AC 4: `sync_skip.py` unit tests (clean, conflict, build failure) and one real run with its iOS build.
+- AC 5: the throwaway PR gets a "PR Tests" check.
+- AC 6: read AGENTS.md and the skills against the rules in the description.
+<!-- SECTION:PLAN:END -->
