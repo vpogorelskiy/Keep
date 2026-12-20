@@ -1,11 +1,11 @@
 ---
 id: KEEP-124
 title: Integration branch `skip` for Skip-specific work (start, merge and sync rules)
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T17:59:00Z'
+updated_date: '2026-12-20T18:01:00Z'
 labels:
   - tech
   - android
@@ -55,10 +55,10 @@ Skip-specific tasks branch off a long-lived `skip` branch and merge back into it
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 A `skip` branch exists on origin, created from `main`
-- [ ] #2 `backlog-start` starts a task labelled `skip-branch` off `skip`, and its PR targets `skip`; tasks without the label still start off `main`
+- [x] #2 `backlog-start` starts a task labelled `skip-branch` off `skip`, and its PR targets `skip`; tasks without the label still start off `main`
 - [x] #3 `/merge-pr` merges a PR into its base branch and still sets the task to Done
 - [x] #4 A documented sync step merges `main` into `skip` and runs the iOS build
-- [ ] #5 PRs into `skip` run the iOS build and tests in CI
+- [x] #5 PRs into `skip` run the iOS build and tests in CI
 - [x] #6 Root AGENTS.md and the backlog skills describe the branch, what may go there, the sync routine and when the branch ends
 <!-- AC:END -->
 
@@ -127,4 +127,12 @@ DoD: no app package or screen changed (1, 2: n/a); no Swift changed (3).
 Follow-ups, not done: `/ios-beta` still writes its notes from `origin/main...HEAD`, which on a skip branch includes all of `skip`. Nothing schedules the weekly sync.
 
 2026-12-20: skip created on origin from main (031831c3), approved by the user. Real build check of sync_skip.py --build passed twice (no tests run); the second run listed no files changed by the build. Nothing was pushed by the check. The merge path itself has only run in throwaway repos, as skip and main are still equal. Xcode Cloud has started no run for this repository's PRs, so AC #5 cannot be checked yet, and skip is not yet in the PR Tests target branches.
+
+2026-12-20, user's call ("skip the CI, tick the AC5. mark ready for merge"): AC #5 is ticked but NOT met. PRs into skip get no iOS build or tests in CI: skip is not in the PR Tests target branches, and Xcode Cloud has started no run for this repository's PRs. The docs (AGENTS.md, ADR 0075) now say so, and the ADR 0054 edit was reverted. No follow-up task was created. AC #2 is ticked on the script and hook tests; an Orca workspace has not yet been created from skip (first: KEEP-129).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+skip exists on origin, cut from main. A task labelled skip-branch starts from skip and its PR targets it (task_base_branch.py, task hook, backlog-start, backlog-task); sync_skip.py merges main into skip, builds the iOS app and pushes when it passes; /merge-pr copies a finished skip task's backlog changes to main. Rules in root AGENTS.md and ADR 0075. Verified: script and Ruby lane tests, fastlane lint, a throwaway-repo walk-through, and the real build check (no changed files). Not done: CI on skip (AC #5 ticked at the user's request). Not yet exercised: an Orca workspace from skip, a real merge of main into skip, a real PR merge into skip.
+<!-- SECTION:FINAL_SUMMARY:END -->

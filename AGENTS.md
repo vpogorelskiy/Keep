@@ -81,7 +81,8 @@ Integration branch for the Android app built with Skip, until its shell runs (mi
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
 - **Finished tasks:** `/merge-pr` merges into `skip` and copies the PR's `backlog/` changes to `main`, where the
   planning checkout looks.
-- **CI:** PRs into `skip` run "PR Tests" like PRs into `main` (ADR 0054).
+- **CI:** none. "PR Tests" doesn't run on PRs into `skip` (ADR 0054), so test them locally
+  (`fastlane affected_tests`); the sync only builds the app.
 - **Lifetime:** KEEP-141 merges `skip` into `main` once the Android shell builds; after that Android tasks branch
   off `main` like any other. A no-go in KEEP-113 deletes it.
 

@@ -13,7 +13,7 @@ Status: Accepted (KEEP-124). Temporary: ends with KEEP-141, or with a no-go in K
 - `backlog` in the planning checkout doesn't see a status set only on `skip` (checked with 1.55.3, with
   `check_active_branches: true`). So after a PR is merged into `skip`, `/merge-pr` copies what it changed under
   `backlog/` to `main` and pushes (`scripts/backlog_to_main.py`).
-- "PR Tests" runs on PRs into `skip` as on PRs into `main` (ADR 0054).
+- No CI on `skip`: "PR Tests" stays limited to PRs into `main` (ADR 0054). Tests of a `skip` PR run locally.
 
 **Why:** the spike's changes (the skipstone plugin, `skip.yml`, Android builds of Automerge and GRDB,
 `android/`) shouldn't reach `main` before the go/no-go of KEEP-113, while iOS work and the refactors Android
@@ -31,9 +31,12 @@ also needs continue there.
 - *Setting such a task to Done by hand on `main`:* easy to forget, and follow-up tasks created on the branch
   would stay invisible.
 
+- *`skip` as a second target branch of "PR Tests":* left out for now (the user's call, 2026-12-20): Xcode Cloud
+  had started no run for any PR of this repository.
+
 **Consequence:**
 - A `skip` task starts only after its task file and its dependencies are on `origin/main` and `skip` has them.
 - A task on `main` that needs the code of a `skip` task waits for KEEP-141; `Done` doesn't mean merged into `main`.
-- PRs into `skip` use Xcode Cloud hours like PRs into `main`.
+- A test broken on `skip` shows up only when someone runs it; the sync catches build failures alone.
 - KEEP-141 merges `skip` into `main`, removes the label handling and the two scripts' reason to exist, and
   deletes the branch.
