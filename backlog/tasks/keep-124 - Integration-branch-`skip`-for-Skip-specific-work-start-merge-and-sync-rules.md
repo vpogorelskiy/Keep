@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:15:00Z'
+updated_date: '2026-12-20T17:59:00Z'
 labels:
   - tech
   - android
@@ -54,10 +54,10 @@ Skip-specific tasks branch off a long-lived `skip` branch and merge back into it
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A `skip` branch exists on origin, created from `main`
+- [x] #1 A `skip` branch exists on origin, created from `main`
 - [ ] #2 `backlog-start` starts a task labelled `skip-branch` off `skip`, and its PR targets `skip`; tasks without the label still start off `main`
 - [x] #3 `/merge-pr` merges a PR into its base branch and still sets the task to Done
-- [ ] #4 A documented sync step merges `main` into `skip` and runs the iOS build
+- [x] #4 A documented sync step merges `main` into `skip` and runs the iOS build
 - [ ] #5 PRs into `skip` run the iOS build and tests in CI
 - [x] #6 Root AGENTS.md and the backlog skills describe the branch, what may go there, the sync routine and when the branch ends
 <!-- AC:END -->
@@ -125,4 +125,6 @@ Not exercised yet: `orca worktree create --base-branch origin/skip`, the sync's 
 DoD: no app package or screen changed (1, 2: n/a); no Swift changed (3).
 
 Follow-ups, not done: `/ios-beta` still writes its notes from `origin/main...HEAD`, which on a skip branch includes all of `skip`. Nothing schedules the weekly sync.
+
+2026-12-20: skip created on origin from main (031831c3), approved by the user. Real build check of sync_skip.py --build passed twice (no tests run); the second run listed no files changed by the build. Nothing was pushed by the check. The merge path itself has only run in throwaway repos, as skip and main are still equal. Xcode Cloud has started no run for this repository's PRs, so AC #5 cannot be checked yet, and skip is not yet in the PR Tests target branches.
 <!-- SECTION:NOTES:END -->
