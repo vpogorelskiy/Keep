@@ -3,11 +3,11 @@ id: KEEP-127
 title: >-
   Storage-provider seam: platform-neutral sync-document core split from the
   iCloud file layer
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-19T18:39:00Z'
+updated_date: '2026-12-20T10:49:00Z'
 labels:
   - tech
   - sync
@@ -60,7 +60,7 @@ Implementing the Google Drive provider (KEEP-154) or the Android SAF provider (K
 <!-- AC:BEGIN -->
 - [x] #1 AutomergeStore imports no UIKit, os or Apple file APIs (UIDocument, NSFileVersion, bookmarks, file coordination), holds the schema, reader, diff writer, tombstones, incremental save and byte-level merge with their tests, including sync-document contract tests; AppleFileStorage imports neither Automerge nor AutomergeStore; lint enforces both
 - [x] #2 iCloud file access is behind a provider protocol whose doc comment explains how a conditional-write provider (ETag) maps onto it
-- [ ] #3 No behavior change: fastlane build and test_all are green, the sync and document UI suites pass, and a manual two-device iCloud edit-and-merge check passes
+- [x] #3 No behavior change: fastlane build and test_all are green, the sync and document UI suites pass, and a manual two-device iCloud edit-and-merge check passes
 - [x] #4 ADR, ios/doc/ARCHITECTURE.md, the package READMEs and .claude/rules/ios/storage.md describe the split
 <!-- AC:END -->
 
@@ -222,6 +222,8 @@ Docs after an architecture review (no code change): ownership trees in the Autom
 2026-12-19: the branch moved to the public Keep repository as PR #1 (12 commits replayed onto its `main`). PR #92 and PR #109 above are in the previous, private repository. Green here: build, test_package (AutomergeStore, AppleFileStorage, Integration, StorageApi, DevTools: 260 passed, 1 benchmark skipped), lint. AC3 still waits on the user's two-device iCloud check.
 
 2026-12-19: TestFlight beta 1.0.0 (14) uploaded from 86b12148 without UI tests. Then, in this repository, green on the same commit: test_all, SharedAccessUITests (7), AppLaunchUITests (7). AC3 now waits only on the manual two-device iCloud check on build 14.
+
+2026-12-20: the user ran the manual two-device iCloud check and it passed. AC3 is met.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -250,4 +252,6 @@ The space file is now reached through a storage-provider seam (ADR 0073). Autome
 - KEEP-154: a provider-neutral location type (locations are still `URL`).
 - KEEP-133: Combine.
 - KEEP-130: port `SyncDocumentContractTests`.
+
+2026-12-20: the manual two-device iCloud check passed (user), so nothing under Open is left. test_all, SharedAccessUITests and AppLaunchUITests are green in this repository on 86b12148 (beta 1.0.0 (14)).
 <!-- SECTION:FINAL_SUMMARY:END -->
