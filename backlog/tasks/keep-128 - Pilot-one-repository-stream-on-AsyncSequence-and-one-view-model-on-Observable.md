@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T10:59:00Z'
+updated_date: '2026-12-20T11:18:00Z'
 labels:
   - tech
   - android
@@ -46,10 +46,10 @@ Skip Fuse has no Combine. The app has about 155 `AnyPublisher`, 58 `.sink` and 4
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 One repository observation is exposed as an AsyncSequence, and a test shows it stops when the consumer's task is cancelled
-- [ ] #2 One view model is @Observable, gets its dependencies through init(deps:) and does not import Combine; its tests pass
-- [ ] #3 ios/AGENTS.md and the relevant rule describe the new view-model and stream pattern; an ADR records it with the rejected alternatives
-- [ ] #4 The notes estimate the remaining migration per package (streams, sinks, view models)
+- [x] #1 One repository observation is exposed as an AsyncSequence, and a test shows it stops when the consumer's task is cancelled
+- [x] #2 One view model is @Observable, gets its dependencies through init(deps:) and does not import Combine; its tests pass
+- [x] #3 ios/AGENTS.md and the relevant rule describe the new view-model and stream pattern; an ADR records it with the rejected alternatives
+- [x] #4 The notes estimate the remaining migration per package (streams, sinks, view models)
 - [ ] #5 fastlane build, test_all and lint are green
 <!-- AC:END -->
 
@@ -69,7 +69,7 @@ Pilot feature: **Tags** (one repository observation, two small view models, deps
 ### Phase 1: stream
 - `TagRepository.tagUsagePublisher` -> `func tagUsageUpdates() -> AsyncStream<[TagUsage]>`; `ObserveTagsUseCase.execute()` returns the same type. Each call makes a new stream: current value first, then changes, `.bufferingNewest(1)`.
 - `ObservedQuery` gets `updates()`, fed by its existing subject and released in `onTermination`. This keeps "reload() returns after the value is published". The Combine inside SQLiteStore stays until KEEP-133.
-  - Rejected: GRDB `ValueObservation.values(in:)` (loses that reload guarantee, changes what the repository observes); `subject.values` (still a Combine type at the API, and drops values without demand).
+  - Rejected: GRDB `ValueObservation.values(in:)` (loses that reload guarantee, changes what the repository observes); `subject.values` (still a Combine type at the API).
 - Settings' tag count is the only other caller: Integration bridges the stream to `AnyPublisher` with a small internal helper (task cancelled with the subscription), removed by KEEP-133.
 
 ### Phase 2: view models
@@ -101,4 +101,58 @@ Pilot feature: **Tags** (one repository observation, two small view models, deps
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-20: plan approved by the user, including both Tags view models, the measured @State result and @ObservationIgnored for private bookkeeping.
+
+## Estimate of the remaining migration (AC #4, 2026-12-20, after Tags)
+
+Counted in `Sources` per package, by line matches: **streams** = lines with `AnyPublisher<`; **sinks** = `.sink`, `.assign`, `weakAssign`; **VMs** = `ObservableObject` classes (some are services or stores, not view models); **@Injected** = in the files of those classes; **tests** = test files that import Combine. Size is relative to the pilot: S = about one Tags (2 VMs, 1 stream, 2 test files), M = 2 to 3 times, L = 4 to 6, XL = more.
+
+| Package (Api included) | Streams | Sinks | VMs | @Published | @Injected | Tests | Size | Task |
+|---|---|---|---|---|---|---|---|---|
+| CoreDomain | 13 | 0 | 0 | 0 | 0 | 0 | M | 133 |
+| SQLiteStore | 14 | 4 | 0 | 0 | 0 | 14 | L | 133 |
+| StorageApi | 3 | 0 | 0 | 0 | 0 | 0 | S | 133 |
+| AutomergeStore | 3 | 0 | 0 | 0 | 0 | 2 | M | 133 |
+| CoreUtilities | 2 | 3 | 2 | 2 | 0 | 2 | S | 133 / 136 |
+| Integration | 18 | 3 | 1 | 2 | 0 | 5 | M | 133 |
+| Transactions | 9 | 15 | 6 | 23 | 23 | 17 | XL | 134 |
+| Recurring | 11 | 7 | 3 | 31 | 0 | 8 | L | 134 |
+| VoiceInput | 0 | 0 | 1 | 5 | 0 | 0 | S | 134 |
+| Accounts | 2 | 6 | 3 | 18 | 11 | 5 | M | 135 |
+| Budgets | 3 | 5 | 4 | 15 | 1 | 3 | M | 135 |
+| Currencies | 8 | 3 | 2 | 11 | 0 | 4 | M | 135 |
+| Favorites | 2 | 5 | 2 | 13 | 8 | 4 | M | 135 |
+| Overview | 0 | 1 | 1 | 12 | 3 | 1 | S | 135 |
+| AppUI | 6 | 5 | 8 | 12 | 3 | 3 | L | 136 |
+| Categories | 4 | 2 | 4 | 19 | 0 | 5 | M | 136 |
+| SharedAccess | 10 | 3 | 2 | 12 | 0 | 3 | M | 136 |
+| Settings | 4 | 2 | 1 | 12 | 3 | 5 | M | 136 |
+| CoreUI | 4 | 2 | 5 | 8 | 0 | 1 | M | 136 |
+| WalletPayments | 2 | 4 | 2 | 4 | 0 | 2 | S | 136 |
+| Export | 0 | 0 | 2 | 27 | 0 | 2 | S | 136 |
+| IntroGuide | 2 | 2 | 2 | 2 | 0 | 1 | S | 136 |
+| DevTools | 2 | 0 | 3 | 22 | 0 | 1 | S | 136 |
+| Monetization | 0 | 0 | 2 | 6 | 0 | 0 | S | 136 |
+| AppLock | 0 | 1 | 1 | 5 | 0 | 0 | S | 136 |
+| IconPicker, Help, Analytics | 0 | 0 | 3 | 8 | 0 | 0 | S | 136 |
+| **Total** | **122** | **73** | **60** | **269** | **52** | **88** | | |
+
+What the pilot cost: 19 existing files plus 3 new ones for one stream and two VMs. The view models and views were mechanical. Most of the work was in test doubles and tests (reading a stream needs a task and a teardown), so test count predicts effort better than VM count.
+
+What Tags did not exercise, so the sizes above are less certain there:
+- **`@Injected` → `init(deps:)`**: 52 sites, 34 of them in Transactions and Accounts. Tags already had Deps.
+- **Combined streams** (`CombineLatest`, `merge`, `debounce`, `switchToLatest`): Transactions, Budgets, Recurring, Currencies, WalletPayments and SQLiteStore's hydration service. AsyncSequence has no built-in equivalent; decide early between swift-async-algorithms and several `.task`s.
+- **Forwarded `objectWillChange`**: AddTransactionSheetViewModel, TransactionsViewModel, RecurringRuleFormViewModel, AddFavoriteViewModel, SettingsViewModel. Goes away with `@Observable`, but a parent and its children must migrate together.
+- **VM inits that do work**: each must move it to `.task` (ADR 0074), e.g. SettingsViewModel subscribes in its init.
+
+For the follow-up tasks:
+- KEEP-133 proposes GRDB `ValueObservation.values(in:)` for everything. That loses "a write is published when the repository method returns", so `ObservedQuery` should keep its own value and `AsyncStream` (ADR 0074). `observePage` / `observeSummary` already use ValueObservation and can move to `values(in:)`.
+- KEEP-136 doesn't name IntroGuide, Help, DevTools or Analytics, but its AC #1 covers them.
+- CoreUtilities declares its own `AsyncPublisher` and `Publisher.values`, the same names as Combine's. Its `values` has no caller, so KEEP-133 can delete both; first check that the two `AsyncPublisher(…)` uses (ApplePaySetupViewModel, LocalStoreHydrationService) mean Combine's.
+- `AsyncStreamStub` (TestSupport) is the stream double for all later test migrations. `AnyPublisher.following` (Integration) is the temporary bridge.
+
+## Progress
+
+- 2026-12-20: phases 1 and 2 were built and committed together: the use case's new return type doesn't compile with the old view models. `fastlane build`, `test_package packages:Tags,SQLiteStore,Integration,Settings` (532 passed, 0 failed) and `lint` are green.
+- Deviation: `AnyPublisher.following` carries a `swiftlint:disable:next trailing_closure`; `handleEvents` takes several optional closures, so the label says which one is meant.
+- AC #2, "does not import Combine": true for both Tags view models and for the whole Tags and TagsApi packages.
 <!-- SECTION:NOTES:END -->
