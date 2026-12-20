@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T11:18:00Z'
+updated_date: '2026-12-20T11:30:00Z'
 labels:
   - tech
   - android
@@ -50,15 +50,15 @@ Skip Fuse has no Combine. The app has about 155 `AnyPublisher`, 58 `.sink` and 4
 - [x] #2 One view model is @Observable, gets its dependencies through init(deps:) and does not import Combine; its tests pass
 - [x] #3 ios/AGENTS.md and the relevant rule describe the new view-model and stream pattern; an ADR records it with the rejected alternatives
 - [x] #4 The notes estimate the remaining migration per package (streams, sinks, view models)
-- [ ] #5 fastlane build, test_all and lint are green
+- [x] #5 fastlane build, test_all and lint are green
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -155,4 +155,6 @@ For the follow-up tasks:
 - 2026-12-20: phases 1 and 2 were built and committed together: the use case's new return type doesn't compile with the old view models. `fastlane build`, `test_package packages:Tags,SQLiteStore,Integration,Settings` (532 passed, 0 failed) and `lint` are green.
 - Deviation: `AnyPublisher.following` carries a `swiftlint:disable:next trailing_closure`; `handleEvents` takes several optional closures, so the label says which one is meant.
 - AC #2, "does not import Combine": true for both Tags view models and for the whole Tags and TagsApi packages.
+
+- 2026-12-20: `test_all` 2,880 passed, 0 failed; `build_ui_tests` green; 6 Tags UI tests passed (list and rename, new and undo, delete used, search and add, empty state, picker).
 <!-- SECTION:NOTES:END -->
