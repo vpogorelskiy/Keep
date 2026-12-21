@@ -1,11 +1,11 @@
 ---
 id: KEEP-130
 title: Automerge Rust core on Android for the sync-document core
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T10:43:00Z'
+updated_date: '2026-12-21T10:53:00Z'
 labels:
   - android
   - skip
@@ -22,6 +22,7 @@ references:
   - >-
     backlog/drafts/draft-028 -
     Share-the-Automerge-sync-layer-upstream-to-automerge-swift-write-up-the-format-extract-later.md
+  - https://github.com/vpogorelskiy/Keep/pull/7
 type: spike
 project: android
 ordinal: 7000
@@ -55,24 +56,25 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
 ## Approach
-Unchanged upstream automerge-swift 0.7.2 (commit aa45d17) plus a one-line patch, with its Rust core cross-compiled for Android and linked through upstream's existing systemLibrary target `_CAutomergeUniffi` (module `automergeFFI`).
+(Updated during the work: the systemLibrary link was replaced by an artifact bundle, and armeabi-v7a added; see notes.)
+Unchanged upstream automerge-swift 0.7.2 (commit aa45d17) plus a 3-line patch that adds an Android binary target `automergeFFIAndroid` (module `automergeFFI`), a per-triple static-library artifact bundle (SE-0482).
 
-- `android/scripts/build-automerge.sh`: fetches automerge-swift at the pinned commit into a gitignored folder, fails if that commit differs from the automerge-swift revision in the iOS Package.resolved files, applies `android/patches/automerge-swift-android.patch` (adds `.android` to the `_CAutomergeUniffi` condition), then builds `libuniffi_automerge.a` for arm64-v8a and x86_64 with cargo-ndk, `--locked` against upstream's Cargo.lock (automerge 0.7.2, uniffi 0.28.2), a pinned Rust toolchain and the NDK r30 of the Swift Android SDK.
-- AutomergeStore's `KEEP_ANDROID` block swaps the URL dependency for that local checkout and adds `-L<lib dir for the ABI>` and `linkedLibrary("uniffi_automerge")`. iOS resolution doesn't change (ADR 0076).
+- `android/scripts/build-automerge.sh`: fetches automerge-swift at the pinned commit into a gitignored folder, fails if the iOS Package.resolved files disagree on the revision, applies `android/patches/automerge-swift-android.patch`, builds `libuniffi_automerge.a` for arm64-v8a, armeabi-v7a and x86_64 with cargo-ndk, `--locked` against upstream's Cargo.lock (automerge 0.7.2, uniffi 0.28.2), Rust 1.91.1 and the NDK r30 of the Swift Android SDK, then writes the bundle.
+- AutomergeStore's manifest takes the URL dependency on iOS and the local checkout under `KEEP_ANDROID` (ADR 0076). iOS resolution doesn't change.
 - Libraries are built locally and not committed; no CI on `skip` (ADR 0075). Revisit in KEEP-139.
-- Machine setup (new tools): rustup (Homebrew), the pinned toolchain, targets aarch64-linux-android and x86_64-linux-android, cargo-ndk.
+- Machine setup (new tools): rustup (Homebrew), the pinned toolchain and Android targets, cargo-ndk.
 
-Rejected: a public fork on GitHub (publishes under the owner's account for a one-line change, and the spike may be a no-go); a vendored copy of automerge-swift in the repo (large, drifts); committed prebuilt libraries (large binaries in history); automerge-java (rewrites the document code).
+Rejected: upstream's systemLibrary path with `-L` per ABI (lld refuses a wrong-ABI archive, SwiftPM has no per-triple linker condition); a public fork on GitHub (publishes under the owner's account for a one-line change, and the spike may be a no-go); a vendored copy of automerge-swift in the repo (large, drifts); committed prebuilt libraries (large binaries in history); automerge-java (rewrites the document code).
 
 Upstream (checked 2026-12-21): no Android issue or PR; #201 "Linux Support" is open (maintainer offered help); PR #230 (Linux) was closed unmerged; the GoodNotes fork already adds `.android` to the same condition. Opening an upstream issue offering the Android work needs the owner's OK: draft the text in the notes, post only then.
 
@@ -131,4 +133,33 @@ Title: Android support: build the UniFFI core per ABI and ship it as a static-li
 Body: We use automerge-swift in an app that also builds for Android through Skip (Swift on Android, Swift Android SDK 6.4.2). The Rust core builds unchanged with cargo-ndk for aarch64/armv7/x86_64-linux-android. On the Swift side, the `_CAutomergeUniffi` systemLibrary path can't pick a library per ABI (lld stops at a wrong-ABI archive on the search path, and SwiftPM has no per-triple linker condition), so we add a `binaryTarget` pointing at a static-library artifact bundle (SE-0482) with one variant per Android triple, used by `AutomergeUniffi` when `.android`. With that, the package's 285 tests pass on an arm64 emulator. Would you take a PR adding the target plus a script (or CI job) that builds the bundle, alongside the XCFramework release asset? Related: #201.
 
 Correction to the maintenance cost above: android/automerge takes about 0.8 GB (measured), 0.7 GB of it the Rust build cache in rust/target; not ~3 GB.
+
+DoD #2 (screen changes) doesn't apply: no screens changed; the Android placeholder screen is untouched.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+AutomergeStore, the sync-document core, builds, tests and round-trips on Android, using upstream automerge-swift rather than automerge-java.
+
+What changed:
+- `android/scripts/build-automerge.sh` checks out automerge-swift at the revision the iOS app resolves (0.7.2) and applies a 3-line patch: an Android binary target next to the Apple XCFramework. It then builds the Rust core with cargo-ndk for arm64-v8a, armeabi-v7a and x86_64 into a per-triple static-library bundle (SE-0482). The libraries are built per machine and not committed (ADR 0077).
+- Under `KEEP_ANDROID`, AutomergeStore and Analytics take the Skip block, and AutomergeStore uses the patched checkout. iOS resolves exactly what it did before.
+- Android-only fixes: OpenCombine instead of Combine; Analytics' SwiftUI modifier limited to Apple; TestSupport's XCTest framework link limited to Apple; the store's `UserDefaults` storage injected so tests don't need the JVM; `Foundation.Bundle` in a test.
+- `CrossPlatformRoundTripTests` use two committed `.keep` fixtures, one written by iOS and one edited by Android. Both platforms read both, and iOS merges the Android edits with concurrent local ones.
+- The Android app links AutomergeStore.
+- Docs: ADR 0077, the android README and AGENTS, the AutomergeStore README and the sync-document contract.
+
+Why: automerge-swift ships its core only as an Apple XCFramework. Without it, Skip gives Android no shared sync document (KEEP-113).
+
+Verified:
+- On the arm64 emulator: 118 AutomergeStoreTests with 0 failures (contract and round trip included), and upstream's own 285 tests.
+- The release APK builds for all three ABIs. armv7 and x86_64 were only build-checked.
+- On iOS, the `affected_tests run:true` selection passes: 2,555 unit tests and IntroGuideUITests. `fastlane lint` is clean.
+- Size: +5.6 MB of stripped native code on arm64 (about +2.2 MB compressed).
+
+Follow-ups:
+- The release APK isn't stripped and ships three ABIs (515 MB). Gradle doesn't find the NDK.
+- Whether to post the drafted upstream issue (in the notes) is the owner's call.
+- A CI build of the core belongs with KEEP-139.
+<!-- SECTION:FINAL_SUMMARY:END -->
