@@ -73,3 +73,6 @@ Carthage/Build/
 **/fastlane/README.md
 **/fastlane/Preview.html
 **/fastlane/test_output
+
+# automerge-swift checkout and its Android libraries (scripts/build-automerge.sh)
+/automerge/
