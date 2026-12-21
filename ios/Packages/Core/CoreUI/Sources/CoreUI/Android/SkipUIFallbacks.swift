@@ -30,9 +30,60 @@ public extension View {
         self
     }
 
+    /// Does nothing: TalkBack gets the gestures Compose reports, so a row's tap needs no second action.
+    func accessibilityAction(_ actionKind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> some View {
+        self
+    }
+
+    /// Does nothing: Material draws no separators around these sections.
+    func listSectionSeparator(_ visibility: Visibility, edges: VerticalEdge.Set = .all) -> some View {
+        self
+    }
+
+    /// Does nothing: SkipUI marks every accessibility hint unavailable.
+    @_disfavoredOverload
+    func accessibilityHint<S: StringProtocol>(_ hint: S) -> some View {
+        self
+    }
+
+    /// Does nothing: frames can't be read in a named coordinate space.
+    func coordinateSpace(name: String) -> some View {
+        self
+    }
+
     /// Does nothing: digits stay proportional.
     func monospacedDigit() -> some View {
         self
+    }
+}
+
+/// Stand-in for SwiftUI's empty state: an icon over a title.
+public struct ContentUnavailableView: View {
+    private let title: String
+    private let systemImage: String
+
+    public init(
+        _ title: String,
+        systemImage: String
+    ) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    /// Shows the searched text with a magnifier; SkipUI has no localized "no results" copy to use.
+    public static func search(text: String) -> ContentUnavailableView {
+        ContentUnavailableView(text, systemImage: "magnifyingglass")
+    }
+
+    public var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.largeTitle)
+            Text(title)
+                .font(.headline)
+        }
+        .foregroundStyle(AppColors.Text.secondary)
+        .frame(maxWidth: .infinity)
     }
 }
 #endif

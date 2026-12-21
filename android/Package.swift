@@ -13,7 +13,15 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
+        .package(url: "https://github.com/hmlongco/Factory.git", from: "3.7.1"),
+        .package(url: "https://github.com/OpenCombine/OpenCombine.git", from: "0.14.0"),
         .package(path: "../ios/Packages/Core/CoreDomain"),
+        .package(path: "../ios/Packages/Features/Transactions"),
+        .package(path: "../ios/Packages/Features/TransactionsApi"),
+        .package(path: "../ios/Packages/Features/AccountsApi"),
+        .package(path: "../ios/Packages/Features/CategoriesApi"),
+        .package(path: "../ios/Packages/Features/CurrenciesApi"),
+        .package(path: "../ios/Packages/Features/RecurringApi"),
         .package(path: "../ios/Packages/Core/CoreUtilities"),
         .package(path: "../ios/Packages/Services/StorageApi"),
         .package(path: "../ios/Packages/Services/AutomergeStore")
@@ -24,6 +32,14 @@ let package = Package(
             dependencies: [
                 .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
                 .product(name: "CoreDomain", package: "CoreDomain"),
+                .product(name: "FactoryKit", package: "Factory"),
+                .product(name: "OpenCombine", package: "OpenCombine"),
+                .product(name: "Transactions", package: "Transactions"),
+                .product(name: "TransactionsApi", package: "TransactionsApi"),
+                .product(name: "AccountsApi", package: "AccountsApi"),
+                .product(name: "CategoriesApi", package: "CategoriesApi"),
+                .product(name: "CurrenciesApi", package: "CurrenciesApi"),
+                .product(name: "RecurringApi", package: "RecurringApi"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "StorageApi", package: "StorageApi"),
                 .product(name: "AutomergeStore", package: "AutomergeStore")

@@ -4,7 +4,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import FactoryKit
-#if DEBUG
+#if DEBUG && !KEEP_ANDROID
 import PreviewMocks
 #endif
 import RecurringApi
@@ -264,9 +264,11 @@ public struct TransactionsScreen: View {
         guard viewModel.hasSearchQuery else { return }
         try? await Task.sleep(for: Constants.announcementDelay)
         guard !Task.isCancelled else { return }
+#if !os(Android)
         AccessibilityNotification.Announcement(
             Strings.Transactions.searchResults(viewModel.searchResultCount)
         ).post()
+#endif
     }
 
     // MARK: - Constants
@@ -278,7 +280,7 @@ public struct TransactionsScreen: View {
     }
 }
 
-#if DEBUG
+#if DEBUG && !KEEP_ANDROID
 // MARK: - Previews
 
 private final class PreviewGetTransactionsUseCase: GetTransactionsUseCase, @unchecked Sendable {
@@ -324,6 +326,7 @@ private func makeViewModel(transactions: [CoreDomain.Transaction] = PreviewData.
     )
 }
 
+#if !KEEP_ANDROID
 #Preview("With Transactions") {
     NavigationStack {
         TransactionsScreen(viewModel: makeViewModel())
@@ -331,7 +334,9 @@ private func makeViewModel(transactions: [CoreDomain.Transaction] = PreviewData.
             .navigationBarTitleDisplayMode(.inline)
     }
 }
+#endif
 
+#if !KEEP_ANDROID
 #Preview("Empty State") {
     NavigationStack {
         TransactionsScreen(viewModel: makeViewModel(transactions: []))
@@ -339,4 +344,5 @@ private func makeViewModel(transactions: [CoreDomain.Transaction] = PreviewData.
             .navigationBarTitleDisplayMode(.inline)
     }
 }
+#endif
 #endif

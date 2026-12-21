@@ -1,6 +1,8 @@
 import CoreUI
 import SwiftUI
 
+// Guarded because the Skip plugin ignores the manifest's `exclude` and rejects a private view modifier.
+#if !os(Android)
 /// The accent outline on a field voice filled in. Fades with its `isVisible` change.
 private struct VoiceFilledOutline<S: InsettableShape>: ViewModifier {
     // MARK: - Constructors
@@ -49,3 +51,4 @@ extension View {
         modifier(VoiceFilledOutline(isVisible: isVisible, shape: shape, inset: inset))
     }
 }
+#endif

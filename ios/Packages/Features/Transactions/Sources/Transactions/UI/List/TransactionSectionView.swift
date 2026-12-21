@@ -152,6 +152,7 @@ struct TransactionSectionView: View {
 
 // MARK: - Preview
 
+#if !KEEP_ANDROID
 #Preview {
     let expenseTransaction = CoreDomain.Transaction(
         id: "1",
@@ -216,3 +217,4 @@ struct TransactionSectionView: View {
     .scrollContentBackground(.hidden)
     .background(AppColors.Background.grouped)
 }
+#endif
