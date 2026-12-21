@@ -23,6 +23,20 @@ if [[ ! -f "$KEEP_AUTOMERGE_PATH/automergeFFI-android.artifactbundle/info.json" 
 fi
 export KEEP_AUTOMERGE_PATH
 
+# SQLiteStore builds GRDB with a bundled SQLite for Android. prepare-grdb.sh puts it into a shared cache and prints
+# the package's path; SQLiteStore's Package.swift reads it from KEEP_GRDB_PATH.
+if [[ -z "${KEEP_GRDB_PATH:-}" ]]; then
+    KEEP_GRDB_PATH="$("$ANDROID_DIR/scripts/prepare-grdb.sh")" || {
+        echo "error: couldn't prepare GRDB for Android (android/scripts/prepare-grdb.sh)" >&2
+        exit 1
+    }
+fi
+if [[ ! -f "$KEEP_GRDB_PATH/Sources/GRDBSQLiteAndroid/sqlite3.c" ]]; then
+    echo "error: KEEP_GRDB_PATH ($KEEP_GRDB_PATH) has no bundled SQLite: run android/scripts/prepare-grdb.sh" >&2
+    exit 1
+fi
+export KEEP_GRDB_PATH
+
 # An Android build resolves the Skip packages into the shared packages' tracked Package.resolved files,
 # which belong to the iOS build. Save them now and put them back on exit.
 RESOLVED_BACKUP="$(mktemp -d)"

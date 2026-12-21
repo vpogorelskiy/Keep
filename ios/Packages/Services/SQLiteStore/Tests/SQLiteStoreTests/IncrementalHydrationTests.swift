@@ -1,6 +1,10 @@
 import Analytics
 import CoreDomain
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreUtilities
 import GRDB
 import StorageApi
@@ -316,7 +320,7 @@ private extension IncrementalHydrationTests {
             favoriteRepository: MockFavoriteRepository(),
             budgetLineRepository: MockBudgetLineRepository(),
             merchantCategoryRepository: MockMerchantCategoryRepository(),
-            userDefaults: UserDefaultsStorage(defaults: UserDefaults(suiteName: "IncrementalHydrationTests-\(UUID().uuidString)")!)
+            userDefaults: UserDefaultsStorage(defaults: Foundation.UserDefaults(suiteName: "IncrementalHydrationTests-\(UUID().uuidString)")!)
         )
         return (service, store)
     }

@@ -1,5 +1,9 @@
 import Analytics
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import CoreUtilities
 import StorageApi
@@ -243,7 +247,7 @@ private extension WriteAccessTests {
             budgetLineRepository: MockBudgetLineRepository(),
             merchantCategoryRepository: MockMerchantCategoryRepository(),
             writeGate: gate,
-            userDefaults: UserDefaultsStorage(defaults: UserDefaults(suiteName: suiteName)!)
+            userDefaults: UserDefaultsStorage(defaults: Foundation.UserDefaults(suiteName: suiteName)!)
         )
     }
 }

@@ -1,5 +1,9 @@
 import Analytics
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import Foundation
 @testable import SQLiteStore

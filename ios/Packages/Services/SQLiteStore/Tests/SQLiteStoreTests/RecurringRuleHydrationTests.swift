@@ -182,7 +182,7 @@ private extension RecurringRuleHydrationTests {
             favoriteRepository: MockFavoriteRepository(),
             budgetLineRepository: MockBudgetLineRepository(),
             merchantCategoryRepository: MockMerchantCategoryRepository(),
-            userDefaults: UserDefaultsStorage(defaults: UserDefaults(suiteName: "RecurringRuleHydrationTests-\(UUID().uuidString)") ?? .standard)
+            userDefaults: UserDefaultsStorage(defaults: Foundation.UserDefaults(suiteName: "RecurringRuleHydrationTests-\(UUID().uuidString)") ?? .standard)
         )
         return (service, store)
     }
