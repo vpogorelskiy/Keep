@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T10:53:00Z'
+updated_date: '2026-12-21T13:18:00Z'
 labels:
   - android
   - skip
@@ -135,6 +135,8 @@ Body: We use automerge-swift in an app that also builds for Android through Skip
 Correction to the maintenance cost above: android/automerge takes about 0.8 GB (measured), 0.7 GB of it the Rust build cache in rust/target; not ~3 GB.
 
 DoD #2 (screen changes) doesn't apply: no screens changed; the Android placeholder screen is untouched.
+
+Correction to the AC 5 size note (2026-12-21): the missing NDK is probably not why the release APK is unstripped. android/Android/app/build.gradle.kts (Skip's template) sets packaging.jniLibs.keepDebugSymbols.add("**/*.so"), which stops Gradle from stripping any .so, and the 'No Android NDK is installed at any of the standard locations' message is printed after BUILD SUCCESSFUL. Follow-up: KEEP-191 (strip native debug symbols from the Android release build).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -159,7 +161,7 @@ Verified:
 - Size: +5.6 MB of stripped native code on arm64 (about +2.2 MB compressed).
 
 Follow-ups:
-- The release APK isn't stripped and ships three ABIs (515 MB). Gradle doesn't find the NDK.
+- The release APK isn't stripped and ships three ABIs (515 MB): KEEP-191. Skip's Gradle template keeps the debug symbols of every .so.
 - Whether to post the drafted upstream issue (in the notes) is the owner's call.
 - A CI build of the core belongs with KEEP-139.
 <!-- SECTION:FINAL_SUMMARY:END -->
