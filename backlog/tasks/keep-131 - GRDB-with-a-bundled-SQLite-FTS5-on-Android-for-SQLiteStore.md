@@ -1,7 +1,7 @@
 ---
 id: KEEP-131
 title: GRDB with a bundled SQLite (FTS5) on Android for SQLiteStore
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
@@ -19,6 +19,7 @@ references:
   - ios/doc/decisions/0039-local-store-sqlite-grdb.md
   - ios/Packages/Services/SQLiteStore/
   - https://skip.dev/docs/modules/skip-sql/
+  - https://github.com/vpogorelskiy/Keep/pull/8
 type: spike
 project: android
 ordinal: 8000
@@ -111,3 +112,13 @@ Found on the way: a release build over a debug build can fail because Skip copie
 
 DoD #2: n/a, no screen changes.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+SQLiteStore builds and passes its tests on Android. GRDB 7.12.0 had no SQLite to link there, so the Android build uses a manifest-only patch of GRDB that compiles SQLite 3.55.0 (FTS5, trigram), prepared once per machine by android/scripts/prepare-grdb.sh (ADR 0078). iOS is unchanged. SQLiteStore got OpenCombine stand-ins for the Combine APIs Android lacks.
+
+Verified: 370 tests on an API 34 arm64 emulator (1 opt-in benchmark skipped, 0 failures); the bundled SQLite is the one used inside the app process; release APK builds for three ABIs; fastlane test_all and lint pass. Size: +4.9 MB stripped on arm64-v8a.
+
+Follow-ups: a release build over a debug build can fail on Skip's copies of local packages (android/README.md, known limits); x86_64 and armeabi-v7a weren't run. The app doesn't use SQLiteStore yet (KEEP-140).
+<!-- SECTION:FINAL_SUMMARY:END -->
