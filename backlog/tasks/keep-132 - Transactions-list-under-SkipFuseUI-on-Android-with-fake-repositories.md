@@ -1,11 +1,11 @@
 ---
 id: KEEP-132
 title: Transactions list under SkipFuseUI on Android with fake repositories
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T17:53:00Z'
+updated_date: '2026-12-21T18:03:00Z'
 labels:
   - android
   - skip
@@ -20,6 +20,7 @@ references:
   - https://github.com/skiptools/skip-ui/blob/main/README.md
   - https://skip.dev/docs/modules/skip-fuse-ui/
   - ios/Packages/Features/Transactions/
+  - https://github.com/vpogorelskiy/Keep/pull/9
 type: spike
 project: android
 ordinal: 9000
@@ -184,6 +185,8 @@ Not exercised: TalkBack, confirming or deleting a draft, deleting a transaction,
 iOS behaves as before. Unit tests: 1186 passed across CoreUI, Icons, Transactions, Budgets, Overview, Categories, Accounts, Currencies and Recurring (phase 2), Analytics, CoreUI and Transactions again after the last shared changes. `build_ui_tests` green, lint clean. UI tests: 15 of `TransactionsUITests` (in groups of three: the lane's folder name gets too long with all names in one `test:`), the Budget tab test and 4 Overview period switcher tests, all passed.
 
 KEEP-134 has less left to do on a go: `TransactionsViewModel` is already `@Observable` (not yet on `init(deps:)`).
+
+After merging origin/skip (KEEP-131; this task's ADR became 0079): lint, the iOS build, the Android build and `test_all` passed. `affected_tests` also names UI suites beyond the ones run here (accounts, categories, currencies, recurring, add/split, app launch, intro guide, Apple Pay merchants, design system gallery): not run; their screens did not change beyond Android guards.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
