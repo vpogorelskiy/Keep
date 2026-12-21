@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T10:41:00Z'
+updated_date: '2026-12-21T10:43:00Z'
 labels:
   - android
   - skip
@@ -50,7 +50,7 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 - [x] #2 The sync-document core package (KEEP-127) builds for Android with it
 - [x] #3 Its tests, including the sync-document contract vectors, pass on an emulator with skip android test
 - [x] #4 A .wg fixture written by iOS is read on Android, and a file changed on Android merges back on iOS (round-trip test)
-- [ ] #5 The notes record the approach chosen, fork or upstream status, the maintenance cost and the library size per ABI
+- [x] #5 The notes record the approach chosen, fork or upstream status, the maintenance cost and the library size per ABI
 <!-- AC:END -->
 
 ## Definition of Done
@@ -119,4 +119,14 @@ iOS unchanged: `fastlane test_all` and `fastlane lint`.
 - Size (release APK, libKeep.so stripped with llvm-strip, before → after adding AutomergeStore with Analytics, automerge-swift and the Rust core): arm64-v8a 4.6 → 10.2 MB (+5.6), armeabi-v7a 4.1 → 8.4 MB (+4.3), x86_64 4.9 → 11.0 MB (+6.1); about +2.2 MB per ABI compressed. Static archives before linking: 33.7 / 27.7 / 33.4 MB. The Gradle release build doesn't strip at all today ("No Android NDK is installed at any of the standard locations"): the APK is 472 MB without and 515 MB with AutomergeStore. Not this task's scope; worth a follow-up (point Gradle at the SDK's NDK, ship arm64 only or split per ABI).
 - iOS: test_package AutomergeStore, Analytics, Integration pass; lint clean.
 - Missing core: android/scripts/* stop with "run android/scripts/build-automerge.sh" (checked).
+
+AC 5 summary:
+- Approach: upstream automerge-swift 0.7.2 (aa45d17), unforked, a 3-line patch (Android binary target) applied by android/scripts/build-automerge.sh to a git-ignored checkout; Rust core cross-compiled locally per ABI into a per-triple static-library bundle (SE-0482). Not committed, no CI build (ADR 0077). automerge-java fallback not needed.
+- Fork/upstream status (2026-12-21): no fork. Upstream has no Android issue or PR; #201 "Linux Support" is open (the maintainer offered to help, 2024); PR #230 (Linux, 0.7.2) was closed unmerged; the GoodNotes fork adds `.android` to the systemLibrary condition (the path we couldn't link per ABI). Nothing posted upstream: that publishes under the owner's account, so it waits for their go (draft below).
+- Maintenance cost: per machine, rustup + cargo-ndk + one ~45 s script run (~3 GB of Rust build cache in android/automerge). Per automerge-swift update: run the script again; if the patch stops applying, update 3 lines in android/patches/. Per format or document-code change: re-record the two round-trip fixtures (one iOS test run with TEST_RUNNER_RECORD_ROUNDTRIP_FIXTURES=1, then android/scripts/record-roundtrip-fixture.sh). Risks: SE-0482 bundles are new in SwiftPM; a Rust toolchain bump may be needed for a newer automerge core.
+- Size per ABI: see the implementation note above (+5.6 MB arm64-v8a, +4.3 MB armeabi-v7a, +6.1 MB x86_64 stripped; ~+2.2 MB compressed).
+
+Draft upstream issue (automerge/automerge-swift, not posted):
+Title: Android support: build the UniFFI core per ABI and ship it as a static-library artifact bundle
+Body: We use automerge-swift in an app that also builds for Android through Skip (Swift on Android, Swift Android SDK 6.4.2). The Rust core builds unchanged with cargo-ndk for aarch64/armv7/x86_64-linux-android. On the Swift side, the `_CAutomergeUniffi` systemLibrary path can't pick a library per ABI (lld stops at a wrong-ABI archive on the search path, and SwiftPM has no per-triple linker condition), so we add a `binaryTarget` pointing at a static-library artifact bundle (SE-0482) with one variant per Android triple, used by `AutomergeUniffi` when `.android`. With that, the package's 285 tests pass on an arm64 emulator. Would you take a PR adding the target plus a script (or CI job) that builds the bundle, alongside the XCFramework release asset? Related: #201.
 <!-- SECTION:NOTES:END -->
