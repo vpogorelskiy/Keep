@@ -24,6 +24,7 @@ Weigh every product and architecture decision against these.
 | Path | Contents |
 |---|---|
 | `ios/` | The iOS app. **Before working there, read `ios/AGENTS.md`.** Claude Code loads it on its own once it touches a file in `ios/` |
+| `android/` | The Android app built with Skip Fuse, a shell so far (on the `skip` branch). **Before working there, read `android/AGENTS.md`** |
 | `web/` | The public site (landing page, privacy policy, support), plain HTML on Cloudflare Pages. **Before working there, read `web/AGENTS.md`** |
 | `design/` | Shared design: Penpot token export, token mapping, Penpot conventions. Penpot is the source of truth |
 | `docs/contracts/` | Formats every platform must match: the synced document, analytics events |
@@ -33,7 +34,7 @@ Weigh every product and architecture decision against these.
 | `.claude/skills/` | Skills (the single source; Claude Code loads them, other agents read `SKILL.md` directly) |
 | `.claude/rules/` | Path-scoped rules. Claude Code loads them automatically; each platform's AGENTS.md lists them for other agents |
 
-Planned sibling: an Android or Flutter app, with its own `AGENTS.md`.
+Skip is being tried for the Android app (KEEP-113 decides go or no-go against Flutter).
 
 ## Working here
 

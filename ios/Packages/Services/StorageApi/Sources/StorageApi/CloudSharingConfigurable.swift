@@ -1,4 +1,8 @@
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import Foundation
 
 /// Configures where the store file lives: locally or in a shared iCloud Drive file.

@@ -1,4 +1,6 @@
+#if canImport(SwiftUI)
 import SwiftUI
+#endif
 
 /// Represents the app-wide theme preference selected by the user.
 public enum AppColorScheme: String, CaseIterable, Identifiable {
@@ -6,6 +8,7 @@ public enum AppColorScheme: String, CaseIterable, Identifiable {
 
     public var id: String { rawValue }
 
+    #if canImport(SwiftUI)
     /// Returns the SwiftUI ColorScheme for this preference.
     ///
     /// `.system` returns `nil` so that `.preferredColorScheme(nil)` follows the device setting.
@@ -16,4 +19,5 @@ public enum AppColorScheme: String, CaseIterable, Identifiable {
         case .dark:   return .dark
         }
     }
+    #endif
 }
