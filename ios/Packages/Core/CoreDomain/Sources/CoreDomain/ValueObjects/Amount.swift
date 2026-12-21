@@ -1,5 +1,4 @@
 import Foundation
-import os
 
 /// An exact monetary amount, stored as a whole number of ten-thousandths of a currency unit.
 ///
@@ -119,19 +118,18 @@ public struct Amount: Hashable, Sendable {
         return sign + String(units / unitsPerWhole) + (fraction.isEmpty ? "" : "." + fraction)
     }
 
-    /// Number of fraction digits `currencyCode` uses (ISO 4217, via ICU): 0 for JPY, 2 for USD,
-    /// 3 for KWD. It depends on the currency only, never on the locale. Unknown codes get 2; an
-    /// empty code (currency not known yet) gets `scale`, so nothing is rounded away.
+    /// Number of fraction digits `currencyCode` uses: 0 for JPY, 2 for USD, 3 for KWD.
+    ///
+    /// The values are those of Apple's ICU, which differs from ISO 4217 for some currencies (0 for HUF).
+    /// They are a table here because Foundation on Android gives every currency 2. Unknown codes get 2;
+    /// an empty code (currency not known yet) gets `scale`, so nothing is rounded away.
     public static func fractionDigits(currencyCode: String) -> Int {
         guard !currencyCode.isEmpty else { return scale }
-        if let cached = fractionDigitsCache.withLock({ $0[currencyCode] }) { return cached }
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: Constants.posixLocale)
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currencyCode
-        let digits = min(formatter.maximumFractionDigits, scale)
-        fractionDigitsCache.withLock { $0[currencyCode] = digits }
-        return digits
+        let code = currencyCode.uppercased()
+        if Constants.zeroDigitCurrencies.contains(code) { return 0 }
+        if Constants.threeDigitCurrencies.contains(code) { return 3 }
+        if Constants.fourDigitCurrencies.contains(code) { return 4 }
+        return Constants.defaultFractionDigits
     }
 
     /// Converts to another currency at `rate` (target units per source unit).
@@ -151,8 +149,6 @@ public struct Amount: Hashable, Sendable {
 
     // MARK: - Private
 
-    private static let fractionDigitsCache = OSAllocatedUnfairLock(initialState: [String: Int]())
-
     private static func powerOfTen(_ exponent: Int) -> Int64 {
         (0..<exponent).reduce(1) { result, _ in result * 10 }
     }
@@ -165,6 +161,15 @@ public struct Amount: Hashable, Sendable {
     private enum Constants {
         static let unit = powerOfTen(scale)
         static let posixLocale = "en_US_POSIX"
+        static let defaultFractionDigits = 2
+        static let zeroDigitCurrencies: Set<String> = [
+            "ADP", "AFN", "ALL", "BIF", "BYR", "CLP", "COP", "DJF", "ESP", "GNF", "HUF", "IDR", "IQD", "IRR",
+            "ISK", "ITL", "JPY", "KMF", "KPW", "KRW", "LAK", "LBP", "LUF", "MGA", "MGF", "MMK", "MRO", "PKR",
+            "PYG", "RSD", "RWF", "SLL", "SOS", "STD", "SYP", "TMM", "TRL", "UGX", "UYI", "VND", "VUV", "XAF",
+            "XOF", "XPF", "YER", "ZMK", "ZWD"
+        ]
+        static let threeDigitCurrencies: Set<String> = ["BHD", "JOD", "KWD", "LYD", "OMR", "TND"]
+        static let fourDigitCurrencies: Set<String> = ["CLF", "UYW"]
     }
 }
 

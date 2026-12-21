@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 import CoreDomain
 
@@ -108,7 +109,23 @@ final class AmountTests: XCTestCase {
         XCTAssertEqual(Amount.fractionDigits(currencyCode: "KWD"), 3)
         XCTAssertEqual(Amount.fractionDigits(currencyCode: "CLF"), 4)
         XCTAssertEqual(Amount.fractionDigits(currencyCode: ""), Amount.scale)
+        XCTAssertEqual(Amount.fractionDigits(currencyCode: "jpy"), 0)
+        XCTAssertEqual(Amount.fractionDigits(currencyCode: "???"), 2)
     }
+
+    #if !os(Android)
+    // Android's Foundation gives every currency 2 digits, so only Apple platforms can check the table.
+    func test_fractionDigits_matchFoundationForEveryCurrency() {
+        let codes = Set(Locale.commonISOCurrencyCodes).union(Locale.Currency.isoCurrencies.map(\.identifier))
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .currency
+        for code in codes.sorted() {
+            formatter.currencyCode = code
+            XCTAssertEqual(Amount.fractionDigits(currencyCode: code), formatter.maximumFractionDigits, code)
+        }
+    }
+    #endif
 
     func test_roundedToCurrency() {
         XCTAssertEqual(Amount(1234.5678).rounded(toCurrency: "JPY"), 1_235)
