@@ -10,6 +10,9 @@ is the synced source of truth; the store's synced tables are a cache of it that 
 SQLiteStore: CoreDomain, CoreUtilities, Analytics, StorageApi, GRDB
 ```
 
+The package also builds for Android (ADR 0078): there GRDB is a patched copy that compiles its own SQLite,
+and `ValueObservation+OpenCombine.swift` and `Publisher+MainQueue.swift` stand in for what Combine provides.
+
 ## File map
 
 ```
@@ -21,6 +24,8 @@ Sources/SQLiteStore/
 │   ├── LocalStoreDiagnostics.swift # developer-only (ALLOW_IAP_BYPASS) file facts, row counts and
 │   │                               #   content checksums for the Data Store Inspector (KEEP-176)
 │   ├── ObservedQuery.swift         # a repository's published value, re-read on table changes and own writes
+│   ├── ValueObservation+OpenCombine.swift  # Android: GRDB's publisher, which it has only with Combine
+│   ├── Publisher+MainQueue.swift   # Android: receive(on:) with a DispatchQueue
 │   └── StoredValue.swift           # column formats: ms dates, JSON string lists
 ├── Records/                        # one GRDB record per table, from(_:) / toDomain() like the old SD* models
 ├── Queries/
@@ -150,7 +155,8 @@ ignored, and migration `v2` dropped the `transaction.projectId` column.
 
 ## Tests
 
-`bundle exec fastlane test_package package:SQLiteStore`. Notable suites:
+`bundle exec fastlane test_package package:SQLiteStore`; on Android, with an emulator running,
+`android/scripts/test.sh Services/SQLiteStore` from the repo root. Notable suites:
 - `TransactionFilterParityTests`: SQL against `TransactionPredicate.matches`.
 - `TransactionPagingTests`, `TransactionAggregateTests` and `AccountBalanceTests`: balance rules.
   `TransactionAggregateTests` also checks every aggregate against the in-memory defaults that test

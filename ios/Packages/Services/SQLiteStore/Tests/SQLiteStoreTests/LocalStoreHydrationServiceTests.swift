@@ -1,5 +1,9 @@
 import Analytics
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import CoreUtilities
 import GRDB
@@ -18,23 +22,23 @@ final class LocalStoreHydrationServiceTests: XCTestCase {
     private var sut: LocalStoreHydrationService!
 
     override func setUp() async throws {
-        try await super.setUp()
+        try await try await super.setUp()
         store = try LocalStore.inMemory()
         mockAutomerge = MockSyncableStorage()
         mockSharing = MockCloudSharing()
         categoryRepository = MockCategoryRepository()
-        userDefaults = UserDefaultsStorage(defaults: UserDefaults(suiteName: "HydrationTests-\(UUID().uuidString)")!)
+        userDefaults = UserDefaultsStorage(defaults: Foundation.UserDefaults(suiteName: "HydrationTests-\(UUID().uuidString)")!)
         sut = makeService(categoryRepository: categoryRepository)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         sut = nil
         userDefaults = nil
         categoryRepository = nil
         mockSharing = nil
         mockAutomerge = nil
         store = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - External changes

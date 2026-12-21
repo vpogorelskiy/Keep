@@ -28,6 +28,12 @@ automerge-swift update or a change to the build makes a new key, built once agai
 two builds started together build it once. `KEEP_AUTOMERGE_CACHE` moves the cache, `KEEP_AUTOMERGE_PATH` points the
 scripts at another build (`--local`).
 
+`SQLiteStore` compiles GRDB with a bundled SQLite (ADR 0078). The scripts prepare both on first use (a few seconds;
+needs network) in `~/Library/Caches/Keep-grdb/<key>/`, shared by every worktree. A new key is made when the GRDB
+revision the iOS app resolves, `prepare-grdb.sh` or the patch changes; delete the folder to reclaim old keys.
+`KEEP_GRDB_CACHE` moves the cache, `KEEP_GRDB_PATH` points the scripts at another copy. The SQLite version and its
+hash are pinned at the top of `prepare-grdb.sh`.
+
 Versions this was set up with (2026-12-20): Skip 1.9.27, Swift 6.4.2 (Xcode 27.2), Swift Android SDK 6.4.2,
 NDK r30, swiftly 1.2.0, Gradle 9.9.4, OpenJDK 27, Android Studio 2026.2.3, emulator API 34 (arm64-v8a).
 Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), cargo-ndk 4.1.2, automerge-swift 0.7.2.
@@ -41,6 +47,7 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Install and start the app | `android/scripts/run.sh` |
 | A shared package's tests on the device | `android/scripts/test.sh [Core/CoreDomain]` |
 | Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
+| Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
 | Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
 | Add an icon: a line in the script's table, then run it (ADR 0079; needs network) | `python3 -I android/scripts/material_symbols.py` |
@@ -58,7 +65,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for SF Symbols |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |
-| `patches/` | The patch on automerge-swift that adds its Android binary target |
+| `patches/` | The patches on automerge-swift (its Android binary target) and GRDB (SQLite compiled from source) |
 | `automerge/` | Only with `build-automerge.sh --local`: a writable automerge-swift checkout with its Android libraries (not in git) |
 
 The generator also writes `Darwin/`, an iOS app for the same code. The Android build doesn't use it, so it
@@ -73,6 +80,9 @@ isn't here: the iOS app is `ios/`.
   starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
 - A skipstone module also exports an internal `Bundle`: in its tests write `Foundation.Bundle.module`.
 
+- Building release over a debug build can fail with "The file “GRDB.swift” (or “automerge-swift”) couldn’t be saved
+  in the folder “Packages”": Skip copies those path packages and doesn't replace the copy. Move `android/.build`
+  away and build again.
 - `CoreUtilities` builds for Android, but its tests don't compile there yet (`UserDefaults` is ambiguous).
 - `UserDefaults` in a skipstone module is an internal alias backed by SharedPreferences: a public API has to
   say `Foundation.UserDefaults`.

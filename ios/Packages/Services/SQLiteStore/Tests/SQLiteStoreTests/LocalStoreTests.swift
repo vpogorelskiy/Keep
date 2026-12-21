@@ -53,6 +53,30 @@ final class LocalStoreTests: XCTestCase {
         XCTAssertTrue(companions.allSatisfy { !FileManager.default.fileExists(atPath: $0.path) })
     }
 
+    func testTheTrigramIndexMatchesASubstringAfterAWrite() throws {
+        let store = try LocalStore.inMemory()
+
+        let matches = try store.writer.write { db in
+            try db.execute(sql: "CREATE VIRTUAL TABLE probe USING fts5(text, tokenize='trigram')")
+            try db.execute(sql: "INSERT INTO probe(text) VALUES ('Supermarket')")
+            return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM probe WHERE probe MATCH '\"erma\"'")
+        }
+
+        XCTAssertEqual(matches, 1)
+    }
+
+    #if os(Android)
+    /// Android has a SQLite of its own, without the options the store needs.
+    func testTheStoreRunsOnTheBundledSQLite() throws {
+        let store = try LocalStore.inMemory()
+
+        let version = try store.writer.read { db in try String.fetchOne(db, sql: "SELECT sqlite_version()") }
+
+        // The version android/scripts/prepare-grdb.sh pins.
+        XCTAssertEqual(version, "3.55.0")
+    }
+    #endif
+
     // MARK: - Private Variables
 
     private var url: URL!
