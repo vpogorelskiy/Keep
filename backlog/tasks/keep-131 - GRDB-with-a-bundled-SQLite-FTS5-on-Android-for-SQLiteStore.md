@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T14:27:00Z'
+updated_date: '2026-12-21T15:16:00Z'
 labels:
   - android
   - skip
@@ -40,17 +40,17 @@ GRDB 7.10 announced Android support, but Swift Package Index shows 7.12 failing 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 SQLiteStore builds for Android, linking a bundled SQLite with FTS5 and the trigram tokenizer
-- [ ] #2 SQLiteStore's tests pass on an emulator with skip android test, including the full-text search tests
-- [ ] #3 The notes record the GRDB version, how SQLite is bundled, the library size and, if GRDB failed, the SkipSQL fallback estimate
+- [x] #1 SQLiteStore builds for Android, linking a bundled SQLite with FTS5 and the trigram tokenizer
+- [x] #2 SQLiteStore's tests pass on an emulator with skip android test, including the full-text search tests
+- [x] #3 The notes record the GRDB version, how SQLite is bundled, the library size and, if GRDB failed, the SkipSQL fallback estimate
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -95,3 +95,19 @@ Run time: no new behaviour or UI. LocalStore already deletes and recreates a fil
 - AC3: task notes and ADR 0078.
 - iOS unchanged: `fastlane test_all` and lint in ios/ (android/AGENTS.md).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+GRDB 7.12.0 (92a554cd, the iOS app's revision) with SQLite 3.55.0, compiled from the official amalgamation with FTS5 and snapshots by a manifest-only patch of GRDB (android/scripts/prepare-grdb.sh, ADR 0078). GRDB and SQLite compiled for Android without changes to GRDB's Swift, so no SkipSQL fallback is needed or estimated.
+
+Porting SQLiteStore needed: OpenCombine stand-ins for GRDB's ValueObservation.publisher, combineLatest/AsyncPublisher and receive(on: DispatchQueue); swift-crypto for CryptoKit; in tests Foundation.UserDefaults and async setUp/tearDown in four @MainActor classes.
+
+Results (2026-12-21): android/scripts/test.sh Services/SQLiteStore on API 34 arm64: 370 tests, 1 skipped (opt-in rebuild benchmark), 0 failures. Inside the app process (temporary, not committed): sqlite_version() 3.55.0, ENABLE_FTS5, LocalStore.inMemory() migrates. Release APK builds for arm64-v8a, armeabi-v7a, x86_64; only arm64-v8a was run. iOS: fastlane test_all and lint pass.
+
+Size added to libKeep.so (stripped / gzip -9): arm64-v8a +4.91 MB / +2.06 MB, armeabi-v7a +4.63 / +2.04, x86_64 +5.07 / +2.09. SQLite alone is about 1.0 MB of it (arm64 code+data).
+
+Found on the way: a release build over a debug build can fail because Skip copies path packages (GRDB.swift, automerge-swift) into its Packages folder and doesn't replace them. A build from an empty android/.build passes, twice in a row. Recorded in android/README.md known limits.
+
+DoD #2: n/a, no screen changes.
+<!-- SECTION:NOTES:END -->
