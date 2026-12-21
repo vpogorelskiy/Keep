@@ -132,7 +132,7 @@ Material look: close to iOS in layout (cards, day headers, row metrics, type hie
 
 - `ColorToken` colors come from the Assets colorsets through `Color(_:bundle:)` and are right in light and dark. No change to the colorsets was needed. Exception: the Custom sheet's date values take Material blue, not the app tint.
 - Catalogue icons render from the shared PNGs; the Android scripts now run `scripts/merge_icons.py`. Before a Play release: check that the icon licence covers Android.
-- SF Symbols: symbol sets drawn with Material Symbols under the SF names (ADR 0078, `android/scripts/material_symbols.py`).
+- SF Symbols: symbol sets drawn with Material Symbols under the SF names (ADR 0079, `android/scripts/material_symbols.py`).
 
 ## Measurements (AC #5)
 
@@ -168,7 +168,7 @@ The gfxinfo "legacy" jank figure is 99%: every frame takes longer than 16 ms on 
 | Search: no keyboard-anchored glass bar | The same bar, with Material's text field inside | Material search bar |
 | A revealed leading swipe action stayed open after one opposite swipe | Not fixed | Recheck on a device |
 | `strokeBorder` missing on these shapes | `stroke` | Keep |
-| `Image(systemName:)` knows only a small Material subset | Symbol sets (ADR 0078) | Keep |
+| `Image(systemName:)` knows only a small Material subset | Symbol sets (ADR 0079) | Keep |
 | `private` View and ViewModifier types can't be bridged | Made internal | Upstream |
 | The Skip plugin ignores a target's `exclude` | `#if !os(Android)` in excluded files with private views | Upstream |
 | Asset lookup ignores folder namespaces | Catalogue names are unique | Keep |
@@ -189,5 +189,5 @@ KEEP-134 has less left to do on a go: `TransactionsViewModel` is already `@Obser
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-The iOS Transactions list runs in the Android app under SkipFuseUI on in-memory demo data: guarded for Android, not rewritten. To get there the list's models moved to @Observable (with matching edits to iOS Budgets and Overview), the shared packages the list imports build for Android, stand-ins cover the SwiftUI API SkipUI lacks, and Material Symbols replace SF Symbols (ADR 0078). Gaps, screenshots and measurements are in the notes. The one visible defect left: plural strings print their ICU format. The release APK is 545 MB as built (about 109 MB arm64 stripped), cold start 260 ms and 10k rows 2.6% janky frames on the emulator. iOS unit tests, lint and the affected UI tests pass; Android was walked by hand on the emulator only, and TalkBack was not checked.
+The iOS Transactions list runs in the Android app under SkipFuseUI on in-memory demo data: guarded for Android, not rewritten. To get there the list's models moved to @Observable (with matching edits to iOS Budgets and Overview), the shared packages the list imports build for Android, stand-ins cover the SwiftUI API SkipUI lacks, and Material Symbols replace SF Symbols (ADR 0079). Gaps, screenshots and measurements are in the notes. The one visible defect left: plural strings print their ICU format. The release APK is 545 MB as built (about 109 MB arm64 stripped), cold start 260 ms and 10k rows 2.6% janky frames on the emulator. iOS unit tests, lint and the affected UI tests pass; Android was walked by hand on the emulator only, and TalkBack was not checked.
 <!-- SECTION:FINAL_SUMMARY:END -->

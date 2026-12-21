@@ -43,7 +43,7 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
 | Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
-| Add an icon: a line in the script's table, then run it (ADR 0078; needs network) | `python3 -I android/scripts/material_symbols.py` |
+| Add an icon: a line in the script's table, then run it (ADR 0079; needs network) | `python3 -I android/scripts/material_symbols.py` |
 | Record the Android round-trip fixture of AutomergeStore | `android/scripts/record-roundtrip-fixture.sh` |
 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put

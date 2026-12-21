@@ -1,4 +1,4 @@
-# 0078. Android icons: Material Symbols stand in for SF Symbols, under the SF names (2026-12-21)
+# 0079. Android icons: Material Symbols stand in for SF Symbols, under the SF names (2026-12-21)
 
 Status: Accepted (KEEP-132). Temporary like ADR 0075/0076: ends with a no-go in KEEP-113.
 
