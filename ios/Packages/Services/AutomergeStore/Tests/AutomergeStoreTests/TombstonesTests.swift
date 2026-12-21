@@ -1,7 +1,11 @@
 import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import StorageApi
 import XCTest
@@ -192,7 +196,7 @@ final class TombstonesTests: XCTestCase {
 
 private extension TombstonesTests {
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
+        AutomergeStoreImpl.makeForTesting(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
     }
 
     func makeTransaction(notes: String? = nil) -> Transaction {

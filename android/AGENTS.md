@@ -9,5 +9,10 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   (`#if canImport(…)`, `#if os(Android)`), then run `fastlane test_all` in `../ios`.
 - A package the app uses gets the gated block at the end of its `Package.swift` and
   `Sources/<Target>/Skip/skip.yml`. It needs `SkipFuse` among its dependencies (skiptools/skip#154).
+- AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into
+  `~/Library/Caches/Keep-automerge/<key>/`, and the scripts call it, so a missing core is built on first use
+  (ADR `../ios/doc/decisions/0077`). Never edit a cached key (read-only); patch work uses `--local` (`README.md`).
+- Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
+  inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.

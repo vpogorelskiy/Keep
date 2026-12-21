@@ -1,0 +1,18 @@
+diff --git a/Package.swift b/Package.swift
+index c80e241..8139fb1 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -83,10 +83,13 @@ let package = Package(
+                 // The dependency on _CAutomergeUniffi gives the WebAssembly linker a place to link in
+                 // the automergeFFI target when the XCFramework binary target isn't available.
+                 .target(name: "_CAutomergeUniffi", condition: .when(platforms: [.wasi, .linux])),
++                // Android: the Rust core built per ABI by Keep's android/scripts/build-automerge.sh.
++                .target(name: "automergeFFIAndroid", condition: .when(platforms: [.android])),
+             ],
+             path: "./AutomergeUniffi"
+         ),
+         .systemLibrary(name: "_CAutomergeUniffi"),
++        .binaryTarget(name: "automergeFFIAndroid", path: "./automergeFFI-android.artifactbundle"),
+         .target(
+             name: "Automerge",
+             dependencies: ["AutomergeUniffi"],

@@ -328,7 +328,7 @@ final class BudgetLineDocumentTests: XCTestCase {
 
 private extension BudgetLineDocumentTests {
     func makeStore(at url: URL) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
+        AutomergeStoreImpl.makeForTesting(fileProvider: PlainFileSpaceFileProvider(localFileURL: url))
     }
 
     func read(

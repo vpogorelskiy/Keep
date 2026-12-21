@@ -73,3 +73,6 @@ Carthage/Build/
 **/fastlane/README.md
 **/fastlane/Preview.html
 **/fastlane/test_output
+
+# The writable automerge-swift checkout of scripts/build-automerge.sh --local (the usual build is in ~/Library/Caches)
+/automerge/

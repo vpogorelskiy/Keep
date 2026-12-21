@@ -14,10 +14,22 @@ skip android emulator create                  # also installs adb and the emulat
 /opt/homebrew/share/android-commandlinetools/emulator/emulator -avd emulator-34-medium_phone
 export PATH="/opt/homebrew/share/android-commandlinetools/platform-tools:$PATH"
 skip checkup --native
+
+# Automerge's Rust core for Android (AutomergeStore links it; ADR 0077)
+brew install rustup
+cargo install --locked cargo-ndk@4.1.2        # cargo comes with rustup: /opt/homebrew/opt/rustup/bin
 ```
+
+The scripts build Automerge's core on first use, about a minute, into `~/Library/Caches/Keep-automerge/<key>/`.
+Every worktree uses that one build (about 100 MB per key, plus a 54 MB mirror of automerge-swift). The key is the
+automerge-swift revision the iOS app resolves plus a hash of `build-automerge.sh`, the patch and the NDK, so an
+automerge-swift update or a change to the build makes a new key, built once again. A finished key is read-only;
+two builds started together build it once. `KEEP_AUTOMERGE_CACHE` moves the cache, `KEEP_AUTOMERGE_PATH` points the
+scripts at another build (`--local`).
 
 Versions this was set up with (2026-12-20): Skip 1.9.27, Swift 6.4.2 (Xcode 27.2), Swift Android SDK 6.4.2,
 NDK r30, swiftly 1.2.0, Gradle 9.9.4, OpenJDK 27, Android Studio 2026.2.3, emulator API 34 (arm64-v8a).
+Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), cargo-ndk 4.1.2, automerge-swift 0.7.2.
 
 ## Commands (from the repo root, with an emulator or device connected)
 
@@ -27,6 +39,10 @@ NDK r30, swiftly 1.2.0, Gradle 9.9.4, OpenJDK 27, Android Studio 2026.2.3, emula
 | Build the release APK | `android/scripts/build.sh assembleRelease` |
 | Install and start the app | `android/scripts/run.sh` |
 | A shared package's tests on the device | `android/scripts/test.sh [Core/CoreDomain]` |
+| Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
+| Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
+| Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
+| Record the Android round-trip fixture of AutomergeStore | `android/scripts/record-roundtrip-fixture.sh` |
 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
 back the `Package.resolved` files an Android build rewrites.
@@ -38,11 +54,20 @@ back the `Package.resolved` files an Android build rewrites.
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |
+| `patches/` | The patch on automerge-swift that adds its Android binary target |
+| `automerge/` | Only with `build-automerge.sh --local`: a writable automerge-swift checkout with its Android libraries (not in git) |
 
 The generator also writes `Darwin/`, an iOS app for the same code. The Android build doesn't use it, so it
 isn't here: the iOS app is `ios/`.
 
 ## Known limits
+
+- The release APK isn't stripped (Skip's Gradle template keeps the debug symbols of every `.so`; KEEP-191) and
+  holds three ABIs: about 515 MB. Stripped, `libKeep.so` is about 10 MB per ABI, 5.6 MB of it AutomergeStore with
+  Automerge.
+- In a skipstone module `UserDefaults` is Skip's SharedPreferences bridge, which needs the JVM. `skip android test`
+  starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
+- A skipstone module also exports an internal `Bundle`: in its tests write `Foundation.Bundle.module`.
 
 - `CoreUtilities` builds for Android, but its tests don't compile there yet (`UserDefaults` is ambiguous).
 - `UserDefaults` in a skipstone module is an internal alias backed by SharedPreferences: a public API has to

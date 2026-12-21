@@ -1,7 +1,11 @@
 import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import StorageApi
 import TestSupport
@@ -120,7 +124,7 @@ private extension ConditionalWriteTests {
 
     func makeStore(_ file: ConditionalSpaceFile) -> (AutomergeStoreImpl, SpyAnalyticsService) {
         let analytics = SpyAnalyticsService()
-        let store = AutomergeStoreImpl(analytics: analytics, fileProvider: SingleFileProvider(file: file))
+        let store = AutomergeStoreImpl.makeForTesting(analytics: analytics, fileProvider: SingleFileProvider(file: file))
         return (store, analytics)
     }
 

@@ -8,6 +8,21 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 ANDROID_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "$ANDROID_DIR/.." && pwd)"
 
+# AutomergeStore links automerge-swift's Rust core for Android. build-automerge.sh builds it once per machine into a
+# shared cache (on the first run, about a minute) and prints the package's path; AutomergeStore's Package.swift reads
+# it from KEEP_AUTOMERGE_PATH. Set KEEP_AUTOMERGE_PATH yourself to use another build (build-automerge.sh --local).
+if [[ -z "${KEEP_AUTOMERGE_PATH:-}" ]]; then
+    KEEP_AUTOMERGE_PATH="$("$ANDROID_DIR/scripts/build-automerge.sh")" || {
+        echo "error: couldn't build the Automerge core for Android (android/scripts/build-automerge.sh)" >&2
+        exit 1
+    }
+fi
+if [[ ! -f "$KEEP_AUTOMERGE_PATH/automergeFFI-android.artifactbundle/info.json" ]]; then
+    echo "error: KEEP_AUTOMERGE_PATH ($KEEP_AUTOMERGE_PATH) has no Automerge core for Android: run android/scripts/build-automerge.sh" >&2
+    exit 1
+fi
+export KEEP_AUTOMERGE_PATH
+
 # An Android build resolves the Skip packages into the shared packages' tracked Package.resolved files,
 # which belong to the iOS build. Save them now and put them back on exit.
 RESOLVED_BACKUP="$(mktemp -d)"

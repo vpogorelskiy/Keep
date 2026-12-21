@@ -19,3 +19,10 @@ let package = Package(
     ],
     swiftLanguageModes: [.v5]
 )
+
+// Android build (Skip, ADR 0076): XCTest there is a library the test runner links, not a framework.
+if Context.environment["KEEP_ANDROID"] == "1" {
+    for target in package.targets where target.name == "TestSupport" {
+        target.linkerSettings = nil
+    }
+}
