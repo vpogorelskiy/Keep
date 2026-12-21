@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T15:46:00Z'
+updated_date: '2026-12-21T17:53:00Z'
 labels:
   - android
   - skip
@@ -44,19 +44,19 @@ The biggest unknown is how much of the SwiftUI layer survives SkipUI (Jetpack Co
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The transactions list (period header, day sections, rows with catalogue icons, summary bar, search) runs on an Android emulator with fake data
-- [ ] #2 The notes list every SkipUI gap hit, with the workaround used or proposed
-- [ ] #3 Light/dark Android screenshots next to the iOS ones are in the notes, with a short description of the Material look
-- [ ] #4 Palette colors and catalogue icons render correctly, or the fix needed is recorded
-- [ ] #5 The notes record APK size, cold start, 10k-row scrolling and incremental build time
+- [x] #1 The transactions list (period header, day sections, rows with catalogue icons, summary bar, search) runs on an Android emulator with fake data
+- [x] #2 The notes list every SkipUI gap hit, with the workaround used or proposed
+- [x] #3 Light/dark Android screenshots next to the iOS ones are in the notes, with a short description of the Material look
+- [x] #4 Palette colors and catalogue icons render correctly, or the fix needed is recorded
+- [x] #5 The notes record APK size, cold start, 10k-row scrolling and incremental build time
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -110,4 +110,84 @@ PR: draft with --base skip.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-21: plan approved by the user (D1, D2, D3).
+
+## Result (2026-12-21)
+
+The iOS Transactions list runs in the Android app on in-memory data (`android/Sources/Keep/Demo/`): period switcher, summary card, day sections, catalogue icons, drafts, a transfer across currencies, a split, search, swipe actions, the collapsing title. Walked on `emulator-34-medium_phone`, light and dark. The list was guarded, not rewritten.
+
+OpenCombine is used on this branch for the repository and use-case streams only. The models the list renders are `@Observable`.
+
+## Screenshots (AC #3)
+
+| | Light | Dark |
+|---|---|---|
+| Android | `backlog/docs/keep-132/android-light.png` | `backlog/docs/keep-132/android-dark.png` |
+| iOS | `backlog/docs/keep-132/ios-light.png` | `backlog/docs/keep-132/ios-dark.png` |
+
+The two use different fixtures (iOS: the screenshot suite's drafts; Android: the demo data).
+
+Material look: close to iOS in layout (cards, day headers, row metrics, type hierarchy) because the screen draws its own cards. What reads as Material: a left-aligned title in a tinted top app bar with flat icon buttons (iOS centres it between glass buttons), Roboto with proportional digits, the period menu as a Material dropdown, a full-height bottom sheet for Custom with blue Material date fields, the search field as an outlined text field inside the capsule, and swipe actions as flat colour blocks. There is no tab bar or Settings button: the demo has no app shell.
+
+## Colors and icons (AC #4)
+
+- `ColorToken` colors come from the Assets colorsets through `Color(_:bundle:)` and are right in light and dark. No change to the colorsets was needed. Exception: the Custom sheet's date values take Material blue, not the app tint.
+- Catalogue icons render from the shared PNGs; the Android scripts now run `scripts/merge_icons.py`. Before a Play release: check that the icon licence covers Android.
+- SF Symbols: symbol sets drawn with Material Symbols under the SF names (ADR 0078, `android/scripts/material_symbols.py`).
+
+## Measurements (AC #5)
+
+Apple M1 Pro; `sdk_gphone64_arm64` emulator, API 34. Emulator numbers, not a real mid-range phone.
+
+| What | Value |
+|---|---|
+| Release APK as built (3 ABIs, unstripped, KEEP-191) | 545 MB |
+| arm64 libraries, unstripped → stripped | 181 MB → 88 MB (`lib_FoundationICU.so` 40 MB, `libKeep.so` 13 MB) |
+| arm64-only APK, stripped (computed, not built) | about 109 MB, about 53 MB deflated |
+| Cold start, release, `am start -W`, median of 5 | 260 ms (first launch after install 742 ms) |
+| 10k rows, release, 20 flings (`dumpsys gfxinfo`) | 657 frames, 2.6% janky; 50th 24 ms, 90th 28 ms, 95th 32 ms, 99th 101 ms; 304 MB PSS |
+| Debug build, no change | 28 s |
+| Debug build, one line in the app module or in the list | 51 s |
+| Release build, from a debug-only tree | 9 min |
+
+The gfxinfo "legacy" jank figure is 99%: every frame takes longer than 16 ms on this emulator. Scrolling looked continuous; judge smoothness on a real device.
+
+## SkipUI and Skip gaps (AC #2)
+
+| Gap | Used now | Proposed |
+|---|---|---|
+| No `ObservableObject`, `@StateObject`, `@Published` | The list's models on `@Observable` | KEEP-134 to 136 |
+| Plural strings print their ICU format (`{0, plural, one{…}}` for the search result count) | Not fixed | An Android plural helper over `android.icu.text.MessageFormat`, needed before any screen with plurals ships |
+| `onScrollGeometryChange` reports nothing until the list moves, so the title started half collapsed | `CollapseTracker.scrollOffset` starts at 0 on Android | Keep |
+| `coordinateSpace(name:)` missing | No-op; the collapse still works | Measure in global space if the timing looks off |
+| `ContentUnavailableView` missing | Stand-in in `SkipUIFallbacks.swift` (icon and title; search shows the query) | Localized "No results" copy |
+| `contentShape`, `accessibilityElement(children:)`, `accessibilityAction`, `accessibilityHint`, `scrollBounceBehavior`, `scrollClipDisabled`, `listSectionSeparator`, `monospacedDigit` missing or unavailable | No-op stand-ins | TalkBack pass before release; tabular digits through a font feature |
+| `AccessibilityNotification` missing | Result count not announced | Compose live region |
+| `glassEffect`, `matchedGeometryEffect` | Material background, no matched animation | Keep |
+| `popover` for the custom period | A sheet with two `DatePicker`s | A Material date range picker (KEEP-143/144) |
+| `presentationDetents` not applied to that sheet's content height | Full-height sheet | Set a detent |
+| Search: no keyboard-anchored glass bar | The same bar, with Material's text field inside | Material search bar |
+| A revealed leading swipe action stayed open after one opposite swipe | Not fixed | Recheck on a device |
+| `strokeBorder` missing on these shapes | `stroke` | Keep |
+| `Image(systemName:)` knows only a small Material subset | Symbol sets (ADR 0078) | Keep |
+| `private` View and ViewModifier types can't be bridged | Made internal | Upstream |
+| The Skip plugin ignores a target's `exclude` | `#if !os(Android)` in excluded files with private views | Upstream |
+| Asset lookup ignores folder namespaces | Catalogue names are unique | Keep |
+| `#Preview` and preview-only imports | Guarded (`!os(Android)`, `!KEEP_ANDROID` where PreviewMocks is imported) | Keep |
+| The Gradle build also compiles for iOS (arm64), so `actool` validates Android's symbol sets | Apple symbol template | Keep |
+| A new resource folder in the app module stays out of an incremental APK | Remove `.build/plugins/outputs/android/Keep` | Upstream |
+| Skip copies the read-only Automerge package and the next build can't replace it | `env.sh` makes the copies writable | Upstream or ADR 0077 follow-up |
+
+Not exercised: TalkBack, confirming or deleting a draft, deleting a transaction, tapping the collapsed title, applying a custom range.
+
+## iOS checks
+
+iOS behaves as before. Unit tests: 1186 passed across CoreUI, Icons, Transactions, Budgets, Overview, Categories, Accounts, Currencies and Recurring (phase 2), Analytics, CoreUI and Transactions again after the last shared changes. `build_ui_tests` green, lint clean. UI tests: 15 of `TransactionsUITests` (in groups of three: the lane's folder name gets too long with all names in one `test:`), the Budget tab test and 4 Overview period switcher tests, all passed.
+
+KEEP-134 has less left to do on a go: `TransactionsViewModel` is already `@Observable` (not yet on `init(deps:)`).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The iOS Transactions list runs in the Android app under SkipFuseUI on in-memory demo data: guarded for Android, not rewritten. To get there the list's models moved to @Observable (with matching edits to iOS Budgets and Overview), the shared packages the list imports build for Android, stand-ins cover the SwiftUI API SkipUI lacks, and Material Symbols replace SF Symbols (ADR 0078). Gaps, screenshots and measurements are in the notes. The one visible defect left: plural strings print their ICU format. The release APK is 545 MB as built (about 109 MB arm64 stripped), cold start 260 ms and 10k rows 2.6% janky frames on the emulator. iOS unit tests, lint and the affected UI tests pass; Android was walked by hand on the emulator only, and TalkBack was not checked.
+<!-- SECTION:FINAL_SUMMARY:END -->
