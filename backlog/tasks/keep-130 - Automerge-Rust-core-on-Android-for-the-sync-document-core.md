@@ -1,11 +1,11 @@
 ---
 id: KEEP-130
 title: Automerge Rust core on Android for the sync-document core
-status: In Review
+status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T13:18:00Z'
+updated_date: '2026-12-21T13:28:00Z'
 labels:
   - android
   - skip
@@ -52,6 +52,7 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 - [x] #3 Its tests, including the sync-document contract vectors, pass on an emulator with skip android test
 - [x] #4 A .wg fixture written by iOS is read on Android, and a file changed on Android merges back on iOS (round-trip test)
 - [x] #5 The notes record the approach chosen, fork or upstream status, the maintenance cost and the library size per ABI
+- [ ] #6 The Automerge core is built once per machine into a shared cache (~/Library/Caches/Keep-automerge/<key>) keyed by the automerge-swift revision plus a hash of the build inputs, and every worktree's Android build (and a later Android nightly) reuses it: built on demand, published atomically, read-only, safe when two builds start at once, with a prune command and a local writable mode for patch work
 <!-- AC:END -->
 
 ## Definition of Done
@@ -106,6 +107,22 @@ If test resources don't reach the device, the fixtures are embedded as base64 in
 4. The three tests above (two on iOS, one on Android).
 5. Notes: approach, upstream status, maintenance cost, per ABI the size of the .a and of its share in the APK.
 iOS unchanged: `fastlane test_all` and `fastlane lint`.
+
+## Widened 2026-12-21: shared core cache (approved by the user)
+
+The core no longer lives in each worktree's android/automerge/; one build per machine serves every worktree and a later Android nightly.
+
+- Location: `~/Library/Caches/Keep-automerge/` (the repo's `~/Library/Caches/Keep-<name>` convention; `KEEP_AUTOMERGE_CACHE` overrides it, e.g. for CI). Not `~/.config/keep/`: that holds files the user supplies, this is a derived artefact.
+- Key: `<revision 12>-<hash 12>`. The hash covers build-automerge.sh itself (toolchain, cargo-ndk, API level, ABIs, bundle layout), the patch and the NDK revision. `build-automerge.sh --key` prints it (no side effects).
+- `<key>/automerge-swift/` is the patched package (no .git; the folder must be named automerge-swift, SwiftPM's package identity). Built in `.tmp-<key>-<pid>` from a mirror clone (`upstream.git`), Rust target folder inside the temp dir and dropped afterwards, made read-only, then renamed into place. A finished key never changes.
+- One machine-wide lock (python3 fcntl.flock, released by the kernel if the build dies) around building and pruning; a second build waits, then finds the key done. Stale temp folders are removed under the lock.
+- `build-automerge.sh` (default): builds the key if missing, prints the package path on stdout (logs on stderr). `env.sh` calls it, so a missing or deleted cache is rebuilt on demand (~45 s) instead of failing, and exports `KEEP_AUTOMERGE_PATH`; AutomergeStore's Package.swift uses that path.
+- `--local`: today's writable git checkout in android/automerge/automerge-swift, for patch work and upstream's own tests; used when `KEEP_AUTOMERGE_PATH` points there.
+- `--prune`: under the lock, deletes keys that no worktree of the repo resolves to (each worktree's own `build-automerge.sh --key`).
+
+Failure paths: no network on a first build → the mirror clone or fetch fails with git's error and env.sh stops the Android build; patch doesn't apply → error naming the patch; cache folder not writable → mkdir/rename error; KEEP_AUTOMERGE_PATH set to a folder without the bundle → env.sh stops with a message. Nothing reaches the app; iOS builds don't evaluate any of it.
+
+Tests: clean cache → one build, second call instant with the same path; two calls started together → one builds, the other waits and gets the same path; a changed patch → new key; prune keeps the worktrees' keys and deletes an unused one; read-only key + skip android test of AutomergeStore on the emulator (contract and round-trip tests) and the app's Android build pass; --local build used through KEEP_AUTOMERGE_PATH; iOS test_package AutomergeStore, lint.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
