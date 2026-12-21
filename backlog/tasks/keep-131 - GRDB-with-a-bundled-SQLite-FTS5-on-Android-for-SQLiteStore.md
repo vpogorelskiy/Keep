@@ -1,11 +1,11 @@
 ---
 id: KEEP-131
 title: GRDB with a bundled SQLite (FTS5) on Android for SQLiteStore
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T15:16:00Z'
+updated_date: '2026-12-21T15:51:00Z'
 labels:
   - android
   - skip
