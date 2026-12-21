@@ -1,9 +1,11 @@
 ---
 id: KEEP-191
 title: Strip native debug symbols from the Android release build
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T13:16:00Z'
+updated_date: '2026-12-21T21:22:00Z'
 labels:
   - android
   - skip
@@ -54,3 +56,38 @@ Measurements and background: KEEP-130 notes (AC 5) and ADR ios/doc/decisions/007
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**Phase 1 - Investigate (no code).**
+- Build the current release APK (`android/scripts/build.sh assembleRelease`), record the size per ABI (AC 5 "before"): APK size and `unzip -l` of lib/<abi>.
+- Find where "No Android NDK is installed at any of the standard locations" comes from: run Gradle with `--info`/`--stacktrace`, grep the Skip plugin and AGP for the string; check whether AGP's `stripReleaseDebugSymbols` / `extractReleaseNativeDebugMetadata` tasks run and which tool they need (AGP needs an NDK `llvm-strip`; without one it keeps the libs as they are and prints a warning).
+- Find why Skip's template has `keepDebugSymbols.add("**/*.so")` (skip.dev docs, skip-build-plugin sources, git blame of the template). Check whether Skip's Fuse runtime needs symbols (stack traces, reflection) or it only avoids the missing-NDK strip failure.
+
+**Phase 2 - Strip.**
+- Make an NDK visible to Gradle. Options, in order of preference: (a) `ndkPath` pointing at the r30 NDK inside the Swift Android SDK, set in `android/scripts/env.sh` / Gradle property, no extra download; (b) `sdkmanager "ndk;<version>"` and `ndkVersion` in build.gradle.kts. Pick by what works with the Swift-built libs; the choice is recorded in the notes.
+- Remove `keepDebugSymbols.add("**/*.so")` (or narrow it to libraries that really need it, with the reason in a comment) so AGP strips every .so.
+- Set `ndk { debugSymbolLevel = "FULL" }` in the release build type so AGP writes `native-debug-symbols.zip` (next to the AAB for `bundleRelease`; for `assembleRelease` the symbols come from `extractReleaseNativeDebugMetadata` under `build/outputs/native-debug-symbols/`). Verify that task runs for assembleRelease; if not, add a small Gradle task or script step that copies the unstripped libs into a zip outside the APK.
+- Check the Swift runtime / Foundation libs in the APK are stripped too (`llvm-readelf -S`/`file`), and record any library that stays unstripped with the reason (AC 1).
+
+**Phase 3 - ABI delivery.**
+- Measure per-ABI sizes and the App Bundle path (`bundleRelease`, per-ABI split size from `bundletool` if available).
+- Proposed decision (to confirm with you below): ship an App Bundle to Play (one ABI per phone), keep `arm64-v8a` + `armeabi-v7a`, drop `x86_64` from release (emulators run the debug build; release stays `abiFilters` arm64 + armv7 only if the Swift SDK builds both). Local `assembleRelease` keeps working for emulator checks. Recorded in android/README.md; an ADR only if you consider it architectural.
+
+**Phase 4 - Verify and document.**
+- Install the stripped release APK on the emulator and start it. Trigger a native crash (temporary `fatalError` in a throwaway build, not committed) and symbolicate the tombstone/logcat stack with `ndk-stack` and the symbols zip; confirm the frames are readable.
+- Update android/README.md: where the symbols zip goes, what it is for (Play Console upload, `ndk-stack`), the size table, the ABI decision, and remove the "release isn't stripped" known-limit line. Update the KEEP-130 size mentions only if they're now wrong.
+- Notes: before/after size per ABI, NDK message origin, keepDebugSymbols reason.
+
+**Failure paths:** n/a for app code (build configuration only). Build-side failures: a missing NDK must fail loudly in `env.sh`/Gradle with a message naming the fix, not silently ship an unstripped APK; if the symbols zip isn't produced the release build fails (or the script step exits non-zero) instead of quietly skipping it.
+
+**Tests per AC:**
+- AC1: `llvm-readelf -S`/`file` on every .so in the built APK shows no `.debug_*` sections / "stripped"; exceptions listed in notes.
+- AC2: command output of `assembleRelease` has no NDK error (or the notes explain the remaining message and its origin).
+- AC3: `native-debug-symbols.zip` exists after the release build outside the APK; README section reviewed.
+- AC4: manual check on the emulator: install, launch, forced crash symbolicated with `ndk-stack` + symbols zip.
+- AC5: size table in the notes (before from Phase 1, after from Phase 2/3).
+- AC6: README section "ABI delivery" with the decision.
+- No Swift/iOS code changes expected, so iOS unit tests, lint and cloud_tests don't apply; the iOS app build is unaffected. Tasks are tested locally (PR into `skip` has no CI).
+<!-- SECTION:PLAN:END -->
