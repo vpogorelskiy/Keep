@@ -1,9 +1,11 @@
 ---
 id: KEEP-131
 title: GRDB with a bundled SQLite (FTS5) on Android for SQLiteStore
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-21T14:27:00Z'
 labels:
   - android
   - skip
@@ -50,3 +52,46 @@ GRDB 7.10 announced Android support, but Swift Package Index shows 7.12 failing 
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Finding
+GRDB 7.12.0 takes SQLite from a `GRDBSQLite` systemLibrary (`#include <sqlite3.h>`, link sqlite3). Neither the NDK nor the Swift Android SDK has that header or library, and there is no SwiftPM option to replace them (package traits wait for Xcode). GRDB's Swift code already defines SQLITE_ENABLE_FTS5 and, outside Linux, uses the snapshot API.
+
+## Approach
+Same pattern as Automerge (ADR 0076/0077): the iOS app's GRDB revision, patched for Android only, in a machine-wide cache.
+- The patch changes only GRDB's Package.swift: `GRDBSQLite` becomes a C target that compiles the official SQLite amalgamation, with the same module name, so no GRDB Swift file changes.
+- SQLite: the latest amalgamation from sqlite.org (3.55.0 today), version and SHA3-256 pinned in the script; SQLITE_ENABLE_FTS5 and SQLITE_ENABLE_SNAPSHOT. The trigram tokenizer is part of FTS5.
+- iOS keeps the URL dependency and the system SQLite.
+
+## Phases
+1. `android/scripts/prepare-grdb.sh` and `android/patches/grdb-android.patch`: fetch the pinned revision, patch, download and verify SQLite, store under ~/Library/Caches/Keep-grdb/<key>/GRDB.swift (key: revision + script + patch). `env.sh` exports KEEP_GRDB_PATH.
+2. SQLiteStore: gated Android block in Package.swift and `Skip/skip.yml`; GRDB from KEEP_GRDB_PATH; OpenCombine where Combine is missing; swift-crypto for CryptoKit. Build for Android.
+3. Tests on the emulator (`android/scripts/test.sh Services/SQLiteStore`): make the test target compile (Combine, UserDefaults, resource bundle path) and fix real platform differences. Add tests that the linked SQLite is the bundled version and that FTS5 trigram works.
+4. Check inside the app process and measure size: temporarily (not committed) add SQLiteStore to the app, log sqlite3_libversion(), build the release APK for all three ABIs. If Android's system SQLite wins the symbol lookup, hide or bind the bundled symbols locally and check again.
+5. Docs: ADR 0078 (with the rejected alternatives), android/README.md, android/AGENTS.md, SQLiteStore README. Notes: GRDB version, how SQLite is bundled, library size.
+
+## Stop condition
+If GRDB needs more than the manifest patch and small guards (changes across its Swift sources, or failures on Android that can't be fixed in our code), stop, report, and estimate the SkipSQL rewrite (about 4.4k source and 6.4k test lines) in the notes. No rewrite here.
+
+## Rejected
+- Prebuilt static SQLite with -I/-L flags: flags per ABI in two build systems; lld stops at a wrong-ABI archive (ADR 0077).
+- A public GRDB fork: publishes a repository for a manifest change while the spike may end in a no-go.
+- skiptools/swift-sqlcipher: brings an encryption layer we don't use and still needs a GRDB patch.
+- swiftlang/swift-toolchain-sqlite: builds without FTS5 and still needs a GRDB patch.
+- The amalgamation committed to the repo: about 9 MB per version in git history.
+
+## Failure paths
+Build time:
+- Fetching GRDB or SQLite fails, or the hash differs: the script stops with a message and leaves no cache entry.
+- The patch no longer applies after a GRDB update on iOS: the script stops; the patch is updated by hand.
+- KEEP_GRDB_PATH is missing or incomplete: env.sh stops before the build.
+Run time: no new behaviour or UI. LocalStore already deletes and recreates a file it can't open or migrate (ADR 0039). A SQLite without FTS5 would fail migration, which the phase 3 and 4 checks catch before release.
+
+## Tests per AC
+- AC1: Android build of SQLiteStore; a test asserting the bundled sqlite3_libversion() and a trigram table; the in-app version log; the APK build for all ABIs.
+- AC2: `android/scripts/test.sh Services/SQLiteStore` passes on the emulator, including the search tests; report any skipped test with its reason.
+- AC3: task notes and ADR 0078.
+- iOS unchanged: `fastlane test_all` and lint in ios/ (android/AGENTS.md).
+<!-- SECTION:PLAN:END -->
