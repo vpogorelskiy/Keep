@@ -66,6 +66,7 @@ public struct EmptyStateView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     EmptyStateView(
         title: "No Accounts",
@@ -74,3 +75,4 @@ public struct EmptyStateView: View {
         actionTitle: "Add Account"
     )        {}
 }
+#endif

@@ -359,6 +359,7 @@ public struct CategoryShareRow: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     VStack(spacing: 0) {
         MoneyRow(iconId: "coffee", title: "Coffee", subtitle: "Food · Chase", amount: "$4.50", kind: .expense, showsSeparator: true)
@@ -373,3 +374,4 @@ public struct CategoryShareRow: View {
     .padding()
     .background(AppColors.Background.grouped)
 }
+#endif

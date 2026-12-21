@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 
@@ -180,3 +181,4 @@ private extension OutsideTapCatcher {
         onTap()
     }
 }
+#endif

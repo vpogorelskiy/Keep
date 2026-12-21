@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -60,3 +61,4 @@ public extension DocumentOpenPicker {
         private let onPick: (URL) -> Void
     }
 }
+#endif

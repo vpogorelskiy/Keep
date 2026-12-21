@@ -8,7 +8,7 @@ public extension View {
     }
 }
 
-private struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
+struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
     let isRecognized: Bool
     let shape: S
 
@@ -18,7 +18,12 @@ private struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
         content
             .overlay {
                 shape
+                    #if os(Android)
+                    // `strokeBorder` is ambiguous in SkipUI.
+                    .stroke(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
+                    #else
                     .strokeBorder(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
+                    #endif
                     .opacity(isVisible ? 1 : 0)
                     .allowsHitTesting(false)
             }

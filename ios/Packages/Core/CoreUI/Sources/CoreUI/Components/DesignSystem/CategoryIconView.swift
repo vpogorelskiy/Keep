@@ -61,6 +61,7 @@ public struct CategoryIconView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     HStack(spacing: Spacing.md) {
         CategoryIconView(iconId: "salad", size: .small)
@@ -69,3 +70,4 @@ public struct CategoryIconView: View {
     }
     .padding()
 }
+#endif

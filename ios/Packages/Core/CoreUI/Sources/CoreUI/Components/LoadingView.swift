@@ -30,6 +30,8 @@ public struct LoadingView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     LoadingView(message: "Loading accounts...")
 }
+#endif

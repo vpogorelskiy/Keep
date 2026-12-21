@@ -1,6 +1,8 @@
 import Assets
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 
 /// Semantic color tokens of the Calm Native design system.
 ///
@@ -43,6 +45,7 @@ public enum ColorToken: String, CaseIterable, Sendable {
     case chartPastel8 = "chart-pastel-8"
     case chartPastelOther = "chart-pastel-other"
 
+#if canImport(UIKit)
     /// The dynamic UIKit color for this token. Falls back to magenta so a missing asset is obvious.
     public var uiColor: UIColor {
         guard let color = UIColor(named: rawValue, in: AssetsBundle.bundle, compatibleWith: nil) else {
@@ -56,4 +59,10 @@ public enum ColorToken: String, CaseIterable, Sendable {
     public var color: Color {
         Color(uiColor: uiColor)
     }
+#else
+    /// The SwiftUI color for this token.
+    public var color: Color {
+        Color(rawValue, bundle: AssetsBundle.bundle)
+    }
+#endif
 }

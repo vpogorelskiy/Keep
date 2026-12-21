@@ -79,7 +79,12 @@ public enum AppLinks {
 private extension AppLinks {
     /// The language this package's strings resolve to, which follows the app language setting.
     static var currentLanguage: String {
+        #if os(Android)
+        // `Bundle` has no `preferredLocalizations` outside Apple platforms.
+        Locale.current.language.languageCode?.identifier ?? Constants.fallbackLanguage
+        #else
         Bundle.module.preferredLocalizations.first ?? Constants.fallbackLanguage
+        #endif
     }
 
     /// For compile-time constants only, where a malformed address is a programming error.

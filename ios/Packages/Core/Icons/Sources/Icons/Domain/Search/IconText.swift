@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(NaturalLanguage)
 import NaturalLanguage
+#endif
 
 /// Text helpers shared by icon search and suggestions. Text is lowercased and stripped of diacritics, as
 /// in `scripts/validate_icon_metadata.py`. Words are runs of letters and digits, so unlike the validator,
@@ -20,11 +22,12 @@ enum IconText {
     }
 
     /// Base forms (lemmas) of the words in `text`, keyed by the normalized word, where `NLTagger`
-    /// supports lemmas for `language`. Empty otherwise.
+    /// supports lemmas for `language`. Empty otherwise, and on Android, which has no `NLTagger`.
     static func lemmas(
         in text: String,
         language: String
     ) -> [String: String] {
+        #if canImport(NaturalLanguage)
         let nlLanguage = NLLanguage(rawValue: IconCatalog.baseLanguage(of: language))
         guard NLTagger.availableTagSchemes(for: .word, language: nlLanguage).contains(.lemma) else {
             return [:]
@@ -51,6 +54,9 @@ enum IconText {
             return true
         }
         return lemmas
+        #else
+        return [:]
+        #endif
     }
 
     /// Whether two words differ by at most one insertion, deletion, substitution or swap of

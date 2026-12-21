@@ -3,7 +3,7 @@ import SwiftUI
 
 /// View model for selection row component.
 @MainActor
-public class SelectionRowViewModel: ObservableObject {
+public class SelectionRowViewModel {
     /// What a selection row shows: a placeholder, or the picked item.
     public enum State {
         case empty(placeholder: String)
@@ -36,7 +36,7 @@ public class SelectionRowViewModel: ObservableObject {
     // MARK: - Public Variables
 
     /// The current state of the selection row.
-    @Published public var state: State
+    public var state: State
 
     /// Whether to show a clear button when item is selected.
     public let showClearButton: Bool
@@ -59,3 +59,9 @@ public class SelectionRowViewModel: ObservableObject {
         self.onClear = onClear
     }
 }
+
+#if !os(Android)
+// MARK: - ObservableObject
+
+extension SelectionRowViewModel: ObservableObject {}
+#endif

@@ -33,7 +33,7 @@ public struct TabNavigationScreen<Content: View>: View {
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(AppColors.Text.primary)
                         }
-                        .accessibilityLabel(Strings.Common.settings)
+                        .accessibilityLabel(Text(Strings.Common.settings))
                         .accessibilityIdentifier(UITestIdentifiers.Navigation.settingsButton)
                     }
                 }

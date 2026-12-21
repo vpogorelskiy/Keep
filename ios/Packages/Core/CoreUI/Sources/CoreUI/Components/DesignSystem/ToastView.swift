@@ -1,3 +1,4 @@
+#if !os(Android)
 import SwiftUI
 
 /// A short message shown above the tab bar or home indicator, with an optional action (Undo).
@@ -84,7 +85,7 @@ public extension View {
     }
 }
 
-private struct ToastModifier: ViewModifier {
+struct ToastModifier: ViewModifier {
     @Binding var toast: Toast?
 
     func body(content: Content) -> some View {
@@ -109,8 +110,11 @@ private struct ToastModifier: ViewModifier {
     }
 }
 
+#if !os(Android)
 #Preview {
     ToastView(Toast(message: "“Housing” deleted", systemImage: "trash", actionTitle: "Undo")) {}
         .padding()
         .background(AppColors.Background.grouped)
 }
+#endif
+#endif

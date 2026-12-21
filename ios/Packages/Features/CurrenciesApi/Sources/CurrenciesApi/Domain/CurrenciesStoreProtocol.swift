@@ -1,4 +1,8 @@
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import Foundation
 
 /// A shared in-memory store of currencies that notifies of updates.

@@ -26,7 +26,12 @@ public final class IconCatalog: @unchecked Sendable {
     /// The language the app's UI runs in (`"de"`, `"en-GB"`, `"pt-BR"`), for metadata, search and
     /// suggestions. Follows the in-app language setting, which sets the main bundle's localization.
     public static var appLanguage: String {
+        #if os(Android)
+        // `Bundle` has no `preferredLocalizations` outside Apple platforms.
+        Locale.current.language.languageCode?.identifier ?? Constants.fallbackLanguage
+        #else
         Bundle.main.preferredLocalizations.first ?? Constants.fallbackLanguage
+        #endif
     }
 
     // MARK: - Constructors

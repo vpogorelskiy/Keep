@@ -314,6 +314,7 @@ public struct SectionHeader: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     VStack(alignment: .leading, spacing: Spacing.xs) {
         SectionHeader("Manage")
@@ -327,3 +328,4 @@ public struct SectionHeader: View {
     .padding()
     .background(AppColors.Background.grouped)
 }
+#endif

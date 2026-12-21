@@ -276,6 +276,7 @@ public struct ConfirmButton: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     VStack(spacing: Spacing.md) {
         PrimaryActionButton("Save Expense") {}
@@ -294,3 +295,4 @@ public struct ConfirmButton: View {
     .padding()
     .background(AppColors.Background.sheet)
 }
+#endif

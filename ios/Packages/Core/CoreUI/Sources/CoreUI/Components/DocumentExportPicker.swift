@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 
@@ -53,3 +54,4 @@ public extension DocumentExportPicker {
         private let onExported: (URL) -> Void
     }
 }
+#endif

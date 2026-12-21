@@ -1,3 +1,4 @@
+#if !os(Android)
 import SwiftUI
 
 /// Carries a view up to the container that draws it above the content.
@@ -18,3 +19,4 @@ public extension View {
         )
     }
 }
+#endif

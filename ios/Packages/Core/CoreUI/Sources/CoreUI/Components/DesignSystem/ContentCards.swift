@@ -259,6 +259,7 @@ public struct PlanOptionView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     ScrollView {
         VStack(spacing: Spacing.md) {
@@ -283,3 +284,4 @@ public struct PlanOptionView: View {
     }
     .background(AppColors.Background.grouped)
 }
+#endif

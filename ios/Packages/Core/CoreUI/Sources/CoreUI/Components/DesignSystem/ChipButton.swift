@@ -85,6 +85,7 @@ public struct ChipButton: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     HStack {
         ChipButton("October 2026", isSelected: true) {}
@@ -95,3 +96,4 @@ public struct ChipButton: View {
     .padding()
     .background(AppColors.Background.grouped)
 }
+#endif

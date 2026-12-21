@@ -183,7 +183,7 @@ private enum ConfirmationSheetConstants {
 }
 
 /// A height detent that follows the measured content, once it is known.
-private struct FittedDetentModifier: ViewModifier {
+struct FittedDetentModifier: ViewModifier {
     let isEnabled: Bool
     let height: CGFloat
 
@@ -343,6 +343,7 @@ public struct PickerSheet<Preview: View, Content: View>: View {
     }
 }
 
+#if !os(Android)
 #Preview("Confirmation") {
     ConfirmationSheet(
         heroSystemImage: "person.2.fill",
@@ -358,7 +359,9 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         onClose: {}
     )
 }
+#endif
 
+#if !os(Android)
 #Preview("Picker") {
     PickerSheet(
         title: "Choose Icon",
@@ -374,3 +377,4 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         Text("Content")
     }
 }
+#endif

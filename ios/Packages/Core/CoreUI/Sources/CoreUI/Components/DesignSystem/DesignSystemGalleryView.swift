@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 #if DEBUG
 import Assets
 import SwiftUI
@@ -269,9 +270,12 @@ public struct DesignSystemGalleryView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     NavigationStack {
         DesignSystemGalleryView()
     }
 }
+#endif
+#endif
 #endif

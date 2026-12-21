@@ -86,6 +86,7 @@ public struct AmountText: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     VStack(alignment: .trailing, spacing: Spacing.xs) {
         AmountText("$4.50", kind: .expense)
@@ -97,3 +98,4 @@ public struct AmountText: View {
     }
     .padding()
 }
+#endif

@@ -14,7 +14,7 @@ extension View {
 
 // MARK: - Private modifiers
 
-private struct ActionHandlerModifier: ViewModifier {
+struct ActionHandlerModifier: ViewModifier {
     @Environment(\.viewActionAnalyticsHandler) private var analyticsHook
 
     let handle: (any ViewAction) -> Void
@@ -27,7 +27,7 @@ private struct ActionHandlerModifier: ViewModifier {
     }
 }
 
-private struct NavigationActionHandlerModifier: ViewModifier {
+struct NavigationActionHandlerModifier: ViewModifier {
     @Environment(\.viewActionAnalyticsHandler) private var analyticsHook
 
     let path: Binding<NavigationPath>

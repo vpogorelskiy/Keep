@@ -1,3 +1,4 @@
+#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -57,3 +58,4 @@ public struct BaseNavigationScreen<Content: View>: View {
     private let content: ContentBuilder
     private let leadingButtonStyle: LeadingButtonStyle
 }
+#endif
