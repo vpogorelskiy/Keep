@@ -16,20 +16,20 @@ For each task ID:
 2. **Make sure `main` has it.** The task file must be committed on `main`:
    `git log -1 --format=%h -- "backlog/tasks/keep-<n> - *.md"`. If it isn't, commit `backlog/` on `main`
    first (task files may be committed without asking). Pull first if `origin/main` is ahead:
-   `git pull --ff-only`.
+   `git pull --ff-only`. For a `skip` or release base the agent copies the file from `origin/main`, so it must
+   be pushed there: if `git log --oneline origin/main..main` lists it, ask the user before pushing `main`.
 3. **Name the branch** `KEEP-<n>-<Short-Topic>`: two to four title words in Title-Case joined by `-`, without
    the plan code (`B06 Accounts` → `KEEP-007-Accounts`, `Fix dark theme colors` → `KEEP-023-Dark-Theme-Colors`).
 4. **Find the base:** `python3 -I scripts/task_base_branch.py KEEP-<n>` prints `main`, or `skip` for a task
-   labelled `skip-branch` (root `AGENTS.md` → The `skip` branch). For a `skip` task, first bring `skip` up to
-   date (once when starting several):
-   - The task file and the finished dependencies must be on `origin/main`, because the sync merges that. If
-     `git log --oneline origin/main..main` lists commits, ask the user before pushing `main`.
-   - `python3 -I scripts/sync_skip.py`, in the background with a long timeout (it builds the iOS app). If it
-     stops on a conflict or a failed build, create no `skip` workspace: report it and resolve it with the user.
+   labelled `skip-branch` (root `AGENTS.md` → The `skip` branch). A `skip` task is started like any other:
+   no sync of `main` into `skip` and no build first, since every PR merged into `skip` was built and tested
+   locally. Run `git fetch origin` so `origin/skip` is current.
 5. **Create the workspace with its agent** (default `claude`; `agent:codex` when asked). `--base-branch` is
    `main`, `origin/skip` for a `skip` task, or `release/ios-<x.y.z>` with `base:release/ios-<x.y.z>` (a fix for
    a version in App Review, ADR `ios/doc/decisions/0068`). For a `skip` base, add to the prompt: "This is a skip
-   task: the branch starts from origin/skip, and its PR takes `--base skip`." For a release base, add to the prompt: "This is a review fix: the branch starts
+   task: the branch starts from origin/skip, and its PR takes `--base skip`. `skip` may not have the task file
+   yet: first take it from main (`git checkout origin/main -- 'backlog/tasks/keep-<n> - *.md'`) and commit it
+   with the start." For a release base, add to the prompt: "This is a review fix: the branch starts
    from release/ios-<x.y.z>, which was cut before the task existed. First take the task file from main
    (`git checkout origin/main -- 'backlog/tasks/keep-<n> - *.md'`) and commit it with the start; open the PR
    with `--base release/ios-<x.y.z>`."

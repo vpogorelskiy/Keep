@@ -96,7 +96,7 @@ Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
 What it is, what may go there and when it ends: root `AGENTS.md` → The `skip` branch (ADR
 `ios/doc/decisions/0075`).
 
-**Sync** (`main` into `skip`): before a `skip` task starts (`backlog-start` does it) and at least weekly. Nothing
+**Sync** (`main` into `skip`): at least weekly (`backlog-start` doesn't run it before a task). Nothing
 schedules it: when you work on a `skip` task and the last sync is over a week old
 (`git log -1 --format=%cr --grep='^Merge main into skip' origin/skip`), run it, then `git merge origin/skip`
 into your branch.

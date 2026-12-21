@@ -77,8 +77,8 @@ Integration branch for the Android app built with Skip, until its shell runs (mi
   `android/`). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it. Anything
   that builds and helps iOS on its own (refactors, Combine removal, seams) goes to `main` and reaches `skip`
   through a sync.
-- **Sync** before a `skip` task starts and at least weekly: `python3 -I scripts/sync_skip.py` merges `main` into
-  `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
+- **Sync** at least weekly, not before each task (`backlog-start` just branches off `skip`):
+  `python3 -I scripts/sync_skip.py` merges `main` into `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
 - **Finished tasks:** `/merge-pr` merges into `skip` and copies the PR's `backlog/` changes to `main`, where the
   planning checkout looks.
