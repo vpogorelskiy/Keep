@@ -5,7 +5,7 @@
 #   1. checks out automerge-swift at the revision the iOS app resolves (ios/Packages/Services/AutomergeStore/Package.resolved)
 #      into android/automerge/automerge-swift (ignored by git),
 #   2. applies android/patches/automerge-swift-android.patch (an Android binary target next to the Apple one),
-#   3. cross-compiles rust/ for arm64-v8a and x86_64 with cargo-ndk, against upstream's Cargo.lock,
+#   3. cross-compiles rust/ for the app's ABIs with cargo-ndk, against upstream's Cargo.lock,
 #   4. packs both libraries into automergeFFI-android.artifactbundle, a per-triple static library (SE-0482).
 #
 # Needs rustup (brew install rustup), cargo-ndk (cargo install --locked cargo-ndk) and the Swift Android SDK, whose NDK
@@ -15,7 +15,12 @@ set -euo pipefail
 RUST_TOOLCHAIN="1.91.1"     # stable Rust that builds upstream's Cargo.lock (automerge 0.7.2, uniffi 0.28.2)
 CARGO_NDK_VERSION="4.1.2"
 ANDROID_API_LEVEL="28"      # Android/gradle: android.sdk.min, and Skip's default API level
-ABIS=("arm64-v8a:aarch64-linux-android:aarch64-unknown-linux-android" "x86_64:x86_64-linux-android:x86_64-unknown-linux-android")
+# The ABIs the app ships (Skip's Gradle template). Each: Android ABI, Rust target, Swift triple without the API level.
+ABIS=(
+    "arm64-v8a:aarch64-linux-android:aarch64-unknown-linux-android"
+    "armeabi-v7a:armv7-linux-androideabi:armv7-unknown-linux-android"
+    "x86_64:x86_64-linux-android:x86_64-unknown-linux-android"
+)
 UPSTREAM_URL="https://github.com/automerge/automerge-swift"
 
 ANDROID_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -52,7 +57,9 @@ fi
 export ANDROID_NDK_HOME
 
 rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
-rustup target add --toolchain "$RUST_TOOLCHAIN" aarch64-linux-android x86_64-linux-android
+RUST_TARGETS=()
+for abi in "${ABIS[@]}"; do IFS=: read -r _ rust_target _ <<< "$abi"; RUST_TARGETS+=("$rust_target"); done
+rustup target add --toolchain "$RUST_TOOLCHAIN" "${RUST_TARGETS[@]}"
 
 echo "▸ automerge-swift at $REVISION"
 if [[ ! -d "$CHECKOUT/.git" ]]; then

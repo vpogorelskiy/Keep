@@ -1,7 +1,11 @@
 import Analytics
 import Automerge
 import AutomergeStoreApi
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreUtilities
 import Foundation
 import StorageApi
@@ -22,7 +26,9 @@ public final class AutomergeStoreImpl {
     ) {
         self.analytics = analytics
         self.fileProvider = fileProvider
-        reflectedHeadsStore = ReflectedHeadsStore()
+        let userDefaultsStorage = UserDefaultsStorage()
+        self.userDefaultsStorage = userDefaultsStorage
+        reflectedHeadsStore = ReflectedHeadsStore(userDefaultsStorage: userDefaultsStorage)
         snapshotStore = DocumentSnapshotStore()
         automaticOpenTimeLimit = Constants.automaticOpenTimeLimit
     }
@@ -30,12 +36,14 @@ public final class AutomergeStoreImpl {
     init(
         analytics: any AnalyticsService = NoOpAnalyticsService(),
         fileProvider: SpaceFileProvider,
+        userDefaultsStorage: UserDefaultsStorageProtocol = UserDefaultsStorage(),
         reflectedHeadsStore: ReflectedHeadsStoring = ReflectedHeadsStore(),
         snapshotStore: DocumentSnapshotStoring = DocumentSnapshotStore(),
         automaticOpenTimeLimit: Duration = Constants.automaticOpenTimeLimit
     ) {
         self.analytics = analytics
         self.fileProvider = fileProvider
+        self.userDefaultsStorage = userDefaultsStorage
         self.reflectedHeadsStore = reflectedHeadsStore
         self.snapshotStore = snapshotStore
         self.automaticOpenTimeLimit = automaticOpenTimeLimit
@@ -96,6 +104,7 @@ public final class AutomergeStoreImpl {
 
     private let analytics: any AnalyticsService
     private let fileProvider: SpaceFileProvider
+    private let userDefaultsStorage: UserDefaultsStorageProtocol
     private let reflectedHeadsStore: ReflectedHeadsStoring
     private let snapshotStore: DocumentSnapshotStoring
     private let automaticOpenTimeLimit: Duration
@@ -776,8 +785,8 @@ extension AutomergeStoreImpl: DocumentFailureSimulating {
     }
 
     public var slowsNextOpen: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.slowNextOpenKey) }
-        set { UserDefaults.standard.set(newValue, forKey: Self.slowNextOpenKey) }
+        get { userDefaultsStorage.value(forKey: Self.slowNextOpenKey) ?? false }
+        set { userDefaultsStorage.set(newValue, forKey: Self.slowNextOpenKey) }
     }
 
     public func simulateFileProblemNow() async {
