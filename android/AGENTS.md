@@ -16,3 +16,5 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
+- SkipUI misses some SwiftUI API: the stand-ins are in `CoreUI/Android/SkipUIFallbacks.swift`. An SF Symbol a screen
+  names needs a symbol set here (ADR `../ios/doc/decisions/0078`).
