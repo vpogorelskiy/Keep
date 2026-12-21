@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T09:53:00Z'
+updated_date: '2026-12-21T09:55:00Z'
 labels:
   - android
   - skip
@@ -60,3 +60,48 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Approach
+Unchanged upstream automerge-swift 0.7.2 (commit aa45d17) plus a one-line patch, with its Rust core cross-compiled for Android and linked through upstream's existing systemLibrary target `_CAutomergeUniffi` (module `automergeFFI`).
+
+- `android/scripts/build-automerge.sh`: fetches automerge-swift at the pinned commit into a gitignored folder, fails if that commit differs from the automerge-swift revision in the iOS Package.resolved files, applies `android/patches/automerge-swift-android.patch` (adds `.android` to the `_CAutomergeUniffi` condition), then builds `libuniffi_automerge.a` for arm64-v8a and x86_64 with cargo-ndk, `--locked` against upstream's Cargo.lock (automerge 0.7.2, uniffi 0.28.2), a pinned Rust toolchain and the NDK r30 of the Swift Android SDK.
+- AutomergeStore's `KEEP_ANDROID` block swaps the URL dependency for that local checkout and adds `-L<lib dir for the ABI>` and `linkedLibrary("uniffi_automerge")`. iOS resolution doesn't change (ADR 0076).
+- Libraries are built locally and not committed; no CI on `skip` (ADR 0075). Revisit in KEEP-139.
+- Machine setup (new tools): rustup (Homebrew), the pinned toolchain, targets aarch64-linux-android and x86_64-linux-android, cargo-ndk.
+
+Rejected: a public fork on GitHub (publishes under the owner's account for a one-line change, and the spike may be a no-go); a vendored copy of automerge-swift in the repo (large, drifts); committed prebuilt libraries (large binaries in history); automerge-java (rewrites the document code).
+
+Upstream (checked 2026-12-21): no Android issue or PR; #201 "Linux Support" is open (maintainer offered help); PR #230 (Linux) was closed unmerged; the GoodNotes fork already adds `.android` to the same condition. Opening an upstream issue offering the Android work needs the owner's OK: draft the text in the notes, post only then.
+
+## Phases
+1. Script, patch, toolchain pin; both ABIs build.
+2. Package builds: Android blocks and `skip.yml` for AutomergeStore, AutomergeStoreApi, Analytics; `#if` guards (Combine/OpenCombine, SwiftUI in Analytics' trackScreen, UserDefaults alias); TestSupport's XCTest link limited to Apple. Add AutomergeStore to `android/Package.swift` so the APK build proves the link and gives the size. Run `fastlane test_all` for iOS.
+3. AutomergeStoreTests pass on the arm64 emulator (`android/scripts/test.sh Services/AutomergeStore`).
+4. Round trip (below).
+5. Docs: `android/README.md`, `android/AGENTS.md`, ADR (next free number), sync-document contract if a platform difference shows up; notes with sizes, upstream status, maintenance cost.
+
+Stop and report if the link through the systemLibrary path can't be made to work: then record the automerge-java estimate (approach 3) instead of building it.
+
+## Round trip (AC 4)
+The task says ".wg fixture"; the contract's extension is `.keep`, so the fixtures are `.keep`.
+1. iOS test writes a space with AutomergeStoreImpl; the file is committed as a test fixture.
+2. An Android test opens it, checks the entities, edits and adds some, and writes the result to a device path; a script pulls it with adb and it is committed as the second fixture.
+3. An iOS test edits its own copy of the first fixture, merges the Android file and checks both sides' changes, a delete included.
+If test resources don't reach the device, the fixtures are embedded as base64 in the test sources.
+
+## Failure paths
+- Script: missing rustup/cargo-ndk/NDK, no network, commit mismatch with Package.resolved, patch doesn't apply, cargo failure: non-zero exit with a message naming the fix. A stale checkout is reset to the pin and patched again.
+- Android build without the libraries: the Android scripts check first and say to run build-automerge.sh.
+- Runtime: no new behaviour or UI; a corrupt or newer file goes through the existing DocumentOpenError paths and tracking. A test failure that is Android-specific and not a build guard is reported before changing document code.
+
+## Tests per AC
+1. Clean run of build-automerge.sh (checkout and target folders removed) gives both libraries; a deliberately wrong pin fails.
+2. `skip android build` of AutomergeStore for both ABIs and `android/scripts/build.sh` (APK).
+3. `android/scripts/test.sh Services/AutomergeStore` on the emulator, SyncDocumentContractTests included (x86_64 is build-checked only: the emulator is arm64).
+4. The three tests above (two on iOS, one on Android).
+5. Notes: approach, upstream status, maintenance cost, per ABI the size of the .a and of its share in the APK.
+iOS unchanged: `fastlane test_all` and `fastlane lint`.
+<!-- SECTION:PLAN:END -->
