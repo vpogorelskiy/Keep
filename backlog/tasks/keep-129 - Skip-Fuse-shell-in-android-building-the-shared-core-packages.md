@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-20T20:13:00Z'
+updated_date: '2026-12-21T09:24:00Z'
 labels:
   - android
   - skip
@@ -130,6 +130,8 @@ For KEEP-132: OpenCombine builds and passed a publisher probe; its last release 
 
 iOS app size (fastlane archive app:release, both built at the same path, origin/skip 681acbb8 vs 532459df): main binary 18,358,800 bytes both; IPA 25,815,468 vs 25,815,423; no Skip or OpenCombine files or symbols. (Built at different worktree paths the binary differs by 16 KB, from #file path strings.)
 DoD: no screen changes in the iOS app, so no Penpot comparison or UI tests (#2). Lint clean (#3). No CI on skip: test_all run locally instead of cloud_tests.
+
+After review: Amount.fractionDigits is now a hard-coded table (the user's choice), replacing the NumberFormatter call, its lock-guarded cache, the Android NSLock stand-in and the FormatStyle branch. The values are what NumberFormatter returns on Apple platforms; AmountTests compares them for every ISO currency code there. Checked: test_package CoreDomain, fastlane build and lint, Android CoreDomain tests (128/128) and assembleDebug.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
