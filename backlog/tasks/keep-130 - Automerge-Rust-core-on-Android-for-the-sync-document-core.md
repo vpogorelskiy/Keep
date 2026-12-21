@@ -1,11 +1,11 @@
 ---
 id: KEEP-130
 title: Automerge Rust core on Android for the sync-document core
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T13:28:00Z'
+updated_date: '2026-12-21T13:51:00Z'
 labels:
   - android
   - skip
@@ -52,7 +52,7 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 - [x] #3 Its tests, including the sync-document contract vectors, pass on an emulator with skip android test
 - [x] #4 A .wg fixture written by iOS is read on Android, and a file changed on Android merges back on iOS (round-trip test)
 - [x] #5 The notes record the approach chosen, fork or upstream status, the maintenance cost and the library size per ABI
-- [ ] #6 The Automerge core is built once per machine into a shared cache (~/Library/Caches/Keep-automerge/<key>) keyed by the automerge-swift revision plus a hash of the build inputs, and every worktree's Android build (and a later Android nightly) reuses it: built on demand, published atomically, read-only, safe when two builds start at once, with a prune command and a local writable mode for patch work
+- [x] #6 The Automerge core is built once per machine into a shared cache (~/Library/Caches/Keep-automerge/<key>) keyed by the automerge-swift revision plus a hash of the build inputs, and every worktree's Android build (and a later Android nightly) reuses it: built on demand, published atomically, read-only, safe when two builds start at once, with a prune command and a local writable mode for patch work
 <!-- AC:END -->
 
 ## Definition of Done
@@ -154,6 +154,8 @@ Correction to the maintenance cost above: android/automerge takes about 0.8 GB (
 DoD #2 (screen changes) doesn't apply: no screens changed; the Android placeholder screen is untouched.
 
 Correction to the AC 5 size note (2026-12-21): the missing NDK is probably not why the release APK is unstripped. android/Android/app/build.gradle.kts (Skip's template) sets packaging.jniLibs.keepDebugSymbols.add("**/*.so"), which stops Gradle from stripping any .so, and the 'No Android NDK is installed at any of the standard locations' message is printed after BUILD SUCCESSFUL. Follow-up: KEEP-191 (strip native debug symbols from the Android release build).
+
+Shared cache (AC 6), 2026-12-21. Implemented as planned. ~/Library/Caches/Keep-automerge follows the repo's ~/Library/Caches/Keep-<name> convention (Keep-fastlane, Keep-skip-sync) rather than ~/Library/Caches/keep/automerge. The package folder in a key must be named automerge-swift: SwiftPM names a path package after its folder, and AutomergeStore refers to package "automerge-swift". Checks: first build 75 s including the mirror clone (96 MB key plus a 54 MB mirror), cached run 0.16 s, key and package read-only (touch refused). Two builds started 2 s apart: one built, the other printed 'waiting…' and returned the same path. A build killed at 20 s left a .tmp folder; the next run removed it without waiting and built. A changed patch gives a new key (aa45d17ac92c-acd6ebad1d36 vs -90980798e39e). --prune removed an unused key and kept the worktree's. On the emulator, android/scripts/test.sh Services/AutomergeStore passed 118 tests (2 skipped, 0 failures) with workspace-state.json resolving the cache path; with KEEP_AUTOMERGE_PATH set to --local's checkout, the same 118 passed and the path switched. android/scripts/build.sh (debug APK) passed. iOS test_package package:AutomergeStore passed (116 tests, 0 failures) and fastlane lint is clean. The old android/automerge in this worktree (830 MB) was deleted. Removing a worktree doesn't remove its keys; run --prune, or add it to cleanup-worktree later.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
@@ -162,8 +164,8 @@ Correction to the AC 5 size note (2026-12-21): the missing NDK is probably not w
 AutomergeStore, the sync-document core, builds, tests and round-trips on Android, using upstream automerge-swift rather than automerge-java.
 
 What changed:
-- `android/scripts/build-automerge.sh` checks out automerge-swift at the revision the iOS app resolves (0.7.2) and applies a 3-line patch: an Android binary target next to the Apple XCFramework. It then builds the Rust core with cargo-ndk for arm64-v8a, armeabi-v7a and x86_64 into a per-triple static-library bundle (SE-0482). The libraries are built per machine and not committed (ADR 0077).
-- Under `KEEP_ANDROID`, AutomergeStore and Analytics take the Skip block, and AutomergeStore uses the patched checkout. iOS resolves exactly what it did before.
+- `android/scripts/build-automerge.sh` checks out automerge-swift at the revision the iOS app resolves (0.7.2) and applies a 3-line patch: an Android binary target next to the Apple XCFramework. It then builds the Rust core with cargo-ndk for arm64-v8a, armeabi-v7a and x86_64 into a per-triple static-library bundle (SE-0482). It builds once per machine into `~/Library/Caches/Keep-automerge/<key>`, which every worktree and a later Android nightly reuse. The key is the revision plus a hash of the script, the patch and the NDK. A key is built under a machine-wide lock, made read-only and renamed into place; the Android scripts build a missing key on first use. `--prune` deletes unused keys and `--local` gives a writable checkout for patch work. Nothing is committed (ADR 0077).
+- Under `KEEP_ANDROID`, AutomergeStore and Analytics take the Skip block, and AutomergeStore uses the patched package from `KEEP_AUTOMERGE_PATH`, which `env.sh` sets. iOS resolves exactly what it did before.
 - Android-only fixes: OpenCombine instead of Combine; Analytics' SwiftUI modifier limited to Apple; TestSupport's XCTest framework link limited to Apple; the store's `UserDefaults` storage injected so tests don't need the JVM; `Foundation.Bundle` in a test.
 - `CrossPlatformRoundTripTests` use two committed `.keep` fixtures, one written by iOS and one edited by Android. Both platforms read both, and iOS merges the Android edits with concurrent local ones.
 - The Android app links AutomergeStore.
@@ -176,9 +178,10 @@ Verified:
 - The release APK builds for all three ABIs. armv7 and x86_64 were only build-checked.
 - On iOS, the `affected_tests run:true` selection passes: 2,555 unit tests and IntroGuideUITests. `fastlane lint` is clean.
 - Size: +5.6 MB of stripped native code on arm64 (about +2.2 MB compressed).
+- Shared cache: a first build takes 75 s and a cached one 0.16 s. Two builds started together build once, and a killed build leaves no stale lock. A changed patch gives a new key, and `--prune` keeps only the keys in use. AutomergeStore's 118 Android tests pass on both the read-only cache and `--local`, and the debug APK builds. Disk use is 150 MB per machine instead of 830 MB per worktree.
 
 Follow-ups:
 - The release APK isn't stripped and ships three ABIs (515 MB): KEEP-191. Skip's Gradle template keeps the debug symbols of every .so.
 - Whether to post the drafted upstream issue (in the notes) is the owner's call.
-- A CI build of the core belongs with KEEP-139.
+- A CI build of the core belongs with KEEP-139: it caches the same folder under `build-automerge.sh --key`.
 <!-- SECTION:FINAL_SUMMARY:END -->
