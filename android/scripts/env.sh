@@ -40,3 +40,6 @@ trap restore_resolved EXIT
 if [[ -d "$ANDROID_DIR/.build/plugins/outputs" ]]; then
     find "$ANDROID_DIR/.build/plugins/outputs" -type d -name automerge-swift -path '*Packages*' -prune -exec chmod -R u+w {} +
 fi
+
+# The catalogue icons are git-ignored: merge them from ~/.config/keep/icons, as the iOS lanes do (cards only without it).
+python3 -I "$REPO_DIR/scripts/merge_icons.py"

@@ -38,9 +38,16 @@ final class CollapseTracker {
     private(set) var progress: CGFloat = 0
 
     /// How far the list is scrolled from the top (0 at rest). iOS 18+ only; `nil` on iOS 17.
-    @ObservationIgnored var scrollOffset: CGFloat? {
+    @ObservationIgnored var scrollOffset: CGFloat? = CollapseTracker.initialScrollOffset {
         didSet { update() }
     }
+
+    // SkipUI reports the offset only once the list moves, and the iOS 17 fallback misreads the first layout.
+#if os(Android)
+    private static let initialScrollOffset: CGFloat? = 0
+#else
+    private static let initialScrollOffset: CGFloat? = nil
+#endif
 
     /// The summary card in the header row's own coordinates (its distance from the top of the list).
     @ObservationIgnored var cardFrame: CGRect = .zero {
