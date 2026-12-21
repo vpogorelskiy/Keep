@@ -3,7 +3,9 @@
 Every platform that opens a space (the user's data file, shared or not) reads and writes this file, so its layout is a contract.
 The iOS code is the source of truth; keep this page in step with it. `SyncDocumentContractTests`
 (`ios/Packages/Services/AutomergeStore/Tests/`) build a document from this layout with raw Automerge calls and
-check what the writer stores; another platform can port them. How the file is stored (iCloud Drive, Google Drive)
+check what the writer stores; another platform can port them. They also run on Android, where the shared Swift code
+builds with Skip, and `CrossPlatformRoundTripTests` there read a file written on iOS and merge one written on Android
+(ADR `ios/doc/decisions/0077-automerge-core-on-android.md`). How the file is stored (iCloud Drive, Google Drive)
 doesn't change the format (iOS decision `ios/doc/decisions/0073-storage-provider-seam.md`).
 
 | Topic | iOS source |

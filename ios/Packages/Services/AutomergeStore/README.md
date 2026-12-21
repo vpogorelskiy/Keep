@@ -164,6 +164,8 @@ cd ios
 bundle exec fastlane test_package package:AutomergeStore
 ```
 
+The same suites run on Android (ADR 0077): `android/scripts/test.sh Services/AutomergeStore` from the repo root, with an emulator running. There `UserDefaults` needs the JVM that the test runner doesn't start, so tests build stores with `AutomergeStoreImpl.makeForTesting`, which keeps defaults in memory.
+
 | Suite | Covers |
 |---|---|
 | `AutomergeDiffWriterTests` | Field-level writes and two-device merges of fields, groups and sets |
@@ -179,6 +181,7 @@ bundle exec fastlane test_package package:AutomergeStore
 | `IncrementalDocumentEncoderTests` | Every written file reloads to the live document (edits, merges, compaction) |
 | `EntityReaderParityTests` | The reader returns exactly what the reader before KEEP-095 (`LegacyAutomergeEntityReader`, test helper) returned: field groups, sets, derived and legacy fields, conflicts, tombstones, recurring rules (optional amount, unreadable days, conflicting `RecurringRule` root maps), 500 generated entities per collection |
 | `DocumentValueDecoderTests` | Every stored value kind × 14 decodable types, through each container kind, decodes as with `AutomergeDecoder` (unsigned types skip negative values, where `AutomergeDecoder` traps); out-of-range integers throw |
+| `CrossPlatformRoundTripTests` | A space file written by the iOS build reads back on Android, and the file Android edited merges back with concurrent local edits (fixtures in `Tests/AutomergeStoreTests/Fixtures/RoundTrip/`, recorded per platform; the type's documentation says how) |
 | `AutomergeEntityReaderTests` | A broken entity fails alone and the store's `fetchAll` skips it |
 | `DocumentCostBenchmarkTests` | Load, save and read cost at 1k–10k transactions, old reader next to new. Skipped unless `TEST_RUNNER_RUN_BENCHMARKS=1`; measure in Release: `TEST_RUNNER_RUN_BENCHMARKS=1 bundle exec fastlane test_package package:AutomergeStore configuration:Release` |
 
@@ -186,7 +189,7 @@ The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFi
 
 ## Dependencies
 
-`AutomergeStoreApi`, `StorageApi`, `Analytics`, `CoreUtilities`, and `automerge-swift` (resolved to 0.7.2). The test target also links `CoreDomain` and `TestSupport`. Never `AppleFileStorage`: Integration passes the provider in (`AutomergeStoreImpl(analytics:fileProvider:)`).
+`AutomergeStoreApi`, `StorageApi`, `Analytics`, `CoreUtilities`, and `automerge-swift` (resolved to 0.7.2; on Android a patched checkout of the same revision with its Rust core built by `android/scripts/build-automerge.sh`, ADR 0077). The test target also links `CoreDomain` and `TestSupport`. Never `AppleFileStorage`: Integration passes the provider in (`AutomergeStoreImpl(analytics:fileProvider:)`).
 
 ## Further reading
 
@@ -196,4 +199,5 @@ The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFi
 - [`SQLiteStore`](../SQLiteStore/README.md): hydration, incremental updates, `SyncWriteGate`, `ReferenceRepair`
 - [`doc/decisions/0013-single-file-automerge-sync.md`](../../../doc/decisions/0013-single-file-automerge-sync.md)
 - [`doc/decisions/0073-storage-provider-seam.md`](../../../doc/decisions/0073-storage-provider-seam.md): the provider seam
+- [`doc/decisions/0077-automerge-core-on-android.md`](../../../doc/decisions/0077-automerge-core-on-android.md): the Android build
 - [`AppleFileStorage`](../AppleFileStorage/README.md): the Apple provider

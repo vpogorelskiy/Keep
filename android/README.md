@@ -14,10 +14,16 @@ skip android emulator create                  # also installs adb and the emulat
 /opt/homebrew/share/android-commandlinetools/emulator/emulator -avd emulator-34-medium_phone
 export PATH="/opt/homebrew/share/android-commandlinetools/platform-tools:$PATH"
 skip checkup --native
+
+# Automerge's Rust core for Android (AutomergeStore links it; ADR 0077). Again after an automerge-swift update.
+brew install rustup
+cargo install --locked cargo-ndk@4.1.2        # cargo comes with rustup: /opt/homebrew/opt/rustup/bin
+android/scripts/build-automerge.sh            # from the repo root, about a minute
 ```
 
 Versions this was set up with (2026-12-20): Skip 1.9.27, Swift 6.4.2 (Xcode 27.2), Swift Android SDK 6.4.2,
 NDK r30, swiftly 1.2.0, Gradle 9.9.4, OpenJDK 27, Android Studio 2026.2.3, emulator API 34 (arm64-v8a).
+Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), cargo-ndk 4.1.2, automerge-swift 0.7.2.
 
 ## Commands (from the repo root, with an emulator or device connected)
 
@@ -27,6 +33,8 @@ NDK r30, swiftly 1.2.0, Gradle 9.9.4, OpenJDK 27, Android Studio 2026.2.3, emula
 | Build the release APK | `android/scripts/build.sh assembleRelease` |
 | Install and start the app | `android/scripts/run.sh` |
 | A shared package's tests on the device | `android/scripts/test.sh [Core/CoreDomain]` |
+| Build Automerge's Rust core for every ABI | `android/scripts/build-automerge.sh` |
+| Record the Android round-trip fixture of AutomergeStore | `android/scripts/record-roundtrip-fixture.sh` |
 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
 back the `Package.resolved` files an Android build rewrites.
@@ -38,11 +46,20 @@ back the `Package.resolved` files an Android build rewrites.
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |
+| `patches/` | The patch on automerge-swift that adds its Android binary target |
+| `automerge/` | automerge-swift checkout and the Android libraries `build-automerge.sh` makes (not in git) |
 
 The generator also writes `Darwin/`, an iOS app for the same code. The Android build doesn't use it, so it
 isn't here: the iOS app is `ios/`.
 
 ## Known limits
+
+- The release APK isn't stripped (Gradle reports "No Android NDK is installed at any of the standard locations") and
+  holds three ABIs: about 515 MB. Stripped, `libKeep.so` is about 10 MB per ABI, 5.6 MB of it AutomergeStore with
+  Automerge.
+- In a skipstone module `UserDefaults` is Skip's SharedPreferences bridge, which needs the JVM. `skip android test`
+  starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
+- A skipstone module also exports an internal `Bundle`: in its tests write `Foundation.Bundle.module`.
 
 - `CoreUtilities` builds for Android, but its tests don't compile there yet (`UserDefaults` is ambiguous).
 - `UserDefaults` in a skipstone module is an internal alias backed by SharedPreferences: a public API has to
