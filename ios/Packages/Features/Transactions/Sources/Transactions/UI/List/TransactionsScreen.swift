@@ -19,16 +19,15 @@ import TransactionsApi
 public struct TransactionsScreen: View {
     // MARK: - Public Variables
 
-    @StateObject private var viewModel: TransactionsViewModel
     @Environment(\.actionHandler) var actionHandler
 
     // MARK: - Constructors
 
-    /// The view model is built once, when the screen first appears. Parents rebuild this view
-    /// whenever they re-render (presenting a sheet, hiding the tab bar); owning the view model keeps
-    /// the list, period and search state across those rebuilds.
-    public init(viewModel: @autoclosure @escaping () -> TransactionsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    /// Parents rebuild this view whenever they re-render (presenting a sheet, hiding the tab bar). The
+    /// screen keeps the first view model, with its list, period and search state, so the model's `init`
+    /// only stores values.
+    public init(viewModel: TransactionsViewModel) {
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - Public Methods
@@ -72,7 +71,7 @@ public struct TransactionsScreen: View {
         }
         .tabBarHidden(viewModel.isSearchActive)
         .task {
-            await viewModel.refresh()
+            await viewModel.activate()
         }
         .task(id: announcementKey) {
             await announceResultCount()
@@ -107,6 +106,7 @@ public struct TransactionsScreen: View {
 
     // MARK: - Private Variables
 
+    @State private var viewModel: TransactionsViewModel
     @FocusState private var isSearchFieldFocused: Bool
     /// Scroll measurements for the collapsing title. Held, not observed: the screen doesn't
     /// re-render while scrolling; only the title (which observes it) does.
@@ -235,7 +235,7 @@ public struct TransactionsScreen: View {
 
     private var searchBar: some View {
         BottomSearchBar(
-            text: $viewModel.searchQuery,
+            text: Bindable(viewModel).searchQuery,
             placeholder: Strings.Transactions.searchPlaceholder,
             clearLabel: Strings.Transactions.searchClear,
             closeLabel: Strings.Transactions.searchClose,

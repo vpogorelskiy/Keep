@@ -1,4 +1,4 @@
-import Combine
+import Observation
 import XCTest
 @testable import Transactions
 
@@ -64,15 +64,19 @@ final class CollapseTrackerTests: XCTestCase {
         let sut = CollapseTracker()
         sut.cardFrame = card
         sut.scrollOffset = 0
-        var publishCount = 0
-        let cancellable = sut.$progress.dropFirst().sink { _ in publishCount += 1 }
+        let published = expectation(description: "progress written")
+        published.isInverted = true
+        withObservationTracking {
+            _ = sut.progress
+        } onChange: {
+            published.fulfill()
+        }
 
         // Scrolling that keeps the card fully visible leaves the rounded progress at 0.
         for offset in stride(from: 0.0, through: 55.0, by: 0.5) {
             sut.scrollOffset = offset
         }
 
-        XCTAssertEqual(publishCount, 0)
-        cancellable.cancel()
+        wait(for: [published], timeout: 0)
     }
 }

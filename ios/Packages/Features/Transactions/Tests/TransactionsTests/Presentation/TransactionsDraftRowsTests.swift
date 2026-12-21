@@ -16,6 +16,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
     // MARK: - Public Variables
 
     var sut: TransactionsViewModel!
+    var activation: Task<Void, Never>?
     var drafts: MockDraftStore!
     var rules: MockGetRecurringRulesUseCase!
 
@@ -59,10 +60,14 @@ final class TransactionsDraftRowsTests: XCTestCase {
             getCurrenciesUseCase: currencies,
             getRecurringRulesUseCase: rules
         )
+        let model = sut!
+        activation = Task { await model.activate() }
     }
 
     override func tearDown() {
         Container.shared.reset()
+        activation?.cancel()
+        activation = nil
         sut = nil
         drafts = nil
         rules = nil

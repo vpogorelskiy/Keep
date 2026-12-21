@@ -425,7 +425,7 @@ private struct OverviewPeriodSwitcher: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject var viewModel: DateSwitcherViewModel
+    let viewModel: DateSwitcherViewModel
 
     // MARK: - Constants
 

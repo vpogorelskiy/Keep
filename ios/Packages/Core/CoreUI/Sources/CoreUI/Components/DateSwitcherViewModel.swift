@@ -2,27 +2,36 @@ import Assets
 import Combine
 import CoreDomain
 import Foundation
+import Observation
 import SwiftUI
 
 /// State and actions of the period switcher (`PeriodSwitcher`, `PeriodSwitcherControl`).
 @MainActor
-public final class DateSwitcherViewModel: ObservableObject {
+@Observable
+public final class DateSwitcherViewModel {
     // MARK: - Public Variables
 
     /// The currently selected period (reactive).
-    @Published public var selectedPeriod: SelectedPeriod {
-        didSet { rebuildTitle() }
+    public var selectedPeriod: SelectedPeriod {
+        didSet {
+            rebuildTitle()
+            onPeriodChange?(selectedPeriod)
+        }
     }
+    /// Called after every write of ``selectedPeriod``, also one that leaves it unchanged.
+    ///
+    /// The screen that owns the switcher sets it to reload for the new period.
+    @ObservationIgnored public var onPeriodChange: ((SelectedPeriod) -> Void)?
     /// The switcher's title: a day, a month, a year, or a range of days.
-    @Published public private(set) var formattedDate: String = ""
+    public private(set) var formattedDate: String = ""
     /// VoiceOver's reading of the title: a range reads "from X to Y".
-    @Published public private(set) var accessibilityTitle: String = ""
+    public private(set) var accessibilityTitle: String = ""
     /// Whether the Custom popover is shown. Set by choosing Custom in the menu.
-    @Published public var isCustomPickerPresented = false
+    public var isCustomPickerPresented = false
     /// The dates of the earliest and the latest transaction, for All time; `nil` when there are none.
     ///
     /// Set by the owning screen whenever it loads All time.
-    @Published public var allTimeBounds: DateInterval? {
+    public var allTimeBounds: DateInterval? {
         didSet { rebuildTitle() }
     }
 
@@ -133,8 +142,8 @@ public final class DateSwitcherViewModel: ObservableObject {
     private let periodCalendar: PeriodCalendar
     private let now: () -> Date
     /// The calendar the selected week was computed with, to rebase it when the calendar changes.
-    private var lastCalendar: Calendar
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored private var lastCalendar: Calendar
+    @ObservationIgnored private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Private Methods

@@ -21,7 +21,7 @@ public struct PeriodSwitcherControl: View {
         identifiers: PeriodSwitcher.Identifiers,
         minWidth: CGFloat? = nil
     ) {
-        _viewModel = ObservedObject(wrappedValue: viewModel)
+        self.viewModel = viewModel
         self.previousLabel = previousLabel
         self.nextLabel = nextLabel
         self.identifiers = identifiers
@@ -31,7 +31,7 @@ public struct PeriodSwitcherControl: View {
     // MARK: - UI Structure
 
     public var body: some View {
-        // Read while `body` runs: the presenter calls back outside it, where a `@StateObject` isn't installed.
+        // Read while `body` runs: the presenter calls back outside it, where `@State` isn't installed.
         let state = pickerState
         ViewThatFits(in: .horizontal) {
             switcher
@@ -41,7 +41,7 @@ public struct PeriodSwitcherControl: View {
         .background(
             // A tap outside the popover closes an open calendar first, then the popover.
             PopoverPresenter(
-                isPresented: $viewModel.isCustomPickerPresented,
+                isPresented: Bindable(viewModel).isCustomPickerPresented,
                 canDismiss: { state.openField == nil },
                 onDismissAttempt: { state.openField = nil },
                 content: { customPopover(state: state) }
@@ -83,12 +83,12 @@ public struct PeriodSwitcherControl: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: DateSwitcherViewModel
-    @StateObject private var pickerState = CustomPeriodPickerState()
+    @State private var pickerState = CustomPeriodPickerState()
     @Environment(\.locale)
     private var locale
     @Environment(\.timeZone)
     private var timeZone
+    private let viewModel: DateSwitcherViewModel
     private let previousLabel: String
     private let nextLabel: String
     private let identifiers: PeriodSwitcher.Identifiers
@@ -131,7 +131,8 @@ private extension PeriodSwitcherControl {
 /// Which of the Custom popover's calendars is open. Shared with `PopoverPresenter`: while one is open,
 /// a tap outside the popover closes the calendar instead of the popover.
 @MainActor
-final class CustomPeriodPickerState: ObservableObject {
+@Observable
+final class CustomPeriodPickerState {
     enum Field {
         case from
         case to
@@ -139,7 +140,7 @@ final class CustomPeriodPickerState: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published var openField: Field?
+    var openField: Field?
 }
 
 // MARK: - Custom Period Popover
@@ -157,7 +158,7 @@ struct CustomPeriodPopover: View {
         onCancel: @escaping () -> Void,
         onApply: @escaping (_ start: Date, _ end: Date) -> Void
     ) {
-        _state = ObservedObject(wrappedValue: state)
+        self.state = state
         _start = State(initialValue: initialStart)
         _end = State(initialValue: initialEnd)
         self.onCancel = onCancel
@@ -213,9 +214,9 @@ struct CustomPeriodPopover: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var state: CustomPeriodPickerState
     @State private var start: Date
     @State private var end: Date
+    private let state: CustomPeriodPickerState
     private let onCancel: () -> Void
     private let onApply: (_ start: Date, _ end: Date) -> Void
 

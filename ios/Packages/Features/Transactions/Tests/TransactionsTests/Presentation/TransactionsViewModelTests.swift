@@ -7,11 +7,14 @@ import CoreUtilities
 import CurrenciesApi
 import FactoryKit
 import Combine
+import Observation
 @testable import Transactions
 
 @MainActor
 final class TransactionsViewModelTests: XCTestCase {
     var sut: TransactionsViewModel!
+    /// The screen's `.task`: the first load, then the changes.
+    var activation: Task<Void, Never>?
     var mockGetTransactions: MockGetTransactionsUseCase!
     var mockGetSummary: MockGetTransactionSummaryUseCase!
     var mockUpdateTransaction: MockUpdateTransactionUseCase!
@@ -24,7 +27,6 @@ final class TransactionsViewModelTests: XCTestCase {
     var mockGetDateBounds: MockGetTransactionDateBoundsUseCase!
     var appCalendar: AppCalendar!
     var appDateFormatter: AppDateFormatter!
-    var cancellables = Set<AnyCancellable>()
 
     override func setUp() {
         super.setUp()
@@ -71,7 +73,8 @@ final class TransactionsViewModelTests: XCTestCase {
 
     override func tearDown() {
         Container.shared.reset()
-        cancellables.removeAll()
+        activation?.cancel()
+        activation = nil
         sut = nil
         mockGetTransactions = nil
         mockGetSummary = nil
@@ -693,6 +696,7 @@ final class TransactionsViewModelTests: XCTestCase {
             getCurrenciesUseCase: mockGetCurrencies,
             getRecurringRulesUseCase: MockGetRecurringRulesUseCase()
         )
+        activate()
         await waitUntil { !self.sut.isLoading && !self.sut.draftTransactions.isEmpty }
 
         XCTAssertEqual(Set(sut.transactions.map(\.id)), ["child-1", "standalone-cat1", "standalone-cat2"],
@@ -716,6 +720,28 @@ final class TransactionsViewModelTests: XCTestCase {
         await waitUntil { self.sut.draftTransactions.isEmpty }
         XCTAssertEqual(mockDrafts.deletedIds, ["draft-1"])
         XCTAssertTrue(mockDeleteTransaction.deletedIds.isEmpty)
+    }
+
+    func testCancellingTheScreensTask_StopsFollowingChanges() async {
+        let today = Date()
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { self.mockGetTransactions.predicatesPassed.count >= 1 }
+
+        activation?.cancel()
+        await activation?.value
+        mockDrafts.drafts = [
+            Transaction(id: "late", type: .expense, fromAmount: 5, toAmount: 0, fromAccountId: "account-1", toAccountId: "", date: today, isDraft: true)
+        ]
+        mockDrafts.changes.send(mockDrafts.transactionDrafts)
+        // Longer than the debounce: a subscription still alive would have reloaded by now.
+        // swiftlint:disable:next test_fixed_sleep
+        try? await Task.sleep(nanoseconds: 500_000_000)
+
+        XCTAssertTrue(sut.draftTransactions.isEmpty)
+
+        activate()
+
+        await waitUntil { self.sut.draftTransactions.map(\.id) == ["late"] }
     }
 
     func testDraftArrivingWhileListIsOpen_ShowsUp() async {
@@ -945,14 +971,16 @@ final class TransactionsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.sections.first?.formattedDate, "Jan 15, 2026")
         XCTAssertEqual(sut.dateSwitcherViewModel.formattedDate, "Jan 15, 2026")
 
-        var willChangeCount = 0
-        sut.objectWillChange
-            .sink { willChangeCount += 1 }
-            .store(in: &cancellables)
+        let sectionsChanged = expectation(description: "a view reading the cached sections is told")
+        withObservationTracking {
+            _ = sut.sections
+        } onChange: {
+            sectionsChanged.fulfill()
+        }
         appDateFormatter.setFormat(.iso)
-        try? await Task.sleep(nanoseconds: 100_000_000)
 
-        XCTAssertGreaterThan(willChangeCount, 0)
+        await fulfillment(of: [sectionsChanged], timeout: 2)
+        await waitUntil { self.sut.sections.first?.formattedDate == "2026-01-15" }
         XCTAssertEqual(sut.sections.first?.formattedDate, "2026-01-15")
         XCTAssertEqual(sut.dateSwitcherViewModel.formattedDate, "2026-01-15")
     }
@@ -1362,6 +1390,12 @@ private extension TransactionsViewModelTests {
             getCurrenciesUseCase: mockGetCurrencies,
             getRecurringRulesUseCase: MockGetRecurringRulesUseCase()
         )
+        activate()
+    }
+
+    func activate() {
+        let model = sut!
+        activation = Task { await model.activate() }
     }
 
     /// A split of 40 + 60 (cat-1, cat-2) described "Lunch", and a standalone 25 in cat-1.

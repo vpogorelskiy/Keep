@@ -238,17 +238,14 @@ public final class OverviewViewModel: ObservableObject {
 
 private extension OverviewViewModel {
     func setupDateSwitcherSubscription(_ vm: DateSwitcherViewModel) {
-        vm.$selectedPeriod
-            .dropFirst()
-            .sink { [weak self] newPeriod in
-                guard let self, self.selectedPeriod != newPeriod else { return }
-                self.selectedPeriod = newPeriod
-                Logger.shared.debug("\(Self.self).\(#function). selectedPeriod: \(selectedPeriod)")
-                Task {
-                    await self.loadData()
-                }
+        vm.onPeriodChange = { [weak self] newPeriod in
+            guard let self, self.selectedPeriod != newPeriod else { return }
+            self.selectedPeriod = newPeriod
+            Logger.shared.debug("\(Self.self).\(#function). selectedPeriod: \(selectedPeriod)")
+            Task {
+                await self.loadData()
             }
-            .store(in: &cancellables)
+        }
     }
 
     /// Every load goes through here: it cancels the previous one and waits for the new one.

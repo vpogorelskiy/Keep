@@ -1,6 +1,7 @@
 import Combine
 @testable import CoreUI
 import CoreDomain
+import Observation
 import XCTest
 
 @MainActor
@@ -9,7 +10,6 @@ final class DateSwitcherViewModelTests: XCTestCase {
     private var calendarChanges: PassthroughSubject<Void, Never>!
     private var calendar: Calendar!
     private var prefix: String!
-    private var cancellables = Set<AnyCancellable>()
 
     override func setUp() {
         super.setUp()
@@ -20,7 +20,6 @@ final class DateSwitcherViewModelTests: XCTestCase {
     }
 
     override func tearDown() {
-        cancellables.removeAll()
         super.tearDown()
     }
 
@@ -76,19 +75,11 @@ final class DateSwitcherViewModelTests: XCTestCase {
 
     func testRebuildsTitleWhenFormatChanges() {
         let sut = makeSUT(period: .day(Self.now))
-        let rebuilt = expectation(description: "formattedDate rebuilt")
-        sut.$formattedDate
-            .dropFirst()
-            .sink { value in
-                XCTAssertEqual(value, "b-30.10")
-                rebuilt.fulfill()
-            }
-            .store(in: &cancellables)
 
         prefix = "b"
         changes.send()
 
-        wait(for: [rebuilt], timeout: 1)
+        waitUntilTitle(sut, is: "b-30.10")
     }
 
     // MARK: - Ranges
@@ -281,12 +272,32 @@ private extension DateSwitcherViewModelTests {
 
     func waitUntilTitle(_ sut: DateSwitcherViewModel, is title: String) {
         let rebuilt = expectation(description: "title \(title)")
-        sut.$formattedDate
-            .filter { $0 == title }
-            .first()
-            .sink { _ in rebuilt.fulfill() }
-            .store(in: &cancellables)
+        fulfill(rebuilt, whenTitleOf: sut, is: title)
         wait(for: [rebuilt], timeout: 1)
+    }
+
+    /// Observation reports one change, before it is applied, so the check repeats until the title matches.
+    func fulfill(_ expectation: XCTestExpectation, whenTitleOf sut: DateSwitcherViewModel, is title: String) {
+        let current = withObservationTracking {
+            sut.formattedDate
+        } onChange: {
+            Task { @MainActor in
+                self.fulfill(expectation, whenTitleOf: sut, is: title)
+            }
+        }
+        if current == title {
+            expectation.fulfill()
+        }
+    }
+
+    func testPeriodChangeIsReported() {
+        let sut = makeSUT(period: .day(Self.now))
+        var reported: [SelectedPeriod] = []
+        sut.onPeriodChange = { reported.append($0) }
+
+        sut.navigateDate(direction: -1)
+
+        XCTAssertEqual(reported, [sut.selectedPeriod])
     }
 
     func makeSUT(
