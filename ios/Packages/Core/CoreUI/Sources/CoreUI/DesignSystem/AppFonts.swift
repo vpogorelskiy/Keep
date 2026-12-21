@@ -125,16 +125,3 @@ struct ScaledFontModifier: ViewModifier {
     @ScaledMetric private var size: CGFloat
     private let weight: Font.Weight
 }
-
-// MARK: - Tabular Digits
-
-private extension Font {
-    /// Tabular digits, which SkipUI's `Font` doesn't offer: amounts keep proportional digits on Android.
-    var tabularDigits: Font {
-        #if os(Android)
-        self
-        #else
-        monospacedDigit()
-        #endif
-    }
-}

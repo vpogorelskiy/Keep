@@ -18,9 +18,7 @@ public struct CapsuleSegmentedControl<Value: Hashable>: View {
     @Binding private var selection: Value
     private let segments: [Segment]
 
-    #if !os(Android)
-    @Namespace private var thumbNamespace
-    #endif
+    @MatchedGeometryNamespace private var thumbNamespace
 
     public init(selection: Binding<Value>, segments: [Segment]) {
         self._selection = selection
@@ -44,10 +42,7 @@ public struct CapsuleSegmentedControl<Value: Hashable>: View {
                                 Capsule()
                                     .fill(AppColors.Control.thumb)
                                     .shadow(color: .black.opacity(SegmentedControlConstants.thumbShadowOpacity), radius: SegmentedControlConstants.thumbShadowRadius, y: 1)
-                                    #if !os(Android)
-                                    // Without it the thumb cross-fades instead of sliding on Android.
                                     .matchedGeometryEffect(id: "thumb", in: thumbNamespace)
-                                    #endif
                             }
                         }
                         .contentShape(Capsule())

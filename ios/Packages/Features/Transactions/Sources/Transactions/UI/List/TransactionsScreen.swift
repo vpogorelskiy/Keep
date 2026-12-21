@@ -261,11 +261,7 @@ public struct TransactionsScreen: View {
         guard viewModel.hasSearchQuery else { return }
         try? await Task.sleep(for: Constants.announcementDelay)
         guard !Task.isCancelled else { return }
-#if !os(Android)
-        AccessibilityNotification.Announcement(
-            Strings.Transactions.searchResults(viewModel.searchResultCount)
-        ).post()
-#endif
+        AccessibilityAnnouncement.post(Strings.Transactions.searchResults(viewModel.searchResultCount))
     }
 
     // MARK: - Constants

@@ -1,8 +1,10 @@
 import Foundation
+import Observation
 import SwiftUI
 
-/// View model for selection row component.
+/// What a selection row (account, category) shows, and its clear action.
 @MainActor
+@Observable
 public class SelectionRowViewModel {
     /// What a selection row shows: a placeholder, or the picked item.
     public enum State {
@@ -59,9 +61,3 @@ public class SelectionRowViewModel {
         self.onClear = onClear
     }
 }
-
-#if !os(Android)
-// MARK: - ObservableObject
-
-extension SelectionRowViewModel: ObservableObject {}
-#endif

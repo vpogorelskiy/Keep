@@ -334,12 +334,7 @@ public struct TagChipsRow: View {
                     }
                     .overlay {
                         Capsule()
-                            #if os(Android)
-                            // `strokeBorder` is ambiguous in SkipUI.
-                            .stroke(AppColors.accent, lineWidth: Constants.outlineWidth)
-                            #else
-                            .strokeBorder(AppColors.accent, lineWidth: Constants.outlineWidth)
-                            #endif
+                            .strokeInside(AppColors.accent, lineWidth: Constants.outlineWidth)
                             .opacity(outlinesSelected && tag.isSelected ? 1 : 0)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)

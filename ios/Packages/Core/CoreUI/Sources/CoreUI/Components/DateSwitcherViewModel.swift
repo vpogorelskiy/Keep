@@ -3,7 +3,6 @@ import Assets
 import Combine
 #else
 import OpenCombine
-import OpenCombineDispatch
 #endif
 import CoreDomain
 import Foundation
@@ -99,22 +98,14 @@ public final class DateSwitcherViewModel {
         rebuildTitle()
 
         periodFormatter.changes
-            #if os(Android)
-            .receive(on: DispatchQueue.main.ocombine)
-            #else
             .receive(on: DispatchQueue.main)
-            #endif
             .sink { [weak self] in
                 self?.rebuildTitle()
             }
             .store(in: &cancellables)
 
         calendar.changes
-            #if os(Android)
-            .receive(on: DispatchQueue.main.ocombine)
-            #else
             .receive(on: DispatchQueue.main)
-            #endif
             .sink { [weak self] in
                 self?.calendarDidChange()
             }

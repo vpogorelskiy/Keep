@@ -18,12 +18,7 @@ struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
         content
             .overlay {
                 shape
-                    #if os(Android)
-                    // `strokeBorder` is ambiguous in SkipUI.
-                    .stroke(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
-                    #else
-                    .strokeBorder(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
-                    #endif
+                    .strokeInside(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
                     .opacity(isVisible ? 1 : 0)
                     .allowsHitTesting(false)
             }

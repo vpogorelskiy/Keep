@@ -17,9 +17,6 @@ struct ShadowOverlay<Content: View>: View {
         ZStack(alignment: .bottom) {
             AppColors.Background.dimming
                 .ignoresSafeArea()
-                #if !os(Android)
-                .contentShape(Rectangle())
-                #endif
                 .onTapGesture {
                     onClose()
                 }

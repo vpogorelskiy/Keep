@@ -161,14 +161,15 @@ The gfxinfo "legacy" jank figure is 99%: every frame takes longer than 16 ms on 
 | `onScrollGeometryChange` reports nothing until the list moves, so the title started half collapsed | `CollapseTracker.scrollOffset` starts at 0 on Android | Keep |
 | `coordinateSpace(name:)` missing | No-op; the collapse still works | Measure in global space if the timing looks off |
 | `ContentUnavailableView` missing | Stand-in in `SkipUIFallbacks.swift` (icon and title; search shows the query) | Localized "No results" copy |
-| `contentShape`, `accessibilityElement(children:)`, `accessibilityAction`, `accessibilityHint`, `scrollBounceBehavior`, `scrollClipDisabled`, `listSectionSeparator`, `monospacedDigit` missing or unavailable | No-op stand-ins | TalkBack pass before release; tabular digits through a font feature |
-| `AccessibilityNotification` missing | Result count not announced | Compose live region |
-| `glassEffect`, `matchedGeometryEffect` | Material background, no matched animation | Keep |
-| `popover` for the custom period | A sheet with two `DatePicker`s | A Material date range picker (KEEP-143/144) |
+| `contentShape`, `accessibilityElement(children:)`, `accessibilityAction`, `accessibilityHint`, `scrollBounceBehavior`, `scrollClipDisabled`, `listSectionSeparator`, `matchedGeometryEffect`, `monospacedDigit` missing or unavailable | No-op stand-ins in `CoreUI/Compatibility/SkipUIFallbacks.swift`; `Font.tabularDigits` | TalkBack pass before release; tabular digits through a font feature |
+| `AccessibilityNotification` missing | `AccessibilityAnnouncement.post` does nothing: result count not announced | Compose live region |
+| `glassEffect` unavailable; no `matchedGeometryEffect` | Material background; the segment thumb fades instead of sliding | Keep |
+| `popover` only on tab content | `anchoredPopover` is a sheet; the custom period has two `DatePicker`s in it | A Material date range picker (KEEP-143/144) |
+| `\.calendar` environment unavailable | `environmentCalendar` does nothing: the custom period's pickers follow the device calendar, not the app's first weekday | Pass the app calendar to the Material picker |
 | `presentationDetents` not applied to that sheet's content height | Full-height sheet | Set a detent |
 | Search: no keyboard-anchored glass bar | The same bar, with Material's text field inside | Material search bar |
 | A revealed leading swipe action stayed open after one opposite swipe | Not fixed | Recheck on a device |
-| `strokeBorder` missing on these shapes | `stroke` | Keep |
+| `strokeBorder(_:lineWidth:)` declared twice, so the call is ambiguous | `strokeInside`: `inset(by:)` + `stroke` on both platforms | Keep |
 | `Image(systemName:)` knows only a small Material subset | Symbol sets (ADR 0079) | Keep |
 | `private` View and ViewModifier types can't be bridged | Made internal | Upstream |
 | The Skip plugin ignores a target's `exclude` | `#if !os(Android)` in excluded files with private views | Upstream |

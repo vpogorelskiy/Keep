@@ -38,23 +38,13 @@ public struct PeriodSwitcherControl: View {
                 .fixedSize(horizontal: true, vertical: false)
             switcher
         }
-        #if os(Android)
-        // SkipUI has no popover outside tab content, so Custom is a sheet on Android.
-        .sheet(isPresented: Bindable(viewModel).isCustomPickerPresented) {
-            customPopover(state: state)
-                .presentationDetents([.medium, .large])
-        }
-        #else
-        .background(
-            // A tap outside the popover closes an open calendar first, then the popover.
-            PopoverPresenter(
-                isPresented: Bindable(viewModel).isCustomPickerPresented,
-                canDismiss: { state.openField == nil },
-                onDismissAttempt: { state.openField = nil },
-                content: { customPopover(state: state) }
-            )
+        // A tap outside the popover closes an open calendar first, then the popover.
+        .anchoredPopover(
+            isPresented: Bindable(viewModel).isCustomPickerPresented,
+            canDismiss: { state.openField == nil },
+            onDismissAttempt: { state.openField = nil },
+            content: { customPopover(state: state) }
         )
-        #endif
         .onChange(of: viewModel.isCustomPickerPresented) { _, isPresented in
             if !isPresented { state.openField = nil }
         }
@@ -116,9 +106,7 @@ private extension PeriodSwitcherControl {
             onCancel: { viewModel.isCustomPickerPresented = false },
             onApply: { start, end in viewModel.selectCustom(start: start, end: end) }
         )
-        #if !os(Android)
-        .environment(\.calendar, viewModel.calendar)
-        #endif
+        .environmentCalendar(viewModel.calendar)
         .environment(\.locale, locale)
         .environment(\.timeZone, timeZone)
     }

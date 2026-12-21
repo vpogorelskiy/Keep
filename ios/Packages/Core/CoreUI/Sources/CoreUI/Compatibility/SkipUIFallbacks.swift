@@ -1,9 +1,21 @@
 #if os(Android)
 import SwiftUI
 
-// Stand-ins for view modifiers SkipUI doesn't offer, so shared views compile unchanged. Each one is a gap:
-// remove it once SkipUI has the modifier.
+// Stand-ins for view modifiers SkipUI doesn't offer, under SwiftUI's own names, so shared views compile unchanged.
+// Each one is a gap: remove it once SkipUI has the modifier. API that SkipUI declares but marks unavailable or
+// ambiguous can't be redeclared here; it gets a named helper in View+PlatformCompat.swift.
 public extension View {
+    /// Does nothing: the view appears in its new place, so a selection thumb fades instead of sliding.
+    func matchedGeometryEffect<ID: Hashable>(
+        id: ID,
+        in namespace: MatchedGeometryNamespace.ID,
+        properties: MatchedGeometryProperties = .frame,
+        anchor: UnitPoint = .center,
+        isSource: Bool = true
+    ) -> some View {
+        self
+    }
+
     /// Does nothing: taps reach what Compose draws.
     func contentShape<S: Shape>(_ shape: S) -> some View {
         self
