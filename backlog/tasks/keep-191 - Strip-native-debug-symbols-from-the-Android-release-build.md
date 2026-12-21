@@ -1,0 +1,56 @@
+---
+id: KEEP-191
+title: Strip native debug symbols from the Android release build
+status: To Do
+assignee: []
+created_date: '2026-12-21T13:16:00Z'
+labels:
+  - android
+  - skip
+  - skip-branch
+  - tech
+milestone: m-8
+dependencies: []
+references:
+  - android/Android/app/build.gradle.kts
+  - android/scripts/build.sh
+  - ios/doc/decisions/0077-automerge-core-on-android.md
+  - https://developer.android.com/build/include-native-symbols
+type: chore
+project: android
+ordinal: 135000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The release APK of the Skip Fuse shell is far bigger than it should be: 472 MB before KEEP-130, 515 MB with AutomergeStore. Its native libraries ship with full debug info. Stripping libKeep.so by hand shrinks it to about 10 MB (arm64), 8.4 MB (armv7) and 11 MB (x86_64). The Swift runtime and Foundation libraries in the APK are unstripped too.
+
+Two causes, neither checked in depth yet:
+- android/Android/app/build.gradle.kts (Skip's template, added in KEEP-129) sets packaging.jniLibs.keepDebugSymbols.add("**/*.so"), so the Android Gradle plugin never strips any .so. Find out why Skip keeps them (stack traces, reflection, something else) before removing it.
+- android/scripts/build.sh assembleRelease prints "error: No Android NDK is installed at any of the standard locations" after BUILD SUCCESSFUL. The only NDK on the machine is the r30 inside the Swift Android SDK, which Gradle doesn't look at. Find which step prints it and whether stripping needs an NDK that Gradle can see (ndkVersion / ndkPath, or one installed through sdkmanager).
+
+Stripping must keep native crash reports readable, so the symbols are kept outside the APK (AGP's native debug symbols file for Play Console).
+
+Also decide how ABIs are shipped: today one APK carries arm64-v8a, armeabi-v7a and x86_64. An Android App Bundle lets Play deliver one ABI per phone, and x86_64 is mostly for emulators.
+
+Measurements and background: KEEP-130 notes (AC 5) and ADR ios/doc/decisions/0077. Nothing ships to Play yet, so this blocks no other task.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The release build strips debug info from every native library in the APK, or the task notes say which library keeps its symbols and why
+- [ ] #2 Where the 'No Android NDK is installed at any of the standard locations' message comes from is known, and it's gone from the release build or the notes explain why it's harmless
+- [ ] #3 The release build writes the native debug symbols to a file outside the APK, and android/README.md says where it goes and what it's for
+- [ ] #4 The stripped release APK installs and starts on the emulator, and a Swift crash or fatalError still gives a readable stack trace (with the symbols file if needed)
+- [ ] #5 APK size per ABI before and after is in the task notes
+- [ ] #6 The ABI delivery decision (APK or App Bundle, x86_64 in release or not) is recorded in android/README.md, or in an ADR if it's an architectural choice
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+<!-- DOD:END -->
