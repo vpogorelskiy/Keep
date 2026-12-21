@@ -1,11 +1,11 @@
 ---
 id: KEEP-129
 title: Skip Fuse shell in android/ building the shared core packages
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-21T09:24:00Z'
+updated_date: '2026-12-21T09:27:00Z'
 labels:
   - android
   - skip
