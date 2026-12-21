@@ -129,4 +129,6 @@ AC 5 summary:
 Draft upstream issue (automerge/automerge-swift, not posted):
 Title: Android support: build the UniFFI core per ABI and ship it as a static-library artifact bundle
 Body: We use automerge-swift in an app that also builds for Android through Skip (Swift on Android, Swift Android SDK 6.4.2). The Rust core builds unchanged with cargo-ndk for aarch64/armv7/x86_64-linux-android. On the Swift side, the `_CAutomergeUniffi` systemLibrary path can't pick a library per ABI (lld stops at a wrong-ABI archive on the search path, and SwiftPM has no per-triple linker condition), so we add a `binaryTarget` pointing at a static-library artifact bundle (SE-0482) with one variant per Android triple, used by `AutomergeUniffi` when `.android`. With that, the package's 285 tests pass on an arm64 emulator. Would you take a PR adding the target plus a script (or CI job) that builds the bundle, alongside the XCFramework release asset? Related: #201.
+
+Correction to the maintenance cost above: android/automerge takes about 0.8 GB (measured), 0.7 GB of it the Rust build cache in rust/target; not ~3 GB.
 <!-- SECTION:NOTES:END -->
