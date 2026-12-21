@@ -1,9 +1,11 @@
 ---
 id: KEEP-132
 title: Transactions list under SkipFuseUI on Android with fake repositories
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-21T14:26:00Z'
 labels:
   - android
   - skip
@@ -56,3 +58,50 @@ The biggest unknown is how much of the SwiftUI layer survives SkipUI (Jetpack Co
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Status: awaiting the user's approval. No code before it.
+
+## Findings (2026-12-21)
+- SkipFuseUI (1.21.0 sources) has no ObservableObject, @StateObject, @ObservedObject or @Published. OpenCombine can stand in for streams, not for view observation: every model the list renders must be @Observable.
+- Those models: TransactionsViewModel, CollapseTracker (Transactions), DateSwitcherViewModel and the custom period picker state (CoreUI). Budgets and Overview on iOS use DateSwitcherViewModel too.
+- KEEP-133/134 (streams, view models) are To Do, so the repository and use-case streams are still Combine.
+- Present in SkipFuseUI: swipeActions, searchable, safeAreaInset, presentationDetents (without selection), onGeometryChange, onScrollGeometryChange, ScrollViewReader, FocusState. Runtime behaviour unverified.
+- SF Symbols don't exist on Android, and Apple's licence limits them to Apple platforms.
+- 483 catalogue PNGs are git-ignored, merged from ~/.config/keep/icons by scripts/merge_icons.py; the android scripts don't run it.
+- There is no Palette package: colors are ColorToken/AppColors in CoreUI (UIKit-based) over Assets colorsets.
+
+## Decisions for the user
+- D1 View models go to @Observable on this branch, as the task says. TransactionsViewModel stops importing Combine and reads changes through a small publisher -> AsyncStream adapter in the package; repository contracts stay (KEEP-133). OpenCombine remains only for stream types on Android. iOS code changes: the four models, their views, Budgets and Overview period subscriptions. KEEP-134 shrinks on a go; a no-go drops it with `skip`.
+  Rejected: the migration as a separate PR to main first (the AGENTS.md rule for Combine removal), because it changes release-bound iOS screens before the go/no-go; OpenCombine ObservableObject (views would not update).
+- D2 Build the real Transactions package with the list only: under KEEP_ANDROID its manifest excludes the Add form, views factory and whatever only they need, with their dependencies. Rejected: copying the list into android/ (measures nothing); porting the whole feature (KEEP-144).
+- D3 Icons: the SF Symbols the list uses (about 15, including the split symbol) are replaced on Android by Material Symbols (Apache 2.0). Catalogue PNGs come from the existing merge script, run by the android build scripts, never committed. Rejected: exporting SF Symbols (licence).
+
+## Phases (commit after each)
+1. iOS-side migration (D1). Build, tests of CoreUI, Transactions, Budgets, Overview; lint.
+2. Android builds of Assets, Icons, CoreUI, Analytics, TransactionsApi and the other *Api packages the list imports: gated manifest block, skip.yml, guards for UIKit (colors, images) that leave the Apple branch unchanged. Skip `main` sync conflicts by keeping edits at the guarded spots.
+3. Transactions list builds (D2); android/ app shows it on in-memory fake repositories with a realistic fixture (several currencies, transfers, a split, drafts) and a 10k-row switch.
+4. Make it work on the emulator: fix or work around each SkipUI gap, colors, icons.
+5. Screenshots, measurements, gap list, android/README.md and AGENTS.md, package READMEs; ADR only if a lasting decision comes out (icon mapping).
+
+Stop rule: if a package or SkipUI blocker would need the list rewritten rather than guarded, stop and report before doing it.
+
+## Failure paths
+- No new I/O or user-facing states. Load, search and delete errors keep their current handling and logging.
+- Change streams: cancelled with the screen's task (info log, no UI); a reappearing screen reloads and resubscribes.
+- Unknown icon id: the existing catalogue placeholder. Missing private icon folder: the merge script warns and only card icons appear; recorded in the README.
+- A color asset that fails to load shows magenta, as on iOS.
+- An Android build rewriting Package.resolved: the scripts already restore it.
+
+## Tests per AC
+- #1: APK on emulator-34-medium_phone; walk period switching, day sections, icons, summary bar collapse, search, swipes; screenshots. Existing TransactionsViewModel tests adapted, plus new ones for the change stream (delivers, debounces, stops on cancel).
+- #2: gap table in the notes, each with workaround used or proposed.
+- #3: light/dark Android screenshots (adb screencap) next to iOS ones from fastlane screen_screenshots, with the Material description.
+- #4: compare colors and icons on those screenshots, light and dark.
+- #5: release APK size (and arm64 stripped), cold start (adb am start -W, median of 5), 10k-row scrolling (dumpsys gfxinfo), no-change and one-line incremental build times.
+- DoD (iOS unchanged): fastlane build, affected_tests, build_ui_tests, Transactions/Budgets/Overview UI tests covering the period switcher and list, lint. Local only: no CI on skip.
+
+PR: draft with --base skip.
+<!-- SECTION:PLAN:END -->
