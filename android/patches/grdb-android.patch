@@ -1,0 +1,36 @@
+diff --git a/Package.swift b/Package.swift
+index 057c6f1..5da0046 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -62,9 +62,19 @@ let package = Package(
+     dependencies: dependencies,
+     targets: [
+         // GRDB+SQLCipher: Delete the GRDBSQLite target
+-        .systemLibrary(
++        // Android: the NDK ships no SQLite, so GRDBSQLite compiles the amalgamation that Keep's
++        // android/scripts/prepare-grdb.sh puts in this folder, under the same module name.
++        .target(
+             name: "GRDBSQLite",
+-            providers: [.apt(["libsqlite3-dev"])]),
++            path: "Sources/GRDBSQLiteAndroid",
++            sources: ["sqlite3.c"],
++            publicHeadersPath: "include",
++            cSettings: [
++                .define("SQLITE_ENABLE_FTS5"),
++                // GRDB calls the snapshot API on every platform but Linux.
++                .define("SQLITE_ENABLE_SNAPSHOT"),
++            ],
++            linkerSettings: [.linkedLibrary("m"), .linkedLibrary("dl")]),
+         // GRDB+SQLCipher: Uncomment the GRDBSQLCipher target
+         //.target(
+         //    name: "GRDBSQLCipher",
+diff --git a/Sources/GRDBSQLiteAndroid/include/module.modulemap b/Sources/GRDBSQLiteAndroid/include/module.modulemap
+new file mode 100644
+index 0000000..cb60353
+--- /dev/null
++++ b/Sources/GRDBSQLiteAndroid/include/module.modulemap
+@@ -0,0 +1,4 @@
++module GRDBSQLite {
++    header "shim.h"
++    export *
++}

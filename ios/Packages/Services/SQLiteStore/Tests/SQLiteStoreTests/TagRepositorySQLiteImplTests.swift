@@ -10,8 +10,8 @@ import XCTest
 final class TagRepositorySQLiteImplTests: XCTestCase {
     // MARK: - Lifecycle
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         store = try LocalStore.inMemory()
         storage = MockSyncableStorage()
         sut = TagRepositorySQLiteImpl(store: store, automergeStorage: storage, now: { Constants.now })

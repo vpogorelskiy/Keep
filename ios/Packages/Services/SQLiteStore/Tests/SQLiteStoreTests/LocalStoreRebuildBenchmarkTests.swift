@@ -16,8 +16,8 @@ import XCTest
 final class LocalStoreRebuildBenchmarkTests: XCTestCase {
     var tempDirectory: URL!
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         try XCTSkipUnless(
             ProcessInfo.processInfo.environment["RUN_BENCHMARKS"] == "1",
             "Set TEST_RUNNER_RUN_BENCHMARKS=1 to run the rebuild benchmark"
@@ -26,11 +26,11 @@ final class LocalStoreRebuildBenchmarkTests: XCTestCase {
         try FileManager.default.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         if let tempDirectory {
             try? FileManager.default.removeItem(at: tempDirectory)
         }
-        try super.tearDownWithError()
+        try await super.tearDown()
     }
 
     func testRebuildCost() async throws {
@@ -81,7 +81,7 @@ private extension LocalStoreRebuildBenchmarkTests {
             favoriteRepository: MockFavoriteRepository(),
             budgetLineRepository: MockBudgetLineRepository(),
             merchantCategoryRepository: MockMerchantCategoryRepository(),
-            userDefaults: UserDefaultsStorage(defaults: UserDefaults(suiteName: "RebuildBenchmark-\(UUID().uuidString)")!)
+            userDefaults: UserDefaultsStorage(defaults: Foundation.UserDefaults(suiteName: "RebuildBenchmark-\(UUID().uuidString)")!)
         )
 
         let clock = ContinuousClock()

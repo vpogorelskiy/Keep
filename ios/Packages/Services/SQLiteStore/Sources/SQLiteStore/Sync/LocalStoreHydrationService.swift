@@ -1,5 +1,9 @@
 import Analytics
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -121,6 +125,7 @@ public final class LocalStoreHydrationService {
     /// doesn't, because the gate keeps refusing during it too. It returns early when the calling task is
     /// cancelled, so callers check `Task.isCancelled` afterwards.
     public func waitUntilHydratedOrUnavailable() async {
+        #if canImport(Combine)
         let isReady = hasHydratedSubject
             .combineLatest(isUnavailableSubject)
             .map { hasHydrated, isUnavailable in hasHydrated || isUnavailable }
@@ -129,6 +134,19 @@ public final class LocalStoreHydrationService {
         for await ready in AsyncPublisher(isReady) where ready {
             return
         }
+        #else
+        // OpenCombine has neither `combineLatest` nor `AsyncPublisher`. The stream ends when the task is cancelled.
+        let (changes, continuation) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+        let hydrated = hasHydratedSubject.sink { _ in continuation.yield() }
+        let unavailable = isUnavailableSubject.sink { _ in continuation.yield() }
+        defer {
+            hydrated.cancel()
+            unavailable.cancel()
+        }
+        for await _ in changes where hasHydratedSubject.value || isUnavailableSubject.value {
+            return
+        }
+        #endif
     }
 
     /// Brings the store up to date with the document, lets held writes through, then seeds default

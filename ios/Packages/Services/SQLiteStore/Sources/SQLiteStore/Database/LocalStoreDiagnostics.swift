@@ -1,5 +1,9 @@
 #if ALLOW_IAP_BYPASS
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 import GRDB
 import StorageApi

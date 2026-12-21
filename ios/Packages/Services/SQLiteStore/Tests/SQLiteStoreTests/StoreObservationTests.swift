@@ -1,5 +1,9 @@
 import Analytics
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import CoreDomain
 import GRDB
 @testable import SQLiteStore
@@ -12,17 +16,17 @@ import XCTest
 final class StoreObservationTests: XCTestCase {
     // MARK: - Lifecycle
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         store = try LocalStore.inMemory()
         storage = MockSyncableStorage()
         accounts = AccountRepositorySQLiteImpl(store: store, automergeStorage: storage, analytics: NoOpAnalyticsService())
         transactions = TransactionRepositorySQLiteImpl(store: store, automergeStorage: storage, analytics: NoOpAnalyticsService())
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         cancellables.removeAll()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Tests
