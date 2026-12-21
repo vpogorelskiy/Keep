@@ -76,6 +76,9 @@ isn't here: the iOS app is `ios/`.
   starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
 - A skipstone module also exports an internal `Bundle`: in its tests write `Foundation.Bundle.module`.
 
+- Building release over a debug build can fail with "The file “GRDB.swift” (or “automerge-swift”) couldn’t be saved
+  in the folder “Packages”": Skip copies those path packages and doesn't replace the copy. Move `android/.build`
+  away and build again.
 - `CoreUtilities` builds for Android, but its tests don't compile there yet (`UserDefaults` is ambiguous).
 - `UserDefaults` in a skipstone module is an internal alias backed by SharedPreferences: a public API has to
   say `Foundation.UserDefaults`.
