@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-21T09:55:00Z'
+updated_date: '2026-12-21T10:41:00Z'
 labels:
   - android
   - skip
@@ -46,10 +46,10 @@ The document-core package from KEEP-127 builds and tests on Android. The script 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A reproducible script builds the Automerge core for the Android ABIs, pinned to the Rust core version used by the iOS app's automerge-swift
-- [ ] #2 The sync-document core package (KEEP-127) builds for Android with it
-- [ ] #3 Its tests, including the sync-document contract vectors, pass on an emulator with skip android test
-- [ ] #4 A .wg fixture written by iOS is read on Android, and a file changed on Android merges back on iOS (round-trip test)
+- [x] #1 A reproducible script builds the Automerge core for the Android ABIs, pinned to the Rust core version used by the iOS app's automerge-swift
+- [x] #2 The sync-document core package (KEEP-127) builds for Android with it
+- [x] #3 Its tests, including the sync-document contract vectors, pass on an emulator with skip android test
+- [x] #4 A .wg fixture written by iOS is read on Android, and a file changed on Android merges back on iOS (round-trip test)
 - [ ] #5 The notes record the approach chosen, fork or upstream status, the maintenance cost and the library size per ABI
 <!-- AC:END -->
 
@@ -105,3 +105,18 @@ If test resources don't reach the device, the fixtures are embedded as base64 in
 5. Notes: approach, upstream status, maintenance cost, per ABI the size of the .a and of its share in the APK.
 iOS unchanged: `fastlane test_all` and `fastlane lint`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-21, implementation (Claude):
+- Linking: the plan's systemLibrary path (`-L` per ABI) doesn't work: lld refuses a wrong-ABI archive found on the search path ("is incompatible with elf_x86_64") instead of skipping it, and SwiftPM has no per-triple linker condition. Used SwiftPM's per-triple static-library artifact bundle instead (SE-0482, supported by the host SwiftPM 6.4.2): the patch adds a binary target `automergeFFIAndroid` (module `automergeFFI`) for `.android` next to the Apple XCFramework; build-automerge.sh fills the bundle. Still a 3-line patch on a pinned upstream checkout.
+- ABIs: the app ships armeabi-v7a as well (Skip's Gradle template), so the core is built for arm64-v8a, armeabi-v7a and x86_64. Tests ran on the arm64 emulator; x86_64 and armv7 are build-checked (release APK links all three).
+- Smoke test: upstream automerge-swift's own 285 tests pass on the arm64 emulator against the Android-built core.
+- AutomergeStoreTests on the emulator: 118 tests, 0 failures, 2 skipped (the opt-in benchmark, the fixture recorder), SyncDocumentContractTests included.
+- Android-only blockers fixed: Combine → OpenCombine (AutomergeStore, Analytics), Analytics' SwiftUI modifier Apple-only, TestSupport's `-framework XCTest` link Apple-only, `Bundle` spelled `Foundation.Bundle` in a test (skipstone exports an internal `Bundle`). Skip's `UserDefaults` on Android goes through SharedPreferences over JNI, which `skip android test` (no JVM) can't reach: the store now takes a `UserDefaultsStorageProtocol` (also for the DevTools slow-open switch), the tests pass an in-memory one via `AutomergeStoreImpl.makeForTesting`. In the app the JVM is there.
+- Round trip (AC 4): fixtures are `.keep` (the task's ".wg" is the old extension). written-on-ios.keep recorded on the iOS simulator, edited-on-android.keep recorded on the emulator from it; CrossPlatformRoundTripTests pass on both (iOS merges the Android edits with concurrent local ones; Android's delete wins).
+- Size (release APK, libKeep.so stripped with llvm-strip, before → after adding AutomergeStore with Analytics, automerge-swift and the Rust core): arm64-v8a 4.6 → 10.2 MB (+5.6), armeabi-v7a 4.1 → 8.4 MB (+4.3), x86_64 4.9 → 11.0 MB (+6.1); about +2.2 MB per ABI compressed. Static archives before linking: 33.7 / 27.7 / 33.4 MB. The Gradle release build doesn't strip at all today ("No Android NDK is installed at any of the standard locations"): the APK is 472 MB without and 515 MB with AutomergeStore. Not this task's scope; worth a follow-up (point Gradle at the SDK's NDK, ship arm64 only or split per ABI).
+- iOS: test_package AutomergeStore, Analytics, Integration pass; lint clean.
+- Missing core: android/scripts/* stop with "run android/scripts/build-automerge.sh" (checked).
+<!-- SECTION:NOTES:END -->
