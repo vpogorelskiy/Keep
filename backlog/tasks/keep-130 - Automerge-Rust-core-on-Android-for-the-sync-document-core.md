@@ -1,9 +1,11 @@
 ---
 id: KEEP-130
 title: Automerge Rust core on Android for the sync-document core
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-21T09:53:00Z'
 labels:
   - android
   - skip
