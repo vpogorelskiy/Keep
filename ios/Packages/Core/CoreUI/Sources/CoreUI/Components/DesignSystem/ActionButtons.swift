@@ -275,24 +275,3 @@ public struct ConfirmButton: View {
         static let disabledOpacity: Double = 0.35
     }
 }
-
-#if !os(Android)
-#Preview {
-    VStack(spacing: Spacing.md) {
-        PrimaryActionButton("Save Expense") {}
-        PrimaryActionButton("Delete Category", role: .destructive) {}
-        PrimaryActionButton("Save", isEnabled: false) {}
-        HStack {
-            GlassIconButton(systemName: "gearshape", accessibilityLabel: "Settings") {}
-            GlassTextButton("Edit") {}
-            ToolbarButtonGroup([
-                .init(systemName: "plus", accessibilityLabel: "Add") {},
-                .init(systemName: "arrow.up.arrow.down", accessibilityLabel: "Reorder") {},
-            ])
-            ConfirmButton(accessibilityLabel: "Done") {}
-        }
-    }
-    .padding()
-    .background(AppColors.Background.sheet)
-}
-#endif

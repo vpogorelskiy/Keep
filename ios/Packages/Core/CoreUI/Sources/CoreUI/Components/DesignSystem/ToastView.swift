@@ -109,12 +109,4 @@ struct ToastModifier: ViewModifier {
         .animation(.snappy, value: toast)
     }
 }
-
-#if !os(Android)
-#Preview {
-    ToastView(Toast(message: "“Housing” deleted", systemImage: "trash", actionTitle: "Undo")) {}
-        .padding()
-        .background(AppColors.Background.grouped)
-}
-#endif
 #endif

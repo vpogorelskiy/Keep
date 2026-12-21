@@ -79,12 +79,4 @@ private extension KeypadView {
         .accessibilityIdentifier(identifier)
     }
 }
-
-#if !os(Android)
-#Preview {
-    KeypadView(decimalSeparator: ".", deleteLabel: "Delete") { _ in }
-        .padding()
-        .background(AppColors.Background.sheet)
-}
-#endif
 #endif

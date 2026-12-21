@@ -342,39 +342,3 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         .background(AppColors.Background.sheet)
     }
 }
-
-#if !os(Android)
-#Preview("Confirmation") {
-    ConfirmationSheet(
-        heroSystemImage: "person.2.fill",
-        title: "Join “Family space”?",
-        message: "Alex shared this space with you. Everyone edits the same data.",
-        details: [
-            .init(systemImage: "person.crop.circle", title: "Shared by", value: "Alex"),
-            .init(systemImage: "exclamationmark.triangle.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true),
-        ],
-        closeLabel: "Close",
-        primary: .init("Join") {},
-        secondary: .init("Back Up My Data First") {},
-        onClose: {}
-    )
-}
-#endif
-
-#if !os(Android)
-#Preview("Picker") {
-    PickerSheet(
-        title: "Choose Icon",
-        closeLabel: "Close",
-        confirmLabel: "Done",
-        isConfirmEnabled: false,
-        onClose: {},
-        onConfirm: {}
-    ) {
-        MoneyRow(iconId: "salad", title: "Groceries", subtitle: "Food", amount: nil, kind: .expense, on: .raised)
-            .cardBackground(.raised)
-    } content: {
-        Text("Content")
-    }
-}
-#endif

@@ -29,9 +29,3 @@ public struct LoadingView: View {
         .background(AppColors.Background.grouped.opacity(0.8))
     }
 }
-
-#if !os(Android)
-#Preview {
-    LoadingView(message: "Loading accounts...")
-}
-#endif

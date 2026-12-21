@@ -85,17 +85,3 @@ public struct AmountText: View {
         static let minimumScale: CGFloat = 0.6
     }
 }
-
-#if !os(Android)
-#Preview {
-    VStack(alignment: .trailing, spacing: Spacing.xs) {
-        AmountText("$4.50", kind: .expense)
-        AmountText("$2,500.00", kind: .income)
-        AmountText("$100.00", kind: .transfer)
-        AmountText("$450.20", kind: .balance(isNegative: true))
-        AmountText("$1,840.25", kind: .balance(isNegative: false), style: .title)
-        AmountText("25.00", kind: .balance(isNegative: false), style: .hero)
-    }
-    .padding()
-}
-#endif

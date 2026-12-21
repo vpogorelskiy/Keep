@@ -60,14 +60,3 @@ public struct CategoryIconView: View {
         static let imageRatio: CGFloat = 22.0 / 36.0
     }
 }
-
-#if !os(Android)
-#Preview {
-    HStack(spacing: Spacing.md) {
-        CategoryIconView(iconId: "salad", size: .small)
-        CategoryIconView(iconId: "coffee")
-        CategoryIconView(iconId: "bus", size: .large, on: .raised)
-    }
-    .padding()
-}
-#endif

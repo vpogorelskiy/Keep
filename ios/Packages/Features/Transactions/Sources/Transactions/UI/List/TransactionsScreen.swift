@@ -4,9 +4,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import FactoryKit
-#if DEBUG && !KEEP_ANDROID
-import PreviewMocks
-#endif
 import RecurringApi
 import SwiftUI
 import TransactionsApi
@@ -279,70 +276,3 @@ public struct TransactionsScreen: View {
         static let announcementDelay: Duration = .milliseconds(600)
     }
 }
-
-#if DEBUG && !KEEP_ANDROID
-// MARK: - Previews
-
-private final class PreviewGetTransactionsUseCase: GetTransactionsUseCase, @unchecked Sendable {
-    let transactions: [CoreDomain.Transaction]
-    init(_ transactions: [CoreDomain.Transaction]) { self.transactions = transactions }
-    func execute(predicates: [TransactionPredicate]) async throws -> [CoreDomain.Transaction] {
-        transactions.filter { transaction in
-            predicates.allSatisfy { $0.matches(transaction) }
-        }
-    }
-    func execute(ids: [String]) async throws -> [CoreDomain.Transaction] {
-        let set = Set(ids)
-        return transactions.filter { set.contains($0.id) }
-    }
-}
-
-private final class PreviewDeleteTransactionUseCase: DeleteTransactionUseCase {
-    func execute(id: String) async throws {}
-    func execute(groupId: String) async throws {}
-}
-
-private final class PreviewUpdateTransactionUseCase: UpdateTransactionUseCase {
-    func execute(transaction: CoreDomain.Transaction) async throws {}
-}
-
-private struct PreviewGetRecurringRulesUseCase: GetRecurringRulesUseCase {
-    func execute() async throws -> RecurringRuleList { .empty }
-    func execute(id: String) async throws -> RecurringRule? { nil }
-}
-
-@MainActor
-private func makeViewModel(transactions: [CoreDomain.Transaction] = PreviewData.transactions) -> TransactionsViewModel {
-    Container.shared.userDefaultsStorage.register { MockUserDefaultsStorage(defaultCurrencyId: "USD") }
-    Container.shared.getTransactionsUseCase.register { PreviewGetTransactionsUseCase(transactions) }
-    Container.shared.deleteTransactionUseCase.register { PreviewDeleteTransactionUseCase() }
-    Container.shared.updateTransactionUseCase.register { PreviewUpdateTransactionUseCase() }
-
-    return TransactionsViewModel(
-        getCategoriesUseCase: MockGetCategoriesUseCase(categories: PreviewData.categories),
-        getAccountsUseCase: MockGetAccountsUseCase(accounts: PreviewData.accounts),
-        getCurrenciesUseCase: MockGetCurrenciesUseCase(currencies: PreviewData.currencies),
-        getRecurringRulesUseCase: PreviewGetRecurringRulesUseCase()
-    )
-}
-
-#if !KEEP_ANDROID
-#Preview("With Transactions") {
-    NavigationStack {
-        TransactionsScreen(viewModel: makeViewModel())
-            .navigationTitle(Strings.Common.transactionsTitle)
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-#endif
-
-#if !KEEP_ANDROID
-#Preview("Empty State") {
-    NavigationStack {
-        TransactionsScreen(viewModel: makeViewModel(transactions: []))
-            .navigationTitle(Strings.Common.transactionsTitle)
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-#endif
-#endif

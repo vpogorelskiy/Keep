@@ -269,13 +269,5 @@ public struct DesignSystemGalleryView: View {
         .preferredColorScheme(isDark ? .dark : .light)
     }
 }
-
-#if !os(Android)
-#Preview {
-    NavigationStack {
-        DesignSystemGalleryView()
-    }
-}
-#endif
 #endif
 #endif

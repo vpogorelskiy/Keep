@@ -22,7 +22,7 @@ Transactions:     TransactionsApi, CoreDomain, CoreUI, CoreUtilities, Assets,
 **Note:** other features are imported as **Api products only** (`AccountsApi`, `CategoriesApi`, `CurrenciesApi`, `RecurringApi`, …). The concrete use cases are injected from Integration via `TransactionsViewsFactoryImplDeps`.
 
 **Android (ADR 0076):** with `KEEP_ANDROID=1` the manifest builds the list only (no `UI/Add`, no views factory, no
-tests) and leaves out the packages only they need. Previews are guarded with `!KEEP_ANDROID`. A new file the list
+tests) and leaves out the packages only they need. A new file the list
 doesn't need must compile for Android or join `exclude`; one with a `private` View or ViewModifier also needs
 `#if !os(Android)`, because the Skip plugin reads excluded files too.
 

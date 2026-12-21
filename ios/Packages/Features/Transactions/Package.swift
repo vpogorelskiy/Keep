@@ -106,8 +106,6 @@ if Context.environment["KEEP_ANDROID"] == "1" {
             ],
             exclude: ["UI/Add", "UI/TransactionsViewsFactoryImpl.swift"],
             resources: [.process("Resources")],
-            // Previews need PreviewMocks, which this manifest leaves out, also from the Apple pass of an Android build.
-            swiftSettings: [.define("KEEP_ANDROID")],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         )
     ]

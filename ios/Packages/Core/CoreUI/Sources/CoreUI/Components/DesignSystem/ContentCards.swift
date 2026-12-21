@@ -258,30 +258,3 @@ public struct PlanOptionView: View {
         static let selectedBorderWidth: CGFloat = 2
     }
 }
-
-#if !os(Android)
-#Preview {
-    ScrollView {
-        VStack(spacing: Spacing.md) {
-            SummaryCard(
-                caption: "October 2026",
-                amount: "$1,840.25",
-                kind: .balance(isNegative: false),
-                details: [
-                    .init(label: "Income", amount: "$2,500.00", kind: .income),
-                    .init(label: "Expenses", amount: "$659.75", kind: .expense),
-                ]
-            )
-            HStack(spacing: Spacing.sm) {
-                FavoriteTile(iconId: "coffee", title: "Coffee", amount: "$4.50", kind: .expense, anyAmountText: "Any amount") {}
-                FavoriteTile(iconId: "grocery-bag", title: "Groceries", amount: nil, kind: .expense, anyAmountText: "Any amount") {}
-                FavoriteTile(addTitle: "New Favorite") {}
-            }
-            PlanOptionView(title: "Yearly", price: "$19.99 / year · $1.67 / month", badge: "Save 16%", isSelected: true) {}
-            PlanOptionView(title: "Lifetime", price: "$29.99 once", isSelected: false) {}
-        }
-        .padding()
-    }
-    .background(AppColors.Background.grouped)
-}
-#endif

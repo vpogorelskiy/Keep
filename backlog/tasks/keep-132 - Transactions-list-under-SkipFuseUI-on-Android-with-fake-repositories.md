@@ -173,7 +173,7 @@ The gfxinfo "legacy" jank figure is 99%: every frame takes longer than 16 ms on 
 | `private` View and ViewModifier types can't be bridged | Made internal | Upstream |
 | The Skip plugin ignores a target's `exclude` | `#if !os(Android)` in excluded files with private views | Upstream |
 | Asset lookup ignores folder namespaces | Catalogue names are unique | Keep |
-| `#Preview` and preview-only imports | Guarded (`!os(Android)`, `!KEEP_ANDROID` where PreviewMocks is imported) | Keep |
+| `#Preview` and preview-only imports don't build | Removed from the shared CoreUI and Transactions list files | Keep |
 | The Gradle build also compiles for iOS (arm64), so `actool` validates Android's symbol sets | Apple symbol template | Keep |
 | A new resource folder in the app module stays out of an incremental APK | Remove `.build/plugins/outputs/android/Keep` | Upstream |
 | Skip copies the read-only Automerge package and the next build can't replace it | `env.sh` makes the copies writable | Upstream or ADR 0077 follow-up |

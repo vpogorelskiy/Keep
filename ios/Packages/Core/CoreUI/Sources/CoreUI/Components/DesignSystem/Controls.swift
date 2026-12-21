@@ -411,18 +411,3 @@ private extension View {
         }
     }
 }
-
-#if !os(Android)
-#Preview {
-    @Previewable @State var type = 0
-    @Previewable @State var query = "coffee"
-    VStack(spacing: Spacing.md) {
-        CapsuleSegmentedControl(selection: $type, segments: [.init(0, title: "Expense"), .init(1, title: "Income")])
-        PeriodSwitcher(title: "October 2026", previousLabel: "Previous", nextLabel: "Next", canGoNext: false, onPrevious: {}, onNext: {})
-        InlineSearchField(text: $query, placeholder: "Search", clearLabel: "Clear")
-        BottomSearchBar(text: $query, placeholder: "Search", clearLabel: "Clear", closeLabel: "Close search", onClose: {})
-    }
-    .padding()
-    .background(AppColors.Background.grouped)
-}
-#endif
