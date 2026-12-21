@@ -50,6 +50,7 @@ let package = Package(
                 "StorageApi",
                 "TestSupport"
             ],
+            resources: [.copy("Fixtures")],
             swiftSettings: [
                 .define("ALLOW_IAP_BYPASS", .when(configuration: .debug))
             ]
