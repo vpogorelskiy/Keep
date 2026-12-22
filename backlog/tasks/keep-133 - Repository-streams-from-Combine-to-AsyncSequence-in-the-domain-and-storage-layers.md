@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T07:44:00Z'
+updated_date: '2026-12-22T07:59:00Z'
 labels:
   - tech
   - android
@@ -117,4 +117,14 @@ KEEP-093 and KEEP-112 are still To Do, so this task lands first and they build o
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Size M-L. Keep ObservedQuery with its own value and AsyncStream (ADR 0074); use ValueObservation.values(in:) only for observePage/observeSummary. Delete CoreUtilities' AsyncPublisher and Publisher.values after checking the two AsyncPublisher(…) uses. Counts and sizes: KEEP-128 notes.
+
+## Spike 2026-12-22: OpenCombine (CombineCompat) instead of AsyncStream?
+
+Question from the user: can the app stay on Combine everywhere, with OpenCombine on Android through CombineCompat (KEEP-192, on `skip`)?
+
+- **Streams: yes, already proven on `skip`.** CombineCompat re-exports Combine on iOS and OpenCombine on Android; 13 packages (CoreDomain, SQLiteStore, AutomergeStore, StorageApi, CoreUtilities, CoreUI, Transactions, the `*Api` packages, …) build for Android with it, and KEEP-132's Transactions list runs on the emulator reading repository and use-case publishers through OpenCombine.
+- **View models: no.** SkipFuseUI (skiptools/skip-fuse-ui main, 012000a, 2026-12-20) has no `StateObject`, `ObservedObject` or `EnvironmentObject`; its property wrappers are State, Binding, Bindable, Environment, AppStorage, Focus*, GestureState, Namespace, ScaledMetric, and it observes models only through Observation (`Fuse/Observation.swift`). KEEP-132's gap table says the same. So an `ObservableObject` view model doesn't compile into an Android view: KEEP-134 to 136 are needed either way. An `@Observable` model can still subscribe to an OpenCombine publisher (KEEP-132's list does).
+- **So KEEP-133 is optional on that route.** What it buys: no dependency on OpenCombine (last release 0.14.0, April 2023), one implementation on both platforms instead of Combine on iOS and OpenCombine on Android, and no Android-only gaps (OpenCombine lacks `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler; GRDB's publishers exist only with Combine, so SQLiteStore carries `ValueObservation+OpenCombine`). Such a gap shows up only in the Android build, which has no CI until KEEP-139.
+- No emulator run was needed: the missing property wrappers settle it at compile time.
+- Waiting for the user's decision: keep OpenCombine for streams (defer this task), or go on with the plan.
 <!-- SECTION:NOTES:END -->
