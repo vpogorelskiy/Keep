@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T21:18:00Z'
+updated_date: '2026-12-22T21:22:00Z'
 labels:
   - tech
   - android
@@ -51,18 +51,18 @@ Every package that will build for Android uses only Foundation and Swift APIs th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Core, StorageApi, SQLiteStore, the sync-document core, every *Api package and every feature's Domain folder import no Apple-only framework, except TipKit in HelpApi's tips (moved to KEEP-193, agreed with the user)
-- [ ] #2 Each removed API has a protocol with an iOS implementation registered from Integration, and unit tests use fakes for them
-- [ ] #3 fastlane lint fails on an Apple-only import in a shared package and passes on the codebase
+- [x] #1 Core, StorageApi, SQLiteStore, the sync-document core, every *Api package and every feature's Domain folder import no Apple-only framework, except TipKit in HelpApi's tips (moved to KEEP-193, agreed with the user)
+- [x] #2 Each removed API has a protocol with an iOS implementation registered from Integration, and unit tests use fakes for them
+- [x] #3 fastlane lint fails on an Apple-only import in a shared package and passes on the codebase
 - [ ] #4 No behavior change: fastlane build, test_all and the UI suites are green
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -144,4 +144,6 @@ Changed after review discussion with the user: IconSuggester takes its WordLemma
 Scope (user's decision, 2026-12-22): UniformTypeIdentifiers left StorageApi in this task (StorageApi keeps AutomergeDocumentFileNaming.typeIdentifier(in:) as a String; CoreUI's UTType.document(identifier:fileExtension:) builds the picker type for AppUI's DocumentRecoveryScreen and SharedAccessScreen; UniformTypeIdentifiers added to APPLE_ONLY_MODULES). TipKit in HelpApi's tips moved to the follow-up KEEP-193 (m-8), so AC #1 names it as the one exception. Cloud tests have no quota: the DoD's cloud run is replaced by its local fallback, cloud_tests local:true.
 
 UniformTypeIdentifiers move checked: lint, build, test_package StorageApi, CoreUI, AppUI, SharedAccess (183 passed, 0 failed; KeepTests builds, its AppIdentifiersTests runs in test_all). Not run here, by the user's decision: test_all and the UI suites. The user runs the full unit and UI suites at night; AC #4 and DoD #1 wait for that run, and the PR stays a draft until then.
+
+Checked on 2026-12-22: AC #1 (module-graph lint clean; TipKit in HelpApi's tips is the agreed exception, KEEP-193), AC #2 (each seam has an Integration implementation and fakes in the unit tests), AC #3 (check_module_graph.py and its tests pass), DoD #1 (build and the touched packages' unit tests), DoD #3 (lint), DoD #4 (ADR 0081, ARCHITECTURE.md, Integration, Icons and Recurring READMEs). Still open: AC #4 and DoD #2. test_all and the UI suites haven't run since phase 6, and build_ui_tests hasn't run since IconPickerSheet, SharedAccessScreen and DocumentRecoveryScreen changed (non-visual changes). The user runs the nightly build on the skip branch after this PR is merged.
 <!-- SECTION:NOTES:END -->
