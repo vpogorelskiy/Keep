@@ -47,7 +47,7 @@ final class AppDocumentOpenCoordinator: ObservableObject, DocumentOpenCoordinati
         Logger.shared.info("[AppDocumentOpenCoordinator] start()")
         deps.documentRecovery.deleteExpiredSnapshots()
 
-        deps.cloudSharing.documentAvailabilityPublisher
+        AnyPublisher.following { [cloudSharing = deps.cloudSharing] in cloudSharing.documentAvailabilityUpdates() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in
                 self?.availability = $0

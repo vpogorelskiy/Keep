@@ -49,7 +49,8 @@ private struct ContainerSharedAccessViewModelDeps: SharedAccessViewModelDeps {
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { Container.shared.configureCloudSharingUseCase() }
     var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
-        sharedAccessPreviewCase?.syncStatusPublisher ?? Container.shared.syncableStorage().syncStatusPublisher
+        sharedAccessPreviewCase?.syncStatusPublisher
+            ?? AnyPublisher.following { Container.shared.syncableStorage().syncStatusUpdates() }
     }
     var isOnlinePublisher: AnyPublisher<Bool, Never> {
         sharedAccessPreviewCase?.isOnlinePublisher ?? Container.shared.networkReachability().isOnlinePublisher

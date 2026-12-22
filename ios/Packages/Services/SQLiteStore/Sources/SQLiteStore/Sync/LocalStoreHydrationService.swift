@@ -69,27 +69,12 @@ public final class LocalStoreHydrationService {
         guard !isStarted else { return }
         isStarted = true
 
-        cloudSharing?.documentAvailabilityPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] availability in
-                guard let self else { return }
-                let previousTask = availabilityTask
-                availabilityTask = Task { [weak self] in
-                    await previousTask?.value
-                    await self?.availabilityDidChange(availability)
-                }
-            }
-            .store(in: &cancellables)
-
-        cloudSharing?.externalChangesPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] changes in
-                guard let self else { return }
-                Task { [weak self] in
-                    await self?.applyExternalChanges(changes)
-                }
-            }
-            .store(in: &cancellables)
+        if let cloudSharing {
+            // Both streams are requested here, before `start()` returns, so the first `.available` and
+            // a change merged right after it are not missed.
+            readAvailability(cloudSharing.documentAvailabilityUpdates())
+            readExternalChanges(cloudSharing.externalChanges())
+        }
 
         // A failed repository write leaves the store out of step with the document: rebuild it.
         await writeGate.setResyncHandler { [weak self] in
@@ -266,13 +251,14 @@ public final class LocalStoreHydrationService {
     private let preferredLanguages: @Sendable () -> [String]
     private var isStarted = false
     /// The last availability change being handled, so changes are handled in order.
-    private var availabilityTask: Task<Void, Never>?
+    /// Reads the availability stream, one availability at a time.
+    private var availabilityReading: Task<Void, Never>?
+    private var externalChangesReading: Task<Void, Never>?
     private let hasHydratedSubject = CurrentValueSubject<Bool, Never>(false)
     /// True once the gate refuses writes because the document is unavailable, until it is available
     /// (a retry keeps it, like the gate).
     private let isUnavailableSubject = CurrentValueSubject<Bool, Never>(false)
     private let storeChangesSubject = PassthroughSubject<DocumentChanges, Never>()
-    private var cancellables: Set<AnyCancellable> = []
 
     // MARK: - Constants
 
@@ -289,6 +275,26 @@ extension LocalStoreHydrationService: DefaultDataSeeding {}
 // MARK: - Private Methods
 
 private extension LocalStoreHydrationService {
+    /// Handles each availability after the previous one, so a hydration never overlaps the next change.
+    func readAvailability(_ updates: AsyncStream<DocumentAvailability>) {
+        availabilityReading = Task { [weak self] in
+            for await availability in updates {
+                guard let self else { return }
+                await availabilityDidChange(availability)
+            }
+        }
+    }
+
+    /// Applies each merged change in its own task, as soon as it arrives.
+    func readExternalChanges(_ changes: AsyncStream<DocumentChanges>) {
+        externalChangesReading = Task { [weak self] in
+            for await change in changes {
+                guard let self else { return }
+                Task { await self.applyExternalChanges(change) }
+            }
+        }
+    }
+
     /// Everything the store is rebuilt from, read from the document with references repaired.
     struct DocumentSnapshot: Sendable {
         let transactions: [Transaction]

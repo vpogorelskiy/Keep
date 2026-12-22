@@ -1,5 +1,6 @@
 import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 import StorageApi
 
@@ -18,10 +19,10 @@ final class MockCloudSharing: CloudSharingConfigurable {
     func writeTemporaryDocumentCopy() throws -> URL { URL(fileURLWithPath: "/tmp/test") }
     func writeNewDocument(name: String) throws -> URL { URL(fileURLWithPath: "/tmp/\(name)") }
 
-    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { externalSubject.eraseToAnyPublisher() }
-    let availabilitySubject = CurrentValueSubject<DocumentAvailability, Never>(.closed)
-    var documentAvailability: DocumentAvailability { availabilitySubject.value }
-    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { availabilitySubject.eraseToAnyPublisher() }
+    func externalChanges() -> AsyncStream<DocumentChanges> { externalChangesBroadcast.events() }
+    let availability = ValueBroadcast<DocumentAvailability>(.closed, bufferingPolicy: .unbounded)
+    var documentAvailability: DocumentAvailability { availability.value }
+    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { availability.updates() }
     func cancelOpening() {}
     var onRecheck: (() -> Void)?
     private(set) var recheckCount = 0
@@ -37,10 +38,10 @@ final class MockCloudSharing: CloudSharingConfigurable {
     func markReflected(_ version: Data) { reflectedVersions.append(version) }
 
     func sendExternalChange(_ changes: DocumentChanges = .all) {
-        externalSubject.send(changes)
+        externalChangesBroadcast.send(changes)
     }
 
-    private let externalSubject = PassthroughSubject<DocumentChanges, Never>()
+    private let externalChangesBroadcast = EventBroadcast<DocumentChanges>()
 }
 
 final class MockCategoryRepository: CategoryRepository {

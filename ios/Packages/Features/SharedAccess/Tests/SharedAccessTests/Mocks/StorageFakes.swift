@@ -1,4 +1,4 @@
-import Combine
+import CoreUtilities
 import Foundation
 import StorageApi
 
@@ -9,14 +9,14 @@ final class FakeSharing: CloudSharingConfigurable {
     var linkedURL: URL?
     var openCopyError: Error?
     var newDocumentURL = URL(fileURLWithPath: "/tmp/new.keep")
-    let availability = CurrentValueSubject<DocumentAvailability, Never>(.available)
+    let availability = ValueBroadcast<DocumentAvailability>(.available, bufferingPolicy: .unbounded)
 
     var sharingFileURL: URL? { linkedURL }
     var hasSharedFileLink: Bool { linkedURL != nil }
     var documentVersion: Data? { nil }
     var documentAvailability: DocumentAvailability { availability.value }
-    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { availability.eraseToAnyPublisher() }
-    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { Empty().eraseToAnyPublisher() }
+    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { availability.updates() }
+    func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
 
     // MARK: - Constructors
 

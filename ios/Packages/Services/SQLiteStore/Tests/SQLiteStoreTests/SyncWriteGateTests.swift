@@ -151,8 +151,8 @@ final class SyncWriteGateTests: XCTestCase {
     func testRecheckThatLosesTheFile_WaitsForTheWriteInProgressAndRefusesTheNextOne() async throws {
         let gate = SyncWriteGate()
         let sharing = MockCloudSharing()
-        sharing.availabilitySubject.send(.available)
-        sharing.onRecheck = { sharing.availabilitySubject.send(.unavailable(.missing)) }
+        sharing.availability.send(.available)
+        sharing.onRecheck = { sharing.availability.send(.unavailable(.missing)) }
         let log = EventLog()
 
         let first = Task {
@@ -180,7 +180,7 @@ final class SyncWriteGateTests: XCTestCase {
     func testRecheckOfAHealthyFile_KeepsWritesOpen() async throws {
         let gate = SyncWriteGate()
         let sharing = MockCloudSharing()
-        sharing.availabilitySubject.send(.available)
+        sharing.availability.send(.available)
 
         await gate.recheckOpenSharedFile(sharing)
 

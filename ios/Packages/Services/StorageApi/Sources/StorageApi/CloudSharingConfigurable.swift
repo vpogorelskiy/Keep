@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// Configures where the store file lives: locally or in a shared iCloud Drive file.
@@ -52,10 +51,11 @@ public protocol CloudSharingConfigurable: AnyObject {
     
     func writeNewDocument(name: String) throws -> URL
 
-    /// Emits when an external file change has been merged into the open document.
+    /// Streams each external file change merged into the open document, until the reading task is cancelled.
     ///
-    /// The value names the entities it touched, or `.all` when the whole document must be re-read.
-    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { get }
+    /// The value names the entities it touched, or `.all` when the whole document must be re-read. Only
+    /// changes merged after the call arrive, and none is dropped while the reader is busy.
+    func externalChanges() -> AsyncStream<DocumentChanges>
 
     /// The open document's current version, or `nil` when no document is open.
     ///
@@ -74,8 +74,11 @@ public protocol CloudSharingConfigurable: AnyObject {
     /// Whether the document can be read and written right now.
     var documentAvailability: DocumentAvailability { get }
 
-    /// Emits the current availability on subscription and every change after it.
-    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { get }
+    /// Streams the current availability, then every change, until the reading task is cancelled.
+    ///
+    /// Each value differs from the one before it. A busy reader still gets every transition, in order
+    /// (opening, then available), because hydration reacts to each.
+    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability>
 
     /// Re-checks the open shared file.
     ///

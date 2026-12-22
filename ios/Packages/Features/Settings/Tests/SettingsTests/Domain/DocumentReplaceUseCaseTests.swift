@@ -210,8 +210,8 @@ private final class FakeSharing: CloudSharingConfigurable {
     var hasSharedFileLink: Bool { false }
     var documentVersion: Data? { nil }
     var documentAvailability: DocumentAvailability { .available }
-    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { Empty().eraseToAnyPublisher() }
-    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { Empty().eraseToAnyPublisher() }
+    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { AsyncStream { $0.finish() } }
+    func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
 
     var openError: Error?
     func openExistingSharedFile(url: URL) async throws {
