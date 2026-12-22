@@ -45,7 +45,7 @@ struct FavoriteGridItem: View {
 
     private var deleteBadge: some View {
         Button(action: onDelete) {
-            Image(icon: Icons.Common.closeCircle)
+            Image(systemName: Icons.Common.closeCircle)
                 .resizable()
                 .frame(width: Constants.badgeSize, height: Constants.badgeSize)
                 .foregroundStyle(AppColors.onAccent, AppColors.Money.negative)

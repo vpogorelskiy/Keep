@@ -74,7 +74,7 @@ struct AboutScreen: View {
                 Button {
                     isShowingDonation = true
                 } label: {
-                    FormRow(Strings.About.supportApp, icon: Icons.About.supportApp, accessory: .none, showsSeparator: true)
+                    FormRow(Strings.About.supportApp, systemImage: Icons.About.supportApp, accessory: .none, showsSeparator: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(UITestIdentifiers.About.supportAppRow)
@@ -85,7 +85,7 @@ struct AboutScreen: View {
             } label: {
                 FormRow(
                     Strings.About.contactUs,
-                    icon: Icons.About.contactUs,
+                    systemImage: Icons.About.contactUs,
                     accessory: .none,
                     showsSeparator: true
                 )
@@ -94,14 +94,14 @@ struct AboutScreen: View {
             .accessibilityIdentifier(UITestIdentifiers.About.contactRow)
 
             ShareLink(item: AboutLinks.appStore) {
-                FormRow(Strings.About.shareApp, icon: Icons.About.shareApp, accessory: .none, showsSeparator: true)
+                FormRow(Strings.About.shareApp, systemImage: Icons.About.shareApp, accessory: .none, showsSeparator: true)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.About.shareRow)
 
             FormToggleRow(
                 Strings.About.shareUsageStatistics,
-                icon: Icons.About.usageStatistics,
+                systemImage: Icons.About.usageStatistics,
                 isOn: Binding(
                     get: { usageStatistics.consent.allowsCollection },
                     set: { usageStatistics.choose(shared: $0) }
@@ -118,13 +118,13 @@ struct AboutScreen: View {
             externalLink(AboutLinks.privacyPolicy, identifier: UITestIdentifiers.About.privacyPolicyRow) {
                 FormRow(
                     Strings.About.privacyPolicy,
-                    icon: Icons.About.privacyPolicy,
+                    systemImage: Icons.About.privacyPolicy,
                     accessory: .external,
                     showsSeparator: true
                 )
             }
             externalLink(AboutLinks.termsOfUse, identifier: UITestIdentifiers.About.termsOfUseRow) {
-                FormRow(Strings.About.termsOfUse, icon: Icons.About.termsOfUse, accessory: .external)
+                FormRow(Strings.About.termsOfUse, systemImage: Icons.About.termsOfUse, accessory: .external)
             }
         }
     }
@@ -137,7 +137,7 @@ struct AboutScreen: View {
             Button {
                 actionHandler.handle(AboutActions.openSourceLibraries)
             } label: {
-                FormRow(Strings.About.openSourceLibraries, icon: Icons.About.openSourceLibraries)
+                FormRow(Strings.About.openSourceLibraries, systemImage: Icons.About.openSourceLibraries)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.About.openSourceLibrariesRow)
@@ -149,7 +149,7 @@ struct AboutScreen: View {
     /// Two lines, so it can't be a `FormRow`; the icon column and separator inset match one.
     private var icons8Row: some View {
         HStack(spacing: Spacing.sm) {
-            Image(icon: Icons.About.icons8)
+            Image(systemName: Icons.About.icons8)
                 .font(.subheadline)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.rowIconSize, height: Constants.rowIconSize)
@@ -164,7 +164,7 @@ struct AboutScreen: View {
                     .foregroundStyle(AppColors.Text.secondary)
             }
             Spacer(minLength: Spacing.xs)
-            Image(icon: Icons.DesignSystem.externalLink, weight: .bold)
+            Image(systemName: Icons.DesignSystem.externalLink)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
@@ -271,7 +271,7 @@ private extension AboutScreen {
 
     func copySupportAddress() {
         UIPasteboard.general.string = AboutLinks.supportEmailAddress
-        toast = Toast(message: Strings.About.emailCopied, icon: Icons.About.copied)
+        toast = Toast(message: Strings.About.emailCopied, systemImage: Icons.About.copied)
     }
 }
 

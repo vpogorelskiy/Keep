@@ -6,8 +6,8 @@ renders an icon by id, ranked search, suggestions for a name, and the recently u
 that shows them is the `IconPicker` feature package (ADR 0030).
 
 App chrome (tab bar, toolbars, settings, about, menus, empty states) does **not** use this package. It
-uses Phosphor glyphs from `Icons.*` in Assets, rendered with `Image(icon:)`. Decisions: ADR 0022
-(`ios/doc/decisions/0022-icon-catalogue-bare-ids-keyword-metadata.md`) and ADR 0051.
+uses SF Symbols from `Icons.*` in Assets, rendered with `Image(systemName:)`. Decision: ADR 0022
+(`ios/doc/decisions/0022-icon-catalogue-bare-ids-keyword-metadata.md`).
 
 ## Targets
 
@@ -66,7 +66,7 @@ Runtime
     stored icon id ("salad") → CatalogOrSystemIcon
         ├── UIImage(named: "Colorful/salad")  catalogue image
         ├── UIImage(systemName:)              SF Symbol, for ids that aren't in the catalogue
-        ├── Image(customSymbol:)              Assets custom symbol (a Phosphor glyph id, "custom.arrow.split" on split rows)
+        ├── Image(customSymbol:)              Assets custom symbol ("custom.arrow.split" on split rows)
         └── CatalogIconID.category            "folder" placeholder for unknown ids
     IconCatalog.metadata(for: id, language: "pt-BR")
         └── IconMetadata-pt-BR → IconMetadata-pt → IconMetadata-en   (loaded lazily, cached per locale)

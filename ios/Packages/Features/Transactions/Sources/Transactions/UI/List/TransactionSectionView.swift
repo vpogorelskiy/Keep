@@ -59,7 +59,7 @@ struct TransactionSectionView: View {
                             Button {
                                 actionHandler.handle(Action.confirmDraft(id: rowViewModel.id))
                             } label: {
-                                Image(icon: Icons.Transactions.swipeConfirm)
+                                Image(systemName: Icons.Transactions.swipeConfirm)
                             }
                             .tint(AppColors.accent)
                             .accessibilityLabel(Strings.Common.confirm)
@@ -68,7 +68,7 @@ struct TransactionSectionView: View {
                             Button {
                                 actionHandler.handle(Action.addFavorite(transactionId: rowViewModel.id))
                             } label: {
-                                Image(icon: Icons.Transactions.swipeFavorite)
+                                Image(systemName: Icons.Transactions.swipeFavorite)
                             }
                             .tint(AppColors.accent)
                             .accessibilityLabel(Strings.Transactions.swipeFavorite)
@@ -88,7 +88,7 @@ struct TransactionSectionView: View {
                             Button(role: .destructive) {
                                 actionHandler.handle(Action.deleteTransaction(id: rowViewModel.id))
                             } label: {
-                                Image(icon: Icons.Transactions.swipeDelete)
+                                Image(systemName: Icons.Transactions.swipeDelete)
                             }
                             .accessibilityLabel(Strings.Common.delete)
                         }
@@ -97,7 +97,7 @@ struct TransactionSectionView: View {
                             Button {
                                 actionHandler.handle(Action.copyTransaction(id: rowViewModel.id))
                             } label: {
-                                Image(icon: Icons.Transactions.swipeCopy)
+                                Image(systemName: Icons.Transactions.swipeCopy)
                             }
                             .tint(AppColors.Text.secondary)
                             .accessibilityLabel(Strings.Transactions.swipeCopy)

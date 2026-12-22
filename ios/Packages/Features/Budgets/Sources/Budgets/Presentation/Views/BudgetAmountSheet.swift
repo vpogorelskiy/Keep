@@ -55,7 +55,7 @@ struct BudgetAmountSheet: View {
                 .padding(.horizontal, Size.touchTarget + Spacing.xs)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                GlassIconButton(icon: Icons.AppUI.close, accessibilityLabel: Strings.Common.close, action: onClose)
+                GlassIconButton(systemName: Icons.AppUI.close, accessibilityLabel: Strings.Common.close, action: onClose)
                     .accessibilityIdentifier(UITestIdentifiers.BudgetEditor.amountSheetClose)
                 Spacer()
             }

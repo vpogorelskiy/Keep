@@ -36,7 +36,7 @@ public struct FormRow: View {
         case none
         case chevron
         /// An SF Symbol instead of a chevron.
-        case icon(String)
+        case systemImage(String)
         /// An `↗` for rows that open a web page outside the app.
         case external
         /// An accent checkmark on the selected option of a single-choice list.
@@ -60,7 +60,7 @@ public struct FormRow: View {
         _ title: String,
         value: String? = nil,
         valueIconId: String? = nil,
-        icon: String? = nil,
+        systemImage: String? = nil,
         titleColor: Color = AppColors.Text.primary,
         valueColor: Color = AppColors.Text.secondary,
         accessory: Accessory = .chevron,
@@ -69,7 +69,7 @@ public struct FormRow: View {
         self.title = title
         self.value = value
         self.valueIconId = valueIconId
-        self.icon = icon.map { Image(icon: $0) }
+        self.icon = systemImage.map { Image(systemName: $0) }
         self.titleColor = titleColor
         self.valueColor = valueColor
         self.accessory = accessory
@@ -143,22 +143,22 @@ public struct FormRow: View {
         case .none:
             EmptyView()
         case .chevron:
-            Image(icon: Icons.DesignSystem.chevronRight, weight: .bold)
+            Image(systemName: Icons.DesignSystem.chevronRight)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
-        case .icon(let name):
-            Image(icon: name)
+        case .systemImage(let name):
+            Image(systemName: name)
                 .font(.footnote)
                 .foregroundStyle(AppColors.Text.secondary)
         case .external:
-            Image(icon: Icons.DesignSystem.externalLink, weight: .bold)
+            Image(systemName: Icons.DesignSystem.externalLink)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
         case .checkmark:
             // VoiceOver hears "Selected" from the row's `.isSelected` trait instead.
-            Image(icon: Icons.DesignSystem.confirm, weight: .bold)
+            Image(systemName: Icons.DesignSystem.confirm)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.accent)
                 .accessibilityHidden(true)
@@ -186,12 +186,12 @@ public struct FormToggleRow: View {
 
     public init(
         _ title: String,
-        icon: String,
+        systemImage: String,
         isOn: Binding<Bool>,
         showsSeparator: Bool = false
     ) {
         self.title = title
-        self.icon = icon
+        self.systemImage = systemImage
         self._isOn = isOn
         self.showsSeparator = showsSeparator
     }
@@ -201,7 +201,7 @@ public struct FormToggleRow: View {
     public var body: some View {
         Toggle(isOn: $isOn) {
             HStack(spacing: Spacing.sm) {
-                Image(icon: icon)
+                Image(systemName: systemImage)
                     .font(.subheadline)
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Constants.iconSize, height: Constants.iconSize)
@@ -228,7 +228,7 @@ public struct FormToggleRow: View {
 
     @Binding private var isOn: Bool
     private let title: String
-    private let icon: String
+    private let systemImage: String
     private let showsSeparator: Bool
 
     // MARK: - Constants
@@ -318,8 +318,8 @@ public struct SectionHeader: View {
     VStack(alignment: .leading, spacing: Spacing.xs) {
         SectionHeader("Manage")
         VStack(spacing: 0) {
-            FormRow("Categories", value: "14", icon: "glyph.folder", showsSeparator: true)
-            FormRow("Shared access", icon: "glyph.users.fill", accessory: .icon("glyph.lock.fill"))
+            FormRow("Categories", value: "14", systemImage: "folder", showsSeparator: true)
+            FormRow("Shared access", systemImage: "person.2.fill", accessory: .systemImage("lock.fill"))
         }
         .cardBackground()
         SectionHeader("Today", trailing: "−$22.00")

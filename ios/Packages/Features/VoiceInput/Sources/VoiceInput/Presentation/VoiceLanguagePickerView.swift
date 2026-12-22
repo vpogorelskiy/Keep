@@ -114,7 +114,7 @@ struct VoiceLanguagePickerView: View {
                 }
                 Spacer()
                 if effectiveIdentifier == identifier {
-                    Image(icon: "glyph.check", weight: .bold)
+                    Image(systemName: "checkmark")
                         .scaledFont(size: 14, weight: .semibold)
                         .foregroundColor(AppColors.accent)
                 }

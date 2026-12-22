@@ -77,7 +77,7 @@ public struct SettingsOptionPickerView<Option: Identifiable & Hashable>: View {
                 Spacer()
 
                 if option == selected {
-                    Image(icon: Icons.Common.success, weight: .bold)
+                    Image(systemName: Icons.Common.success)
                         .scaledFont(size: Constants.checkmarkSize, weight: .bold)
                         .foregroundColor(AppColors.Text.secondary)
                 }

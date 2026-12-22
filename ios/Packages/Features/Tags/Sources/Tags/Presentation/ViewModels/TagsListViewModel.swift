@@ -277,7 +277,7 @@ private extension TagsListViewModel {
     ) -> Toast {
         Toast(
             message: message ?? Strings.Tags.deleted(name),
-            icon: message == nil ? Icons.Tags.delete : nil,
+            systemImage: message == nil ? Icons.Tags.delete : nil,
             actionTitle: Strings.Tags.undo,
             actionAccessibilityIdentifier: UITestIdentifiers.Tags.undoButton,
             duration: Constants.undoDuration

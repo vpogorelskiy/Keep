@@ -146,7 +146,10 @@ private extension CurrenciesScreen {
             Button {
                 withAnimation { viewModel.togglePin(currency) }
             } label: {
-                Label(isPinned ? Strings.Currencies.unpin : Strings.Currencies.pin, icon: isPinned ? Icons.Currencies.unpin : Icons.Currencies.pin)
+                Label(
+                    isPinned ? Strings.Currencies.unpin : Strings.Currencies.pin,
+                    systemImage: isPinned ? Icons.Currencies.unpin : Icons.Currencies.pin
+                )
             }
             .tint(AppColors.Money.warning)
         }

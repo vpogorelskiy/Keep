@@ -73,7 +73,7 @@ public struct CurrencyDetailsScreen: View {
 
     private var defaultSection: some View {
         Section {
-            iconLabel(Strings.Currencies.defaultCurrency, icon: Icons.Currencies.defaultCurrency)
+            iconLabel(Strings.Currencies.defaultCurrency, systemImage: Icons.Currencies.defaultCurrency)
                 .listRowBackground(AppColors.Background.surfaceRaised)
                 .accessibilityIdentifier(UITestIdentifiers.Currencies.defaultCurrencyRow)
         } footer: {
@@ -157,7 +157,7 @@ public struct CurrencyDetailsScreen: View {
                 get: { viewModel.isPinned || viewModel.isPinToggleLocked },
                 set: { viewModel.isPinned = $0 }
             )) {
-                iconLabel(Strings.Currencies.pinToTop, icon: Icons.Currencies.pinRow)
+                iconLabel(Strings.Currencies.pinToTop, systemImage: Icons.Currencies.pinRow)
             }
             .tint(AppColors.accent)
             .disabled(viewModel.isPinToggleLocked)
@@ -175,7 +175,7 @@ public struct CurrencyDetailsScreen: View {
             Section {
                 ForEach(viewModel.accounts) { account in
                     HStack {
-                        iconLabel(account.name, icon: Icons.Currencies.account)
+                        iconLabel(account.name, systemImage: Icons.Currencies.account)
                         Spacer(minLength: Spacing.xs)
                         Text(account.totalBalance.decimal.formatted(.currency(code: account.currencyCode)))
                             .font(AppFonts.body.monospacedDigit())
@@ -194,7 +194,7 @@ public struct CurrencyDetailsScreen: View {
     private var makeDefaultSection: some View {
         Section {
             Toggle(isOn: $viewModel.makesDefault) {
-                iconLabel(Strings.Currencies.defaultCurrency, icon: Icons.Currencies.defaultCurrency)
+                iconLabel(Strings.Currencies.defaultCurrency, systemImage: Icons.Currencies.defaultCurrency)
             }
             .tint(AppColors.accent)
             .listRowBackground(AppColors.Background.surfaceRaised)
@@ -223,9 +223,9 @@ public struct CurrencyDetailsScreen: View {
 // MARK: - Private Methods
 
 private extension CurrencyDetailsScreen {
-    func iconLabel(_ title: String, icon: String) -> some View {
+    func iconLabel(_ title: String, systemImage: String) -> some View {
         HStack(spacing: Spacing.sm) {
-            Image(icon: icon)
+            Image(systemName: systemImage)
                 .font(AppFonts.subheadline)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.iconSize, height: Constants.iconSize)

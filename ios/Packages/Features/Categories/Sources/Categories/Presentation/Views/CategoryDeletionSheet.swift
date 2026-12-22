@@ -97,7 +97,7 @@ struct CategoryDeletionSheet: View {
                     Text(viewModel.destinationName ?? Strings.Categories.formNone)
                         .lineLimit(1)
                         .foregroundStyle(AppColors.Text.secondary)
-                    Image(icon: Icons.Categories.chevronRight)
+                    Image(systemName: Icons.Categories.chevronRight)
                         .foregroundStyle(AppColors.Text.tertiary)
                 }
                 .padding(Spacing.md)
@@ -196,7 +196,7 @@ private extension CategoryDeletionSheet {
     }
 
     func checkmark(isSelected: Bool) -> some View {
-        Image(icon: Icons.DesignSystem.confirm)
+        Image(systemName: Icons.DesignSystem.confirm)
             .foregroundStyle(AppColors.accent)
             .opacity(isSelected ? 1 : 0)
             .frame(width: Constants.checkmarkWidth)

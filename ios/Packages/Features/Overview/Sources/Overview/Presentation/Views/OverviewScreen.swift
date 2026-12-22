@@ -140,7 +140,7 @@ public struct OverviewScreen: View {
                     .font(AppFonts.body)
                     .foregroundStyle(AppColors.accent)
                 Spacer(minLength: Spacing.xs)
-                Image(icon: Icons.DesignSystem.chevronRight)
+                Image(systemName: Icons.DesignSystem.chevronRight)
                     .font(AppFonts.footnoteEmphasized)
                     .foregroundStyle(AppColors.Text.tertiary)
             }
@@ -172,7 +172,7 @@ public struct OverviewScreen: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.md) {
-            Image(icon: Icons.Overview.tab)
+            Image(systemName: Icons.Overview.tab)
                 .scaledFont(size: Constants.emptyIconSize, relativeTo: .largeTitle)
                 .foregroundStyle(AppColors.Text.tertiary)
 
@@ -198,7 +198,7 @@ public struct OverviewScreen: View {
         return Button {
             Task { await viewModel.toggleChartMode() }
         } label: {
-            Image(icon: showsLine ? Icons.Overview.donutMode : Icons.Overview.lineChartMode, weight: .bold)
+            Image(systemName: showsLine ? Icons.Overview.donutMode : Icons.Overview.lineChartMode)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.Text.primary)
         }

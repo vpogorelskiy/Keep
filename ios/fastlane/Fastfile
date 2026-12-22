@@ -1504,7 +1504,7 @@ platform :ios do
     UI.success(dry_run ? "Dry run: nothing was removed" : "Worktree cleanup done")
   end
 
-  desc "Check the module graph, raw colors and glyph catalog, then Swift changed since the merge-base with the branch's base"
+  desc "Check the module graph and raw colors, then Swift changed since the merge-base with the branch's base"
   desc "(layout rules + SwiftLint, changed lines only). base:<ref> as for affected_tests"
   desc "Rules: .claude/rules/ios/swift-style.md"
   lane :lint do |options|
@@ -1512,8 +1512,6 @@ platform :ios do
     # no color outside the design tokens.
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_module_graph.py"))
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_raw_colors.py"))
-    # The committed Glyphs.xcassets must be what the manifest in design/icons generates (ADR 0051).
-    sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_glyph_catalog.py"))
     script = File.join(IOS_ROOT, "scripts", "check_swift_style.py")
     sh("python3", "-I", script, "--base", options[:base] || default_test_base)
   end

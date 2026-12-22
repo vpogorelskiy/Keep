@@ -152,6 +152,6 @@ private extension MerchantCategoriesViewModel {
     }
 
     func showFailure(_ message: String) {
-        toast = Toast(message: message, icon: Icons.WalletPayments.failed)
+        toast = Toast(message: message, systemImage: Icons.WalletPayments.failed)
     }
 }

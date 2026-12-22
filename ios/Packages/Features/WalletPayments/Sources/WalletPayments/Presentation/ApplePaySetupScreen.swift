@@ -74,7 +74,7 @@ struct ApplePaySetupScreen: View {
                 FormRow(
                     Strings.WalletPayments.merchantsTitle,
                     value: String(viewModel.state.merchantCount),
-                    icon: Icons.WalletPayments.merchants
+                    systemImage: Icons.WalletPayments.merchants
                 )
             }
             .buttonStyle(.plain)
@@ -135,7 +135,7 @@ private extension ApplePaySetupScreen {
         // Title and button share the first line; the explanation runs below both, under the title.
         return VStack(alignment: .leading, spacing: Constants.stepTitleSpacing) {
             HStack(spacing: Spacing.sm) {
-                Image(icon: isDone ? Icons.WalletPayments.stepDone : Icons.WalletPayments.stepPending)
+                Image(systemName: isDone ? Icons.WalletPayments.stepDone : Icons.WalletPayments.stepPending)
                     .font(.title3)
                     .foregroundStyle(isDone ? AppColors.accent : AppColors.Text.tertiary)
                     .frame(width: Constants.iconColumnWidth)
@@ -211,7 +211,7 @@ private extension ApplePaySetupScreen {
         isLast: Bool
     ) -> some View {
         HStack(spacing: Spacing.sm) {
-            Image(icon: Icons.WalletPayments.card)
+            Image(systemName: Icons.WalletPayments.card)
                 .font(.subheadline)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.iconColumnWidth, height: Constants.iconColumnWidth)
@@ -228,7 +228,7 @@ private extension ApplePaySetupScreen {
                 .foregroundStyle(AppColors.Text.secondary)
                 .lineLimit(1)
                 .fixedSize()
-            Image(icon: Icons.WalletPayments.accountPicker, weight: .bold)
+            Image(systemName: Icons.WalletPayments.accountPicker)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)

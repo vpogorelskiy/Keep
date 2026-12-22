@@ -192,7 +192,7 @@ struct TrendRow: View {
 
     /// A check in the line's color when on (white check on the color), an empty circle when off.
     private var toggleIcon: some View {
-        Image(icon: isOn ? Icons.Overview.trendOn : Icons.Overview.trendOff)
+        Image(systemName: isOn ? Icons.Overview.trendOn : Icons.Overview.trendOff)
             .symbolRenderingMode(isOn ? .palette : .monochrome)
             .foregroundStyle(
                 isOn ? AnyShapeStyle(AppColors.Background.surface) : AnyShapeStyle(AppColors.Text.tertiary),
