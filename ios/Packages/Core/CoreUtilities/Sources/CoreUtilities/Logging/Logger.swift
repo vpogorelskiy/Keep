@@ -103,10 +103,6 @@ private extension Logger {
 
         currentBackend().write(logMessage, level: level)
         writeToMirror(logMessage)
-
-//        #if DEBUG
-//        print("[\(levelString(level))] \(logMessage)")
-//        #endif
     }
 
     func writeToMirror(_ message: String) {
