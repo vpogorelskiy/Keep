@@ -18,6 +18,7 @@ references:
   - android/scripts/build.sh
   - ios/doc/decisions/0077-automerge-core-on-android.md
   - https://developer.android.com/build/include-native-symbols
+  - https://github.com/vpogorelskiy/Keep/pull/10
 type: chore
 project: android
 ordinal: 135000
