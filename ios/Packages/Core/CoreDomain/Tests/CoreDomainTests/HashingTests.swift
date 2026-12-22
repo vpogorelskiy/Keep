@@ -54,6 +54,19 @@ final class HashingTests: XCTestCase {
         XCTAssertEqual(HexEncoding.lowercase([]), "")
     }
 
+    func testPaddingBoundaries_MatchDigestsFromAnotherImplementation() {
+        for vector in Constants.boundaryVectors {
+            let input = Constants.boundaryInput(count: vector.length)
+
+            XCTAssertEqual(HexEncoding.lowercase(SHA1Hasher.hash(input)), vector.sha1, "SHA-1, \(vector.length) bytes")
+            XCTAssertEqual(
+                HexEncoding.lowercase(SHA256Hasher.hash(input)),
+                vector.sha256,
+                "SHA-256, \(vector.length) bytes"
+            )
+        }
+    }
+
     #if canImport(CryptoKit)
     func testAgainstCryptoKit_OnEveryLengthAroundTheBlockBoundaries() {
         let input = Constants.sampleInput(count: 300)
@@ -83,9 +96,44 @@ final class HashingTests: XCTestCase {
             let digest: String
         }
 
+        /// Digests of ``boundaryInput(count:)`` for the lengths where the padding spills into another block,
+        /// computed with Python's `hashlib`, so platforms without CryptoKit still have a cross-check.
+        struct BoundaryVector {
+            let length: Int
+            let sha1: String
+            let sha256: String
+        }
+
         static let seed: UInt64 = 0x4B45_4550
         static let twoBlockInput = Array("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".utf8)
         static let millionA = [UInt8](repeating: UInt8(ascii: "a"), count: 1_000_000)
+
+        static let boundaryVectors = [
+            BoundaryVector(length: 55, sha1: "ddf57317ef34bfee3b6df83d359098930eb278bc",
+                           sha256: "e7313d333c272e639f790978283f9eb392e843d0f29b7016828bb1daa4aac70b"),
+            BoundaryVector(length: 56, sha1: "a0d492bb0fc889d0eca3bc137066ab6f4f74f369",
+                           sha256: "4324d65f3c103567f5589c710bc08f8523f929a9272e3af36fc968e52abc6c27"),
+            BoundaryVector(length: 57, sha1: "11a02dcf95859677a62e75024067c22b165d890f",
+                           sha256: "35df609437dcfea3279283ab79fd554e2bf78f8f7ae2de532d8ee300b09e8f73"),
+            BoundaryVector(length: 63, sha1: "c55856749bef509bdfe6bfebfc7bf4e793e82132",
+                           sha256: "81c80242132f230c3bd41b3e63bbcff16107339549214a99614ff26664625055"),
+            BoundaryVector(length: 64, sha1: "bede92be29c3874e1b54ddc77988d606fc857a8e",
+                           sha256: "39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241"),
+            BoundaryVector(length: 65, sha1: "b05a80522b053d6dc7e0a517d0e70212c7dad11f",
+                           sha256: "aacca6ff74fdbb296d165a45cecfa04e5127bc008770fbbdd48006f2d2fae95e"),
+            BoundaryVector(length: 119, sha1: "504e27376a6e0f0dba8295b85cb25dc4dfa17d23",
+                           sha256: "9ce7368e4daf32341631b492e80359dc9f594b48453cd0dd5bf0b19279cc177e"),
+            BoundaryVector(length: 120, sha1: "82134b02fb3f702491be9bed581eeab59334acb2",
+                           sha256: "7836b787757e95e58b3ca5aec90b1b004e8deba1e50e9675af9cabf1a13a04b5"),
+            BoundaryVector(length: 121, sha1: "f004a54c50aa3705ccc2f03f21016ca6a25755cb",
+                           sha256: "1189a98a00c71bc1848ea8bdc9700b442bee0be7c3f45172303f1ab0b6f1617e"),
+            BoundaryVector(length: 127, sha1: "34d5e582029e9b9b85b2febe31da3db7cdabaaea",
+                           sha256: "a8d23e75d936f303d248888d9b165ee543f4cbafcad3c9dd2a79bd84faa11d07"),
+            BoundaryVector(length: 128, sha1: "a09133e6730ffe899efb70204cb5646cd5dc24ee",
+                           sha256: "d2742f1f4ac6bb7ca2b239ee18402ba8b3f9f8e652d2a72973c2b9ba11c08cf6"),
+            BoundaryVector(length: 129, sha1: "808aea332ce367541d37adae7f94e59c5c1a934e",
+                           sha256: "307f8fc2c1622b92762e818d39a185d4d667ad49a4b07ceae1f4afa008a93ec4")
+        ]
 
         static let sha256Vectors = [
             Vector(
@@ -116,6 +164,10 @@ final class HashingTests: XCTestCase {
             Vector(name: "two blocks", input: twoBlockInput, digest: "84983e441c3bd26ebaae4aa1f95129e5e54670f1"),
             Vector(name: "a million a", input: millionA, digest: "34aa973cd4c4daa4f61eeb2bdbad27316534016f")
         ]
+
+        static func boundaryInput(count: Int) -> [UInt8] {
+            (0..<count).map { UInt8(truncatingIfNeeded: $0 &* 7 &+ 3) }
+        }
 
         static func sampleInput(count: Int) -> [UInt8] {
             (0..<count).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ 7) }
