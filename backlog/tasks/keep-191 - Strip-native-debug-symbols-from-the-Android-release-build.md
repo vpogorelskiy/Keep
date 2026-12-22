@@ -1,11 +1,11 @@
 ---
 id: KEEP-191
 title: Strip native debug symbols from the Android release build
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:16:00Z'
-updated_date: '2026-12-22T05:51:00Z'
+updated_date: '2026-12-22T06:05:00Z'
 labels:
   - android
   - skip
