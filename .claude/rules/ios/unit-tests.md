@@ -49,7 +49,7 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
   tracks gets a test that makes the dependency fail and asserts the `trackError` metadata (layer, entity,
   operation), plus a `CancellationError` case that tracks nothing. A "doesn't ask / doesn't learn" decision
   (a split, another type) gets a test that reaches the guard with everything else set up to ask (KEEP-104).
-- **Wait for the exact state you assert**, not just "some value": `CurrentValueSubject` mocks and
+- **Wait for the exact state you assert**, not just "some value": `ValueBroadcast` and `CurrentValueSubject` mocks and
   repositories emit their initial value (often `[]`) first, so `waitUntil { sut.summary != nil }` can
   return before the data you sent arrives. Wait on the data itself (`sut.state.accounts.count == 2`).
 - **Asserting that something did *not* happen** has no condition to wait for. Keep a short sleep there

@@ -32,8 +32,13 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   "Known gaps").
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
-  transaction per call), reload their publisher, then write the document, through `SyncWriteGate`.
+  transaction per call), reload their stream, then write the document, through `SyncWriteGate`.
   Never add a repository that queries Automerge directly.
+- **Streams are `AsyncStream`s** (ADR 0074), never Combine: CoreDomain, StorageApi, SQLiteStore and AutomergeStore
+  don't import it. A repository stream (`xUpdates()`) yields the current value first, then each change, and
+  keeps only the newest value for a slow reader; event streams (`externalChanges()`, `storeChanges()`) keep
+  every event. Build them on `ValueBroadcast` / `EventBroadcast` (CoreUtilities) or `ObservedQuery`. A stream
+  ends when its reader is cancelled; a failed GRDB observation is logged, tracked and ends the stream.
 - **Filters and totals run in SQL.** A new `TransactionPredicate` case gets its clause in
   `TransactionFilter`, its in-memory meaning in `matches(_:)`, and a case in `TransactionFilterParityTests`.
   Don't filter transactions in memory, and don't sum transactions you didn't fetch for display: totals of a

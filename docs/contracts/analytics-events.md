@@ -31,6 +31,12 @@ Every platform follows the same rule:
 - The answer itself isn't an event (Not now could never be sent). The question has the screen name
   `analytics_consent`, which only reaches the console: collection is still off while it's shown.
 
+## Local store (KEEP-133)
+
+A transaction list or total that stops following the store because its SQL observation failed is an
+`error_occurred` (`layer: local_store`, `entity_type: transaction`, `operation: read`). The screen keeps
+what it showed last. A cancelled observation (the screen went away) sends nothing.
+
 ## Home tab (KEEP-094)
 
 Screen (`screen_view`, `screen_name`): `home`, the first tab (Favorites, This month, Balance). It
