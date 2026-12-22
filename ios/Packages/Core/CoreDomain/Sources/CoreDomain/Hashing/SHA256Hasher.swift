@@ -1,7 +1,7 @@
 /// SHA-256 (FIPS 180-4), the same on every platform.
 ///
-/// The ids of `MerchantKey` are part of the synced file's format, so the hash is written out here and not taken
-/// from a platform's crypto library. Not for secrets: it has no constant-time guarantees.
+/// The ids of ``MerchantKey`` are part of the synced file's format, so the hash is written out here and not taken
+/// from a platform's crypto library. `LocalStoreDiagnostics` uses it too. Not for secrets: it has no constant-time guarantees.
 public struct SHA256Hasher: Sendable {
     // MARK: - Constructors
 

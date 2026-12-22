@@ -48,6 +48,11 @@ file access by design, ADR 0073), the AppLock, AppReview and Monetization servic
 `Presentation`, `Speech` and `Siri` folders. VoiceInput's Speech and AVFoundation code stays where it is until
 the Android voice input (KEEP-147) shows what its seam needs.
 
+**Known gaps, not enforced yet:** TipKit (the tips in `HelpApi/Presentation/Tips`) and UniformTypeIdentifiers
+(`StorageApi/AutomergeDocumentFileNaming.swift`) are Apple-only frameworks inside shared packages. They are not in
+`APPLE_ONLY_MODULES` because each needs its own decision (a tips seam; a file-type name that does not depend on
+`UTType`), so the lint does not flag them. Adding either to the list is the way to find the remaining uses.
+
 **Rejected alternatives:**
 - *swift-crypto for SHA-1 and SHA-256:* a new external dependency whose build under Skip was unverified, and a
   C target on Android. About 150 lines of hash code with test vectors cost less than the risk.
@@ -55,7 +60,7 @@ the Android voice input (KEEP-147) shows what its seam needs.
   must be identical.
 - *`#if canImport(os)` (or `#if canImport(UIKit)`) inside shared files:* leaves the Apple code in the shared
   package, needs a carve-out in the lint, and hides which platform runs what.
-- *Passing a logger through Deps:* 127 files call `Logger.shared`; the change is large and gains nothing a
+- *Passing a logger through Deps:* over 120 files call `Logger.shared`; the change is large and gains nothing a
   backend swap doesn't give.
 - *Dropping the icon lemmas:* `testDefaultNamesSuggestTheirDefaultIcon` passes without them, so the defaults
   don't need them, but suggestions for inflected words in the languages Apple has lemmas for would get worse.

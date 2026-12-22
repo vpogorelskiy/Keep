@@ -3,7 +3,7 @@ import UserNotifications
 import WalletPayments
 
 /// Apple Pay payment notifications through `UNUserNotificationCenter`: posted at once, and tapping one opens
-/// its draft (`DraftNotification`).
+/// its draft (``DraftNotification``).
 final class UserNotificationPaymentPoster: NotificationPosting {
     // MARK: - Constructors
 
@@ -22,12 +22,12 @@ final class UserNotificationPaymentPoster: NotificationPosting {
         return content
     }
 
+    static func notificationRequest(for request: PaymentNotificationRequest) -> UNNotificationRequest {
+        UNNotificationRequest(identifier: request.draftId, content: content(for: request), trigger: nil)
+    }
+
     func add(_ request: PaymentNotificationRequest) async throws {
-        try await center.add(UNNotificationRequest(
-            identifier: request.identifier,
-            content: Self.content(for: request),
-            trigger: nil
-        ))
+        try await center.add(Self.notificationRequest(for: request))
     }
 
     // MARK: - Private Variables

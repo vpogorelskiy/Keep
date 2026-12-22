@@ -27,10 +27,10 @@ public struct IconSuggestionContext: Equatable, Sendable {
 /// Suggests icons for a category or account name, on device and offline.
 ///
 /// The name is split into words; filler words (`IconStopWords.json`) are dropped and each word is also
-/// tried in its base form where the installed ``WordLemmatizing`` has lemmas for the language. Icons score points for the whole
-/// name and for every word, with the tiers of `IconSearch`; English matches count half. Matching icons
-/// in the parent's section, Finance icons for income, and icons of siblings get a boost. Brand logos
-/// match only by their own name.
+/// tried in its base form where the installed ``WordLemmatizing`` has lemmas for the language. Icons score
+/// points for the whole name and for every word, with the tiers of `IconSearch`; English matches count half.
+/// Matching icons in the parent's section, Finance icons for income, and icons of siblings get a boost.
+/// Brand logos match only by their own name.
 public final class IconSuggester: @unchecked Sendable {
     // MARK: - Public Variables
 
@@ -39,6 +39,13 @@ public final class IconSuggester: @unchecked Sendable {
 
     /// How many suggestions `suggestions(for:context:language:limit:)` returns by default.
     public static let defaultLimit = 10
+
+    /// The lemmatizer in use now.
+    var currentLemmatizer: any WordLemmatizing {
+        lemmatizerLock.lock()
+        defer { lemmatizerLock.unlock() }
+        return lemmatizer
+    }
 
     // MARK: - Constructors
 

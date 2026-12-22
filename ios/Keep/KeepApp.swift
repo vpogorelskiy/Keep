@@ -8,7 +8,7 @@ import SwiftUI
 @main
 struct KeepApp: App {
     init() {
-        // First, so nothing logs before the unified log is the logger's backend.
+        // Installs the logger's backend before anything else logs.
         PlatformBackends.install()
         #if DEBUG
         // UI tests (always a Debug build) collect the app's log per test.

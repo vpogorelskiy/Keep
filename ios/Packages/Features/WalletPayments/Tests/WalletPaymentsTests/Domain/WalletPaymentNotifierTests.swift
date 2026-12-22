@@ -22,7 +22,6 @@ final class WalletPaymentNotifierTests: XCTestCase {
 
         let request = try XCTUnwrap(center.requests.first)
         XCTAssertEqual(center.requests.count, 1)
-        XCTAssertEqual(request.identifier, "draft-1")
         XCTAssertEqual(request.title, WalletPaymentNotificationContent(notice: notice).title)
         XCTAssertEqual(request.body, "RSD 580.00 · Lidl · Dinar card")
         XCTAssertEqual(request.draftId, "draft-1")

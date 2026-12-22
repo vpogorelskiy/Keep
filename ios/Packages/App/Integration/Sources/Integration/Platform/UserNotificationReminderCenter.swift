@@ -30,13 +30,16 @@ final class UserNotificationReminderCenter: RecurringReminderNotificationCenteri
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
-    func add(_ request: RecurringReminderRequest) async throws {
-        let trigger = UNCalendarNotificationTrigger(dateMatching: request.dateComponents, repeats: false)
-        try await center.add(UNNotificationRequest(
+    static func notificationRequest(for request: RecurringReminderRequest) -> UNNotificationRequest {
+        UNNotificationRequest(
             identifier: request.identifier,
-            content: Self.content(for: request),
-            trigger: trigger
-        ))
+            content: content(for: request),
+            trigger: UNCalendarNotificationTrigger(dateMatching: request.dateComponents, repeats: false)
+        )
+    }
+
+    func add(_ request: RecurringReminderRequest) async throws {
+        try await center.add(Self.notificationRequest(for: request))
     }
 
     // MARK: - Private Variables

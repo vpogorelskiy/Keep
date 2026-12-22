@@ -55,6 +55,7 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.incomingFileHandler()
         _ = container.localStore()
         _ = container.localStoreHydrationService()
+        _ = container.backgroundTaskExtender()
         _ = container.connectivityService()
         _ = container.overviewViewsFactory()
         _ = container.pinAccountCurrenciesUseCase()
@@ -124,4 +125,15 @@ final class ContainerRegistrationsTests: XCTestCase {
     // MARK: - Private Variables
 
     private var arguments: [String] = []
+
+    func testConnectivityService_IsTheSystemMonitorAndOneInstance() {
+        let first = Container.shared.connectivityService()
+
+        XCTAssertTrue(first is NetworkReachability)
+        XCTAssertTrue(first as AnyObject === Container.shared.connectivityService() as AnyObject)
+    }
+
+    func testBackgroundTaskExtender_IsTheUIApplicationOne() {
+        XCTAssertTrue(Container.shared.backgroundTaskExtender() is UIApplicationBackgroundTasks)
+    }
 }

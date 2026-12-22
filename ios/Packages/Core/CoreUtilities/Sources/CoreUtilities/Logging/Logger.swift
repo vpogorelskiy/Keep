@@ -1,8 +1,8 @@
 import Foundation
 
-/// Simple logging utility. Sends each line to a `LogBackend` (the platform's log, installed once at launch
-/// with `use(_:)`; standard error until then), and also to a text file once
-/// `mirror(toFileAt:)` was called (UI-test launches, so each test gets the app's log attached).
+/// Simple logging utility. Sends each line to a ``LogBackend`` (the platform's log, installed once at launch
+/// with ``use(_:)``; standard error until then), and also to a text file once
+/// ``mirror(toFileAt:)`` was called (UI-test launches, so each test gets the app's log attached).
 public final class Logger {
     // MARK: - Public Variables
 
@@ -10,7 +10,7 @@ public final class Logger {
 
     // MARK: - Constructors
 
-    private convenience init() {
+    convenience init() {
         self.init(backend: StandardErrorLogBackend())
     }
 
@@ -69,6 +69,13 @@ public final class Logger {
         self.backend = backend
     }
 
+    /// Where lines go now.
+    func currentBackend() -> any LogBackend {
+        backendLock.lock()
+        defer { backendLock.unlock() }
+        return backend
+    }
+
     /// Waits until queued messages are written to the mirror file.
     func flushMirror() {
         fileQueue.sync {}
@@ -109,12 +116,6 @@ private extension Logger {
             let line = "\(timestampFormatter.string(from: date)) \(message)\n"
             try? mirrorHandle.write(contentsOf: Data(line.utf8))
         }
-    }
-
-    func currentBackend() -> any LogBackend {
-        backendLock.lock()
-        defer { backendLock.unlock() }
-        return backend
     }
 
     func levelString(_ level: LogLevel) -> String {

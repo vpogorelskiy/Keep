@@ -5,11 +5,13 @@ extension ConnectivityService {
     // TODO(KEEP-136): delete this bridge when SharedAccess reads the stream itself.
     /// The online state as a publisher, for the view models that still read Combine.
     ///
-    /// It replays the latest value to each subscriber and starts as `true`, like the stream. The stream is read
-    /// until the publisher and its subscriptions are gone.
+    /// It emits nothing until the stream reports its first value, so a screen opened while offline never sees a
+    /// made-up `true`, and replays the latest value to each subscriber. The stream is read until the publisher and
+    /// its subscriptions are gone.
     func onlinePublisher() -> AnyPublisher<Bool, Never> {
         let bridge = OnlineBridge(updates: onlineUpdates())
         return bridge.subject
+            .compactMap { $0 }
             .removeDuplicates()
             // swiftlint:disable:next trailing_closure - the closure is receiveCancel, not the first parameter
             .handleEvents(receiveCancel: { _ = bridge })
@@ -22,12 +24,12 @@ extension ConnectivityService {
 private final class OnlineBridge {
     // MARK: - Public Variables
 
-    let subject: CurrentValueSubject<Bool, Never>
+    let subject: CurrentValueSubject<Bool?, Never>
 
     // MARK: - Constructors
 
     init(updates: AsyncStream<Bool>) {
-        let subject = CurrentValueSubject<Bool, Never>(true)
+        let subject = CurrentValueSubject<Bool?, Never>(nil)
         self.subject = subject
         task = Task {
             for await isOnline in updates {

@@ -3,7 +3,7 @@ import CoreUtilities
 import Foundation
 import Network
 
-/// Whether the device is online, for the Shared access sync line. Starts watching on first use.
+/// Whether the device is online. The app's one ``ConnectivityService``; it starts watching on first use.
 final class NetworkReachability: ConnectivityService, @unchecked Sendable {
     // MARK: - Public Methods
 

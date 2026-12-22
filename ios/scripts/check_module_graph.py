@@ -8,7 +8,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
   4. The storage-provider seam (ADR 0073): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
      Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
   5. An Apple-only framework (APPLE_ONLY_MODULES) imported by shared code, which also builds for Android
-     (ADR 0081): see is_shared_source for what counts as shared. Combine joins the list after KEEP-136.
+     (ADR 0081): see is_shared_source for what counts as shared. Combine joins the list once the view models and use cases no longer use it.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -53,10 +53,10 @@ UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
 # implementation lives in Integration (ADR 0081).
 APPLE_ONLY_MODULES = {
     "UIKit", "CryptoKit", "NaturalLanguage", "Network", "os", "UserNotifications", "StoreKit",
-    "LocalAuthentication", "Speech", "AVFoundation",
+    "LocalAuthentication", "Speech", "AVFoundation", "OSLog",
 }
-# Apple-only too, but the view models and use cases still use it. KEEP-136 moves them to AsyncStream and
-# puts Combine in APPLE_ONLY_MODULES (this set then goes away).
+# Apple-only too, but the view models and use cases still use it. Once they use AsyncStream, Combine moves to
+# APPLE_ONLY_MODULES and this set goes away.
 PENDING_APPLE_ONLY_MODULES = {"Combine"}
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
 SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore"}
@@ -211,8 +211,8 @@ def check_sources(
                 findings.append(f"{place}: {package.name} may not import {module} (ADR 0073)")
             elif shared and module in apple_only and not (in_domain and module in UI_MODULES):
                 findings.append(
-                    f"{place}: shared code may not import {module} (Apple-only); use a protocol that "
-                    "Integration implements, or shared code (ADR 0081)"
+                    f"{place}: shared code may not import {module} (Apple-only); put it behind a protocol "
+                    "that Integration implements, or move the code out of the shared packages (ADR 0081)"
                 )
             if in_domain and module in UI_MODULES:
                 findings.append(f"{place}: a Domain/ folder may not import {module}")

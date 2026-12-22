@@ -32,7 +32,7 @@ public struct RecurringReminderRequest: Equatable, Sendable {
     }
 }
 
-/// The part of the platform's notification center the reminder scheduler uses; a fake in tests.
+/// The part of the platform's notification center the reminder scheduler uses.
 @MainActor
 public protocol RecurringReminderNotificationCentering {
     /// Identifiers of every pending request of the app (reminders and any other).

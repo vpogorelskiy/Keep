@@ -27,7 +27,7 @@ Shared packages import no Apple-only framework (lint, ADR 0081); the implementat
 `OSLogBackend` (`Logger`), `NLWordLemmatizer` (icon suggestions), `NetworkReachability` (`ConnectivityService`),
 `UserNotificationBadgeSetter`, `UIApplicationBackgroundTasks`, `UserNotificationReminderCenter` (Recurring reminders)
 and `UserNotificationPaymentPoster` (Apple Pay notifications). `container.connectivityService` and
-`container.backgroundTaskExtender` (`DI/Container+Platform.swift`) resolve two of them.
+`container.backgroundTaskExtender` (`Platform/Container+Platform.swift`) resolve two of them.
 `PlatformBackends.install()` gives the singletons (`Logger.shared`, `IconSuggester.shared`) their backends: it runs first in
 `KeepApp.init` and at the top of every `IntentEntryPoints` method, so an intent that starts the process logs to the
 unified log too. A new Apple-only capability gets a protocol in the shared package and its implementation here.

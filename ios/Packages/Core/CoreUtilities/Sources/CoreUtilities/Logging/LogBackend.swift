@@ -8,7 +8,7 @@ public enum LogLevel: Sendable {
     case error
 }
 
-/// Where `Logger` sends its lines. The platform's own log (the unified log on iOS) is a backend that the
+/// Where ``Logger`` sends its lines. The platform's own log (the unified log on iOS) is a backend that the
 /// app's composition root installs at launch.
 public protocol LogBackend: Sendable {
     /// Writes one line, already formatted with its level, file and line.
@@ -18,7 +18,7 @@ public protocol LogBackend: Sendable {
     )
 }
 
-/// Writes each line to standard error. `Logger` uses it until a platform backend is installed.
+/// Writes each line to standard error. ``Logger`` uses it until a platform backend is installed.
 public final class StandardErrorLogBackend: LogBackend, @unchecked Sendable {
     // MARK: - Constructors
 
@@ -35,6 +35,7 @@ public final class StandardErrorLogBackend: LogBackend, @unchecked Sendable {
     ) {
         lock.lock()
         defer { lock.unlock() }
+        // A failed write to standard error has nowhere left to be reported.
         try? output.write(contentsOf: Data((message + "\n").utf8))
     }
 

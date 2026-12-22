@@ -45,36 +45,34 @@ private extension WalletPaymentNotificationContent {
     }
 }
 
-/// One notification about a saved payment, shown at once. Tapping it opens the draft (`DraftNotification`).
+/// One notification about a saved payment, shown at once.
+///
+/// Tapping it opens the draft (``DraftNotification``).
 public struct PaymentNotificationRequest: Equatable, Sendable {
     // MARK: - Public Variables
 
-    /// The draft's id, so a newer notification for the same draft replaces the older.
-    public let identifier: String
+    /// The draft that tapping the notification opens; a newer notification for the same draft replaces the older.
+    public let draftId: String
     public let title: String
     public let body: String
     public let threadIdentifier: String
-    /// The draft that tapping the notification opens.
-    public let draftId: String
 
     // MARK: - Constructors
 
     public init(
-        identifier: String,
+        draftId: String,
         title: String,
         body: String,
-        threadIdentifier: String,
-        draftId: String
+        threadIdentifier: String
     ) {
-        self.identifier = identifier
+        self.draftId = draftId
         self.title = title
         self.body = body
         self.threadIdentifier = threadIdentifier
-        self.draftId = draftId
     }
 }
 
-/// Where payment notifications are posted: the platform's notification center, or a fake in tests.
+/// Where payment notifications are posted: the platform's notification center.
 public protocol NotificationPosting: Sendable {
     /// Posts `request` now. Throws when the platform refuses it.
     func add(_ request: PaymentNotificationRequest) async throws
@@ -103,11 +101,10 @@ public final class WalletPaymentNotifier: WalletPaymentNotifying {
         }
         let texts = WalletPaymentNotificationContent(notice: notice)
         let request = PaymentNotificationRequest(
-            identifier: notice.draftId,
+            draftId: notice.draftId,
             title: texts.title,
             body: texts.body,
-            threadIdentifier: Constants.threadIdentifier,
-            draftId: notice.draftId
+            threadIdentifier: Constants.threadIdentifier
         )
         do {
             try await center.add(request)
@@ -116,7 +113,7 @@ public final class WalletPaymentNotifier: WalletPaymentNotifying {
         }
     }
 
-// MARK: - Private Variables
+    // MARK: - Private Variables
 
     private let authorization: any NotificationAuthorizing
     private let center: any NotificationPosting

@@ -59,9 +59,10 @@ final class LoggerBackendTests: XCTestCase {
         XCTAssertEqual(text, "first\nsecond\n")
     }
 
-    func testLoggerWithTheDefaultBackend_DoesNotCrashBeforeAPlatformBackendIsInstalled() {
-        let logger = Logger(backend: StandardErrorLogBackend())
+    func testANewLogger_WritesToStandardErrorUntilABackendIsInstalled() {
+        let logger = Logger()
 
+        XCTAssertTrue(logger.currentBackend() is StandardErrorLogBackend)
         logger.info("logged before install")
     }
 }
