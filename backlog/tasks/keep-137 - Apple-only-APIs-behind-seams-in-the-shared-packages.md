@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T10:30:00Z'
+updated_date: '2026-12-22T19:00:00Z'
 labels:
   - tech
   - android
@@ -138,4 +138,6 @@ Phase 6 (lint on, docs) done: the BASELINE mechanism is deleted (it was empty); 
 
 Review fixes (commits 96dd094b and the one after): the wiring of PlatformBackends (wire(logger:suggester:), idempotence, every IntentEntryPoints method installs), Logger's default backend, Container keys for connectivityService and backgroundTaskExtender, the UNNotificationRequest each adapter builds (identifier, calendar trigger, nil trigger), a lock-protected recorder in ConnectivityPublisherTests, literal SHA digests at the padding boundaries; the bridge emits nothing until the stream's first value; PaymentNotificationRequest lost its redundant identifier (draftId is the request id); doc and README corrections (Integration README path, Icons README, ConnectivityService contract, KEEP-id in script comments, lint message); OSLog added to APPLE_ONLY_MODULES. Accepted risks, not changed: NetworkReachability itself is untested (needs a path-source protocol around NWPathMonitor; the stream contract is covered through the fake), assertionFailure on a second Logger.use(_:) and a LogBackend.write that passes file/line/function parts are left until Android shows what the protocol needs, extra lint tests for comments/strings containing an import. Known gaps recorded in ADR 0081: TipKit (HelpApi/Presentation/Tips) and UniformTypeIdentifiers (StorageApi/AutomergeDocumentFileNaming.swift) are Apple-only frameworks inside shared packages that the task's list did not name; they need their own decision (widen or follow-up task). 
 Review full 2026-12-22: 0 Critical, 12 Important (6 comments, 6 test-gap), 10 Advisory; added: none (needs judgment: doc accuracy and test coverage of wiring)
+
+Changed after review discussion with the user: IconSuggester takes its WordLemmatizing in init only (shared, use(_:) and the lock deleted); Integration's iconSuggester key (singleton, NLWordLemmatizer) is passed to IconPickerViewsFactoryImpl(suggester:), whose registration moved from IconPicker to Integration's DI/Container+IconPicker.swift (IconPicker no longer depends on Factory). With only the logger left, PlatformBackends became OSLogBackend.install() (once-only), called from KeepApp.init and every IntentEntryPoints method. ADR 0081, ARCHITECTURE.md and the Integration and Icons READMEs updated; rejected alternatives recorded. Checked: lint, build, test_package Icons, IconPicker, Integration, CoreUtilities, AppUI, Categories, Accounts.
 <!-- SECTION:NOTES:END -->
