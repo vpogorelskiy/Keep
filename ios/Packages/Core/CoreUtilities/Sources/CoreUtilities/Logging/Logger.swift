@@ -1,8 +1,7 @@
 import Foundation
-import os.log
 
-/// Simple logging utility. Writes to the unified log (subsystem: the app's bundle
-/// identifier), and also to a text file once
+/// Simple logging utility. Sends each line to a `LogBackend` (the platform's log, installed once at launch
+/// with `use(_:)`; standard error until then), and also to a text file once
 /// `mirror(toFileAt:)` was called (UI-test launches, so each test gets the app's log attached).
 public final class Logger {
     // MARK: - Public Variables
@@ -11,8 +10,12 @@ public final class Logger {
 
     // MARK: - Constructors
 
-    private init() {
-        self.osLog = OSLog(subsystem: Self.subsystem(bundleIdentifier: Bundle.main.bundleIdentifier), category: "General")
+    private convenience init() {
+        self.init(backend: StandardErrorLogBackend())
+    }
+
+    init(backend: any LogBackend) {
+        self.backend = backend
     }
 
     // MARK: - Public Methods
@@ -29,7 +32,7 @@ public final class Logger {
 
     /// Logs a recoverable problem.
     public func warning(_ message: String, file: String = #file, function: String = #function, line: Int = #line) {
-        log(level: .default, message: message, file: file, function: function, line: line)
+        log(level: .warning, message: message, file: file, function: function, line: line)
     }
 
     /// Logs a failure.
@@ -56,9 +59,14 @@ public final class Logger {
         }
     }
 
-    /// The unified-log subsystem: the bundle identifier, so the dev, Beta and App Store apps can be told apart.
-    static func subsystem(bundleIdentifier: String?) -> String {
-        bundleIdentifier ?? Constants.fallbackSubsystem
+    /// Sends the lines from now on to `backend`.
+    ///
+    /// Call it once, first thing at launch, before other work logs. Tests make their own `Logger` instead of
+    /// replacing the shared one's backend, because test classes run in parallel.
+    public func use(_ backend: any LogBackend) {
+        backendLock.lock()
+        defer { backendLock.unlock() }
+        self.backend = backend
     }
 
     /// Waits until queued messages are written to the mirror file.
@@ -68,7 +76,8 @@ public final class Logger {
 
     // MARK: - Private Variables
 
-    private let osLog: OSLog
+    private var backend: any LogBackend
+    private let backendLock = NSLock()
     private let fileQueue = DispatchQueue(label: "keep.logger.file")
     private var mirrorHandle: FileHandle?
     private let timestampFormatter: ISO8601DateFormatter = {
@@ -76,23 +85,16 @@ public final class Logger {
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return formatter
     }()
-
-    // MARK: - Constants
-
-    private enum Constants {
-        /// Only for a process without a bundle identifier.
-        static let fallbackSubsystem = "keep"
-    }
 }
 
 // MARK: - Private Methods
 
 private extension Logger {
-    func log(level: OSLogType, message: String, file: String, function: String, line: Int) {
+    func log(level: LogLevel, message: String, file: String, function: String, line: Int) {
         let fileName = (file as NSString).lastPathComponent
         let logMessage = "[\(levelString(level))] [\(fileName):\(line)] \(function) - \(message)"
 
-        os_log("%{public}@", log: osLog, type: level, logMessage)
+        currentBackend().write(logMessage, level: level)
         writeToMirror(logMessage)
 
 //        #if DEBUG
@@ -109,12 +111,18 @@ private extension Logger {
         }
     }
 
-    func levelString(_ level: OSLogType) -> String {
+    func currentBackend() -> any LogBackend {
+        backendLock.lock()
+        defer { backendLock.unlock() }
+        return backend
+    }
+
+    func levelString(_ level: LogLevel) -> String {
         switch level {
         case .debug: return "DEBUG"
         case .info: return "INFO"
         case .error: return "ERROR"
-        default: return "WARNING"
+        case .warning: return "WARNING"
         }
     }
 }

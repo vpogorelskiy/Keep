@@ -1,5 +1,5 @@
+import CoreUtilities
 import Foundation
-import os
 
 extension Bundle {
     /// The Info.plist value a build setting fills in, or `nil` when the key is missing, empty or unexpanded.
@@ -9,8 +9,7 @@ extension Bundle {
     func buildSettingValue(forKey key: String) -> String? {
         guard let value = object(forInfoDictionaryKey: key) as? String,
               !value.isEmpty, !value.contains("$(") else {
-            os.Logger(subsystem: bundleIdentifier ?? "", category: "General")
-                .error("No \(key, privacy: .public) in Info.plist")
+            Logger.shared.error("No \(key) in Info.plist")
             return nil
         }
         return value

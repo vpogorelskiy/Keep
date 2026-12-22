@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T09:37:00Z'
+updated_date: '2026-12-22T09:43:00Z'
 labels:
   - tech
   - android
@@ -126,4 +126,6 @@ Hit list (scope item 1), all as predicted in the plan:
 Verified: `python3 -I -m unittest discover -s scripts/tests -t scripts/tests` (95 tests, incl. 10 new and a run on the real codebase) and `fastlane lint` pass. No Swift changed, so no app build or package tests this phase.
 
 Phase 2 (hashing) done: `SHA1Hasher`, `SHA256Hasher`, `HexEncoding` in CoreDomain/Hashing (FIPS 180-4 names kept, so a swiftlint identifier_name block is disabled around the two compress functions). `OccurrenceID`, `MerchantKey` and `LocalStoreDiagnostics` use them; `MerchantKey` no longer needs Foundation's `String(format:)`. HashingTests: NIST vectors (empty, abc, two-block, a million a), chunked updates, finalize reuse, and CryptoKit cross-checks on 0...300 bytes and 200 seeded random inputs (`#if canImport(CryptoKit)`). The contract vectors in MerchantKeyTests and OccurrenceIDTests pass unchanged. build + test_package CoreDomain, SQLiteStore, Recurring, WalletPayments: 782 passed, 0 failed. 3 BASELINE entries removed.
+
+Phase 3 (logging) done: `LogLevel`, `LogBackend`, `StandardErrorLogBackend` in CoreUtilities; `Logger.shared` keeps its API, takes its backend from `use(_:)` and writes to standard error until then. `OSLogBackend` (same `%{public}@` os_log, same subsystem rule) and `PlatformBackends.install()` in Integration; installed first in `KeepApp.init` and at the top of every `IntentEntryPoints` method, because an App Intent can start the process on its own path. StorageApi's `Bundle+BuildSetting` logs through the facade (StorageApi now depends on CoreUtilities; allowed for an Api package). The old subsystem tests moved to `OSLogBackendTests`. New `LoggerBackendTests` use their own `Logger` instances, never the shared one. CoreUtilities, StorageApi and Integration tests: 121 passed. 2 BASELINE entries removed. CoreUI's `UITestLaunchConfigurator` still uses `os` (CoreUI is out of scope).
 <!-- SECTION:NOTES:END -->
