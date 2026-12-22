@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T19:00:00Z'
+updated_date: '2026-12-22T21:18:00Z'
 labels:
   - tech
   - android
@@ -51,7 +51,7 @@ Every package that will build for Android uses only Foundation and Swift APIs th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Core, StorageApi, SQLiteStore, the sync-document core, every *Api package and every feature's Domain folder import no Apple-only framework
+- [ ] #1 Core, StorageApi, SQLiteStore, the sync-document core, every *Api package and every feature's Domain folder import no Apple-only framework, except TipKit in HelpApi's tips (moved to KEEP-193, agreed with the user)
 - [ ] #2 Each removed API has a protocol with an iOS implementation registered from Integration, and unit tests use fakes for them
 - [ ] #3 fastlane lint fails on an Apple-only import in a shared package and passes on the codebase
 - [ ] #4 No behavior change: fastlane build, test_all and the UI suites are green
@@ -140,4 +140,8 @@ Review fixes (commits 96dd094b and the one after): the wiring of PlatformBackend
 Review full 2026-12-22: 0 Critical, 12 Important (6 comments, 6 test-gap), 10 Advisory; added: none (needs judgment: doc accuracy and test coverage of wiring)
 
 Changed after review discussion with the user: IconSuggester takes its WordLemmatizing in init only (shared, use(_:) and the lock deleted); Integration's iconSuggester key (singleton, NLWordLemmatizer) is passed to IconPickerViewsFactoryImpl(suggester:), whose registration moved from IconPicker to Integration's DI/Container+IconPicker.swift (IconPicker no longer depends on Factory). With only the logger left, PlatformBackends became OSLogBackend.install() (once-only), called from KeepApp.init and every IntentEntryPoints method. ADR 0081, ARCHITECTURE.md and the Integration and Icons READMEs updated; rejected alternatives recorded. Checked: lint, build, test_package Icons, IconPicker, Integration, CoreUtilities, AppUI, Categories, Accounts.
+
+Scope (user's decision, 2026-12-22): UniformTypeIdentifiers left StorageApi in this task (StorageApi keeps AutomergeDocumentFileNaming.typeIdentifier(in:) as a String; CoreUI's UTType.document(identifier:fileExtension:) builds the picker type for AppUI's DocumentRecoveryScreen and SharedAccessScreen; UniformTypeIdentifiers added to APPLE_ONLY_MODULES). TipKit in HelpApi's tips moved to the follow-up KEEP-193 (m-8), so AC #1 names it as the one exception. Cloud tests have no quota: the DoD's cloud run is replaced by its local fallback, cloud_tests local:true.
+
+UniformTypeIdentifiers move checked: lint, build, test_package StorageApi, CoreUI, AppUI, SharedAccess (183 passed, 0 failed; KeepTests builds, its AppIdentifiersTests runs in test_all). Not run here, by the user's decision: test_all and the UI suites. The user runs the full unit and UI suites at night; AC #4 and DoD #1 wait for that run, and the PR stays a draft until then.
 <!-- SECTION:NOTES:END -->

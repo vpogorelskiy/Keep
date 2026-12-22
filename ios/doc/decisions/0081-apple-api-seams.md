@@ -10,8 +10,9 @@ with a different hash on each platform would corrupt the synced file.
 - **Shared code imports no Apple-only framework.** Shared means the `Sources/` of: Core except CoreUI (and
   except `Presentation/` folders inside Core), StorageApi, AutomergeStoreApi, SQLiteStore, AutomergeStore, every
   `*Api` package, and every `Domain/` folder of a feature. The list of frameworks (UIKit, CryptoKit, NaturalLanguage,
-  Network, `os`, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation) and the scope are in
-  `ios/scripts/check_module_graph.py`; `fastlane lint` fails on a hit and gives the fix. Combine joins the list
+  Network, `os`, OSLog, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation,
+  UniformTypeIdentifiers) and the scope are in `ios/scripts/check_module_graph.py`; `fastlane lint` fails on a hit
+  and gives the fix. Combine joins the list
   when KEEP-136 has removed it from view models and use cases.
 - **Three kinds of fix**, by what the code is:
   - *A capability that differs per platform* → a small protocol in a shared package, written in the app's
@@ -50,10 +51,11 @@ file access by design, ADR 0073), the AppLock, AppReview and Monetization servic
 `Presentation`, `Speech` and `Siri` folders. VoiceInput's Speech and AVFoundation code stays where it is until
 the Android voice input (KEEP-147) shows what its seam needs.
 
-**Known gaps, not enforced yet:** TipKit (the tips in `HelpApi/Presentation/Tips`) and UniformTypeIdentifiers
-(`StorageApi/AutomergeDocumentFileNaming.swift`) are Apple-only frameworks inside shared packages. They are not in
-`APPLE_ONLY_MODULES` because each needs its own decision (a tips seam; a file-type name that does not depend on
-`UTType`), so the lint does not flag them. Adding either to the list is the way to find the remaining uses.
+**Known gap, not enforced yet:** TipKit, in the tips of `HelpApi/Presentation/Tips`, is an Apple-only framework
+inside a shared package. It is not in `APPLE_ONLY_MODULES` because features anchor tips through HelpApi (ADR 0062),
+so moving it needs a hook of its own: KEEP-193. UniformTypeIdentifiers was the other one: StorageApi now holds only
+the document's type identifier as a string (`AutomergeDocumentFileNaming.typeIdentifier(in:)`), and CoreUI builds the
+`UTType` for the file pickers (`UTType.document(identifier:fileExtension:)`).
 
 **Rejected alternatives:**
 - *swift-crypto for SHA-1 and SHA-256:* a new external dependency whose build under Skip was unverified, and a

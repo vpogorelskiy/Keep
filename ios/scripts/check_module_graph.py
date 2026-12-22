@@ -53,7 +53,7 @@ UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
 # implementation lives in Integration (ADR 0081).
 APPLE_ONLY_MODULES = {
     "UIKit", "CryptoKit", "NaturalLanguage", "Network", "os", "UserNotifications", "StoreKit",
-    "LocalAuthentication", "Speech", "AVFoundation", "OSLog",
+    "LocalAuthentication", "Speech", "AVFoundation", "OSLog", "UniformTypeIdentifiers",
 }
 # Apple-only too, but the view models and use cases still use it. Once they use AsyncStream, Combine moves to
 # APPLE_ONLY_MODULES and this set goes away.
