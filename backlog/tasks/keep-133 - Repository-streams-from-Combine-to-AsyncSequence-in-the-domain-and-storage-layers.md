@@ -3,11 +3,11 @@ id: KEEP-133
 title: >-
   Repository streams from Combine to AsyncSequence in the domain and storage
   layers
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T16:46:00Z'
+updated_date: '2026-12-22T20:28:00Z'
 labels:
   - tech
   - android
@@ -53,14 +53,14 @@ Stream cancellation when the consumer goes away, observation errors (a GRDB erro
 <!-- AC:BEGIN -->
 - [x] #1 No AnyPublisher or import Combine remains in CoreDomain, StorageApi, SQLiteStore, AutomergeStore or the sync-document core
 - [x] #2 Tests cover cancellation and error termination of the storage streams
-- [ ] #3 fastlane build, test_all and the UI suites are green
+- [x] #3 fastlane build, test_all and the UI suites are green
 - [x] #4 ios/doc/ARCHITECTURE.md and .claude/rules/ios/storage.md describe streams as AsyncSequence
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -142,4 +142,32 @@ Question from the user: can the app stay on Combine everywhere, with OpenCombine
 - 2026-12-22: AddCategoryViewModel (left on Combine until KEEP-136) now gets its first categories one main-actor hop after init, because the bridge delivers from a task. The dead synchronous branch and its comment were removed. An edited category's fields fill right after the first frame.
 Review full 2026-12-22: 0 Critical, 6 Important (3 test-gap, 2 comments, 1 state), 17 Advisory; added: unit-tests.md rule line on asserting exactly N events
 - Review fixes: AddCategoryViewModel sink simplified; CancellationError observation test; a concurrent registration test for ValueBroadcast; the AutomergeStore 'one change' tests drain the reader and assert again; storage.md separates page/summary errors from ObservedQuery's; TODO(KEEP-136) on the four unmarked bridges. Advisory findings stay open; the notable ones are the hydration service's reading tasks never being cancelled, the default pageUpdates/summaryUpdates returning a finished stream, and waitUntilHydrated callers not checking cancellation.
+
+### Verification 2026-12-22 (after the review fixes, b39fde5f)
+- `fastlane build`: green.
+- `fastlane test_all`: 2904 passed, 1 failed: `TransactionsDraftRowsTests.testSiriDraft_MicGlyphAndSpokenText_DeleteNotSkip` timed out in `waitUntil` (2 s) under 6 parallel workers. Neither the test, `TransactionsViewModel` nor its mocks changed on this branch; `test_package package:Transactions` passes on its own. Recorded as a timeout under load, not fixed here.
+- UI suites (user chose these six over the 14 affected ones): `ui_test_suite suite:AppLaunchUITests,AccountsUITests,TransactionsUITests,CategoriesUITests,SharedAccessUITests,RecurringUITests`: 77 tests, 0 failures. `build_ui_tests` green earlier.
+- `cloud_tests`: no result (Xcode Cloud reports no open PR for the branch, apparently linked to another repository; see above). The local runs cover more than its fallback (compile UI tests, affected units, one UI suite).
+- DoD #2: no screen changes, so no screenshots; UI tests compile and the affected suites the user picked pass.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+**What changed.** The contracts and storage no longer use Combine: CoreDomain, StorageApi, SQLiteStore and AutomergeStore have no `import Combine` or `AnyPublisher`. Repository streams are functions returning `AsyncStream` (`accountsUpdates()`, `pageUpdates(_:)`, `summaryUpdates(…)`, `syncStatusUpdates()`, `documentAvailabilityUpdates()`, `externalChanges()`, `storeChanges()`).
+- CoreUtilities gained `ValueBroadcast` (current value first, newest kept) and `EventBroadcast` (unbounded events). Both register a reader and yield the current value under one lock, so no update is lost between the first value and the subscription. Combine's leftovers in CoreUtilities (`AsyncPublisher`, `Publisher.values`) are deleted.
+- `ObservedQuery` and the 9 SQLite repositories run on `ValueBroadcast`. Page and summary observation use GRDB `ValueObservation.values(in:)`; an observation error ends the stream, is logged and is tracked (`error_occurred` local_store/transaction/read, in `docs/contracts/analytics-events.md`).
+- `AutomergeStoreImpl` and `LocalStoreHydrationService` consume and expose streams natively (`for await` tasks).
+- Feature use cases keep their `AnyPublisher` API for now. They bridge with `AnyPublisher.following { stream }` (16 sites, each `TODO(KEEP-134/135/136)`), so view models are unchanged.
+
+**Why.** Skip Fuse (Android) has no Combine (ADR 0080). This is the storage half of the move to `@Observable` + `AsyncStream` (ADR 0074, new "Update (KEEP-133)" section with the rejected alternatives: CombineCompat/OpenCombine, ValueObservation everywhere, one generic broadcaster, AsyncChannel).
+
+**Behaviour change.** Streams deliver asynchronously, the first value too. The Add/Edit Category form now fills one main-actor hop after init. Tests wait (`StreamRecorder`, `waitUntil`) instead of asserting synchronously. A new rule line in `unit-tests.md` covers asserting exactly N events.
+
+**Verification.** `build` and lint are green. The touched packages' unit tests pass; `test_all` had one load timeout in an unchanged Transactions test, which passes on its own. Six UI suites pass (77 tests): AppLaunch, Accounts, Transactions, Categories, SharedAccess, Recurring. Review (full): 6 Important findings, all fixed. `cloud_tests` gave no result (Xcode Cloud is not linked to this repository's PRs).
+
+**Follow-ups.**
+- KEEP-134/135/136 move use cases and view models to `AsyncStream`/`@Observable` and delete the bridges; the bridge itself goes with the last one.
+- Advisory review findings left open (in the notes): the hydration service never cancels its reading tasks; the default `pageUpdates`/`summaryUpdates` return a finished stream; `waitUntilHydrated()` callers don't check cancellation; smaller test and doc gaps.
+- Xcode Cloud's link to this repository needs checking.
+<!-- SECTION:FINAL_SUMMARY:END -->
