@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T08:50:00Z'
+updated_date: '2026-12-22T09:13:00Z'
 labels:
   - design
   - android
@@ -117,6 +117,8 @@ n/a (no app code). Penpot risks: one writer at a time; open and check the page b
 Open: design/tokens.json lacks the new platform/android set until it is re-exported from Penpot's Tokens panel (the plugin API can't export, and the file is never hand-edited).
 
 DoD #1-#3 n/a: no code changes (design and docs only). DoD #4: design/README.md, DESIGN_TOKENS.md, penpot-conventions.md and the new android.md updated.
+
+2026-12-22: user: the Android navigation bar shows icons only, like iOS (no labels). The kit's Navigation Bar variants lost their labels and are 64 dp high; every board's bar and the Undo snackbar moved down to match; exports of Transactions, Home, Budget and Overview refreshed. KEEP-144: pass the tab names as content descriptions for TalkBack.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
