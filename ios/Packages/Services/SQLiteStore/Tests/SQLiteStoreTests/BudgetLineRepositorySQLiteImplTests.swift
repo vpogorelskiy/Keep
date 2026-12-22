@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreDomain
 import Foundation
 @testable import SQLiteStore
@@ -63,16 +62,16 @@ final class BudgetLineRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(analytics.events, [])
     }
 
-    func testPublisher_AlreadyHoldsTheLinesWhenTheWriteReturns() async throws {
-        var latest: [BudgetLine] = []
-        let subscription = sut.budgetLinesPublisher.sink { latest = $0 }
-        defer { subscription.cancel() }
+    func testStream_AlreadyHoldsTheLinesWhenTheWriteReturns() async throws {
+        var lines = sut.budgetLinesUpdates().makeAsyncIterator()
 
         try await sut.saveBudgetLines([Constants.income], deletingIds: [])
-        XCTAssertEqual(latest, [Constants.income])
+        let afterSave = await lines.next()
+        XCTAssertEqual(afterSave, [Constants.income])
 
         try await sut.deleteAllBudgetLines()
-        XCTAssertEqual(latest, [])
+        let afterDelete = await lines.next()
+        XCTAssertEqual(afterDelete, [])
     }
 
     func testDeleteAll_DeletesEveryLineFromStoreAndDocument() async throws {

@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreDomain
 import Foundation
 @testable import SQLiteStore
@@ -42,16 +41,16 @@ final class FavoriteRepositorySQLiteImplTests: XCTestCase {
         XCTAssertNil(missing)
     }
 
-    func testPublisher_alreadyHoldsTheValueWhenTheWriteReturns() async throws {
-        var latest: [Favorite] = []
-        let subscription = sut.favoritesPublisher.sink { latest = $0 }
-        defer { subscription.cancel() }
+    func testStream_alreadyHoldsTheValueWhenTheWriteReturns() async throws {
+        var favorites = sut.favoritesUpdates().makeAsyncIterator()
 
         try await sut.createFavorite(makeFavorite(id: "f1", order: 0))
-        XCTAssertEqual(latest.map(\.id), ["f1"])
+        let afterCreate = await favorites.next()
+        XCTAssertEqual(afterCreate?.map(\.id), ["f1"])
 
         try await sut.deleteFavorite(id: "f1")
-        XCTAssertTrue(latest.isEmpty)
+        let afterDelete = await favorites.next()
+        XCTAssertEqual(afterDelete?.isEmpty, true)
     }
 
     func testGetFavorites_sortedByOrder_thenByInsertion() async throws {

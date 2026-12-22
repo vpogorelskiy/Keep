@@ -60,8 +60,10 @@ public final class MerchantCategoriesViewModel: ObservableObject {
     /// Starts observing the mappings and the categories. Later calls do nothing.
     public func start() {
         guard cancellable == nil else { return }
+        let repository = deps.merchantCategoryRepository
+        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
         cancellable = Publishers.CombineLatest(
-            deps.merchantCategoryRepository.merchantCategoriesPublisher,
+            AnyPublisher.following { repository.merchantCategoriesUpdates() },
             deps.observeCategoriesUseCase.execute()
         )
         .receive(on: DispatchQueue.main)

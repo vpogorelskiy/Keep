@@ -32,8 +32,9 @@ let account: Account? = try await syncableStorage.fetch(id: "cash")
 try await syncableStorage.deleteBatch(ids: ids, type: Transaction.self)          // one file save
 
 // Edits from other devices, with the entities they touched.
-cloudSharingStorage.externalChangesPublisher
-    .sink { changes in /* .all or .entities([DocumentCollection: Set<String>]) */ }
+for await changes in cloudSharingStorage.externalChanges() {
+    // .all or .entities([DocumentCollection: Set<String>])
+}
 ```
 
 A storage call configures the store lazily only if no open was attempted yet. After an open fails or is cancelled, storage calls throw `DocumentUnavailableError` until `configure` succeeds. Repository writes don't get that far: `SyncWriteGate` refuses them first (ADR 0033).
@@ -114,7 +115,7 @@ AutomergeStoreImpl                  singleton, held by Integration's container
 
 **Save:** a repository calls `save` → `AutomergeDiffWriter` changes the document → `SpaceFile.write(expecting:)` → the file asks the session for the bytes (`spaceFileContentsForWrite`) → `.written`, or `.versionMismatch`, which the store merges and retries.
 
-**A change from another device:** the file calls `spaceFileDidReceiveRemoteContents` → the session merges the bytes, marks the file for writing (`setNeedsWrite`) and reports what changed (`onExternalChange`) → `externalChangesPublisher` → the local store updates.
+**A change from another device:** the file calls `spaceFileDidReceiveRemoteContents` → the session merges the bytes, marks the file for writing (`setNeedsWrite`) and reports what changed (`onExternalChange`) → `externalChanges()` → the local store updates.
 
 ## How it works
 
@@ -136,7 +137,7 @@ The file being opened is never written when an open fails or is cancelled:
 
 - The provider prepares the file before it hands it out (Apple: `DocumentFileAccessor.prepare` starts security-scoped access, kept by the file while it is open, and waits for an iCloud download). An empty file is created only for the local file, never for a shared one.
 - A bookmark that no longer resolves fails with `.sharedFileUnreachable`; the store doesn't fall back to the stale sandbox file.
-- Failures are classified as `DocumentOpenError` (`StorageApi`) through `SpaceFileProvider.openError(from:)`, and `documentAvailabilityPublisher` reports `.opening(isDownloading:)`, `.available` or `.unavailable(reason)`.
+- Failures are classified as `DocumentOpenError` (`StorageApi`) through `SpaceFileProvider.openError(from:)`, and `documentAvailabilityUpdates()` reports `.opening(isDownloading:)`, `.available` or `.unavailable(reason)`.
 - `cancelOpening()` cancels the open in progress, whoever started it, including (on Apple) a `UIDocument.open` still waiting on file coordination. A failed or cancelled `openExistingSharedFile` keeps the current document and bookmark.
 
 - Opens the app starts have a 15-second time limit over the whole open (`.timedOut`). A user-chosen open has none, and offers Cancel.
@@ -172,7 +173,7 @@ bundle exec fastlane test_package package:AutomergeStore
 | `BudgetLineDocumentTests` | `value` group round trip, concurrent edits, delete and `restoreDeleted`, conflicting root maps (merged reads, writes, deletes, change reports) |
 | `MerchantCategoryDocumentTests` | `value` group round trip, the same merchant learned offline on two devices converging, delete and relearn (`restoreDeleted`), conflicting root maps, change reports |
 | `SpaceDocumentTests` | Forks converge, nothing new merges to nil, unreadable bytes and conflict copies (all or none), written bytes reload; the session's conflict-copy merge; `ensureCollections` |
-| `ConditionalWriteTests` | The store over an ETag-style fake file: a version mismatch merges, retries and publishes the change; retries used up, a failing write and unreadable newer bytes fail with tracked `saveFailed`; remote bytes reach `externalChangesPublisher` |
+| `ConditionalWriteTests` | The store over an ETag-style fake file: a version mismatch merges, retries and publishes the change; retries used up, a failing write and unreadable newer bytes fail with tracked `saveFailed`; remote bytes reach `externalChanges()` |
 | `SyncDocumentContractTests` | `docs/contracts/sync-document.md` as tests: a document built from raw Automerge calls reads back, and the writer stores the contract's layout |
 | `SpaceFileContentTests` | The format check of an incoming file's bytes (`spaceFileContent(of:)`) |
 | `DocumentChangeExtractorTests` | Patches → `DocumentChanges` |

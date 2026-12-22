@@ -1,6 +1,6 @@
-import Combine
 import CoreDomain
 import Foundation
+import TestSupport
 
 final class MockTransactionRepository: TransactionRepository, @unchecked Sendable {
     var createdTransactions: [Transaction] = []
@@ -8,8 +8,8 @@ final class MockTransactionRepository: TransactionRepository, @unchecked Sendabl
     var deletedIds: [String] = []
     var transactions: [Transaction] = []
 
-    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
-        Just(transactions).eraseToAnyPublisher()
+    func transactionsUpdates() -> AsyncStream<[Transaction]> {
+        .just(transactions)
     }
 
 

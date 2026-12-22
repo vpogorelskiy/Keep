@@ -1,9 +1,9 @@
 import Analytics
-import Combine
 import CoreDomain
 import Foundation
 @testable import SharedAccess
 import StorageApi
+import TestSupport
 import XCTest
 
 /// Opening a copy snapshots the data it replaces first, then cleans up the previous space's
@@ -150,7 +150,7 @@ private final class FakeDrafts: DraftRepository {
     // MARK: - Public Variables
 
     var deleteError: Error?
-    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { Just([]).eraseToAnyPublisher() }
+    func draftsUpdates() -> AsyncStream<[TransactionDraft]> { .just([]) }
 
     // MARK: - Constructors
 
@@ -181,7 +181,7 @@ private final class FakeRecurringRules: RecurringRuleRepository {
     // MARK: - Public Variables
 
     var deleteError: Error?
-    var rulesPublisher: AnyPublisher<[RecurringRule], Never> { Just([]).eraseToAnyPublisher() }
+    func rulesUpdates() -> AsyncStream<[RecurringRule]> { .just([]) }
 
     // MARK: - Constructors
 
@@ -212,7 +212,7 @@ private final class FakeReminders: RecurringReminderRepository {
     // MARK: - Public Variables
 
     var deleteError: Error?
-    var remindersPublisher: AnyPublisher<[RecurringReminder], Never> { Just([]).eraseToAnyPublisher() }
+    func remindersUpdates() -> AsyncStream<[RecurringReminder]> { .just([]) }
 
     // MARK: - Constructors
 

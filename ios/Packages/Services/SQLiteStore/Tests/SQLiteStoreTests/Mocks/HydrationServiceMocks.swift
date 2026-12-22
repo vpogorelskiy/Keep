@@ -1,8 +1,8 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
 import StorageApi
+import TestSupport
 
 final class MockCloudSharing: CloudSharingConfigurable {
     var sharingFileURL: URL? = nil
@@ -47,8 +47,8 @@ final class MockCloudSharing: CloudSharingConfigurable {
 final class MockCategoryRepository: CategoryRepository {
     private(set) var createdCategories: [SpendingCategory] = []
 
-    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
+        .finished()
     }
     func getCategories() async throws -> [SpendingCategory] { [] }
     func getTopLevelCategories() async throws -> [SpendingCategory] { [] }
@@ -66,8 +66,8 @@ final class MockCategoryRepository: CategoryRepository {
 }
 
 final class MockAccountRepository: AccountRepository {
-    var accountsPublisher: AnyPublisher<[Account], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func accountsUpdates() -> AsyncStream<[Account]> {
+        .finished()
     }
     func getAccounts() async throws -> [Account] { [] }
     func getAccount(id: String) async throws -> Account? { nil }
@@ -79,8 +79,8 @@ final class MockAccountRepository: AccountRepository {
 }
 
 final class MockTransactionRepository: TransactionRepository {
-    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func transactionsUpdates() -> AsyncStream<[Transaction]> {
+        .finished()
     }
     func getTransactions() async throws -> [Transaction] { [] }
     func getTransactions(from startDate: Date, to endDate: Date) async throws -> [Transaction] { [] }
@@ -100,8 +100,8 @@ final class MockTransactionRepository: TransactionRepository {
 final class MockBudgetLineRepository: BudgetLineRepository {
     private(set) var refreshCount = 0
 
-    var budgetLinesPublisher: AnyPublisher<[BudgetLine], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func budgetLinesUpdates() -> AsyncStream<[BudgetLine]> {
+        .finished()
     }
     func getBudgetLines() async throws -> [BudgetLine] { [] }
     func saveBudgetLines(
@@ -115,8 +115,8 @@ final class MockBudgetLineRepository: BudgetLineRepository {
 final class MockMerchantCategoryRepository: MerchantCategoryRepository {
     private(set) var refreshCount = 0
 
-    var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func merchantCategoriesUpdates() -> AsyncStream<[MerchantCategory]> {
+        .finished()
     }
     func getMerchantCategories() async throws -> [MerchantCategory] { [] }
     func getMerchantCategory(merchant: String) async throws -> MerchantCategory? { nil }
@@ -126,8 +126,8 @@ final class MockMerchantCategoryRepository: MerchantCategoryRepository {
 }
 
 final class MockFavoriteRepository: FavoriteRepository {
-    var favoritesPublisher: AnyPublisher<[Favorite], Never> {
-        PassthroughSubject().eraseToAnyPublisher()
+    func favoritesUpdates() -> AsyncStream<[Favorite]> {
+        .finished()
     }
     func getFavorites() async throws -> [Favorite] { [] }
     func getFavorite(id: String) async throws -> Favorite? { nil }

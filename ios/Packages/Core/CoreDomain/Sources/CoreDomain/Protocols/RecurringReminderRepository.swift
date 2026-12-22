@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// The reminder settings per recurring rule on this device (`RecurringReminder`).
@@ -15,6 +14,9 @@ public protocol RecurringReminderRepository {
     func deleteReminder(ruleId: String) async throws
     /// Deletes every rule's settings: "Erase all data", or another space file was opened.
     func deleteAllReminders() async throws
-    /// Every rule's settings, after each change.
-    var remindersPublisher: AnyPublisher<[RecurringReminder], Never> { get }
+    /// Follows every rule's settings: the current list first, then the new one after each change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled. A slow reader
+    /// gets the latest list and misses the ones in between.
+    func remindersUpdates() -> AsyncStream<[RecurringReminder]>
 }

@@ -1,7 +1,6 @@
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import FactoryKit
@@ -280,7 +279,10 @@ private class MockCategoryRepository: CategoryRepository {
     func restoreCategories(_ categories: [SpendingCategory]) async throws {}
     func updateCategory(_ category: SpendingCategory) async throws {}
     func deleteCategory(id: String) async throws {}
-    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
-        Just([]).eraseToAnyPublisher()
+    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
+        AsyncStream { continuation in
+            continuation.yield([])
+            continuation.finish()
+        }
     }
 }
