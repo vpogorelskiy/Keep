@@ -97,6 +97,7 @@ public final class SharedAccessViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.networkDidChange(isOnline: $0) }
             .store(in: &cancellables)
+        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
         AnyPublisher.following { [cloudSharing = deps.cloudSharing] in cloudSharing.documentAvailabilityUpdates() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refresh() }

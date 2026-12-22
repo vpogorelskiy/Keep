@@ -294,6 +294,9 @@ final class BudgetLineDocumentTests: XCTestCase {
         try await sut._test_simulateExternalChange(from: creatorURL)
 
         await waitUntil { reported.values == [.entities([.budgetLine: [line.id]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(reported.values, [.entities([.budgetLine: [line.id]])])
         let lines: [BudgetLine] = try await sut.fetchAll(type: BudgetLine.self)
         XCTAssertEqual(lines, [line])
     }

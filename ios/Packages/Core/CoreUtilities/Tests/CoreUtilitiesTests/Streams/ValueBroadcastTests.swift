@@ -28,7 +28,7 @@ final class ValueBroadcastTests: XCTestCase {
         reader.stop()
     }
 
-    func testAValueSentRightAfterSubscribingIsNotLost() async {
+    func testAValueSentBeforeTheFirstReadReplacesTheCurrentOne() async {
         let sut = ValueBroadcast(0)
         let stream = sut.updates()
         sut.send(1)
@@ -38,6 +38,27 @@ final class ValueBroadcastTests: XCTestCase {
         // The buffer keeps only the newest unread value, so the reader sees 1 whether or not it saw 0.
         await waitUntil { reader.values.last == 1 }
         reader.stop()
+    }
+
+    func testReadersRegisteredWhileValuesAreSent_AllEndOnTheLastValue() async {
+        let sut = ValueBroadcast(0)
+        let lastValue = 5_000
+        let sending = Task.detached {
+            for value in 1...lastValue {
+                sut.send(value)
+            }
+        }
+        var readers: [StreamRecorder<Int>] = []
+        for _ in 0..<100 {
+            readers.append(StreamRecorder(sut.updates()))
+            await Task.yield()
+        }
+        await sending.value
+
+        // A reader registered between a send and the hand-over of the current value would stop on an older one.
+        let registered = readers
+        await waitUntil { registered.allSatisfy { $0.values.last == lastValue } }
+        registered.forEach { $0.stop() }
     }
 
     func testABusyReaderKeepsOnlyTheNewestValue() async {

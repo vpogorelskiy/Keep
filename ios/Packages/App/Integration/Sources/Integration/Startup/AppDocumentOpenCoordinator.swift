@@ -47,6 +47,7 @@ final class AppDocumentOpenCoordinator: ObservableObject, DocumentOpenCoordinati
         Logger.shared.info("[AppDocumentOpenCoordinator] start()")
         deps.documentRecovery.deleteExpiredSnapshots()
 
+        // TODO(KEEP-136): read the stream with `for await` when AppUI leaves Combine.
         AnyPublisher.following { [cloudSharing = deps.cloudSharing] in cloudSharing.documentAvailabilityUpdates() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in

@@ -50,6 +50,9 @@ final class TombstonesTests: XCTestCase {
         edited.notes = "late edit"
         try await deviceA.save(edited, id: original.id)
         await waitUntil { reload.values == [.entities([.transaction: [original.id]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(reload.values, [.entities([.transaction: [original.id]])])
 
         let afterResave: Transaction? = try await deviceA.fetch(id: original.id)
         XCTAssertNil(afterResave)
@@ -119,6 +122,9 @@ final class TombstonesTests: XCTestCase {
         for try await _ in sut.saveBatch(transactions.map { (entity: $0, id: $0.id) }) {}
 
         await waitUntil { published.values == [.entities([.transaction: ["t1", "t2"]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(published.values, [.entities([.transaction: ["t1", "t2"]])])
     }
 
     func testRestoreDeleted_AllowsSavingTheIdAgain_AndKeepsOtherTombstones() async throws {

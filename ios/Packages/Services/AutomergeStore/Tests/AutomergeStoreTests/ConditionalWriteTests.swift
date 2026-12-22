@@ -25,6 +25,9 @@ final class ConditionalWriteTests: XCTestCase {
         XCTAssertEqual(file.mismatchCount, 1)
         XCTAssertEqual(file.writeCount, 1)
         await waitUntil { published.values == [.entities([.transaction: ["remote"]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(published.values, [.entities([.transaction: ["remote"]])])
         let written = try SpaceDocument(contents: file.remoteContents)
         XCTAssertEqual(try transactionIds(in: written.automerge), ["local", "remote"])
         let fetched: Transaction? = try await sut.fetch(id: "remote")
@@ -98,6 +101,9 @@ final class ConditionalWriteTests: XCTestCase {
         try file.delegate?.spaceFileDidReceiveRemoteContents(try remoteContents(file, adding: "remote"))
 
         await waitUntil { published.values == [.entities([.transaction: ["remote"]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(published.values, [.entities([.transaction: ["remote"]])])
         let fetched: Transaction? = try await sut.fetch(id: "remote")
         XCTAssertNotNil(fetched)
     }

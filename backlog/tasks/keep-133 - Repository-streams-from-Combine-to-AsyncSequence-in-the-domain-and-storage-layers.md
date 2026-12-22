@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T10:44:00Z'
+updated_date: '2026-12-22T16:46:00Z'
 labels:
   - tech
   - android
@@ -138,4 +138,8 @@ Question from the user: can the app stay on Combine everywhere, with OpenCombine
 - 2026-12-22: phase 4 committed (6294ea54): ARCHITECTURE.md, storage.md (new Streams rule), swift-correctness.md, unit-tests.md, ADR 0074 update with rejected alternatives, analytics contract; SQLiteStore and AutomergeStore READMEs went with phase 3. Older ADRs (0039, 0041, 0073) keep the names they were written with. AC #1 grep: 0 hits.
 
 - 2026-12-22: draft PR #15 open, build_ui_tests green. cloud_tests got no cloud result: Xcode Cloud reports no open PR for the branch, and its last 8 runs (#39-#46) are all cancelled before starting and belong to another PR numbering (PR #109), so it looks connected to a different repository. The local fallback selects 14 UI suites (AccountsUITests, TransactionsUITests, FavoritesUITests, BudgetUITests, CategoriesUITests, SharedAccessUITests, ExportImportUITests, AddTransactionUITests, SplitTransactionUITests, FavoriteFormUITests, RecurringUITests, ApplePayUITests, ApplePayMerchantsUITests, AppIntentsUITests) and asks first (ADR 0063); asked the user.
+
+- 2026-12-22: AddCategoryViewModel (left on Combine until KEEP-136) now gets its first categories one main-actor hop after init, because the bridge delivers from a task. The dead synchronous branch and its comment were removed. An edited category's fields fill right after the first frame.
+Review full 2026-12-22: 0 Critical, 6 Important (3 test-gap, 2 comments, 1 state), 17 Advisory; added: unit-tests.md rule line on asserting exactly N events
+- Review fixes: AddCategoryViewModel sink simplified; CancellationError observation test; a concurrent registration test for ValueBroadcast; the AutomergeStore 'one change' tests drain the reader and assert again; storage.md separates page/summary errors from ObservedQuery's; TODO(KEEP-136) on the four unmarked bridges. Advisory findings stay open; the notable ones are the hydration service's reading tasks never being cancelled, the default pageUpdates/summaryUpdates returning a finished stream, and waitUntilHydrated callers not checking cancellation.
 <!-- SECTION:NOTES:END -->

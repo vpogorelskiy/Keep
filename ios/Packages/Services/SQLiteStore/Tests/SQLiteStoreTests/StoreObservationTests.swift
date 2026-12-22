@@ -109,6 +109,16 @@ final class StoreObservationTests: XCTestCase {
         ])
     }
 
+    func testObservationCancelled_EndsTheStream_AndTracksNothing() async throws {
+        let cancelled: AsyncStream<Int> = transactions.observe { _ in throw CancellationError() }
+
+        let values = StreamRecorder(cancelled)
+
+        await waitUntil { values.hasFinished }
+        XCTAssertEqual(values.values, [])
+        XCTAssertEqual(analytics.events, [])
+    }
+
     // MARK: - Private Variables
 
     private var store: LocalStore!
