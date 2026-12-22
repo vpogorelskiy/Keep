@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-22T21:38:00Z'
+updated_date: '2026-12-22T21:46:00Z'
 labels:
   - tech
   - android
@@ -40,9 +40,9 @@ ADR numbers added by the reverted PRs disappear from `main`'s index but come bac
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 main's tree outside backlog/, AGENTS.md and the plan doc matches 1df983b5 + PR #14 (fce035cb)
-- [ ] #2 The three merges are reverted with one git revert -m 1 commit each; backlog/ task files of KEEP-126, 133, 137 are unchanged
-- [ ] #3 Root AGENTS.md and doc-001 say Android-driven refactors go to skip with the label skip-branch
+- [x] #1 main's tree outside backlog/, AGENTS.md and the plan doc matches 1df983b5 + PR #14 (fce035cb)
+- [x] #2 The three merges are reverted with one git revert -m 1 commit each; backlog/ task files of KEEP-126, 133, 137 are unchanged
+- [x] #3 Root AGENTS.md and doc-001 say Android-driven refactors go to skip with the label skip-branch
 - [ ] #4 fastlane build, test_all and lint are green
 <!-- AC:END -->
 
@@ -65,3 +65,10 @@ ADR numbers added by the reverted PRs disappear from `main`'s index but come bac
 Failure paths: n/a in the app. Git risk: a later sync of main into skip would carry the reverts into skip and remove the changes there; the task description and AGENTS.md say not to sync until KEEP-195 lands.
 Tests per AC: #1 `git diff --stat fce035cb HEAD -- . ':!backlog' ':!AGENTS.md'` is empty; #2 `git log` shows three revert commits and `git diff 232b04a9 HEAD -- backlog/tasks/keep-12[6]* keep-13[37]*` is empty; #3 the AGENTS.md and doc-001 diffs; #4 the fastlane lanes.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22: reverts 0a2f4f5b (PR #16), 8004d293 (PR #15), 57403e60 (PR #13), no conflicts. `git diff fce035cb HEAD -- . ':!backlog' ':!AGENTS.md'` is empty: the code is main as it was after PR #14. backlog/ is untouched by the reverts (KEEP-126, 133, 137 stay Done).
+Checks: fastlane build green; test_all green (Test Succeeded); lint reports 14 hits (init parameter layout, trailing commas, a private method in PeriodSwitcher, commented-out code in Logger.swift, multiline_arguments in SettingsScreen, extension_access_modifier in AutomergeDocumentFileNaming). All are in lines the revert restored exactly as they were at fce035cb, so they are lint debt of the pre-#13 code, which lint now sees as changed. Not fixed here so the reverts stay exact and KEEP-195's revert-of-revert on skip stays clean; the user decides.
+<!-- SECTION:NOTES:END -->
