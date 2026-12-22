@@ -1,4 +1,5 @@
 import CoreUtilities
+import Icons
 
 /// Hands the shared packages their iOS implementations that are not resolved through the container: the
 /// backends of singletons such as `Logger.shared`.
@@ -15,5 +16,6 @@ public enum PlatformBackends {
 
     private static let installed: Void = {
         CoreUtilities.Logger.shared.use(OSLogBackend())
+        IconSuggester.shared.use(NLWordLemmatizer())
     }()
 }

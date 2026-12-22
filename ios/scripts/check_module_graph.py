@@ -64,7 +64,6 @@ NOT_SHARED_CORE = {"CoreUI"}
 # Hits that KEEP-137 removes phase by phase: (path relative to ios/, module). A new hit fails at once, and so does
 # an entry whose hit is gone, so each phase deletes its lines. Empty at the end of KEEP-137.
 BASELINE = frozenset({
-    ("Packages/Core/Icons/Sources/Icons/Domain/Search/IconText.swift", "NaturalLanguage"),
 })
 # Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
