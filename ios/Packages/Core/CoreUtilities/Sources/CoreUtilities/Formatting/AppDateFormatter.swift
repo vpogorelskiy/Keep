@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import Foundation
 
 /// Formats user-visible dates according to the selected ``AppDateFormat``.

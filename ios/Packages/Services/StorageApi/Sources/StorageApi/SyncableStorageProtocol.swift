@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import Foundation
 
 /// Stores entities in the synced document, by collection type and id.

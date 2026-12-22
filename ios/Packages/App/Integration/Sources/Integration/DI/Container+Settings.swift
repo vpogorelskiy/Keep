@@ -1,6 +1,6 @@
 import AppLock
 import AppLockApi
-import Combine
+import CombineCompat
 import Currencies
 import CurrenciesApi
 import FactoryKit

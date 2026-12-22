@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import Foundation
 
 /// The Space's merchant → category mappings (`MerchantCategory`), stored locally and in the synced

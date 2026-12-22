@@ -1,10 +1,6 @@
 import Analytics
 import CoreDomain
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import CoreUtilities
 import GRDB
 import StorageApi

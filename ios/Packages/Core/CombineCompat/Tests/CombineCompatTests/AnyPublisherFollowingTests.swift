@@ -1,5 +1,5 @@
-import Combine
-@testable import Integration
+import Foundation
+import CombineCompat
 import TestSupport
 import XCTest
 

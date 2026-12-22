@@ -1,10 +1,6 @@
+import CombineCompat
 import CoreDomain
 import Foundation
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
 
 /// Transactions kept in memory, standing in for the store until the app links one.
 final class DemoTransactionRepository: TransactionRepository, @unchecked Sendable {

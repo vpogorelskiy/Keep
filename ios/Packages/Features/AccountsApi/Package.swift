@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "AccountsApi", targets: ["AccountsApi"]),
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../IconPickerApi")
@@ -17,6 +18,7 @@ let package = Package(
         .target(
             name: "AccountsApi",
             dependencies: [
+                "CombineCompat",
                 "CoreDomain",
                 "CoreUI",
                 .product(name: "IconPickerApi", package: "IconPickerApi")
@@ -32,14 +34,12 @@ if Context.environment["KEEP_ANDROID"] == "1" {
     package.dependencies += [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
-        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
-        .package(url: "https://github.com/OpenCombine/OpenCombine.git", from: "0.14.0")
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
     ]
     for target in package.targets where target.name == "AccountsApi" {
         target.dependencies += [
             .product(name: "SkipFuse", package: "skip-fuse"),
-            .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
-            .product(name: "OpenCombine", package: "OpenCombine")
+            .product(name: "SkipFuseUI", package: "skip-fuse-ui")
         ]
         target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
     }

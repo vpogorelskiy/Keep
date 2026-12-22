@@ -20,7 +20,7 @@ Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds a
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
 | Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
-| Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` SF Symbol names; category icon catalog and picker; analytics taxonomy |
+| Core | `CombineCompat`, `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Combine on iOS and OpenCombine on Android behind one import, with the shared publisher helpers (`updates()`, `following`, `receive(on:)`); entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` SF Symbol names; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
 The app target (`ios/Keep/`) is thin: `KeepApp`, Firebase setup, Siri and Apple Pay App
@@ -61,7 +61,7 @@ Keep (app target)
   unit test), and again after `Container.shared.reset()`. The concrete keys (`localStore`, `syncWriteGate`,
   `automergeStoreImpl`) are internal to Integration. A feature's unit tests and previews register mocks for the
   keys they use (KEEP-120).
-- `CoreDomain` and `Assets` have no dependencies; `Icons` depends only on `Assets` (section
+- `CoreDomain` gets `CombineCompat`, which has no dependencies, and `Assets` has none; `Icons` depends only on `Assets` (section
   titles); `CoreUI` depends only on `Assets`, `CoreDomain` and `Icons`; `CoreUtilities` only on Factory.
 
 ## Feature anatomy

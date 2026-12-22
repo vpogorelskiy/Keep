@@ -1,6 +1,6 @@
 #if !canImport(Combine)
+import CombineCompat
 import GRDB
-import OpenCombine
 
 extension ValueObservation {
     /// GRDB's Combine publisher, which it builds only where Apple's Combine exists.
