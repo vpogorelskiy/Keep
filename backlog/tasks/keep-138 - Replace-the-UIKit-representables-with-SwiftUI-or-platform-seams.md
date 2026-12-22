@@ -1,8 +1,9 @@
 ---
 id: KEEP-138
 title: Replace the UIKit representables with SwiftUI or platform seams
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:27:00Z'
 updated_date: '2026-12-22T21:36:00Z'
 labels:
@@ -50,3 +51,49 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Findings
+- There are 8 representables, not 7. CoreUI has `ShareSheet`, `ActivityShareSheet`, `DocumentExportPicker`, `DocumentOpenPicker` and `PopoverPresenter` (the Custom period popover). AppUI has `DocumentBrowserSheet`, Categories has `CategoriesListView` (a whole `UICollectionView` plus `SectionDragController`), and AppLock has `WindowSceneReader`.
+- SkipUI stubs `.fileImporter`/`.fileExporter`, and its `ShareLink` shares only String/URL. Every file flow therefore needs a seam on Android; the SwiftUI APIs don't help there. On iOS the UIKit versions also do things the SwiftUI ones can't: the iCloud "Collaborate / Send Copy" control, and export-by-move.
+- `origin/skip` wraps the CoreUI wrappers in `#if canImport(UIKit)`. Moving them here will conflict at the next skip sync (resolve it with the user).
+- KEEP-118 doesn't exist in the backlog, and whole-section plus child reorder has already shipped in `CategoriesListView`. Nothing is left to coordinate, so drop the dependency.
+
+## Decisions (approved by the user before implementation)
+1. **Seam `SystemSheets` in CoreUI** (protocol + `EnvironmentValues.systemSheets`), with view modifiers: `.shareFileSheet` (one file, `onComplete(Bool)`), `.exportFileSheet` (move to a chosen location), `.openDocumentSheet` (content types, opens in place) and `.documentBrowser` (open or create with a template, used by DocumentRecovery). The modifiers keep each call site to one line.
+   - The default value logs a fault and shows nothing (previews and tests). The iOS implementation sets it at the root.
+   - Environment rather than Factory: CoreUI doesn't depend on Factory, and the environment carries into sheets.
+2. **New iOS-only package `Services/AppleSystemUI`** holds the UIKit implementations: `UIActivityViewController`, `UIDocumentPickerViewController` for export and open, `UIDocumentBrowserViewController` with its filename and overwrite alerts, and the popover. Integration registers it (`Container+SystemUI.swift`), and the root view puts it into the environment. The Android implementation (SAF, `ACTION_SEND` + FileProvider) comes later in KEEP-142/146.
+3. **One share sheet.** `ShareSheet`, which sits inside a SwiftUI `.sheet` on the three Export screens, and `ActivityShareSheet`, which presents itself, become one implementation: the self-presenting one, with the completed flag. *Open question 2.*
+4. **Popover:** CoreUI gets an `anchoredPopover(isPresented:canDismiss:onDismissAttempt:content:)` modifier backed by a seam. Its default is SwiftUI `.popover` + `presentationCompactAdaptation(.popover)`; it is not used on iOS because there a tap outside goes through to the screen underneath. iOS registers the UIKit `PopoverPresenter` (tap catcher) from AppleSystemUI. Android shows a sheet (KEEP-143/144).
+5. **WindowSceneReader** stays in AppLock. AppLock is a UIWindow-based iOS service, not a feature package or CoreUI. `.appLockScene(...)` moves from AppUI's `AppRootView` into the app target (`KeepApp`, on the root view), so the scene reader is used only from the app target.
+6. **Categories list:** keep the UIKit list on iOS, because SwiftUI can't reorder whole sections on iOS 17/18. It moves into a second, iOS-only target `CategoriesUIKit` in the Categories package, behind a `CategoriesListBuilding` protocol. The types it needs become `package`. Integration registers the builder through the Categories views factory deps. The SwiftUI/Android list (`onMove`) is KEEP-146. *Open question 1.*
+7. **Lint:** a SwiftLint custom rule that forbids `UIViewRepresentable`/`UIViewControllerRepresentable` under `Features/`, `Core/` and `App/AppUI`, so AC #1 stays true.
+8. **ADR 0081** "UIKit views behind platform seams". Rejected alternatives: `#if canImport(UIKit)` in place (what skip does now), SwiftUI `fileImporter`/`ShareLink` (stubbed on Android, and they lose Collaborate, export-by-move and the start folder), and Factory keys in CoreUI.
+
+## Phases (each: build, unit tests of touched packages, commit)
+1. CoreUI `SystemSheets` seam and modifiers, the AppleSystemUI package (share, export, open, browser), Integration registration and root injection. Migrate Export, SharedAccess and AppUI (DocumentRecovery) and delete the old wrappers. Add the package to the Xcode project if needed.
+2. Popover seam; PeriodSwitcherControl uses it; PopoverPresenter moves to AppleSystemUI.
+3. `.appLockScene` moves to KeepApp.
+4. Categories `CategoriesUIKit` target and `CategoriesListBuilding` seam.
+5. Lint rule (run it on the codebase), ADR 0081, READMEs (CoreUI, Integration, AppleSystemUI, Categories), ios ARCHITECTURE/UI_STRUCTURE, rules table if needed.
+6. Screenshots before/after, UI suites, draft PR, cloud_tests.
+
+## Failure paths
+- **Seam not injected** (a new root, or a preview): the button opens nothing. The default logs `Logger.fault` and hits `assertionFailure` in DEBUG. `ContainerRegistrationsTests` resolves the new key.
+- **Share, export or open cancelled**: as today, nothing happens and the temp file is cleared through the existing `onComplete`/`clear*` callbacks.
+- **Document browser:** a `templateProvider` throw or `failedToImportDocumentAt` closes the browser silently today. That stays, plus a `Logger.error` line (no new UI).
+- **Security-scoped URLs and iCloud behaviour:** unchanged, because the same UIKit controllers are used.
+- **Popover:** unchanged on iOS (same UIKit code).
+- **App lock:** the scene must still be attached before the first frame. The UIView `didMoveToWindow` path is unchanged, and only the modifier's call site moves. AppLock screenshot and UI tests check it.
+
+## Tests per AC
+- **AC #1:** the new SwiftLint rule plus `grep -rn "UIViewRepresentable\|UIViewControllerRepresentable" ios/Packages/{Features,Core,App/AppUI}`, which must return only nothing.
+- **AC #2:**
+  - UI: ExportImportUITests (`testExportHappyPathOpensShareSheet` and the import flows), SharedAccessUITests (all), CategoriesUITests (`testWholeSectionReorderPersistsAcrossNavigation`, `testChildReordersWithinParent`, `testReorderModeToggle`, the swipe delete tests), the period popover tests in Overview/Transactions, AppLaunch and AppLock tests.
+  - Unit: CoreUI (default `SystemSheets` logs and presents nothing), Integration `ContainerRegistrationsTests`.
+  - Manual on the simulator: system pickers and browser (open, create, export to Files), which UI tests can't drive.
+- **AC #3:** `fastlane screen_screenshots` light/dark for Categories, ExportTransactions, ImportTransactions, SharedAccess, DocumentRecovery, Overview, Transactions and AppLock, captured on `main` first and compared PNG by PNG.
+<!-- SECTION:PLAN:END -->
