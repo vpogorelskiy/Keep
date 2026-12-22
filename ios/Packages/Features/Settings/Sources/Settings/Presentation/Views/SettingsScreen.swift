@@ -136,8 +136,12 @@ public struct SettingsScreen: View {
             ) {
                 actionHandler.handle(SettingsActions.openAccounts)
             }
-            row(Strings.Settings.categories, icon: Icons.Settings.categories,
-                identifier: UITestIdentifiers.Settings.categoriesRow, isLast: false) {
+            row(
+                Strings.Settings.categories,
+                icon: Icons.Settings.categories,
+                identifier: UITestIdentifiers.Settings.categoriesRow,
+                isLast: false
+            ) {
                 actionHandler.handle(SettingsActions.openCategories)
             }
             row(

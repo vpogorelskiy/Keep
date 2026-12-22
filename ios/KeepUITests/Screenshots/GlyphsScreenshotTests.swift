@@ -1,7 +1,7 @@
 import CoreUI
 import XCTest
 
-/// Phosphor glyphs in app chrome (KEEP-126, ADR 0051): the tab bar and the main screens, each also at the
+/// Phosphor glyphs in app chrome (ADR 0051): the tab bar and the main screens, each also at the
 /// largest accessibility text size ("AX"). Compare with the Penpot page "Phosphor" and "Icons — SF vs Phosphor".
 final class GlyphsScreenshotTests: BaseScreenshotTest {
     func test_transactions() {
@@ -61,19 +61,21 @@ final class GlyphsScreenshotTests: BaseScreenshotTest {
         capture("Settings AX")
     }
 
-    // MARK: - Private Methods
-
-    private func openTransactions(extraArguments: [String] = []) {
-        launch(fixture: Constants.fixture, extraArguments: extraArguments)
-        tapTab(UITestIdentifiers.TabBar.transactions)
-        _ = waitFor(UITestIdentifiers.Transactions.list, timeout: 15)
-    }
-
     // MARK: - Constants
 
     private enum Constants {
         static let fixture = "demo"
         static let budgetFixture = "budget"
         static let largestTextArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    }
+}
+
+// MARK: - Private Methods
+
+private extension GlyphsScreenshotTests {
+    func openTransactions(extraArguments: [String] = []) {
+        launch(fixture: Constants.fixture, extraArguments: extraArguments)
+        tapTab(UITestIdentifiers.TabBar.transactions)
+        _ = waitFor(UITestIdentifiers.Transactions.list, timeout: 15)
     }
 }

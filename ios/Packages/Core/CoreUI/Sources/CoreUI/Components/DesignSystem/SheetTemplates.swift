@@ -12,7 +12,13 @@ public struct ConfirmationDetail: Identifiable {
     let value: String?
     let isWarning: Bool
 
-    public init(icon: String, title: String, subtitle: String? = nil, value: String? = nil, isWarning: Bool = false) {
+    public init(
+        icon: String,
+        title: String,
+        subtitle: String? = nil,
+        value: String? = nil,
+        isWarning: Bool = false
+    ) {
         self.id = title
         self.icon = icon
         self.title = title
@@ -350,7 +356,7 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         message: "Alex shared this space with you. Everyone edits the same data.",
         details: [
             .init(icon: "glyph.user-circle", title: "Shared by", value: "Alex"),
-            .init(icon: "glyph.warning.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true),
+            .init(icon: "glyph.warning.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true)
         ],
         closeLabel: "Close",
         primary: .init("Join") {},

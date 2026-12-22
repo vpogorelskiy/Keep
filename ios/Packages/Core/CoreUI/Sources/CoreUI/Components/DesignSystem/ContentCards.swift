@@ -14,7 +14,12 @@ public struct SummaryCard: View {
         let icon: String?
 
         /// - Parameter icon: optional small symbol before the label (↙ Income, ↗ Expenses).
-        public init(label: String, amount: String, kind: MoneyKind, icon: String? = nil) {
+        public init(
+            label: String,
+            amount: String,
+            kind: MoneyKind,
+            icon: String? = nil
+        ) {
             self.id = label
             self.label = label
             self.amount = amount

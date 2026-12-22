@@ -116,7 +116,7 @@ public struct DesignSystemGalleryView: View {
                 GlassTextButton("Edit") {}
                 ToolbarButtonGroup([
                     .init(icon: Icons.DesignSystem.add, accessibilityLabel: "Add") {},
-                    .init(icon: Icons.DesignSystem.Gallery.reorder, accessibilityLabel: "Reorder") {},
+                    .init(icon: Icons.DesignSystem.Gallery.reorder, accessibilityLabel: "Reorder") {}
                 ])
                 ConfirmButton(accessibilityLabel: "Done") {}
                 ConfirmButton(accessibilityLabel: "Done", isEnabled: false) {}
@@ -240,7 +240,7 @@ public struct DesignSystemGalleryView: View {
             message: "Its 4 subcategories will be deleted too. 23 transactions use these categories.",
             details: [
                 .init(icon: Icons.DesignSystem.Gallery.move, title: "Move transactions to", value: "Other"),
-                .init(icon: Icons.DesignSystem.Gallery.uncategorized, title: "Leave uncategorized"),
+                .init(icon: Icons.DesignSystem.Gallery.uncategorized, title: "Leave uncategorized")
             ],
             closeLabel: "Close",
             primary: .init("Delete Category", role: .destructive) { showsConfirmation = false },

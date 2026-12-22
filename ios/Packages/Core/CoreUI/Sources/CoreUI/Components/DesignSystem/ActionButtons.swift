@@ -89,7 +89,11 @@ public struct GlassIconButton: View {
     private let accessibilityLabel: String
     private let action: () -> Void
 
-    public init(icon: String, accessibilityLabel: String, action: @escaping () -> Void) {
+    public init(
+        icon: String,
+        accessibilityLabel: String,
+        action: @escaping () -> Void
+    ) {
         self.icon = icon
         self.accessibilityLabel = accessibilityLabel
         self.action = action
@@ -286,7 +290,7 @@ public struct ConfirmButton: View {
             GlassTextButton("Edit") {}
             ToolbarButtonGroup([
                 .init(icon: "glyph.plus", accessibilityLabel: "Add") {},
-                .init(icon: "glyph.arrows-down-up", accessibilityLabel: "Reorder") {},
+                .init(icon: "glyph.arrows-down-up", accessibilityLabel: "Reorder") {}
             ])
             ConfirmButton(accessibilityLabel: "Done") {}
         }

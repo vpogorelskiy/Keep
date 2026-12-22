@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-22T07:36:00Z'
+updated_date: '2026-12-22T08:41:00Z'
 labels:
   - design
   - icons
@@ -51,18 +51,18 @@ Depends on KEEP-115 (manifest, generator, ADR). If its ADR decides against Phosp
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every Icons.* constant and literal SF Symbol name in ios/Packages draws through the helper, except the biometric glyphs the ADR keeps
-- [ ] #2 Lint fails on a new Image(systemName:) or Label(systemImage:) outside the allowed list
+- [x] #1 Every Icons.* constant and literal SF Symbol name in ios/Packages draws through the helper, except the biometric glyphs the ADR keeps
+- [x] #2 Lint fails on a new Image(systemName:) or Label(systemImage:) outside the allowed list
 - [ ] #3 Light/dark screenshots of the tab bar, Transactions, Add Transaction, Budgets, Overview and Settings, and one at the largest accessibility Dynamic Type size, are in the notes and match Penpot
 - [ ] #4 UI tests compile and the affected suites pass
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -110,6 +110,22 @@ Depends on KEEP-115 (manifest, generator, ADR). If its ADR decides against Phosp
 2. Weight tuning (Phosphor regular reads slightly lighter than SF regular, `BOX_PER_POINT`): plan default is to ship as the spike has it and revisit only if the screenshots look off vs Penpot.
 3. `design/` is copied from ExpenseTracker as-is, including `android-sample`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 implementation notes:
+- Source material came from ExpenseTracker (`origin/main` for `design/icons/`, `origin/WAGE-115-Phosphor-Spike` for the swap script). Only `design/icons/` was copied; `design/tokens.json`, DESIGN_TOKENS.md, README, penpot-conventions and `app-icon/` are also missing in this repo (AGENTS.md says they exist). Not added here.
+- Manifest additions (glyphs the app gained since KEEP-115): `chart-bar`, `minus-circle` (fill), `question`, and `shopping-cart` regular; SVGs from phosphor-icons/core at the pinned commit 2b75f3a. Budget tab is `calendar-check` (KEEP-168). `circle.dotted` -> `circle-dashed`, `house` -> `house-simple`.
+- Swap: 209 `Icons.*` values, 11 literals, 118 `Image(icon:)`, 9 `Label(_, icon:)`, one `ContentUnavailableView`, one context-menu `Button`, one more `ContentUnavailableView` (Tags picker). Bold sites are found from the modifier chain (`.semibold`/`.bold`/`.heavy`/`.black` after the `Image`), 33 sites, not from the stale KEEP-115 line list. Wrapper parameters `systemName:`/`systemImage:` renamed to `icon:` across CoreUI and features.
+- Kept as SF Symbols (allowlisted): Face ID / Touch ID / Optic ID, `square.2.layers.3d.fill` (Apple Pay draft, `ios.system` in the manifest), `custom.arrow.split` (own custom symbol), `AppShortcut(systemImageName:)` in Keep/Siri (App Intents API), `CatalogOrSystemIcon`'s read-only SF fallback.
+- Deviation to decide: `CatalogOrSystemIcon` keeps its SF Symbol lookup (approved default). The sync contract (docs/contracts/sync-document.md → Icons) says no released build wrote SF names, so it could be dropped in a follow-up.
+- Lint: SwiftLint custom rule `sf_symbol_literal` (error) for `Image(systemName:)`, `UIImage(systemName:)`, `Label/Button/ContentUnavailableView(…systemImage:)`; excluded: `Image+Glyph.swift`, `CatalogOrSystemIcon.swift`, tests. Tested by `ios/scripts/tests/test_sf_symbol_lint_rule.py`.
+- Tests: new `AssetsTests/GlyphsTests` (every `Icons.*` glyph resolves, only documented non-glyph constants, bold lookup and fallback); the Assets package had a test target but no sources, now registered in the workspace and in UnitTests/CI test plans. `test_all` green; `build_ui_tests` green.
+- Screenshots: `GlyphsScreenshotTests` (Transactions + tab bar, Add Transaction, Budget, Overview, Home, Settings; Transactions and Settings also at AX XXXL), light and dark, in `screenshots/Glyphs/` (git-ignored). Looked at them: all glyphs render, tab bar uses fill when selected, no layout changes.
+- Finding (not fixed): at AX XXXL the Settings row icons outgrow their fixed 32 pt circle badge and the titles wrap ("Cate-gories"). The badge is fixed while the symbol follows the font; SF Symbols behave the same way, Phosphor's un-trimmed 256 frame makes it slightly larger. Needs a design decision (follow-up).
+- Not done: comparison with the Penpot boards (AC #3) is by eye against KEEP-115's mapping, not against the live Penpot file.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

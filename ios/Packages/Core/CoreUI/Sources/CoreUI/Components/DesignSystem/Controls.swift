@@ -214,7 +214,20 @@ public struct PeriodSwitcher: View {
         .contentShape(Rectangle())
     }
 
-    private func arrow(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private enum Constants {
+        static let disabledOpacity: Double = 0.3
+        /// The full date format between the arrows still fits a 375 pt screen (Penpot: 9.5 / 17 pt).
+        static let minimumTitleScale: CGFloat = 0.5
+        static let indicatorSpacing: CGFloat = 6
+        /// Without arrows the capsule hugs the title (Penpot "Period Switcher — States").
+        static let titlePadding: CGFloat = 20
+    }
+}
+
+// MARK: - Private Methods
+
+private extension PeriodSwitcher {
+    func arrow(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(icon: icon, weight: .bold)
                 .font(.body.weight(.semibold))
@@ -224,15 +237,6 @@ public struct PeriodSwitcher: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-    }
-
-    private enum Constants {
-        static let disabledOpacity: Double = 0.3
-        /// The full date format between the arrows still fits a 375 pt screen (Penpot: 9.5 / 17 pt).
-        static let minimumTitleScale: CGFloat = 0.5
-        static let indicatorSpacing: CGFloat = 6
-        /// Without arrows the capsule hugs the title (Penpot "Period Switcher — States").
-        static let titlePadding: CGFloat = 20
     }
 }
 

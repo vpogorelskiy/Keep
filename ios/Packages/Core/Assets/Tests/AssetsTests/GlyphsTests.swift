@@ -40,12 +40,14 @@ final class GlyphsTests: XCTestCase {
         XCTAssertNotNil(UIImage(icon: Icons.AppLock.faceID))
         XCTAssertFalse(GlyphNames.isGlyph(Icons.AppLock.faceID))
     }
+}
 
-    // MARK: - Private Methods
+// MARK: - Private Methods
 
+private extension GlyphsTests {
     /// Every `static let name = "value"` in `Icons+*.swift` (array literals such as the category icon options
     /// hold catalogue ids and are skipped).
-    private static func iconConstants() throws -> [String] {
+    static func iconConstants() throws -> [String] {
         var directory = URL(fileURLWithPath: #filePath)
         // AssetsTests → Tests → Assets
         for _ in 0..<3 { directory.deleteLastPathComponent() }
