@@ -1,11 +1,11 @@
 ---
 id: KEEP-137
 title: Apple-only APIs behind seams in the shared packages
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T21:24:00Z'
+updated_date: '2026-12-22T21:25:00Z'
 labels:
   - tech
   - android
