@@ -17,10 +17,11 @@ struct IconPickerSheet: View {
 
     init(
         request: IconPickerRequest,
+        suggester: IconSuggester,
         onConfirm: @escaping (String) -> Void,
         onClose: @escaping () -> Void
     ) {
-        _viewModel = StateObject(wrappedValue: IconPickerViewModel(request: request))
+        _viewModel = StateObject(wrappedValue: IconPickerViewModel(request: request, suggester: suggester))
         self.onConfirm = onConfirm
         self.onClose = onClose
     }

@@ -5,7 +5,7 @@ import os
 /// `Logger`'s output on iOS: the unified log.
 ///
 /// The subsystem is the app's bundle identifier, so the dev, Beta and App Store apps can be told apart.
-final class OSLogBackend: LogBackend, @unchecked Sendable {
+public final class OSLogBackend: LogBackend, @unchecked Sendable {
     // MARK: - Constructors
 
     init(bundleIdentifier: String? = Bundle.main.bundleIdentifier) {
@@ -13,6 +13,14 @@ final class OSLogBackend: LogBackend, @unchecked Sendable {
     }
 
     // MARK: - Public Methods
+
+    /// Makes the unified log the backend of ``Logger/shared``, once.
+    ///
+    /// Call it first thing at launch, and from every entry point that can start the process without the app's
+    /// `init` (the App Intents' ``IntentEntryPoints``).
+    public static func install() {
+        _ = installed
+    }
 
     /// The bundle identifier, or a fixed name for a process without one.
     static func subsystem(bundleIdentifier: String?) -> String {
@@ -28,7 +36,7 @@ final class OSLogBackend: LogBackend, @unchecked Sendable {
         }
     }
 
-    func write(
+    public func write(
         _ message: String,
         level: LogLevel
     ) {
@@ -38,6 +46,9 @@ final class OSLogBackend: LogBackend, @unchecked Sendable {
     // MARK: - Private Variables
 
     private let osLog: OSLog
+    private static let installed: Void = {
+        CoreUtilities.Logger.shared.use(OSLogBackend())
+    }()
 
     // MARK: - Constants
 

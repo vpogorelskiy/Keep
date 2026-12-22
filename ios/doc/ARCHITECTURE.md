@@ -53,8 +53,8 @@ Keep (app target)
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
 - Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
   lemmas (`WordLemmatizing`), connectivity (`ConnectivityService`), notifications, the badge and background time.
-  `PlatformBackends.install()` gives `Logger.shared` and `IconSuggester.shared` their iOS backends first thing at launch
-  and from every intent entry point. The hashes behind `OccurrenceID` and `MerchantKey` are shared pure Swift in
+  `OSLogBackend.install()` makes the unified log `Logger.shared`'s backend first thing at launch and from every intent
+  entry point; the icon picker gets an `IconSuggester` built with `NLWordLemmatizer` from Integration. The hashes behind `OccurrenceID` and `MerchantKey` are shared pure Swift in
   CoreDomain, so every platform computes the same ids.
 - Anything that needs types from two modules is registered in Integration (`Container+<Feature>.swift`), and the
   consumer receives it through a Deps protocol.

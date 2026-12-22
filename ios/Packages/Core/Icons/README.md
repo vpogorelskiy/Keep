@@ -71,7 +71,7 @@ Runtime
     IconCatalog.metadata(for: id, language: "pt-BR")
         └── IconMetadata-pt-BR → IconMetadata-pt → IconMetadata-en   (loaded lazily, cached per locale)
     IconSearch.results(for: "car", language:)       ranked ids (tiers below), index cached per language
-    IconSuggester.suggestions(for: "Groceries", …)  same tiers + lemmas from the installed `WordLemmatizing`, stop words, context boosts
+    IconSuggester.suggestions(for: "Groceries", …)  same tiers + lemmas from its `WordLemmatizing`, stop words, context boosts
 ```
 
 ### Search and suggestions (ADR 0030)

@@ -1,6 +1,6 @@
-import CoreUtilities
 import os
 import XCTest
+@testable import CoreUtilities
 @testable import Integration
 
 final class OSLogBackendTests: XCTestCase {
@@ -25,5 +25,32 @@ final class OSLogBackendTests: XCTestCase {
         for level in [LogLevel.debug, .info, .warning, .error] {
             backend.write("a line with %@ and \u{1F4A1}", level: level)
         }
+    }
+
+    func testInstall_MakesTheUnifiedLogTheSharedLoggersBackend() {
+        OSLogBackend.install()
+
+        XCTAssertTrue(CoreUtilities.Logger.shared.currentBackend() is OSLogBackend)
+    }
+
+    /// Reads the source, so it skips in Xcode Cloud, which runs the tests without a checkout.
+    func testEveryIntentEntryPoint_InstallsTheBackend() throws {
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: Self.intentEntryPointsURL.path))
+        let source = try String(contentsOf: Self.intentEntryPointsURL, encoding: .utf8)
+        let bodies = source.components(separatedBy: "public static func").dropFirst()
+
+        XCTAssertFalse(bodies.isEmpty)
+        for body in bodies {
+            let name = body.prefix { $0 != "(" }
+            XCTAssertTrue(body.contains("OSLogBackend.install()"), "\(name) does not install the backend")
+        }
+    }
+
+    private static var intentEntryPointsURL: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/Integration/Intents/IntentEntryPoints.swift")
     }
 }

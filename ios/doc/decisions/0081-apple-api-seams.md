@@ -23,11 +23,13 @@ with a different hash on each platform would corrupt the synced file.
     `OccurrenceID` and `MerchantKey` (`docs/contracts/sync-document.md`). The contract's vectors and the NIST
     vectors pin them; a CoreDomain test compares them with CryptoKit on every length around the block boundaries
     and on seeded random inputs.
-  - *A collaborator that code reaches through a static* (`Logger.shared`, `IconSuggester.shared`) → a backend set
-    once at launch by `PlatformBackends.install()` (Integration), called first in `KeepApp.init` and at the top of
-    every `IntentEntryPoints` method, because an App Intent can start the process on its own path. Until then the
-    default backend works (standard error; no lemmas). Tests build their own instance and never replace the
-    shared one's backend, because test classes run in parallel.
+  - *The logger, which code everywhere reaches through `Logger.shared`* → a backend set once at launch by
+    `OSLogBackend.install()` (Integration), called first in `KeepApp.init` and at the top of every
+    `IntentEntryPoints` method, because an App Intent can start the process on its own path. Until then the
+    default backend works (standard error). Tests build their own `Logger` and never replace the shared one's
+    backend, because test classes run in parallel. Other collaborators are injected: `IconSuggester` takes its
+    `WordLemmatizing` in `init`, and Integration's `iconSuggester` key builds it with `NLWordLemmatizer` for the
+    icon picker's views factory.
 - **The seams:**
 
   | What | Protocol (package) | iOS implementation (Integration) |
@@ -62,6 +64,11 @@ the Android voice input (KEEP-147) shows what its seam needs.
   package, needs a carve-out in the lint, and hides which platform runs what.
 - *Passing a logger through Deps:* over 120 files call `Logger.shared`; the change is large and gains nothing a
   backend swap doesn't give.
+- *A backend set at launch for `IconSuggester.shared` too:* one rule for both statics, but the icon picker is
+  the suggester's only consumer, and an entry point that forgot the install would lose the lemmas without any
+  error. Injected, a missing lemmatizer does not compile.
+- *A `PlatformBackends` type grouping the launch-time backends:* with only the logger left it wrapped one line;
+  `OSLogBackend.install()` says what it does.
 - *Dropping the icon lemmas:* `testDefaultNamesSuggestTheirDefaultIcon` passes without them, so the defaults
   don't need them, but suggestions for inflected words in the languages Apple has lemmas for would get worse.
 - *Leaving `NWPathMonitor` behind SharedAccess's Deps only:* worked, but it gave Android and a second consumer

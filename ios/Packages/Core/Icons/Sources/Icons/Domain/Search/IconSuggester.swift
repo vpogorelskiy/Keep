@@ -27,25 +27,18 @@ public struct IconSuggestionContext: Equatable, Sendable {
 /// Suggests icons for a category or account name, on device and offline.
 ///
 /// The name is split into words; filler words (`IconStopWords.json`) are dropped and each word is also
-/// tried in its base form where the installed ``WordLemmatizing`` has lemmas for the language. Icons score
+/// tried in its base form where its ``WordLemmatizing`` has lemmas for the language. Icons score
 /// points for the whole name and for every word, with the tiers of `IconSearch`; English matches count half.
 /// Matching icons in the parent's section, Finance icons for income, and icons of siblings get a boost.
 /// Brand logos match only by their own name.
 public final class IconSuggester: @unchecked Sendable {
     // MARK: - Public Variables
 
-    /// Suggestions over the catalogue bundled with this module.
-    public static let shared = IconSuggester(search: .shared)
-
     /// How many suggestions `suggestions(for:context:language:limit:)` returns by default.
     public static let defaultLimit = 10
 
-    /// The lemmatizer in use now.
-    var currentLemmatizer: any WordLemmatizing {
-        lemmatizerLock.lock()
-        defer { lemmatizerLock.unlock() }
-        return lemmatizer
-    }
+    /// Finds the base forms of the name's words.
+    let lemmatizer: any WordLemmatizing
 
     // MARK: - Constructors
 
@@ -74,21 +67,9 @@ public final class IconSuggester: @unchecked Sendable {
             .map(\.key)
     }
 
-    /// Finds base forms with `lemmatizer` from now on.
-    ///
-    /// Call it once at launch, before suggestions are made. Tests make their own ``IconSuggester`` instead of
-    /// changing ``shared``, because test classes run in parallel.
-    public func use(_ lemmatizer: any WordLemmatizing) {
-        lemmatizerLock.lock()
-        defer { lemmatizerLock.unlock() }
-        self.lemmatizer = lemmatizer
-    }
-
     // MARK: - Private Variables
 
     private let search: IconSearch
-    private var lemmatizer: any WordLemmatizing
-    private let lemmatizerLock = NSLock()
 
     // MARK: - Constants
 
@@ -153,9 +134,6 @@ private extension IconSuggester {
         in name: String,
         language: String
     ) -> [String: String] {
-        lemmatizerLock.lock()
-        let lemmatizer = lemmatizer
-        lemmatizerLock.unlock()
         var lemmas: [String: String] = [:]
         for (word, lemma) in lemmatizer.lemmas(in: name, languageCode: IconCatalog.baseLanguage(of: language)) {
             let normalizedWord = IconText.normalized(word)

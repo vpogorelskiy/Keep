@@ -18,7 +18,7 @@ Sources/Integration/
 │   └── Container+StorageRegistration.swift # storage keys; `autoRegister()` runs before the first resolve
 ├── Intents/IntentEntryPoints.swift        # what the app's Siri and Apple Pay intents call
 ├── Platform/                              # iOS implementations of the protocols shared packages declare (ADR 0081)
-└── Startup/                               # AppLaunchTasks, document open, lifecycle notifications, PlatformBackends
+└── Startup/                               # AppLaunchTasks, document open, lifecycle notifications, OSLogBackend
 ```
 
 ## iOS implementations of shared protocols (`Platform/`, `Startup/`)
@@ -27,10 +27,10 @@ Shared packages import no Apple-only framework (lint, ADR 0081); the implementat
 `OSLogBackend` (`Logger`), `NLWordLemmatizer` (icon suggestions), `NetworkReachability` (`ConnectivityService`),
 `UserNotificationBadgeSetter`, `UIApplicationBackgroundTasks`, `UserNotificationReminderCenter` (Recurring reminders)
 and `UserNotificationPaymentPoster` (Apple Pay notifications). `container.connectivityService` and
-`container.backgroundTaskExtender` (`Platform/Container+Platform.swift`) resolve two of them.
-`PlatformBackends.install()` gives the singletons (`Logger.shared`, `IconSuggester.shared`) their backends: it runs first in
-`KeepApp.init` and at the top of every `IntentEntryPoints` method, so an intent that starts the process logs to the
-unified log too. A new Apple-only capability gets a protocol in the shared package and its implementation here.
+`container.backgroundTaskExtender` (`Platform/Container+Platform.swift`) resolve two of them, `iconSuggester`
+(`DI/Container+IconPicker.swift`) a third. `OSLogBackend.install()` makes the unified log `Logger.shared`'s backend: it
+runs first in `KeepApp.init` and at the top of every `IntentEntryPoints` method, so an intent that starts the process
+logs to the unified log too. A new Apple-only capability gets a protocol in the shared package and its implementation here.
 
 ## Cross-module registrations (`DI/`)
 
@@ -45,6 +45,7 @@ unified log too. A new Apple-only capability gets a protocol in the shared packa
 | `featureTipsController`, `featureTipEvents`, `featureTipPreviewing` (Help) | TipKit at launch and the tip events (ADR 0062): one controller, configured in `AppLaunchTasks` and handed as `FeatureTipEventReporting` to the transaction form (`ContainerTransactionsViewsFactoryDeps`) and the shell (`ContainerAppUIDeps`, voice opened), and as `FeatureTipPreviewing` to Settings › Developer (`ContainerSettingsViewsFactoryDeps`) |
 | `supportCardViewModel` | The one-time support card (ADR 0045), one per launch: the donation service (Monetization) next to AppReview's `hasRequestedReviewThisSession`. `MainTabView` calls `evaluate()` when the Overview tab appears |
 | `budgetsViewsFactory`, `getBudgetMonthSummaryUseCase` | `BudgetsViewsFactoryImpl(deps: ContainerBudgetsViewsFactoryDeps())` and `GetBudgetMonthSummaryUseCaseImpl`: Categories, Currencies, Accounts and Transactions use cases plus the effective default currency (ADR 0042) |
+| `iconPickerViewsFactory`, `iconSuggester` | `IconPickerViewsFactoryImpl(suggester:)` with one `IconSuggester` whose lemmatizer is `NLWordLemmatizer` (ADR 0081) |
 | `voiceInputViewsFactory` | `VoiceInputViewsFactoryImpl(deps: ContainerVoiceInputViewsFactoryDeps())` |
 | `currenciesViewsFactory` | `CurrenciesViewsFactoryImpl(deps: ContainerCurrenciesViewsFactoryDeps())`: Currencies screens show accounts through `GetAccountsUseCase` |
 | `pinAccountCurrenciesUseCase` | Currencies' `PinAccountCurrenciesUseCase` with Accounts' `ObserveAccountsUseCase`: pins account currencies (decision 0029) |

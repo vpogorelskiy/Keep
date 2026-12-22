@@ -38,16 +38,6 @@ final class IconSuggesterTests: XCTestCase {
         XCTAssertTrue(suggester.suggestions(for: "qwerty", language: Constants.english).contains("gas-station"))
     }
 
-    func testUse_ReplacesTheLemmatizerForLaterSuggestions() {
-        let suggester = IconSuggester(search: Self.search)
-        let lemmatizer = FakeLemmatizer(lemmas: [:])
-
-        suggester.use(lemmatizer)
-        _ = suggester.suggestions(for: "Fuel", language: Constants.english)
-
-        XCTAssertEqual(lemmatizer.requests.count, 1)
-    }
-
     func testFillerWordsAreDropped() {
         XCTAssertEqual(suggestions("Fuel and other"), suggestions("Fuel"))
     }

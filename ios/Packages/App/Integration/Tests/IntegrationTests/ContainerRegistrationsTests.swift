@@ -3,6 +3,7 @@ import CoreUI
 import CoreUtilities
 import DevTools
 import FactoryKit
+@testable import Icons
 import SQLiteStore
 import XCTest
 @testable import Integration
@@ -50,6 +51,8 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.fixtureLoader()
         _ = container.generateRecurringOccurrencesUseCase()
         _ = container.getBudgetMonthSummaryUseCase()
+        _ = container.iconPickerViewsFactory()
+        _ = container.iconSuggester()
         _ = container.importTransactionsUseCase()
         _ = container.incomingFileCoordinator()
         _ = container.incomingFileHandler()
@@ -131,6 +134,13 @@ final class ContainerRegistrationsTests: XCTestCase {
 
         XCTAssertTrue(first is NetworkReachability)
         XCTAssertTrue(first as AnyObject === Container.shared.connectivityService() as AnyObject)
+    }
+
+    func testIconSuggester_FindsBaseFormsWithNaturalLanguageAndIsOneInstance() {
+        let suggester = Container.shared.iconSuggester()
+
+        XCTAssertTrue(suggester.lemmatizer is NLWordLemmatizer)
+        XCTAssertTrue(suggester === Container.shared.iconSuggester())
     }
 
     func testBackgroundTaskExtender_IsTheUIApplicationOne() {
