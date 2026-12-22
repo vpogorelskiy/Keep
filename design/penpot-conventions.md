@@ -1,5 +1,7 @@
 # Penpot conventions (file "Keep")
 
+The file is still named **"Wage"** in Penpot (the app's earlier name); it is the same file.
+
 ## Pages
 
 - **One page per user journey**, named after the journey (for example "Add Transaction"), in plan order.
@@ -37,7 +39,8 @@ The Android mockups (`android.md`) live on the same journey page as the iOS ones
   1100px lower each.
 - **Kit:** Material components are on the "Design System" page, in an "Android" section, named
   `Android / <Component>` (Top App Bar, Navigation Bar, Bottom Sheet, Dropdown Menu, Snackbar, Dialog,
-  Search Bar, Date Range Picker), with a `Mode = Light | Dark` variant property like the iOS ones.
+  Search Bar, Status Bar, Gesture Bar), with a `Mode = Light | Dark` variant property like the iOS ones
+  (Navigation Bar also `Selected`). The date range picker is drawn on its board, not a component.
 - Status and navigation bars: the Android 15 edge-to-edge status bar (24 dp) and the gesture handle.
 
 ## Agent rules

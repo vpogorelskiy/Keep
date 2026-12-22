@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T08:18:00Z'
+updated_date: '2026-12-22T08:49:00Z'
 labels:
   - design
   - android
@@ -41,17 +41,17 @@ SkipUI renders SwiftUI as Jetpack Compose with Material 3, so the Android app is
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Penpot has Android boards for the screens in scope, light and dark
-- [ ] #2 The Android counterparts of swipe actions, multi-detent sheets, the glass toolbar and the Add tab are decided and drawn
-- [ ] #3 The token-to-Material mapping and the Android board conventions are documented under design/
+- [x] #1 Penpot has Android boards for the screens in scope, light and dark
+- [x] #2 The Android counterparts of swipe actions, multi-detent sheets, the glass toolbar and the Add tab are decided and drawn
+- [x] #3 The token-to-Material mapping and the Android board conventions are documented under design/
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -110,4 +110,16 @@ n/a (no app code). Penpot risks: one writer at a time; open and check the page b
 2026-12-22: design/android.md written (patterns, colour roles, type scale, shapes) and the Android section of penpot-conventions.md, with the header. Every token android.md names exists in tokens.json except the three platform/android ones, which phase 1 creates in Penpot. SkipUI's own SwiftUI-text-style → Material mapping couldn't be read here (no SkipUI sources on this Mac); KEEP-144 checks it against the type table.
 
 2026-12-22: the Penpot file is still named "Wage" (the app's old name); it has the same token sets and boards. Phase 1 in Penpot: token set platform/android (3 inverse roles x 2 modes); page "Material Symbols" with 51 components; Design System page, section "Android (Material 3)": Status Bar, Top App Bar, Gesture Bar, Navigation Bar (Selected x Mode), Search Bar, Dropdown Menu, Snackbar, Dialog, Bottom Sheet, each with a Mode variant. The light search bar moved to bg.surface-raised (bg.icon-container equals bg.grouped in light mode); the + slot is a 48 dp accent circle.
+
+2026-12-22: boards done. 28 Android boards (14 screens/states x light and dark) on 7 journey pages, each row under an "Android" header: Transactions (default, Search Results, Long-press Menu, Custom Period, Deleted/Undo), Add Transaction (expanded) and Favorite Picker (partially expanded), Home, Budget, Overview, Settings (pushed), App Lock and its app-switcher cover, Space Recovery (File Problem). Built by cloning the iOS boards: iOS chrome replaced by the kit, content widened from 402 to 412, SF Pro to Roboto (17/15/13/12 to 16/14/12/11), SF Symbols to Material Symbols, iOS content components detached. Exports: backlog/docs/keep-143/<page>.png, reviewed one by one. Decisions while drawing (in android.md): surfaceContainer is bg.surface-raised so a menu stands out on dark cards; the + is a 48 dp accent circle; glass toolbar buttons in sheets become flat; Favorite Picker opens partially expanded; search moves to the top; "Unlock" and "Save to New File" wording. Not drawn: the "Opening your data…" overlay (no iOS board to start from). The fingerprint glyph's SVG doesn't import into Penpot (createShapeFromSvg rejects it), so the unlock button uses lock.
+
+Open: design/tokens.json lacks the new platform/android set until it is re-exported from Penpot's Tokens panel (the plugin API can't export, and the file is never hand-edited).
+
+DoD #1-#3 n/a: no code changes (design and docs only). DoD #4: design/README.md, DESIGN_TOKENS.md, penpot-conventions.md and the new android.md updated.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Android design pass for Material 3, Penpot plus docs, no app code. design/ restored from the pre-publication repo (README, DESIGN_TOKENS, penpot-conventions, tokens.json; regenerating the colorsets from it changes nothing). design/android.md: the Android counterparts of iOS-only patterns (+ kept in a five-slot navigation bar as decided, M3 top app bar instead of the glass toolbar, swipes plus a long-press menu and snackbar Undo, two-state bottom sheets, Settings as a pushed screen, M3 date range picker), the token-to-Material colour roles (new token set platform/android for the inverse roles), type scale and shapes, and the list of boards. penpot-conventions.md: Android boards on each journey page under an Android header. In Penpot: a Material Symbols page (59 glyphs), an Android kit on the Design System page (Status Bar, Top App Bar, Navigation Bar, Gesture Bar, Search Bar, Dropdown Menu, Snackbar, Dialog, Bottom Sheet, with Mode variants), and 28 Android boards on 7 pages. Verified by exporting every board (backlog/docs/keep-143/) and reviewing each against its iOS board. Follow-ups: re-export tokens.json from Penpot to add platform/android; KEEP-144 applies the colour roles and checks SkipUI's text-style mapping.
+<!-- SECTION:FINAL_SUMMARY:END -->

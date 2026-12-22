@@ -22,14 +22,43 @@ chrome. The Penpot boards are the reference: the Android row on each journey pag
 | iOS | Android | Penpot |
 |---|---|---|
 | Tab bar with the middle **+** (tap: Add Transaction; hold: voice input) | M3 navigation bar with five slots: Home, Transactions, **+**, Budget, Overview. The + is a 48 dp `accent` circle with an `on-accent` plus, no label, never selected, so it reads as an action and not as a sixth destination; tap opens Add Transaction, long-press opens voice input, as on iOS. The "Hold + to speak" tip points at it. No floating action button | `Android / Navigation Bar` |
-| Glass toolbar: gear left, centred inline title, glass buttons | M3 small top app bar: left-aligned title (`titleLarge`), flat icon buttons on the right (search, settings), no glass. It fills with `surfaceContainer` once the content scrolls under it | `Android / Top App Bar` |
+| Glass toolbar: gear left, centred inline title, glass buttons | M3 small top app bar: left-aligned title (`titleLarge`), flat icon buttons on the right (search, settings), no glass. It fills with `surfaceContainer` (`bg.surface-raised`) once the content scrolls under it | `Android / Top App Bar` |
 | Swipe actions (confirm, favorite, copy, delete or skip) | The same swipes, drawn as flat colour blocks. A **long-press** on the row opens an M3 dropdown menu with the same actions, the path TalkBack and first-time users find. A delete without confirmation shows a snackbar with Undo | `Android / Dropdown Menu`, `Android / Snackbar` |
 | Multi-detent sheet (`.medium`, `.large`) | M3 modal bottom sheet: `.medium` → partially expanded, `.large` → expanded. A sheet sized to its content (keypad, pickers) wraps it. Drag handle on top, `radius.sheet` corners | `Android / Bottom Sheet` |
-| Settings sheet from the gear | A pushed full-screen destination with a back arrow; a settings tree is a screen on Android, not a sheet | Settings boards |
-| Custom period popover (two date pickers) | M3 modal date range picker in the app tint, starting on the app's first weekday | `Android / Date Range Picker` |
+| Settings sheet from the gear | A pushed full-screen destination with a back arrow and no navigation bar; a settings tree is a screen on Android, not a sheet | "Settings - Free" › `Settings / Android / <Mode>` |
+| Custom period popover (two date pickers) | M3 full-screen date range picker in the app tint, starting on the app's first weekday | "Transactions" › `Transactions / Android / <Mode> — Custom Period` |
 | Alert, confirmation dialog | M3 dialog (`surfaceContainerHigh`, `radius.sheet`) | `Android / Dialog` |
 | Toast | M3 snackbar above the navigation bar | `Android / Snackbar` |
 | Search bar under the toolbar | M3 search bar: a filled field in `surfaceContainerHigh` (`bg.surface-raised`) with full rounding; `bg.icon-container` would vanish on `bg.grouped` in light mode | `Android / Search Bar` |
+
+Smaller adaptations on the boards:
+
+- Toolbar buttons inside sheets (Add Transaction's close button and date chip) lose the glass: a flat close
+  icon, and the date chip as a tonal chip without a shadow.
+- Pickers that open from a form (Favorite Picker) open partially expanded and drag up to expanded; Add
+  Transaction opens expanded, because the keypad needs the height.
+- Search moves from the keyboard-anchored bar to the top: the search bar replaces the top app bar, with a
+  back arrow and a clear button, and the navigation bar hides while searching.
+- Platform wording: "Unlock" instead of "Unlock with Face ID" (the system biometric prompt names the method),
+  "Save to New File" instead of "Save to New iCloud File" (the system file picker chooses the place).
+
+## Boards
+
+On each page, the Android row is under the `Android` header (`penpot-conventions.md` → Android boards).
+Every board exists as `… / Android / Light` and `… / Android / Dark`.
+
+| Page | Boards (states) |
+|---|---|
+| Transactions | `Transactions` (default; Search Results; Long-press Menu; Custom Period; Deleted, Undo) |
+| Add Transaction | `Add Transaction` (expanded sheet); `Favorite Picker` (Partially Expanded) |
+| Home | `Home` |
+| Budgets | `Budget` |
+| Overview | `Overview` |
+| Settings - Free | `Settings` (pushed); `App Lock`; `App Lock` (App Switcher) |
+| Space Recovery | `Space Recovery` (File Problem) |
+
+The kit is on the "Design System" page, section "Android (Material 3)"; the glyphs on the "Material Symbols"
+page. Exports of every board, one image per page: `backlog/docs/keep-143/`.
 
 ## Colors → Material roles
 
@@ -47,7 +76,7 @@ Material's default blue (KEEP-132). Setting it is KEEP-144's work.
 | `background`, `surface` | `bg.grouped` | Screen, top app bar at rest |
 | `surfaceContainerLowest` | `bg.surface` | Cards, list groups |
 | `surfaceContainerLow` | `bg.sheet` | Bottom sheets |
-| `surfaceContainer` | `bg.surface` | Navigation bar, menus, top app bar while scrolled |
+| `surfaceContainer` | `bg.surface-raised` | Navigation bar, menus, top app bar while scrolled (raised, so a menu stands out from the cards under it in dark mode) |
 | `surfaceContainerHigh` | `bg.surface-raised` | Dialogs, date picker, search bar, cards inside sheets |
 | `surfaceContainerHighest` | `bg.icon-container` | Filled fields, icon circles |
 | `onBackground`, `onSurface` | `text.primary` | Text and icons |

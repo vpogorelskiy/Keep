@@ -15,6 +15,7 @@ Android maps these tokens to Material 3 roles in `android.md`.
 | `semantic/color` | Everything designs and code use, with explicit mode prefixes: `light.*` and `dark.*`. |
 | `semantic/effects` | Shadows, used only for glass and floating chrome. |
 | `semantic/chart-pastel` | Categorical chart palette: `chart-pastel.1…8`, same values in both modes. |
+| `platform/android` | Material roles no semantic token fits: `{light,dark}.android.inverse-{surface,on-surface,primary}` (snackbar), references to the other mode's tokens. Android only (`android.md`). |
 | `core/dimension` | `spacing.*`, `radius.*`, `size.*`. |
 | `core/typography` | `type.*` text styles (SF Pro). |
 
