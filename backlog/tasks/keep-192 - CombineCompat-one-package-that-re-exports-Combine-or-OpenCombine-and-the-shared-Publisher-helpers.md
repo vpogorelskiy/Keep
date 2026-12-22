@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T05:44:00Z'
-updated_date: '2026-12-22T06:29:00Z'
+updated_date: '2026-12-22T06:43:00Z'
 labels:
   - android
   - skip
@@ -122,4 +122,6 @@ Dependency direction: CombineCompat sits below CoreDomain; it imports nothing fr
 
 <!-- SECTION:NOTES:BEGIN -->
 Deviations: (1) `AnyPublisher.following` (Integration, ADR 0074) moved into CombineCompat too, at the user's request, with its tests; Integration's Container+Settings imports CombineCompat. (2) The Android shell (android/Package.swift, DemoRepositories.swift) used OpenCombine directly: it now depends on CombineCompat. (3) CombineCompat needs a Skip/skip.yml like the other native modules. (4) The two remaining `canImport(Combine)` hits are real code switches in SQLiteStore (ValueObservation+OpenCombine, hydration wait), not import switches. Checks: test_package of CombineCompat, CoreDomain, CoreUtilities, CoreUI, Analytics, SQLiteStore, AutomergeStore, StorageApi, Transactions, Integration: 1265 passed, 0 failed; lint clean; android/scripts/build.sh: BUILD SUCCESSFUL. DoD 2 n/a (no screen changes).
+
+Removed CoreUtilities/Extensions/Combine+Extensions.swift (async(), weakAssign, values and an internal AsyncPublisher): nothing called them. Tests of CoreUtilities, Analytics, SQLiteStore, WalletPayments, Transactions, Integration: 1063 passed, 0 failed. affected_tests ran the affected unit tests; UI suites not run (import-only change, user decision pending).
 <!-- SECTION:NOTES:END -->
