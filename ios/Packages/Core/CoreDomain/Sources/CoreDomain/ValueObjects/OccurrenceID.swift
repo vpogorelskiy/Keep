@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// The id of the transaction (or draft) a recurring rule makes on a given day.
@@ -80,9 +79,9 @@ private extension OccurrenceID {
     /// It is SHA-1 over the namespace bytes then the name bytes. The first 16 bytes of the digest are used, with
     /// the version (5) and variant (10xx) bits set.
     static func uuidV5(name: String) -> UUID {
-        var hasher = Insecure.SHA1()
-        withUnsafeBytes(of: namespace.uuid) { hasher.update(bufferPointer: $0) }
-        hasher.update(data: Data(name.utf8))
+        var hasher = SHA1Hasher()
+        hasher.update(bytes: withUnsafeBytes(of: namespace.uuid) { Array($0) })
+        hasher.update(bytes: Array(name.utf8))
         var bytes = Array(hasher.finalize().prefix(Constants.uuidByteCount))
         bytes[Constants.versionByte] = (bytes[Constants.versionByte] & Constants.versionMask) | Constants.version5
         bytes[Constants.variantByte] = (bytes[Constants.variantByte] & Constants.variantMask) | Constants.rfc4122Variant

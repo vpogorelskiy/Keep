@@ -1,5 +1,5 @@
 #if ALLOW_IAP_BYPASS
-import CryptoKit
+import CoreDomain
 import Foundation
 import GRDB
 import StorageApi
@@ -50,16 +50,16 @@ private extension LocalStore {
         let canonicalRows = try Row.fetchAll(db, sql: "SELECT * FROM \"\(name)\"")
             .map(canonicalRowString)
             .sorted()
-        var hasher = SHA256()
-        hasher.update(data: Data(name.utf8))
-        hasher.update(data: Data("\(canonicalRows.count)".utf8))
+        var hasher = SHA256Hasher()
+        hasher.update(bytes: Array(name.utf8))
+        hasher.update(bytes: Array("\(canonicalRows.count)".utf8))
         for row in canonicalRows {
-            hasher.update(data: Data(row.utf8))
+            hasher.update(bytes: Array(row.utf8))
         }
         return LocalTableDiagnostics(
             name: name,
             rowCount: canonicalRows.count,
-            contentChecksumHex: Self.hex(of: hasher.finalize())
+            contentChecksumHex: HexEncoding.lowercase(hasher.finalize())
         )
     }
 
@@ -90,17 +90,13 @@ private extension LocalStore {
         syncedTables: [LocalTableDiagnostics],
         localOnlyTables: [LocalTableDiagnostics]
     ) -> String {
-        var hasher = SHA256()
+        var hasher = SHA256Hasher()
         for table in syncedTables + localOnlyTables {
-            hasher.update(data: Data(table.name.utf8))
-            hasher.update(data: Data("\(table.rowCount)".utf8))
-            hasher.update(data: Data(table.contentChecksumHex.utf8))
+            hasher.update(bytes: Array(table.name.utf8))
+            hasher.update(bytes: Array("\(table.rowCount)".utf8))
+            hasher.update(bytes: Array(table.contentChecksumHex.utf8))
         }
-        return Self.hex(of: hasher.finalize())
-    }
-
-    static func hex(of digest: SHA256Digest) -> String {
-        digest.map { String(format: "%02x", $0) }.joined()
+        return HexEncoding.lowercase(hasher.finalize())
     }
 }
 

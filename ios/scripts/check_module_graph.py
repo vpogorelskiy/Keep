@@ -64,9 +64,6 @@ NOT_SHARED_CORE = {"CoreUI"}
 # Hits that KEEP-137 removes phase by phase: (path relative to ios/, module). A new hit fails at once, and so does
 # an entry whose hit is gone, so each phase deletes its lines. Empty at the end of KEEP-137.
 BASELINE = frozenset({
-    ("Packages/Core/CoreDomain/Sources/CoreDomain/ValueObjects/MerchantKey.swift", "CryptoKit"),
-    ("Packages/Core/CoreDomain/Sources/CoreDomain/ValueObjects/OccurrenceID.swift", "CryptoKit"),
-    ("Packages/Services/SQLiteStore/Sources/SQLiteStore/Database/LocalStoreDiagnostics.swift", "CryptoKit"),
     ("Packages/Core/CoreUtilities/Sources/CoreUtilities/Logging/Logger.swift", "os"),
     ("Packages/Services/StorageApi/Sources/StorageApi/Bundle+BuildSetting.swift", "os"),
     ("Packages/Core/CoreUtilities/Sources/CoreUtilities/Helpers/UIApplicationBackgroundTasks.swift", "UIKit"),
