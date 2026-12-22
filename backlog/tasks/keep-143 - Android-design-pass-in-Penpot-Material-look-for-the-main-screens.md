@@ -1,11 +1,11 @@
 ---
 id: KEEP-143
 title: 'Android design pass in Penpot: Material look for the main screens'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T11:56:00Z'
+updated_date: '2026-12-22T11:58:00Z'
 labels:
   - design
   - android
