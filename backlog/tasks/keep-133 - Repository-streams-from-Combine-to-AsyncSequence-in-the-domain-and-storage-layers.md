@@ -3,10 +3,11 @@ id: KEEP-133
 title: >-
   Repository streams from Combine to AsyncSequence in the domain and storage
   layers
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-22T07:44:00Z'
 labels:
   - tech
   - android
@@ -62,6 +63,55 @@ Stream cancellation when the consumer goes away, observation errors (a GRDB erro
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+KEEP-093 and KEEP-112 are still To Do, so this task lands first and they build on the new streams.
+"Sync-document core" = AutomergeStore (KEEP-127). AutomergeStoreApi and AppleFileStorage have no Combine already.
+
+### Inventory (sources)
+- CoreDomain: 11 repository streams (accounts, categories, budget lines, drafts, favorites, merchant categories, recurring rules, reminders, transactions, `observePage`, `observeSummary`).
+- StorageApi: `syncStatusPublisher`, `externalChangesPublisher`, `documentAvailabilityPublisher`; implemented by `AutomergeStoreImpl` (three subjects).
+- SQLiteStore: `ObservedQuery` (CurrentValueSubject), 9 repositories, `TransactionRepositorySQLiteImpl.observe` (ValueObservation publisher), `LocalStoreHydrationService` (`storeChangesPublisher`, `hasHydratedSubject`, `isUnavailableSubject`, two sinks on the StorageApi publishers, Combine's `AsyncPublisher`).
+- Consumers outside these packages: 8 use-case Impls (Accounts, Budgets, Categories, Favorites, Transactions ×2, Recurring), `RecurringReminderScheduler`, two WalletPayments VMs, Categories previews, SharedAccess VM + preview, Integration (`Container+SharedAccess`, `Container+Recurring`, `AppDocumentOpenCoordinator`). About 49 test files use the old names.
+
+### Decisions (need approval)
+1. **Names:** the KEEP-128 rule, functions returning `AsyncStream`: `accountsUpdates()`, `categoriesUpdates()`, … (`xPublisher` → `xUpdates()`), `pageUpdates(_:)`, `summaryUpdates(predicates:relativeTo:)`, `syncStatusUpdates()`, `documentAvailabilityUpdates()`; events: `externalChanges()`, `storeChanges()`.
+2. **Two small broadcasters in CoreUtilities** (no Combine, platform-neutral) instead of a subject per site:
+   - `ValueBroadcast<Value>`: holds the current value; each `updates()` call gets the current value first, then every change, `.bufferingNewest(1)`; optional `removeDuplicates` for `Equatable`. Registering a reader and yielding the current value happen under one lock, so no change between "first value" and "subscribed" is lost.
+   - `EventBroadcast<Event>`: no current value, `.unbounded` buffer, so no event is dropped while a reader is busy.
+   - Rejected: swift-async-algorithms (`AsyncChannel` is single-consumer with back-pressure, a new dependency for Skip); hand-written continuations in each class (five copies of the same lock code).
+3. **Buffering per stream:** snapshots (repositories, sync status) keep the newest; `externalChanges()` and `storeChanges()` are events (unbounded); `documentAvailabilityUpdates()` is unbounded too, because hydration reacts to each transition (opening → available) and must not skip one.
+4. **ObservedQuery** keeps its own value and its reload guarantee (ADR 0074): `CurrentValueSubject` → `ValueBroadcast`. `observePage`/`observeSummary` move to GRDB `ValueObservation.values(in:)`, wrapped in an `AsyncStream` whose task is cancelled in `onTermination`.
+5. **Feature use cases keep their `AnyPublisher` API for now.** Their Impls (and the other non-storage consumers above) bridge with `AnyPublisher.following { repository.xUpdates() }`, moved from Integration to CoreUtilities so features can use it. View models don't change; KEEP-134 to 136 switch each use case together with its view models and delete the bridge (their notes already say so).
+   - Rejected: migrating the use-case APIs now: every view model consuming them would need its own bridge, which KEEP-134 to 136 then rewrite again.
+   - LocalStoreHydrationService (inside storage) consumes the StorageApi streams natively with `for await` loops held in tasks, cancelled in `stop`/deinit.
+6. **CoreUtilities cleanup:** delete its own `AsyncPublisher` and `Publisher.values` (no callers; the two `AsyncPublisher(…)` uses are Combine's, CoreUtilities' init is internal). `async()` and `weakAssign` stay until KEEP-134 to 136 (view models use them).
+7. **ADR:** an "Update (KEEP-133)" section in ADR 0074 (broadcasters, event vs snapshot buffering, use-case bridge, ValueObservation error ending the stream) rather than a new ADR.
+
+### Phases
+1. **CoreUtilities:** `ValueBroadcast`, `EventBroadcast` with tests; move `AnyPublisher.following` (+ its tests) from Integration; delete `AsyncPublisher` / `Publisher.values`. Test: CoreUtilities, Integration.
+2. **StorageApi + AutomergeStore:** the three streams; `AutomergeStoreImpl` on broadcasters; LocalStoreHydrationService's two sinks become `for await` tasks; SharedAccess deps, `AppDocumentOpenCoordinator` and the preview case bridge. Test: StorageApi, AutomergeStore, SQLiteStore, Integration, SharedAccess, Settings.
+3. **CoreDomain + SQLiteStore:** repository protocols, `ObservedQuery`, the 9 repositories, page/summary on `values(in:)`, hydration's `storeChanges()` and readiness (`ValueBroadcast<Bool>` pair; `waitUntilHydratedOrUnavailable` still returns early on cancellation); use-case Impl bridges, RecurringReminderScheduler, WalletPayments, Categories previews, `Container+Recurring`; repository test doubles on `AsyncStreamStub`. One phase because the protocol change breaks every consumer at once. Test: `test_all` (CoreDomain reaches most packages).
+4. **Docs:** ARCHITECTURE (storage, streams), `.claude/rules/ios/storage.md` ("reload their publisher" → stream), ADR 0074 update, SQLiteStore/AutomergeStore/StorageApi READMEs, `docs/contracts/analytics-events.md` (observation error event). Then lint, push, draft PR, `cloud_tests`.
+
+## Failure paths
+- **ObservedQuery read fails:** `Logger.error`, nothing yielded, readers keep the last value (unchanged).
+- **ObservedQuery's region observation stops** (GRDB error): `Logger.error` (unchanged); streams stay open, and the repository's own `reload()` after writes still feeds them.
+- **Page/summary observation error:** the stream finishes; `Logger.error` and `trackError(layer: .localStore, entityType: .transaction, operation: .read)`, with analytics injected into `TransactionRepositorySQLiteImpl`. No consumer yet (KEEP-093 will show what it has). No new UI.
+- **Consumer cancelled** (task cancelled, Combine subscription cancelled through the bridge): `onTermination` removes the reader or cancels the GRDB iteration; routine, no log.
+- **Lost updates:** current value and registration under one lock (broadcaster); events unbounded; `reload()` returns after the value is yielded to every reader's buffer, as with the subject today.
+- **Delivery thread:** subjects delivered synchronously on the sender's thread, the bridge delivers from a task. Every bridged consumer is checked for its own main-actor hop (`receive(on:)` / `@MainActor` sink); where it relied on synchronous delivery it gets one. Tests that sent and asserted synchronously wait instead.
+- **Hydration:** an availability or external-change loop ends only on cancellation; a hydration error is handled where it is today (trackError `.migrate`), unchanged.
+
+## Tests per AC
+- **#1:** `grep -rlE "import Combine|AnyPublisher" Packages/Core/CoreDomain Packages/Services/{StorageApi,SQLiteStore,AutomergeStore,AutomergeStoreApi}/Sources` finds nothing (result in the notes); build green.
+- **#2:** CoreUtilities `ValueBroadcastTests` / `EventBroadcastTests`: current value first, later values, no update lost between subscribe and send, unbounded events while the reader is busy, cancelling the reader ends its loop and removes it, `removeDuplicates`. SQLiteStore: `ObservedQuery` (cancellation, reload published before return), each repository's stream (adapted existing tests), `pageUpdates`/`summaryUpdates` (values, cancellation, error ends the stream and is tracked: throwing fetch through the internal `observe` helper, analytics spy). AutomergeStore: the three streams (current first, availability transitions in order and deduplicated, events not dropped, cancellation). Hydration: `storeChanges()`, `waitUntilHydratedOrUnavailable` on cancellation. Bridge tests move with `following`.
+- **#3:** `fastlane build`, `test_all`, `lint`, `build_ui_tests`; `cloud_tests` for the affected UI suites. `ui_test_all` only after asking (ADR 0063); if Xcode Cloud gives no result again (KEEP-128), ask before running the suites locally.
+- **#4:** review of the ARCHITECTURE and storage.md diff.
+- No screen changes intended, so no screenshots (DoD #2 n/a).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
