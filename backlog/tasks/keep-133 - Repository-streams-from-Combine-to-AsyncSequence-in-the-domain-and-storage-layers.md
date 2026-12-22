@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T10:21:00Z'
+updated_date: '2026-12-22T10:22:00Z'
 labels:
   - tech
   - android
@@ -25,6 +25,7 @@ references:
     Transactions-list-page-long-periods-All-time-with-10000-transactions.md
   - ios/Packages/Core/CoreDomain/
   - ios/Packages/Services/SQLiteStore/
+  - https://github.com/vpogorelskiy/Keep/pull/15
 type: chore
 project: ios
 ordinal: 11000
