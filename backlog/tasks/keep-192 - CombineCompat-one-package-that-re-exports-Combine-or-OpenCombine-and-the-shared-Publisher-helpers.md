@@ -24,6 +24,7 @@ references:
     ios/Packages/Services/SQLiteStore/Sources/SQLiteStore/Database/Publisher+MainQueue.swift
   - >-
     ios/Packages/Features/Transactions/Sources/Transactions/UI/List/Publisher+Updates.swift
+  - https://github.com/vpogorelskiy/Keep/pull/11
 type: chore
 project: android
 ordinal: 136000
