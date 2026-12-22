@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T07:58:00Z'
+updated_date: '2026-12-22T08:18:00Z'
 labels:
   - design
   - android
@@ -108,4 +108,6 @@ n/a (no app code). Penpot risks: one writer at a time; open and check the page b
 2026-12-22: user: Android boards go on the iOS journey pages as planned, with a header above the Android row so it stands apart from the iOS boards (an exception to 'no titles on the canvas'; penpot-conventions.md says so).
 
 2026-12-22: design/android.md written (patterns, colour roles, type scale, shapes) and the Android section of penpot-conventions.md, with the header. Every token android.md names exists in tokens.json except the three platform/android ones, which phase 1 creates in Penpot. SkipUI's own SwiftUI-text-style → Material mapping couldn't be read here (no SkipUI sources on this Mac); KEEP-144 checks it against the type table.
+
+2026-12-22: the Penpot file is still named "Wage" (the app's old name); it has the same token sets and boards. Phase 1 in Penpot: token set platform/android (3 inverse roles x 2 modes); page "Material Symbols" with 51 components; Design System page, section "Android (Material 3)": Status Bar, Top App Bar, Gesture Bar, Navigation Bar (Selected x Mode), Search Bar, Dropdown Menu, Snackbar, Dialog, Bottom Sheet, each with a Mode variant. The light search bar moved to bg.surface-raised (bg.icon-container equals bg.grouped in light mode); the + slot is a 48 dp accent circle.
 <!-- SECTION:NOTES:END -->

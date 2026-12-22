@@ -21,7 +21,7 @@ chrome. The Penpot boards are the reference: the Android row on each journey pag
 
 | iOS | Android | Penpot |
 |---|---|---|
-| Tab bar with the middle **+** (tap: Add Transaction; hold: voice input) | M3 navigation bar with five slots: Home, Transactions, **+**, Budget, Overview. The + has no label and is never selected; tap opens Add Transaction, long-press opens voice input, as on iOS. The "Hold + to speak" tip points at it. No floating action button | `Android / Navigation Bar` |
+| Tab bar with the middle **+** (tap: Add Transaction; hold: voice input) | M3 navigation bar with five slots: Home, Transactions, **+**, Budget, Overview. The + is a 48 dp `accent` circle with an `on-accent` plus, no label, never selected, so it reads as an action and not as a sixth destination; tap opens Add Transaction, long-press opens voice input, as on iOS. The "Hold + to speak" tip points at it. No floating action button | `Android / Navigation Bar` |
 | Glass toolbar: gear left, centred inline title, glass buttons | M3 small top app bar: left-aligned title (`titleLarge`), flat icon buttons on the right (search, settings), no glass. It fills with `surfaceContainer` once the content scrolls under it | `Android / Top App Bar` |
 | Swipe actions (confirm, favorite, copy, delete or skip) | The same swipes, drawn as flat colour blocks. A **long-press** on the row opens an M3 dropdown menu with the same actions, the path TalkBack and first-time users find. A delete without confirmation shows a snackbar with Undo | `Android / Dropdown Menu`, `Android / Snackbar` |
 | Multi-detent sheet (`.medium`, `.large`) | M3 modal bottom sheet: `.medium` → partially expanded, `.large` → expanded. A sheet sized to its content (keypad, pickers) wraps it. Drag handle on top, `radius.sheet` corners | `Android / Bottom Sheet` |
@@ -29,7 +29,7 @@ chrome. The Penpot boards are the reference: the Android row on each journey pag
 | Custom period popover (two date pickers) | M3 modal date range picker in the app tint, starting on the app's first weekday | `Android / Date Range Picker` |
 | Alert, confirmation dialog | M3 dialog (`surfaceContainerHigh`, `radius.sheet`) | `Android / Dialog` |
 | Toast | M3 snackbar above the navigation bar | `Android / Snackbar` |
-| Search bar under the toolbar | M3 search bar: a filled field in `surfaceContainerHighest` with full rounding | `Android / Search Bar` |
+| Search bar under the toolbar | M3 search bar: a filled field in `surfaceContainerHigh` (`bg.surface-raised`) with full rounding; `bg.icon-container` would vanish on `bg.grouped` in light mode | `Android / Search Bar` |
 
 ## Colors → Material roles
 
@@ -48,8 +48,8 @@ Material's default blue (KEEP-132). Setting it is KEEP-144's work.
 | `surfaceContainerLowest` | `bg.surface` | Cards, list groups |
 | `surfaceContainerLow` | `bg.sheet` | Bottom sheets |
 | `surfaceContainer` | `bg.surface` | Navigation bar, menus, top app bar while scrolled |
-| `surfaceContainerHigh` | `bg.surface-raised` | Dialogs, date picker, cards inside sheets |
-| `surfaceContainerHighest` | `bg.icon-container` | Search bar, filled fields, icon circles |
+| `surfaceContainerHigh` | `bg.surface-raised` | Dialogs, date picker, search bar, cards inside sheets |
+| `surfaceContainerHighest` | `bg.icon-container` | Filled fields, icon circles |
 | `onBackground`, `onSurface` | `text.primary` | Text and icons |
 | `onSurfaceVariant` | `text.secondary` | Secondary text, unselected navigation icons and labels |
 | `outline` | `text.tertiary` | Field outlines, placeholders |
