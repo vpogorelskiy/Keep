@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T05:44:00Z'
-updated_date: '2026-12-22T06:10:00Z'
+updated_date: '2026-12-22T06:29:00Z'
 labels:
   - android
   - skip
@@ -69,20 +69,20 @@ What stays where it is: `SQLiteStore/Database/ValueObservation+OpenCombine.swift
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A Core package CombineCompat, below CoreDomain, re-exports Combine on iOS and OpenCombine (with OpenCombineDispatch and OpenCombineFoundation) on Android
-- [ ] #2 No Swift file outside CombineCompat has the canImport(Combine) / OpenCombine import switch; git grep 'import OpenCombine' finds only CombineCompat
-- [ ] #3 Only CombineCompat's manifest declares the OpenCombine dependency; the other packages built for Android depend on CombineCompat instead
-- [ ] #4 receive(on: DispatchQueue) and updates() exist once, in CombineCompat, with docs and unit tests; the copies in CoreUI, SQLiteStore and Transactions are gone
-- [ ] #5 fastlane build, lint and test_package for the changed packages pass, and android/scripts/build.sh builds
-- [ ] #6 ARCHITECTURE.md's module table, android/AGENTS.md and the READMEs of the packages touched describe CombineCompat
+- [x] #1 A Core package CombineCompat, below CoreDomain, re-exports Combine on iOS and OpenCombine (with OpenCombineDispatch and OpenCombineFoundation) on Android
+- [x] #2 No Swift file outside CombineCompat has the canImport(Combine) / OpenCombine import switch; git grep 'import OpenCombine' finds only CombineCompat
+- [x] #3 Only CombineCompat's manifest declares the OpenCombine dependency; the other packages built for Android depend on CombineCompat instead
+- [x] #4 receive(on: DispatchQueue) and updates() exist once, in CombineCompat, with docs and unit tests; the copies in CoreUI, SQLiteStore and Transactions are gone
+- [x] #5 fastlane build, lint and test_package for the changed packages pass, and android/scripts/build.sh builds
+- [x] #6 ARCHITECTURE.md's module table, android/AGENTS.md and the READMEs of the packages touched describe CombineCompat
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -116,3 +116,9 @@ Dependency direction: CombineCompat sits below CoreDomain; it imports nothing fr
 - AC5: `fastlane build`, `fastlane lint`, `fastlane test_package` for CombineCompat, CoreDomain, CoreUtilities, CoreUI, Analytics, SQLiteStore, AutomergeStore, StorageApi, the touched `*Api` packages and Transactions; `android/scripts/build.sh`. `fastlane affected_tests` locally (no CI on `skip`).
 - AC6: docs diff reviewed by hand.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Deviations: (1) `AnyPublisher.following` (Integration, ADR 0074) moved into CombineCompat too, at the user's request, with its tests; Integration's Container+Settings imports CombineCompat. (2) The Android shell (android/Package.swift, DemoRepositories.swift) used OpenCombine directly: it now depends on CombineCompat. (3) CombineCompat needs a Skip/skip.yml like the other native modules. (4) The two remaining `canImport(Combine)` hits are real code switches in SQLiteStore (ValueObservation+OpenCombine, hydration wait), not import switches. Checks: test_package of CombineCompat, CoreDomain, CoreUtilities, CoreUI, Analytics, SQLiteStore, AutomergeStore, StorageApi, Transactions, Integration: 1265 passed, 0 failed; lint clean; android/scripts/build.sh: BUILD SUCCESSFUL. DoD 2 n/a (no screen changes).
+<!-- SECTION:NOTES:END -->
