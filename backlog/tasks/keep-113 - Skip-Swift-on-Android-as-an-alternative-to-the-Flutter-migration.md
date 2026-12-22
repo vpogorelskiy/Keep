@@ -22,6 +22,7 @@ references:
   - ios/doc/decisions/0039-local-store-sqlite-grdb.md
   - https://skip.dev/docs/modes/
   - backlog/tasks/keep-154 - Google-Drive-support-for-the-shared-file.md
+  - https://github.com/vpogorelskiy/Keep/pull/12
 type: spike
 project: android
 ---
