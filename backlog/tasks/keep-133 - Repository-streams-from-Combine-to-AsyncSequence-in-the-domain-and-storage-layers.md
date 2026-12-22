@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T09:16:00Z'
+updated_date: '2026-12-22T10:16:00Z'
 labels:
   - tech
   - android
@@ -132,4 +132,7 @@ Question from the user: can the app stay on Combine everywhere, with OpenCombine
 
 - 2026-12-22: phase 1 committed: `test_package packages:CoreUtilities,Integration` 120 passed, 0 failed; lint clean. CoreUtilities' whole `Combine+Extensions.swift` went (`async()` and `weakAssign` have no callers on main either). `StreamRecorder` (TestSupport) reads a stream in tests.
 - For the next `skip` sync: KEEP-192 moved `AnyPublisher.following` into CombineCompat on `skip`, this task moves it into CoreUtilities on main. The merge will have it in both modules; keep one (CombineCompat's on `skip`, until the bridges go).
+
+- 2026-12-22: phase 3 committed (06ccc869). test_all: everything passed except 6 tests that assumed synchronous publisher delivery (5 in AddCategoryViewModelTests, RecurringRuleUseCasesTests.testObserve_mapsEveryChangeToTheList); they now wait for the stream's values. Rerun test_package Categories,Recurring,Favorites,Accounts,Export,Overview,Transactions,SQLiteStore: green. lint clean. The transaction page/summary observation failure is now tracked (it was only logged before): error_occurred layer local_store, entity transaction, operation read (contract updated).
+- 2026-12-22: phase 4 committed (6294ea54): ARCHITECTURE.md, storage.md (new Streams rule), swift-correctness.md, unit-tests.md, ADR 0074 update with rejected alternatives, analytics contract; SQLiteStore and AutomergeStore READMEs went with phase 3. Older ADRs (0039, 0041, 0073) keep the names they were written with. AC #1 grep: 0 hits.
 <!-- SECTION:NOTES:END -->
