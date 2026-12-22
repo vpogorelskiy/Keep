@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T10:16:00Z'
+updated_date: '2026-12-22T10:21:00Z'
 labels:
   - tech
   - android
@@ -50,18 +50,18 @@ Stream cancellation when the consumer goes away, observation errors (a GRDB erro
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No AnyPublisher or import Combine remains in CoreDomain, StorageApi, SQLiteStore, AutomergeStore or the sync-document core
-- [ ] #2 Tests cover cancellation and error termination of the storage streams
+- [x] #1 No AnyPublisher or import Combine remains in CoreDomain, StorageApi, SQLiteStore, AutomergeStore or the sync-document core
+- [x] #2 Tests cover cancellation and error termination of the storage streams
 - [ ] #3 fastlane build, test_all and the UI suites are green
-- [ ] #4 ios/doc/ARCHITECTURE.md and .claude/rules/ios/storage.md describe streams as AsyncSequence
+- [x] #4 ios/doc/ARCHITECTURE.md and .claude/rules/ios/storage.md describe streams as AsyncSequence
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
