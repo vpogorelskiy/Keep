@@ -28,7 +28,7 @@ public struct CloseButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Image(systemName: Icons.AppUI.close)
+            Image(icon: Icons.AppUI.close, weight: .bold)
                 .scaledFont(size: 16, weight: .semibold)
                 .foregroundColor(tint)
                 .frame(minWidth: Constants.glyphFrame, minHeight: Constants.glyphFrame)

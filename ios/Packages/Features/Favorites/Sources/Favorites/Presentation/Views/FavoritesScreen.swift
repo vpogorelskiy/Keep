@@ -66,12 +66,12 @@ public struct FavoritesScreen: View {
                         viewModel.isEditMode = true
                     }
                 } label: {
-                    Label(Strings.Common.edit, systemImage: Icons.Favorites.edit)
+                    Label(Strings.Common.edit, icon: Icons.Favorites.edit)
                 }
                 .disabled(!viewModel.hasFavorites)
             }
         } label: {
-            Image(systemName: Icons.Favorites.more)
+            Image(icon: Icons.Favorites.more)
                 .foregroundStyle(AppColors.Text.primary)
         }
         .accessibilityLabel(Strings.Favorites.moreOptions)
@@ -85,7 +85,7 @@ public struct FavoritesScreen: View {
                 viewModel.isEditMode = false
             }
         } label: {
-            Image(systemName: Icons.Favorites.done)
+            Image(icon: Icons.Favorites.done, weight: .bold)
                 .fontWeight(.semibold)
                 .foregroundStyle(AppColors.accent)
         }
@@ -172,7 +172,7 @@ private extension FavoritesScreen {
     /// A layout choice in the "…" menu; menus draw a checkmark on the toggle that's on.
     func layoutToggle(_ value: FavoritesLayout, title: String, icon: String) -> some View {
         Toggle(isOn: Binding(get: { layout == value }, set: { if $0 { layout = value } })) {
-            Label(title, systemImage: icon)
+            Label(title, icon: icon)
         }
     }
 

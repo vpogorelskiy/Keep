@@ -6,15 +6,15 @@ import SwiftUI
 /// A row in a confirmation sheet's details card ("Shared by · Alex", "Replaces data on this iPhone").
 public struct ConfirmationDetail: Identifiable {
     public let id: String
-    let systemImage: String
+    let icon: String
     let title: String
     let subtitle: String?
     let value: String?
     let isWarning: Bool
 
-    public init(systemImage: String, title: String, subtitle: String? = nil, value: String? = nil, isWarning: Bool = false) {
+    public init(icon: String, title: String, subtitle: String? = nil, value: String? = nil, isWarning: Bool = false) {
         self.id = title
-        self.systemImage = systemImage
+        self.icon = icon
         self.title = title
         self.subtitle = subtitle
         self.value = value
@@ -159,7 +159,7 @@ public struct ConfirmationSheet<Content: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .modifier(FittedDetentModifier(isEnabled: fitsContent, height: contentHeight))
         .overlay(alignment: .topLeading) {
-            GlassIconButton(systemName: Icons.DesignSystem.close, accessibilityLabel: closeLabel, action: onClose)
+            GlassIconButton(icon: Icons.DesignSystem.close, accessibilityLabel: closeLabel, action: onClose)
                 .accessibilityIdentifier(closeAccessibilityIdentifier ?? "")
                 .padding(Spacing.md)
         }
@@ -167,7 +167,7 @@ public struct ConfirmationSheet<Content: View>: View {
     }
 
     private var hero: some View {
-        Image(systemName: heroSystemImage)
+        Image(icon: heroSystemImage)
             .font(.title)
             .foregroundStyle(tone == .standard ? AppColors.accent : AppColors.Money.negative)
             .frame(width: ConfirmationSheetConstants.heroSize, height: ConfirmationSheetConstants.heroSize)
@@ -240,7 +240,7 @@ public struct ConfirmationDetailsList: View {
         VStack(spacing: 0) {
             ForEach(Array(details.enumerated()), id: \.element.id) { index, detail in
                 HStack(spacing: Spacing.sm) {
-                    Image(systemName: detail.systemImage)
+                    Image(icon: detail.icon)
                         .font(.subheadline)
                         .foregroundStyle(detail.isWarning ? AppColors.Money.negative : AppColors.accent)
                         .frame(width: Constants.iconSize, height: Constants.iconSize)
@@ -323,7 +323,7 @@ public struct PickerSheet<Preview: View, Content: View>: View {
     public var body: some View {
         VStack(spacing: Spacing.md) {
             HStack {
-                GlassIconButton(systemName: Icons.DesignSystem.close, accessibilityLabel: closeLabel, action: onClose)
+                GlassIconButton(icon: Icons.DesignSystem.close, accessibilityLabel: closeLabel, action: onClose)
                 Spacer()
                 ConfirmButton(accessibilityLabel: confirmLabel, isEnabled: isConfirmEnabled, action: onConfirm)
             }
@@ -349,8 +349,8 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         title: "Join “Family space”?",
         message: "Alex shared this space with you. Everyone edits the same data.",
         details: [
-            .init(systemImage: "person.crop.circle", title: "Shared by", value: "Alex"),
-            .init(systemImage: "exclamationmark.triangle.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true),
+            .init(icon: "glyph.user-circle", title: "Shared by", value: "Alex"),
+            .init(icon: "glyph.warning.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true),
         ],
         closeLabel: "Close",
         primary: .init("Join") {},

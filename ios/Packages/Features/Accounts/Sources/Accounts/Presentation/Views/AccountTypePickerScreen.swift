@@ -70,7 +70,7 @@ private extension AccountTypePickerScreen {
                     on: .raised
                 )
                 if isSelected {
-                    Image(systemName: Icons.DesignSystem.confirm)
+                    Image(icon: Icons.DesignSystem.confirm)
                         .font(AppFonts.bodyBold)
                         .foregroundStyle(AppColors.accent)
                         .padding(.trailing, Spacing.md)

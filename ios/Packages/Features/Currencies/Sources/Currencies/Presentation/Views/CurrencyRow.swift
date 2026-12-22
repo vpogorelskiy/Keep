@@ -42,7 +42,7 @@ struct CurrencyRow: View {
             }
             Spacer(minLength: Spacing.xs)
             if showsPinGlyph {
-                Image(systemName: Icons.Currencies.pinnedGlyph)
+                Image(icon: Icons.Currencies.pinnedGlyph)
                     .font(AppFonts.footnote)
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
@@ -59,12 +59,12 @@ struct CurrencyRow: View {
         case .none:
             EmptyView()
         case .checkmark:
-            Image(systemName: Icons.Currencies.selected)
+            Image(icon: Icons.Currencies.selected)
                 .font(AppFonts.bodyBold)
                 .foregroundStyle(AppColors.accent)
                 .accessibilityHidden(true)
         case .chevron:
-            Image(systemName: Icons.DesignSystem.chevronRight)
+            Image(icon: Icons.DesignSystem.chevronRight)
                 .font(AppFonts.footnoteEmphasized)
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)

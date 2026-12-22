@@ -48,7 +48,7 @@ struct DonationScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarWithoutSystemGlass {
                 ToolbarItem(placement: .cancellationAction) {
-                    GlassIconButton(systemName: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
+                    GlassIconButton(icon: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
                         analytics.track(.closeTapped(screen: .donation))
                         dismiss()
                     }
@@ -103,7 +103,7 @@ struct DonationScreen: View {
 
     private var unavailableCard: some View {
         VStack(spacing: 0) {
-            Image(systemName: Icons.Monetization.unavailable)
+            Image(icon: Icons.Monetization.unavailable)
                 .font(.title2)
                 .foregroundStyle(AppColors.Text.secondary)
                 .accessibilityHidden(true)
@@ -197,7 +197,7 @@ struct DonationScreen: View {
 
 private extension DonationScreen {
     func heroIcon(size: CGFloat) -> some View {
-        Image(systemName: Icons.Monetization.hero)
+        Image(icon: Icons.Monetization.hero)
             .font(size > Constants.heroSize ? .largeTitle : .title)
             .foregroundStyle(AppColors.accent)
             .frame(width: size, height: size)
@@ -262,7 +262,7 @@ private extension DonationScreen {
         isSelected: Bool
     ) -> some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: id.icon)
+            Image(icon: id.icon)
                 .font(.body)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.tierIconSize, height: Constants.tierIconSize)
@@ -273,7 +273,7 @@ private extension DonationScreen {
             Spacer(minLength: Spacing.xs)
             pricePill(option, isLoading: isLoading)
             // Selection is shown by the outline and this mark, never by color alone.
-            Image(systemName: isSelected ? Icons.DesignSystem.selected : Icons.DesignSystem.unselected)
+            Image(icon: isSelected ? Icons.DesignSystem.selected : Icons.DesignSystem.unselected)
                 .font(.title3)
                 .foregroundStyle(isSelected ? AppColors.accent : AppColors.Text.tertiary)
         }
@@ -347,7 +347,7 @@ private extension DonationScreen {
 
     func messageCard(_ message: DonationViewModel.Message) -> some View {
         HStack(alignment: .center, spacing: Spacing.sm) {
-            Image(systemName: message.icon)
+            Image(icon: message.icon)
                 .font(.title3)
                 .foregroundStyle(message == .failed ? AppColors.Money.negative : AppColors.Text.secondary)
                 .accessibilityHidden(true)

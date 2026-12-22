@@ -67,7 +67,7 @@ public struct AddTransactionSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: viewModel.loadFailureMessage) { _, message in
             guard let message else { return }
-            toastPresenter(Toast(message: message, systemImage: Icons.Transactions.loadFailed))
+            toastPresenter(Toast(message: message, icon: Icons.Transactions.loadFailed))
             dismiss()
         }
         .onChange(of: isSplit) { _, isSplit in
@@ -234,7 +234,7 @@ public struct AddTransactionSheet: View {
                         isFinishing = true
                         // The transaction is saved; its repeat or its favorite may not be.
                         if let message = viewModel.plain.afterSaveFailureMessage {
-                            toastPresenter(Toast(message: message, systemImage: Icons.Transactions.loadFailed))
+                            toastPresenter(Toast(message: message, icon: Icons.Transactions.loadFailed))
                         }
                         // A confirmed Apple Pay draft may ask about its card's account, then about its
                         // merchant's category.
@@ -253,7 +253,7 @@ public struct AddTransactionSheet: View {
 
     private var favoriteButton: some View {
         CircleIconButton(
-            systemName: viewModel.plain.state.isFavorite ? Icons.Transactions.favoriteFill : Icons.Transactions.favorite,
+            icon: viewModel.plain.state.isFavorite ? Icons.Transactions.favoriteFill : Icons.Transactions.favorite,
             accessibilityLabel: Strings.Transactions.formSelectFavorite,
             on: .raised
         ) {
@@ -386,7 +386,7 @@ private extension AddTransactionSheet {
             )
         } label: {
             HStack(spacing: Spacing.xxs) {
-                Image(systemName: Icons.Transactions.repeat)
+                Image(icon: Icons.Transactions.repeat)
                     .font(AppFonts.headline)
                 if let title = state.title {
                     Text(title)

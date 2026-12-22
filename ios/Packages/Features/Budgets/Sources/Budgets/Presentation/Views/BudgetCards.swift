@@ -164,7 +164,7 @@ struct BudgetLineRow: View {
         if let iconId = line.iconId {
             CategoryIconView(iconId: iconId)
         } else {
-            Image(systemName: Icons.Budgets.everythingElse)
+            Image(icon: Icons.Budgets.everythingElse)
                 .font(AppFonts.subheadlineEmphasized)
                 .foregroundStyle(AppColors.Text.secondary)
                 .frame(width: Size.iconContainer, height: Size.iconContainer)

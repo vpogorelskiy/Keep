@@ -203,7 +203,7 @@ public struct PeriodSwitcher: View {
                 .lineLimit(1)
                 .minimumScaleFactor(Constants.minimumTitleScale)
             if !showsArrows {
-                Image(systemName: Icons.DesignSystem.chevronDown)
+                Image(icon: Icons.DesignSystem.chevronDown, weight: .bold)
                     .font(AppFonts.caption.weight(.semibold))
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
@@ -214,9 +214,9 @@ public struct PeriodSwitcher: View {
         .contentShape(Rectangle())
     }
 
-    private func arrow(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
+    private func arrow(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
+            Image(icon: icon, weight: .bold)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)
@@ -270,7 +270,7 @@ public struct InlineSearchField: View {
 
     public var body: some View {
         HStack(spacing: Spacing.xs) {
-            Image(systemName: Icons.DesignSystem.search)
+            Image(icon: Icons.DesignSystem.search)
                 .foregroundStyle(AppColors.Text.secondary)
                 .accessibilityHidden(true)
             TextField(placeholder, text: $text)
@@ -284,7 +284,7 @@ public struct InlineSearchField: View {
                 Button {
                     text = ""
                 } label: {
-                    Image(systemName: Icons.DesignSystem.clear)
+                    Image(icon: Icons.DesignSystem.clear)
                         .foregroundStyle(AppColors.Text.tertiary)
                 }
                 .buttonStyle(.plain)
@@ -348,7 +348,7 @@ public struct BottomSearchBar: View {
     public var body: some View {
         HStack(spacing: Spacing.xs) {
             HStack(spacing: Spacing.xs) {
-                Image(systemName: Icons.DesignSystem.search)
+                Image(icon: Icons.DesignSystem.search, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
@@ -362,7 +362,7 @@ public struct BottomSearchBar: View {
                     Button {
                         text = ""
                     } label: {
-                        Image(systemName: Icons.DesignSystem.clear)
+                        Image(icon: Icons.DesignSystem.clear)
                             .foregroundStyle(AppColors.Text.tertiary)
                             .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
                             .contentShape(Rectangle())
@@ -378,7 +378,7 @@ public struct BottomSearchBar: View {
             .glassBackground(in: Capsule())
 
             Button(action: onClose) {
-                Image(systemName: Icons.DesignSystem.close)
+                Image(icon: Icons.DesignSystem.close, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.Text.primary)
                     .frame(width: Constants.height, height: Constants.height)

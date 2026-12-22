@@ -72,7 +72,7 @@ struct DocumentRecoveryScreen: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            Image(systemName: copy.icon)
+            Image(icon: copy.icon)
                 // swiftlint:disable:next fixed_font_size - the glyph fills the fixed-size hero circle
                 .font(.system(size: Constants.heroIconSize))
                 .foregroundStyle(copy.iconTint)
