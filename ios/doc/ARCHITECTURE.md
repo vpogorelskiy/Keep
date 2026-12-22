@@ -47,9 +47,15 @@ Keep (app target)
 | Core | Core |
 
 - `fastlane lint` checks the table for every package, its `import` lines included, and that no `Domain/` folder
-  imports SwiftUI, UIKit or CoreUI (`scripts/check_module_graph.py`). Support packages have a rule each:
+  imports SwiftUI, UIKit or CoreUI, and that shared code (Core except CoreUI, the storage and `*Api` packages, every
+  `Domain/` folder) imports no Apple-only framework (`scripts/check_module_graph.py`, ADR 0081). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
+- Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
+  lemmas (`WordLemmatizing`), connectivity (`ConnectivityService`), notifications, the badge and background time.
+  `PlatformBackends.install()` gives `Logger.shared` and `IconSuggester.shared` their iOS backends first thing at launch
+  and from every intent entry point. The hashes behind `OccurrenceID` and `MerchantKey` are shared pure Swift in
+  CoreDomain, so every platform computes the same ids.
 - Anything that needs types from two modules is registered in Integration (`Container+<Feature>.swift`), and the
   consumer receives it through a Deps protocol.
 - Features depend on `StorageApi`, never on `SQLiteStore`, `AutomergeStore` or `AppleFileStorage`. The repository and document
@@ -196,7 +202,7 @@ Integration):
   default account; `WalletAmountParser` reads the amount; a payment in another currency is converted at
   the app's rates, or left empty without a rate. The draft keeps Wallet's merchant and card
   (`TransactionDraft.walletMerchant` / `walletCard`, local store v3). It is saved first, then the setup
-  progress is ticked and `UserNotificationWalletPaymentNotifier` posts "amount · merchant · category · account" plus
+  progress is ticked and `WalletPaymentNotifier` posts "amount · merchant · category · account" plus
   what to finish; tapping it opens the draft (`DraftNotification`, `DraftNotificationRouter`).
 - A draft that can't be stored makes the intent throw, so Shortcuts shows the message. Every run sends
   `wallet_payment`.

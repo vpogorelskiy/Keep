@@ -61,10 +61,6 @@ PENDING_APPLE_ONLY_MODULES = {"Combine"}
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
 SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore"}
 NOT_SHARED_CORE = {"CoreUI"}
-# Hits that KEEP-137 removes phase by phase: (path relative to ios/, module). A new hit fails at once, and so does
-# an entry whose hit is gone, so each phase deletes its lines. Empty at the end of KEEP-137.
-BASELINE = frozenset({
-})
 # Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
 FORBIDDEN_IMPORTS = {
@@ -188,8 +184,6 @@ def check_sources(
     modules: dict[str, Package],
     root: Path,
     apple_only: frozenset[str],
-    baseline: frozenset[tuple[str, str]],
-    seen: set[tuple[str, str]],
 ) -> list[str]:
     findings = []
     for path in swift_files(package.directory):
@@ -216,14 +210,10 @@ def check_sources(
             if module in banned and parts[0] in folders:
                 findings.append(f"{place}: {package.name} may not import {module} (ADR 0073)")
             elif shared and module in apple_only and not (in_domain and module in UI_MODULES):
-                key = (str(path.relative_to(root)), module)
-                if key in baseline:
-                    seen.add(key)
-                else:
-                    findings.append(
-                        f"{place}: shared code may not import {module} (Apple-only); use a protocol that "
-                        "Integration implements, or shared code (ADR 0081)"
-                    )
+                findings.append(
+                    f"{place}: shared code may not import {module} (Apple-only); use a protocol that "
+                    "Integration implements, or shared code (ADR 0081)"
+                )
             if in_domain and module in UI_MODULES:
                 findings.append(f"{place}: a Domain/ folder may not import {module}")
             target = modules.get(module)
@@ -235,8 +225,6 @@ def check_sources(
 
 
 def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)) -> list[str]:
-    baseline = BASELINE
-    seen: set[tuple[str, str]] = set()
     packages = discover(root)
     modules = {
         source.name: package
@@ -251,9 +239,7 @@ def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)
                 f"Packages/Support/{package.name}: no rule for this package; add it to SUPPORT_KINDS in check_module_graph.py"
             )
         findings += check_manifest(package, packages, root)
-        findings += check_sources(package, modules, root, apple_only, baseline, seen)
-    for path, module in sorted(baseline - seen):
-        findings.append(f"{path}: no longer imports {module}; delete its line from BASELINE in check_module_graph.py")
+        findings += check_sources(package, modules, root, apple_only)
     return findings
 
 

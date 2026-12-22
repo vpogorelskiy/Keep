@@ -8,7 +8,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent.parent / "check_module_graph.py"
 _spec = importlib.util.spec_from_file_location("check_module_graph", SCRIPT)
@@ -41,10 +40,6 @@ class GraphTestCase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        # The real baseline lists files of the app; a fixture has none of them.
-        patcher = mock.patch.object(graph, "BASELINE", frozenset())
-        patcher.start()
-        self.addCleanup(patcher.stop)
         for name in GROUPS:
             self.package(name)
         (self.root / "Packages/Services/AppLock/Sources/AppLockApi").mkdir()
@@ -233,16 +228,6 @@ class AppleOnlyImportTests(GraphTestCase):
         self.assertClean()
         self.assertEqual(len(graph.check(self.root, frozenset(graph.APPLE_ONLY_MODULES | graph.PENDING_APPLE_ONLY_MODULES))), 1)
 
-    def test_a_hit_in_the_baseline_passes(self):
-        self.source("CoreDomain", "Sources/CoreDomain/A.swift", "import CryptoKit\n")
-        with mock.patch.object(graph, "BASELINE", frozenset({("Packages/Core/CoreDomain/Sources/CoreDomain/A.swift", "CryptoKit")})):
-            self.assertClean()
-
-    def test_a_baseline_entry_without_its_hit_is_reported(self):
-        self.source("CoreDomain", "Sources/CoreDomain/A.swift", "import Foundation\n")
-        with mock.patch.object(graph, "BASELINE", frozenset({("Packages/Core/CoreDomain/Sources/CoreDomain/A.swift", "CryptoKit")})):
-            self.assertFinding("A.swift", "no longer imports CryptoKit", "BASELINE")
-
     def test_document_core_reports_a_banned_import_once(self):
         self.package("AutomergeStore", "StorageApi")
         self.source("AutomergeStore", "Sources/AutomergeStore/A.swift", "import os\n")
@@ -251,7 +236,7 @@ class AppleOnlyImportTests(GraphTestCase):
 
 class CodebaseTests(unittest.TestCase):
     def test_the_codebase_is_clean(self):
-        """What `fastlane lint` runs, with the real baseline: a new Apple-only import or a stale entry fails."""
+        """What `fastlane lint` runs: a new Apple-only import in shared code fails it."""
         self.assertEqual(graph.check(graph.IOS_ROOT), [])
 
 

@@ -17,8 +17,20 @@ Sources/Integration/
 │   ├── Container+Hydration.swift          # LocalStoreHydrationService
 │   └── Container+StorageRegistration.swift # storage keys; `autoRegister()` runs before the first resolve
 ├── Intents/IntentEntryPoints.swift        # what the app's Siri and Apple Pay intents call
-└── Startup/                               # AppLaunchTasks, document open, lifecycle notifications
+├── Platform/                              # iOS implementations of the protocols shared packages declare (ADR 0081)
+└── Startup/                               # AppLaunchTasks, document open, lifecycle notifications, PlatformBackends
 ```
+
+## iOS implementations of shared protocols (`Platform/`, `Startup/`)
+
+Shared packages import no Apple-only framework (lint, ADR 0081); the implementations live here:
+`OSLogBackend` (`Logger`), `NLWordLemmatizer` (icon suggestions), `NetworkReachability` (`ConnectivityService`),
+`UserNotificationBadgeSetter`, `UIApplicationBackgroundTasks`, `UserNotificationReminderCenter` (Recurring reminders)
+and `UserNotificationPaymentPoster` (Apple Pay notifications). `container.connectivityService` and
+`container.backgroundTaskExtender` (`DI/Container+Platform.swift`) resolve two of them.
+`PlatformBackends.install()` gives the singletons (`Logger.shared`, `IconSuggester.shared`) their backends: it runs first in
+`KeepApp.init` and at the top of every `IntentEntryPoints` method, so an intent that starts the process logs to the
+unified log too. A new Apple-only capability gets a protocol in the shared package and its implementation here.
 
 ## Cross-module registrations (`DI/`)
 
