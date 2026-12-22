@@ -23,6 +23,7 @@ references:
   - design/icons/README.md
   - design/icons/icons.json
   - scripts/icons/generate_ios.py
+  - https://github.com/vpogorelskiy/Keep/pull/13
 type: enhancement
 project: ios
 ordinal: 3000
