@@ -19,6 +19,7 @@ references:
     backlog/tasks/keep-119 -
     Integration-module-as-the-composition-root-AppUI-and-features-see-only-Api-packages-storage-wiring-out-of-features.md
   - ios/scripts/check_swift_style.py
+  - https://github.com/vpogorelskiy/Keep/pull/16
 type: chore
 project: ios
 ordinal: 15000
