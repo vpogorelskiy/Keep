@@ -12,6 +12,8 @@ labels:
   - skip
 milestone: m-8
 dependencies: []
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/17
 priority: high
 type: chore
 project: android
