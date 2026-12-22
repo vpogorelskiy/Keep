@@ -4,10 +4,12 @@ title: Replace the UIKit representables with SwiftUI or platform seams
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:27:00Z'
+updated_date: '2026-12-22T21:36:00Z'
 labels:
   - tech
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-113
@@ -22,7 +24,7 @@ ordinal: 16000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 2. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 2. **Base branch:** `skip` (label `skip-branch`, since KEEP-194). Wait for KEEP-195, which brings KEEP-133 and KEEP-137 into `skip`.
 
 ### Why
 The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist on Android: the share sheets, the document picker and browser, the UIKit drag in `CategoriesListView`, and `WindowSceneReader`. Each needs a SwiftUI version that SkipUI supports, or a protocol with a per-platform implementation.
