@@ -3,9 +3,11 @@ id: KEEP-192
 title: >-
   CombineCompat: one package that re-exports Combine or OpenCombine, and the
   shared Publisher helpers
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T05:44:00Z'
+updated_date: '2026-12-22T06:10:00Z'
 labels:
   - android
   - skip
@@ -82,3 +84,35 @@ What stays where it is: `SQLiteStore/Database/ValueObservation+OpenCombine.swift
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Plan
+
+**Package.** New `ios/Packages/Core/CombineCompat` (library + test target, same manifest shape as CoreUtilities, no dependencies on iOS). One source file `Exports.swift`:
+`#if canImport(Combine) @_exported import Combine #else @_exported import OpenCombine/OpenCombineDispatch/OpenCombineFoundation #endif`. Its `KEEP_ANDROID` block holds the only OpenCombine dependency (plus skip, skip-fuse, skipstone plugin).
+
+**Helpers moved in.** `Publisher+MainQueue.swift` (Android-only `receive(on: DispatchQueue)`, now two identical copies in CoreUI and SQLiteStore) and `Publisher+Updates.swift` (`updates()`), both made `public` with doc comments. `ValueObservation+OpenCombine.swift` stays in SQLiteStore (GRDB).
+
+**Migration (phases, each: build + unit tests of touched packages, then commit).**
+1. Create CombineCompat with the exports, helpers and unit tests; wire it into the Core group of the workspace/app project if packages are listed there.
+2. CoreDomain, CoreUtilities, Analytics, CoreUI: replace the 4-line switch with `import CombineCompat`; add the dependency to each manifest (all builds), drop `OpenCombine*` products from the `KEEP_ANDROID` blocks; delete the CoreUI copy of `Publisher+MainQueue`.
+3. Services (SQLiteStore 27 files, AutomergeStore, StorageApi): same; delete the SQLiteStore copy of `Publisher+MainQueue`. `ValueObservation+OpenCombine.swift` imports `CombineCompat`.
+4. Features (the `*Api` packages, Transactions): same; delete `Transactions/.../Publisher+Updates.swift` and use the shared `updates()`.
+5. Docs: `ios/doc/ARCHITECTURE.md` module table, `android/AGENTS.md` (OpenCombine line), READMEs of the touched packages and a README for CombineCompat. A short ADR is not needed (implements ADR 0076/0074), noted in the task.
+
+Dependency direction: CombineCompat sits below CoreDomain; it imports nothing from the repo, so no cycles. Packages that previously had no dependency on it gain one on iOS too (needed because the file imports are unconditional); the iOS-only packages with plain `import Combine` stay untouched.
+
+**Risks / checks.** `@_exported` must reach dependents on both platforms (checked by the builds). Files that also use `OpenCombineDispatch` directly must still compile (the helper covers `queue.ocombine`). Because the `import OpenCombine` in `Publisher+MainQueue` was `#if !canImport(Combine)` only, it keeps that guard. `git grep 'import OpenCombine'` must find only CombineCompat; `git grep 'canImport(Combine)'` only in CombineCompat.
+
+**Failure paths:** n/a. This is an import and packaging refactor with no I/O, decoding, permissions, network or sync; `updates()` keeps its behaviour (finishes on completion, cancels the subscription when the stream ends), so no new UI, logging or tracking.
+
+**Tests per AC:**
+- AC1: CombineCompat unit test imports only `CombineCompat` and uses `PassthroughSubject`, `AnyPublisher` (iOS test run); the Android build (`android/scripts/build.sh`) proves the OpenCombine side.
+- AC2: `git grep -n 'canImport(Combine)'` and `git grep -n 'import OpenCombine'` outside `CombineCompat` return nothing (checked after phase 4).
+- AC3: `git grep -n OpenCombine -- '*Package.swift'` lists only CombineCompat's manifest (and the swift-package pins).
+- AC4: unit tests in `CombineCompatTests`: `updates()` delivers values in order, keeps only the newest unread one, finishes when the publisher completes, and cancels the upstream subscription when the reading task is cancelled; `receive(on:)` is exercised on Android only (`#if !canImport(Combine)`), on iOS it is Combine's own. Existing Transactions tests keep covering the call site.
+- AC5: `fastlane build`, `fastlane lint`, `fastlane test_package` for CombineCompat, CoreDomain, CoreUtilities, CoreUI, Analytics, SQLiteStore, AutomergeStore, StorageApi, the touched `*Api` packages and Transactions; `android/scripts/build.sh`. `fastlane affected_tests` locally (no CI on `skip`).
+- AC6: docs diff reviewed by hand.
+<!-- SECTION:PLAN:END -->
