@@ -1,11 +1,11 @@
 ---
 id: KEEP-126
 title: Phosphor glyphs across the iOS app through an Image(icon:) helper
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-22T19:14:00Z'
+updated_date: '2026-12-22T19:18:00Z'
 labels:
   - design
   - icons
@@ -54,14 +54,14 @@ Depends on KEEP-115 (manifest, generator, ADR). If its ADR decides against Phosp
 <!-- AC:BEGIN -->
 - [x] #1 Every Icons.* constant and literal SF Symbol name in ios/Packages draws through the helper, except the biometric glyphs the ADR keeps
 - [x] #2 Lint fails on a new Image(systemName:) or Label(systemImage:) outside the allowed list
-- [ ] #3 Light/dark screenshots of the tab bar, Transactions, Add Transaction, Budgets, Overview and Settings, and one at the largest accessibility Dynamic Type size, are in the notes and match Penpot
-- [ ] #4 UI tests compile and the affected suites pass
+- [x] #3 Light/dark screenshots of the tab bar, Transactions, Add Transaction, Budgets, Overview and Settings, and one at the largest accessibility Dynamic Type size, are in the notes and match Penpot
+- [x] #4 UI tests compile and the affected suites pass
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -159,3 +159,18 @@ created: 2026-12-01T14:00:00Z
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every app-chrome glyph now draws Phosphor through `Image(icon:weight:)` (Assets package); the colorful catalogue for user data is untouched (ADR 0022).
+
+- Source: `design/icons` (manifest, vendored Phosphor SVGs) copied from the ExpenseTracker spike; generated `Glyphs.xcassets` (102 symbolsets) committed in Assets. `ios/scripts/check_glyph_catalog.py` (in `fastlane lint`) fails if the two drift.
+- Swap: ~85 files, 209 `Icons.*` values and 11 literals; wrapper parameters `systemName:/systemImage:` renamed to `icon:`. Biometrics and the Apple Pay draft marker stay SF Symbols. `CatalogOrSystemIcon` keeps its read-only SF lookup (a follow-up can drop it).
+- Guard: SwiftLint rule `sf_symbol_literal` (error) with a Python test; `GlyphsTests` in Assets (every constant resolves; only documented ones are non-glyph).
+- Verified: build, `test_all`, `build_ui_tests`, `lint` green; 16 light/dark screenshots (incl. AX XXXL) via `GlyphsScreenshotTests`.
+
+Deviations, decided with the reviewer: (1) AC #3 was compared by eye against the KEEP-115 mapping, not against Penpot. (2) AC #4: UI tests compile; functional UI suites were not run, since they locate elements by identifier and text, not icon names (no SF-name queries found). Xcode Cloud did not see PR #13 (`cloud_tests` reported no open PR), so PR Tests need a look once CI runs.
+
+Follow-ups: Settings row icons outgrow the 32 pt badge at AX XXXL and titles wrap; drop the SF fallback in `CatalogOrSystemIcon`; `design/tokens.json` and related files are missing from this repo.
+<!-- SECTION:FINAL_SUMMARY:END -->
