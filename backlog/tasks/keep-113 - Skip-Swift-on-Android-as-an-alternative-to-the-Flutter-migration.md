@@ -1,10 +1,11 @@
 ---
 id: KEEP-113
 title: Skip (Swift on Android) as an alternative to the Flutter migration
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-19T13:25:00Z'
-updated_date: '2026-12-01T12:30:00Z'
+updated_date: '2026-12-22T07:32:00Z'
 labels:
   - tech
   - android
@@ -113,6 +114,38 @@ Both need a Rust Automerge build for Android and new Android code for sync, voic
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Docs-only decision task: no code changes. Product/architecture decision, so the user approves this plan first.
+
+## Phases
+1. **Collect the evidence (AC #1).** Read the final summaries and notes of KEEP-128..132 plus ADRs 0073, 0074, 0075, 0078 and the android/ README on `origin/skip` (the spike code lives there, not on main). Append one "Spike findings" section to this task's notes with numbers per spike: blockers hit and workarounds (Automerge Rust core, GRDB/SQLite, Combine pilot, Fuse shell), APK size (release APK 515 MB unstripped, 3 ABIs, KEEP-191; stripped per-ABI sizes; +4.9 MB SQLite), build and test times, the Material look of the Transactions list (screenshots from KEEP-132), and the remaining Combine migration estimate from KEEP-128 (122 streams, 60 VMs, 88 test files). Missing numbers (e.g. clean-build time, stripped APK size) are measured on the `skip` branch, not guessed.
+2. **Compare against KEEP-046 (Flutter).** Reread KEEP-046's plan and estimate. Score both options on the product principles in AGENTS.md (privacy, free, cross-platform file format, provider-agnostic sync), single implementation of the sync document, iOS risk (iOS is untouched under Skip), effort and calendar time, APK size, UI quality/control, vendor risk (Skip), and what each leaves unresolved.
+3. **Write the ADR** `ios/doc/decisions/0076-skip-go-no-go.md` (next number after 0075) in the repo's ADR format: decision, context with the spike numbers, rejected alternatives (Flutter rewrite; Kotlin-native bridge via automerge-java; Skip Lite; OpenCombine as the permanent Combine answer), open risks with a mitigation or owner each, and the answer to "do the shared packages move out of ios/Packages?" (recommendation: no move before KEEP-141 merges `skip` into `main`; the ADR states the target layout and cost). Add the ADR to the decisions README index. Update `ios/AGENTS.md` / ADR 0075 only where the decision changes what they say.
+4. **Apply the decision to the backlog (AC #3), only after the user confirms go or no-go.**
+   - Go: archive KEEP-046; re-estimate the remaining m-8 tasks (KEEP-133..154) from the spike numbers, noting the new estimate in each task; update the m-6/m-8 milestone descriptions.
+   - No-go: archive the Skip-only m-8 tasks, keep the framework-neutral ones (KEEP-125, KEEP-127), delete the `skip` branch (needs the user's explicit go: destructive and outward-facing), retire ADR 0075 with a superseding note.
+   All backlog edits go through the MCP/CLI.
+5. **Finish:** check the ACs, write the final summary, set In Review, mark the PR ready.
+
+## Decision to make (my provisional recommendation, to confirm in phases 1-2)
+**Go**, if phase 1 confirms what the notes show so far: Automerge, GRDB/FTS5 and the Transactions list all run on Android with unchanged iOS code, and the open items are bounded (Combine migration is mechanical and sized in KEEP-128; APK size is fixable by stripping and ABI splits, KEEP-191). The deciding factor is one Swift implementation of the sync document instead of a Dart reimplementation. The ADR is not final until you confirm after seeing the numbers.
+
+## Failure paths
+n/a (docs and backlog changes only). The one risky step is a no-go cleanup (deleting the `skip` branch); it is gated on your explicit go.
+
+## Tests per AC
+- AC #1: every number in the notes cites its source task/ADR/measurement; any figure I measure myself is recorded with the command and date. Check: the notes section lists all five spikes with blockers, workarounds, APK size, build times, Material look.
+- AC #2: the ADR has Decision, Alternatives (Flutter at least), Risks and the package-location answer; the ADR README index lists it; `python3 -I scripts/check_backlog_task.py` passes at the end.
+- AC #3: `backlog task list --plain` shows the archived/kept tasks match the decision; (no-go only) `git ls-remote origin skip` shows the branch gone.
+- DoD #1-#3 n/a (no code); #4 is the ADR plus the README index.
+
+## Questions for you
+1. OK to measure missing numbers (clean build time, stripped APK size) by building `skip` locally?
+2. Is the Go recommendation the direction you want me to test, or should the ADR stay neutral until the numbers are in?
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
