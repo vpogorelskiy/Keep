@@ -4,7 +4,7 @@ title: 'Android screens, batch 1: Transactions list and Add Transaction'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - android
   - skip
@@ -50,3 +50,9 @@ The Transactions tab and the Add Transaction flow work on Android against real s
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Also: a Material date range picker replaces the custom-period popover (KEEP-132 gap); the app calendar's first weekday must reach it; set a detent on the sheet.
+<!-- SECTION:NOTES:END -->

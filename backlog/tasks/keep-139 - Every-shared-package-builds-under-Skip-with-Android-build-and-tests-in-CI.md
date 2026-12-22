@@ -4,7 +4,7 @@ title: Foundation packages build under Skip, with Android build and tests in CI
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-01T12:27:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -59,3 +59,9 @@ The foundation packages have the skipstone plugin and `Skip/skip.yml` (Fuse) and
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Also: CI build of the Automerge core cached under build-automerge.sh --key (KEEP-130); CoreUtilities tests and CurrencyFormatter on Android; record the iOS-only gaps of x86_64 and armeabi-v7a (build-checked only).
+<!-- SECTION:NOTES:END -->
