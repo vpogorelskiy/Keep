@@ -342,7 +342,7 @@ private extension CategoriesListView.Coordinator {
         func accessories(forItemId itemId: String) -> [UICellAccessory] {
             guard isEditing else { return [] }
             guard rootIds.contains(itemId) else { return [.reorder(displayed: .always)] }
-            let grip = UIImageView(image: UIImage(systemName: Icons.Categories.reorderGrip))
+            let grip = UIImageView(image: UIImage(icon: Icons.Categories.reorderGrip))
             grip.tintColor = .tertiaryLabel
             let configuration = UICellAccessory.CustomViewConfiguration(
                 customView: grip,

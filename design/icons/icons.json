@@ -1,0 +1,627 @@
+{
+  "description": "Keep glyph set: platform-neutral glyph ids mapped to Phosphor icons and the weights the apps draw. Generators: scripts/icons/. See design/icons/README.md.",
+  "source": {
+    "name": "Phosphor Icons",
+    "repo": "https://github.com/phosphor-icons/core",
+    "version": "2.1.1",
+    "commit": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+    "license": "MIT",
+    "svgDir": "phosphor"
+  },
+  "custom": {
+    "name": "Keep's own glyphs",
+    "svgDir": "custom",
+    "note": "Drawn for Keep on the same 256 grid; the glyph's note names the script that generates it."
+  },
+  "glyphs": [
+    {
+      "id": "arrow-down-left",
+      "phosphor": "arrow-down-left",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "arrow-right",
+      "phosphor": "arrow-right",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "arrow-square-down",
+      "phosphor": "arrow-square-down",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "arrow-up-right",
+      "phosphor": "arrow-up-right",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "arrows-clockwise",
+      "phosphor": "arrows-clockwise",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "arrows-down-up",
+      "phosphor": "arrows-down-up",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "arrows-left-right",
+      "phosphor": "arrows-left-right",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "backspace",
+      "phosphor": "backspace",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "calendar-blank",
+      "phosphor": "calendar-blank",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "calendar-check",
+      "phosphor": "calendar-check",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "calendar-dots",
+      "phosphor": "calendar-dots",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "caret-down",
+      "phosphor": "caret-down",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "caret-left",
+      "phosphor": "caret-left",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "caret-right",
+      "phosphor": "caret-right",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "caret-up",
+      "phosphor": "caret-up",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "caret-up-down",
+      "phosphor": "caret-up-down",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "chart-bar",
+      "phosphor": "chart-bar",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "chart-line",
+      "phosphor": "chart-line",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "chart-pie-slice",
+      "phosphor": "chart-pie-slice",
+      "weights": [
+        "regular",
+        "bold",
+        "fill"
+      ]
+    },
+    {
+      "id": "check",
+      "phosphor": "check",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "check-circle",
+      "phosphor": "check-circle",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "circle",
+      "phosphor": "circle",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "circle-dashed",
+      "phosphor": "circle-dashed",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "clock-counter-clockwise",
+      "phosphor": "clock-counter-clockwise",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "cloud",
+      "phosphor": "cloud",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "cloud-arrow-down",
+      "phosphor": "cloud-arrow-down",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "cloud-slash",
+      "phosphor": "cloud-slash",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "code",
+      "phosphor": "code",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "copy",
+      "phosphor": "copy",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "credit-card",
+      "phosphor": "credit-card",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "currency-circle-dollar",
+      "phosphor": "currency-circle-dollar",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "dots-three",
+      "phosphor": "dots-three",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "download-simple",
+      "phosphor": "download-simple",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "envelope-simple",
+      "phosphor": "envelope-simple",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "export",
+      "phosphor": "export",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "eye",
+      "phosphor": "eye",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "face-id",
+      "phosphor": "scan-smiley",
+      "weights": [
+        "regular"
+      ],
+      "ios": {
+        "system": "faceid"
+      },
+      "android": {
+        "note": "Use the system BiometricPrompt UI; Material Symbol `face` where an icon is needed"
+      }
+    },
+    {
+      "id": "file-text",
+      "phosphor": "file-text",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "folder",
+      "phosphor": "folder",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "gear",
+      "phosphor": "gear",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "gift",
+      "phosphor": "gift",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "globe",
+      "phosphor": "globe",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "hand-palm",
+      "phosphor": "hand-palm",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "heart",
+      "phosphor": "heart",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "house-simple",
+      "phosphor": "house-simple",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "list",
+      "phosphor": "list",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "list-bullets",
+      "phosphor": "list-bullets",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "lock",
+      "phosphor": "lock",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "magnifying-glass",
+      "phosphor": "magnifying-glass",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "microphone",
+      "phosphor": "microphone",
+      "weights": [
+        "fill"
+      ]
+    },
+    {
+      "id": "minus-circle",
+      "phosphor": "minus-circle",
+      "weights": [
+        "fill"
+      ]
+    },
+    {
+      "id": "money",
+      "phosphor": "money",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "note",
+      "phosphor": "note",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "optic-id",
+      "phosphor": "eye",
+      "weights": [
+        "regular"
+      ],
+      "ios": {
+        "system": "opticid"
+      },
+      "android": {
+        "note": "No Android equivalent (Vision Pro only)"
+      }
+    },
+    {
+      "id": "paint-brush",
+      "phosphor": "paint-brush",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "pencil-simple",
+      "phosphor": "pencil-simple",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "plus",
+      "phosphor": "plus",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "push-pin",
+      "phosphor": "push-pin",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "push-pin-slash",
+      "phosphor": "push-pin-slash",
+      "weights": [
+        "fill"
+      ]
+    },
+    {
+      "id": "question",
+      "phosphor": "question",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "shopping-cart",
+      "phosphor": "shopping-cart",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "split",
+      "custom": "split",
+      "weights": [
+        "regular"
+      ],
+      "ios": {
+        "symbol": "custom.arrow.split"
+      },
+      "note": "Split transaction: the Add Transaction split button and split rows. Generated by ios/DesignTokens/generate_split_symbol.py (split.svg)."
+    },
+    {
+      "id": "squares-four",
+      "phosphor": "squares-four",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "stack-simple",
+      "phosphor": "stack-simple",
+      "weights": [
+        "fill"
+      ],
+      "ios": {
+        "system": "square.2.layers.3d.fill"
+      },
+      "android": {
+        "note": "Marks drafts made from an Apple Pay payment, which only iOS creates"
+      }
+    },
+    {
+      "id": "star",
+      "phosphor": "star",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "tag",
+      "phosphor": "tag",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "target",
+      "phosphor": "target",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "timer",
+      "phosphor": "timer",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "touch-id",
+      "phosphor": "fingerprint",
+      "weights": [
+        "regular"
+      ],
+      "ios": {
+        "system": "touchid"
+      },
+      "android": {
+        "note": "Material Symbol `fingerprint`"
+      }
+    },
+    {
+      "id": "trash",
+      "phosphor": "trash",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "tray",
+      "phosphor": "tray",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "user-circle",
+      "phosphor": "user-circle",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "users",
+      "phosphor": "users",
+      "weights": [
+        "fill"
+      ]
+    },
+    {
+      "id": "wallet",
+      "phosphor": "wallet",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "warning",
+      "phosphor": "warning",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "warning-circle",
+      "phosphor": "warning-circle",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    },
+    {
+      "id": "wifi-slash",
+      "phosphor": "wifi-slash",
+      "weights": [
+        "regular"
+      ]
+    },
+    {
+      "id": "x",
+      "phosphor": "x",
+      "weights": [
+        "regular",
+        "bold"
+      ]
+    },
+    {
+      "id": "x-circle",
+      "phosphor": "x-circle",
+      "weights": [
+        "regular",
+        "fill"
+      ]
+    }
+  ]
+}

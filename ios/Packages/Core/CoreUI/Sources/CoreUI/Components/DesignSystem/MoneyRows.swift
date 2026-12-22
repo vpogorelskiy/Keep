@@ -21,18 +21,18 @@ public struct MoneyRow: View {
     /// Before the subtitle it says where a row comes from (↻ for a recurring draft, a mic for Siri); after
     /// the title it marks the row (a star on the default account).
     public struct Glyph: Equatable {
-        public let systemName: String
+        public let icon: String
         /// What VoiceOver reads for the glyph ("Repeats", "From Siri", "Default account").
         public let accessibilityLabel: String
         /// The glyph's color; `nil` takes the color of the line it sits on.
         public let tint: Color?
 
         public init(
-            systemName: String,
+            icon: String,
             accessibilityLabel: String,
             tint: Color? = nil
         ) {
-            self.systemName = systemName
+            self.icon = icon
             self.accessibilityLabel = accessibilityLabel
             self.tint = tint
         }
@@ -203,7 +203,7 @@ private extension MoneyRow {
     /// The glyph's symbol, in its own tint or (without one) the line's color.
     @ViewBuilder
     func glyphImage(_ glyph: Glyph) -> some View {
-        let image = Image(systemName: glyph.systemName)
+        let image = Image(icon: glyph.icon)
             .accessibilityLabel(glyph.accessibilityLabel)
         if let tint = glyph.tint {
             image.foregroundStyle(tint)
@@ -233,7 +233,7 @@ public struct AddRow: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: Icons.DesignSystem.add)
+                Image(icon: Icons.DesignSystem.add, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -364,7 +364,7 @@ public struct CategoryShareRow: View {
         MoneyRow(iconId: "coffee", title: "Coffee", subtitle: "Food · Chase", amount: "$4.50", kind: .expense, showsSeparator: true)
         MoneyRow(iconId: "banknotes", title: "Salary", subtitle: "Income · Chase", amount: "$2,500.00", kind: .income, showsSeparator: true)
         MoneyRow(iconId: "grocery-bag", title: "Groceries", subtitle: "Groceries · Cash", trailing: .placeholder("Any amount"), kind: .expense, showsSeparator: true)
-        MoneyRow(iconId: "wallet", title: "A very long default account name that truncates", titleGlyph: MoneyRow.Glyph(systemName: Icons.Accounts.defaultIndicator, accessibilityLabel: "Default account", tint: AppColors.accent), subtitle: "Cash · USD", trailing: .amount("$1,250.00"), kind: .balance(isNegative: false), showsSeparator: true)
+        MoneyRow(iconId: "wallet", title: "A very long default account name that truncates", titleGlyph: MoneyRow.Glyph(icon: Icons.Accounts.defaultIndicator, accessibilityLabel: "Default account", tint: AppColors.accent), subtitle: "Cash · USD", trailing: .amount("$1,250.00"), kind: .balance(isNegative: false), showsSeparator: true)
         AddRow("New Favorite") {}
         CategoryShareRow(iconId: "cutlery", title: "Food", amount: "$420.00", share: 0.38, percentText: "38%", color: AppColors.Chart.color(at: 0), showsSeparator: true)
         CategoryShareRow(iconId: "cutlery", title: "Food", amount: "$420.00", share: 0.38, percentText: "38%", color: AppColors.Chart.color(at: 0), isHighlighted: true)

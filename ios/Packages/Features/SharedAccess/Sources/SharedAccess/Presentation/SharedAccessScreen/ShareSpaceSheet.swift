@@ -72,7 +72,7 @@ struct ShareSpaceSheet: View {
 
     private var nameField: some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: Icons.SharedAccess.spaceName)
+            Image(icon: Icons.SharedAccess.spaceName)
                 .font(.subheadline)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.iconSize, height: Constants.iconSize)
@@ -92,7 +92,7 @@ struct ShareSpaceSheet: View {
                 Button {
                     name = ""
                 } label: {
-                    Image(systemName: Icons.SharedAccess.clearText)
+                    Image(icon: Icons.SharedAccess.clearText)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
                         .contentShape(Rectangle())

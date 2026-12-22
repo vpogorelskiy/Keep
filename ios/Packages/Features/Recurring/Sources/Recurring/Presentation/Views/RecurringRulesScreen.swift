@@ -27,7 +27,7 @@ public struct RecurringRulesScreen: View {
             .toolbarWithoutSystemGlass {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     GlassIconButton(
-                        systemName: Icons.DesignSystem.add,
+                        icon: Icons.DesignSystem.add,
                         accessibilityLabel: Strings.Recurring.formNewTitle
                     ) {
                         actionHandler.handle(RecurringRulesActions.addRule)

@@ -98,7 +98,7 @@ public struct AddCategoryScreen: View {
                 Button {
                     viewModel.name = ""
                 } label: {
-                    Image(systemName: Icons.DesignSystem.clear)
+                    Image(icon: Icons.DesignSystem.clear)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
                 }
@@ -118,7 +118,7 @@ public struct AddCategoryScreen: View {
             .frame(width: Constants.iconContainerSize, height: Constants.iconContainerSize)
             .background(AppColors.Background.sheet, in: Circle())
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: Icons.Categories.editIcon)
+                Image(icon: Icons.Categories.editIcon)
                     .font(AppFonts.captionEmphasized)
                     .foregroundStyle(AppColors.onAccent)
                     .frame(width: Constants.editBadgeSize, height: Constants.editBadgeSize)

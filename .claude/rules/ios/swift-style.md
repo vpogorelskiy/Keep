@@ -59,7 +59,7 @@ Inits only store and bind values. Work that runs at launch goes behind `start()`
 - Magic numbers and strings go in a caseless `private enum Constants` at the end of the type body,
   one per type, always named exactly `Constants`.
 - A closed set of string keys becomes a `String`, `CaseIterable` enum, not a `[String]` or literals.
-- No user-facing strings or SF Symbol names in feature code: use `Strings.<Feature>.*` and
+- No user-facing strings or icon names in feature code: use `Strings.<Feature>.*` and
   `Icons.<Feature>.*`.
 
 ## State

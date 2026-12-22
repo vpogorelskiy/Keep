@@ -35,7 +35,7 @@ public struct EmptyStateView: View {
     public var body: some View {
         VStack(spacing: Spacing.lg) {
             if let icon = icon {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .scaledFont(size: 60, relativeTo: .largeTitle)
                     .foregroundColor(AppColors.Text.secondary)
             }

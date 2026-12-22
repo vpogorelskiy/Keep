@@ -11,15 +11,20 @@ public struct SummaryCard: View {
         let label: String
         let amount: String
         let kind: MoneyKind
-        let systemImage: String?
+        let icon: String?
 
-        /// - Parameter systemImage: optional small symbol before the label (↙ Income, ↗ Expenses).
-        public init(label: String, amount: String, kind: MoneyKind, systemImage: String? = nil) {
+        /// - Parameter icon: optional small symbol before the label (↙ Income, ↗ Expenses).
+        public init(
+            label: String,
+            amount: String,
+            kind: MoneyKind,
+            icon: String? = nil
+        ) {
             self.id = label
             self.label = label
             self.amount = amount
             self.kind = kind
-            self.systemImage = systemImage
+            self.icon = icon
         }
     }
 
@@ -75,8 +80,8 @@ public struct SummaryCard: View {
     private func detailView(_ detail: Detail) -> some View {
         VStack(alignment: .leading, spacing: Constants.detailSpacing) {
             HStack(spacing: Spacing.xxs) {
-                if let systemImage = detail.systemImage {
-                    Image(systemName: systemImage)
+                if let icon = detail.icon {
+                    Image(icon: icon)
                         .font(AppFonts.caption)
                         .accessibilityHidden(true)
                 }
@@ -161,7 +166,7 @@ public struct FavoriteTile: View {
             }
         case let .add(title):
             VStack(spacing: Spacing.xs) {
-                Image(systemName: Icons.DesignSystem.add)
+                Image(icon: Icons.DesignSystem.add, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -210,7 +215,7 @@ public struct PlanOptionView: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: isSelected ? Icons.DesignSystem.selected : Icons.DesignSystem.unselected)
+                Image(icon: isSelected ? Icons.DesignSystem.selected : Icons.DesignSystem.unselected)
                     .font(.title3)
                     .foregroundStyle(isSelected ? AppColors.accent : AppColors.Text.tertiary)
                 VStack(alignment: .leading, spacing: 0) {

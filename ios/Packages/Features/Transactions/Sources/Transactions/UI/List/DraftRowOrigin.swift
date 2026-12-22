@@ -51,7 +51,7 @@ private extension DraftRowOrigin {
     ) {
         row.isRecurringDraft = true
         row.subtitleGlyph = MoneyRow.Glyph(
-            systemName: Icons.Transactions.repeat,
+            icon: Icons.Transactions.repeat,
             accessibilityLabel: Strings.Transactions.draftRepeats
         )
         let frequency = rule.flatMap { RepeatFormatting.frequencyText($0.frequency, interval: $0.interval) }
@@ -67,7 +67,7 @@ private extension DraftRowOrigin {
 
     static func applyApplePay(to row: inout TransactionRowViewModel) {
         row.subtitleGlyph = MoneyRow.Glyph(
-            systemName: Icons.Transactions.applePayDraft,
+            icon: Icons.Transactions.applePayDraft,
             accessibilityLabel: Strings.Transactions.draftFromApplePay
         )
         if row.categoryName == nil, !row.isGroupTransaction {
@@ -80,7 +80,7 @@ private extension DraftRowOrigin {
         draft: TransactionDraft
     ) {
         row.subtitleGlyph = MoneyRow.Glyph(
-            systemName: Icons.Transactions.siriDraft,
+            icon: Icons.Transactions.siriDraft,
             accessibilityLabel: Strings.Transactions.draftFromSiri
         )
         let spokenText = draft.spokenText.trimmingCharacters(in: .whitespacesAndNewlines)

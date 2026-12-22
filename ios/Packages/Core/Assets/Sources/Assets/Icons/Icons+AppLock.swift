@@ -7,8 +7,8 @@ public extension Icons {
         public static let touchID = "touchid"
         public static let opticID = "opticid"
         /// No biometrics: the device passcode only.
-        public static let passcode = "lock"
+        public static let passcode = "glyph.lock"
         /// Settings › Privacy › Require.
-        public static let delay = "timer"
+        public static let delay = "glyph.timer"
     }
 }

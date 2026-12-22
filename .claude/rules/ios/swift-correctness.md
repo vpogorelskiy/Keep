@@ -54,7 +54,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 ## Accessibility
 
 - Text uses `AppFonts` / Dynamic Type text styles, not `.font(.system(size:))` **(checked)**. Size an
-  SF Symbol with a text style or `@ScaledMetric` (`AppFonts.custom` only in CoreUI/DesignSystem).
+  icon (`Image(icon:)`) with a text style or `@ScaledMetric` (`AppFonts.custom` only in CoreUI/DesignSystem).
 - Icon-only controls get an `accessibilityLabel`. Tap targets are at least 44×44 pt (`contentShape` + frame);
   toolbar items get theirs from the system, so don't enlarge their frame (it stretches the glass background).
 - A name and a value: `accessibilityLabel(name)` + `accessibilityValue(value)`, not one interpolated
@@ -76,7 +76,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - An amount never truncates or wraps: next to a `Spacer`, give it `.fixedSize()` and let the neighboring text
   wrap (a scalable text there shrinks even with room); in a fixed-width column, `.lineLimit(1)` +
   `.minimumScaleFactor`.
-- Strings and SF Symbols via `Strings.*` / `Icons.*`; no concatenated sentences (use a format key); plurals
+- Strings and icons via `Strings.*` / `Icons.*` (icons through `Image(icon:)`, never `Image(systemName:)`); no concatenated sentences (use a format key); plurals
   in the string catalog; dates, numbers and money through locale-aware formatters.
 - Text stored in the shared document that Android must reproduce exactly (tag names: use `TagName`) is
   lowercased with `lowercased(with: nil)` (root locale, like Kotlin `Locale.ROOT`), never `lowercased()`
