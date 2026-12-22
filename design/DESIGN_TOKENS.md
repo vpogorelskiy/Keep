@@ -6,6 +6,8 @@ Swift counterparts (CoreUI / Assets). Names must stay identical on both sides.
 
 ## Token sets
 
+Android maps these tokens to Material 3 roles in `android.md`.
+
 | Set | Contents |
 |---|---|
 | `core/palette` | Raw primitives (`palette.gray.*`, `palette.green.*`, `palette.indigo.*`, `palette.teal.*`, …). Never used directly in designs or code. |

@@ -1,0 +1,109 @@
+# Android: Material 3 look (KEEP-143)
+
+The Android app runs the shared SwiftUI screens through SkipUI, which draws them with Jetpack Compose and
+Material 3 (ADR `ios/doc/decisions/0080`). It is a Material app with Keep's tokens, not a copy of the iOS
+chrome. The Penpot boards are the reference: the Android row on each journey page
+(`penpot-conventions.md` → Android boards).
+
+## Decisions
+
+- **Same token values as iOS.** One `semantic/color` set serves both platforms; the Android app reads the
+  same colorsets. Material roles that no semantic token fits come from the `platform/android` set (below).
+- **No dynamic color** (Material You). The teal brand palette is used on every device, so the app
+  matches Penpot and looks the same on both platforms.
+- **Roboto** (the system font) instead of SF Pro. Amounts use tabular figures (`tnum`), like
+  `.monospacedDigit()` on iOS.
+- **Material Symbols** (Outlined, weight 400, 24 dp; Apache 2.0) instead of SF Symbols, under the SF names
+  (ADR 0079, `android/scripts/material_symbols.py` on `skip`). The colorful catalogue icons are the same
+  PNGs on both platforms.
+
+## iOS patterns and their Android counterparts
+
+| iOS | Android | Penpot |
+|---|---|---|
+| Tab bar with the middle **+** (tap: Add Transaction; hold: voice input) | M3 navigation bar with five slots: Home, Transactions, **+**, Budget, Overview. The + has no label and is never selected; tap opens Add Transaction, long-press opens voice input, as on iOS. The "Hold + to speak" tip points at it. No floating action button | `Android / Navigation Bar` |
+| Glass toolbar: gear left, centred inline title, glass buttons | M3 small top app bar: left-aligned title (`titleLarge`), flat icon buttons on the right (search, settings), no glass. It fills with `surfaceContainer` once the content scrolls under it | `Android / Top App Bar` |
+| Swipe actions (confirm, favorite, copy, delete or skip) | The same swipes, drawn as flat colour blocks. A **long-press** on the row opens an M3 dropdown menu with the same actions, the path TalkBack and first-time users find. A delete without confirmation shows a snackbar with Undo | `Android / Dropdown Menu`, `Android / Snackbar` |
+| Multi-detent sheet (`.medium`, `.large`) | M3 modal bottom sheet: `.medium` → partially expanded, `.large` → expanded. A sheet sized to its content (keypad, pickers) wraps it. Drag handle on top, `radius.sheet` corners | `Android / Bottom Sheet` |
+| Settings sheet from the gear | A pushed full-screen destination with a back arrow; a settings tree is a screen on Android, not a sheet | Settings boards |
+| Custom period popover (two date pickers) | M3 modal date range picker in the app tint, starting on the app's first weekday | `Android / Date Range Picker` |
+| Alert, confirmation dialog | M3 dialog (`surfaceContainerHigh`, `radius.sheet`) | `Android / Dialog` |
+| Toast | M3 snackbar above the navigation bar | `Android / Snackbar` |
+| Search bar under the toolbar | M3 search bar: a filled field in `surfaceContainerHighest` with full rounding | `Android / Search Bar` |
+
+## Colors → Material roles
+
+Each role takes the token in the matching mode: `light.<token>` for the light scheme, `dark.<token>` for the
+dark one. The Android shell builds both `ColorScheme`s from these. SkipUI's built-in Material controls (date
+pickers, text fields, menus) read the Material theme, not the colorsets, so without this mapping they use
+Material's default blue (KEEP-132). Setting it is KEEP-144's work.
+
+| Material role | Token | Used by |
+|---|---|---|
+| `primary` | `accent` | Buttons, switches, selected dates, links |
+| `onPrimary` | `on-accent` | Content on `primary` |
+| `primaryContainer`, `secondaryContainer` | `accent-soft` | Navigation bar indicator, selected chips, the selected date range |
+| `onPrimaryContainer`, `onSecondaryContainer` | `accent` | Selected navigation icon and label, selected chip content |
+| `background`, `surface` | `bg.grouped` | Screen, top app bar at rest |
+| `surfaceContainerLowest` | `bg.surface` | Cards, list groups |
+| `surfaceContainerLow` | `bg.sheet` | Bottom sheets |
+| `surfaceContainer` | `bg.surface` | Navigation bar, menus, top app bar while scrolled |
+| `surfaceContainerHigh` | `bg.surface-raised` | Dialogs, date picker, cards inside sheets |
+| `surfaceContainerHighest` | `bg.icon-container` | Search bar, filled fields, icon circles |
+| `onBackground`, `onSurface` | `text.primary` | Text and icons |
+| `onSurfaceVariant` | `text.secondary` | Secondary text, unselected navigation icons and labels |
+| `outline` | `text.tertiary` | Field outlines, placeholders |
+| `outlineVariant` | `separator` | Dividers |
+| `error` | `money.negative` | Errors, over-budget |
+| `onError` | `bg.surface` | Content on `error` |
+| `scrim` | `bg.dimming` | Behind sheets and dialogs |
+| `inverseSurface`, `inverseOnSurface`, `inversePrimary` | `platform/android`: `android.inverse-surface`, `android.inverse-on-surface`, `android.inverse-primary` | Snackbar |
+
+`platform/android` holds only these three, in each mode, as references to the other mode's tokens:
+`light.android.inverse-surface` = `{dark.bg.surface-raised}`, `light.android.inverse-on-surface` =
+`{dark.text.primary}`, `light.android.inverse-primary` = `{dark.accent}`, and the dark ones the other way
+round (`{light.bg.surface}`, `{light.text.primary}`, `{light.accent}`). iOS doesn't generate them
+(`generate_colorsets.py` reads only the shared sets).
+
+Money, chart and control colors (`money.*`, `chart-pastel.*`, `control.*`) are used as on iOS. Glass tokens
+(`glass.*`, `tabbar.material`, `tabbar.highlight`) and the glass shadows have no Android use: Material
+shows elevation through the surface container colors above, not shadows.
+
+## Typography → Material type scale
+
+Roboto, with Material's line heights. Amount tokens keep their size (the code sets it); text-style tokens
+take the Material role one step down from the iOS size, the way Material sizes text on Android.
+
+| Token (iOS) | Android | Material role |
+|---|---|---|
+| `type.amount-hero` 40/600 | Roboto 40/600, tnum | (none; between `displaySmall` and `displayMedium`) |
+| `type.amount-title` 28/600 | Roboto 28/600, tnum | `headlineMedium`, weight 600 |
+| `type.amount-title2` 22/600 | Roboto 22/600, tnum | `titleLarge`, weight 600 |
+| `type.amount-row` 17/600 | Roboto 16/600, tnum | `titleMedium`, weight 600 |
+| `type.title1` / `-emphasized` 28/400, 700 | Roboto 28/400, 700 | `headlineMedium` |
+| `type.title2` 22/400 | Roboto 22/400 | `titleLarge` (also the top app bar title) |
+| `type.headline` 17/600 | Roboto 16/500 | `titleMedium` |
+| `type.body` / `-emphasized` 17/400, 700 | Roboto 16/400, 700 | `bodyLarge` |
+| `type.subheadline` 15/400 | Roboto 14/400 | `bodyMedium` |
+| `type.subheadline-emphasized` 15/600 | Roboto 14/500 | `titleSmall` |
+| `type.control` 15/500 | Roboto 14/500 | `labelLarge` |
+| `type.control-small` 13/500 | Roboto 12/500 | `labelMedium` |
+| `type.footnote` 13/400 | Roboto 12/400 | `bodySmall` |
+| `type.footnote-emphasized` 13/600 (section headers) | Roboto 12/500 | `labelMedium` |
+| `type.caption-emphasized` 12/600 | Roboto 11/500 | `labelSmall` |
+
+SkipUI maps SwiftUI text styles (`.headline`, `.body`, …) to Material roles itself; KEEP-144 checks its
+mapping against this table on screenshots and corrects it in the shell's typography where they differ.
+
+## Shapes and dimensions
+
+| Material shape | Token | Used by |
+|---|---|---|
+| `extraSmall` 4 | Material default | Menus, text fields |
+| `small` | `radius.control` 10 | Chips, small buttons |
+| `medium`, `large` | `radius.card` 16 | Cards, list groups |
+| `extraLarge` | `radius.sheet` 28 | Bottom sheets, dialogs, date picker |
+| full | `radius.full` | Buttons, search bar, navigation indicator |
+
+`spacing.*` and `size.*` are the same numbers in dp. The minimum touch target is **48 dp** on Android
+(Material's `minimumInteractiveComponentSize`), not `size.touch-target` 44.
