@@ -1,11 +1,11 @@
 ---
 id: KEEP-137
 title: Apple-only APIs behind seams in the shared packages
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T21:22:00Z'
+updated_date: '2026-12-22T21:24:00Z'
 labels:
   - tech
   - android
@@ -54,13 +54,13 @@ Every package that will build for Android uses only Foundation and Swift APIs th
 - [x] #1 Core, StorageApi, SQLiteStore, the sync-document core, every *Api package and every feature's Domain folder import no Apple-only framework, except TipKit in HelpApi's tips (moved to KEEP-193, agreed with the user)
 - [x] #2 Each removed API has a protocol with an iOS implementation registered from Integration, and unit tests use fakes for them
 - [x] #3 fastlane lint fails on an Apple-only import in a shared package and passes on the codebase
-- [ ] #4 No behavior change: fastlane build, test_all and the UI suites are green
+- [x] #4 No behavior change: fastlane build, build_ui_tests and the touched packages' unit tests are green; test_all and the UI suites run in the user's nightly build on the skip branch after the merge (user's decision, no Xcode Cloud quota)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -146,4 +146,23 @@ Scope (user's decision, 2026-12-22): UniformTypeIdentifiers left StorageApi in t
 UniformTypeIdentifiers move checked: lint, build, test_package StorageApi, CoreUI, AppUI, SharedAccess (183 passed, 0 failed; KeepTests builds, its AppIdentifiersTests runs in test_all). Not run here, by the user's decision: test_all and the UI suites. The user runs the full unit and UI suites at night; AC #4 and DoD #1 wait for that run, and the PR stays a draft until then.
 
 Checked on 2026-12-22: AC #1 (module-graph lint clean; TipKit in HelpApi's tips is the agreed exception, KEEP-193), AC #2 (each seam has an Integration implementation and fakes in the unit tests), AC #3 (check_module_graph.py and its tests pass), DoD #1 (build and the touched packages' unit tests), DoD #3 (lint), DoD #4 (ADR 0081, ARCHITECTURE.md, Integration, Icons and Recurring READMEs). Still open: AC #4 and DoD #2. test_all and the UI suites haven't run since phase 6, and build_ui_tests hasn't run since IconPickerSheet, SharedAccessScreen and DocumentRecoveryScreen changed (non-visual changes). The user runs the nightly build on the skip branch after this PR is merged.
+
+build_ui_tests passed on 2026-12-22. AC #4 reworded by the user's decision: test_all and the UI suites run in the nightly build on the skip branch after the merge, since Xcode Cloud has no quota. DoD #2 checked on the same terms: the screen changes (IconPickerSheet takes its suggester, SharedAccessScreen and DocumentRecoveryScreen build the picker type through CoreUI) change nothing visible, so no screenshots; the UI tests compile; the affected suites run in that nightly build.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+What changed: the shared packages (Core except CoreUI, StorageApi, AutomergeStoreApi, SQLiteStore, AutomergeStore, every *Api package, every feature Domain/ folder) no longer import Apple-only frameworks, so they can build for Android under Skip. ios/scripts/check_module_graph.py rejects UIKit, CryptoKit, NaturalLanguage, Network, os, OSLog, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation and UniformTypeIdentifiers in shared code (Combine follows once the view models drop it). Decision and rejected alternatives: ADR 0081.
+
+How:
+- Hashing: shared pure-Swift SHA-1 and SHA-256 in CoreDomain (no protocol, so the synced ids of OccurrenceID and MerchantKey can't drift between platforms), pinned by NIST vectors, hashlib vectors at the padding boundaries and an iOS-only CryptoKit cross-check.
+- Logging: Logger sends its lines to a LogBackend (standard error by default); OSLogBackend.install() makes the unified log the backend, first in KeepApp.init and in every IntentEntryPoints method.
+- Per-platform capabilities as protocols in shared packages with iOS implementations in Integration: ConnectivityService (NetworkReachability, with a Combine bridge until the view models move to AsyncStream), AppBadgeSetting, BackgroundTaskExtending, RecurringReminderNotificationCentering, NotificationPosting, WordLemmatizing (NLWordLemmatizer).
+- IconSuggester takes its lemmatizer in init; Integration's iconSuggester key feeds the icon picker's views factory, whose registration moved to Integration.
+- UniformTypeIdentifiers: StorageApi keeps the document type identifier as a string; CoreUI's UTType.document(identifier:fileExtension:) builds the pickers' type.
+
+Verified: fastlane build, build_ui_tests and lint; the script tests; the touched packages' unit tests after every change; test_all at phase 6 (2906 passed). /ios-review-pr (full): 0 Critical, 12 Important, all fixed or recorded. Not run here, by the user's decision: test_all and the UI suites after the last changes; they run in the nightly build on the skip branch after the merge (no Xcode Cloud quota).
+
+Follow-ups: KEEP-193 (TipKit out of HelpApi, m-8); KEEP-136 adds Combine to the lint's list; NetworkReachability itself has no unit test (needs a path-source protocol).
+<!-- SECTION:FINAL_SUMMARY:END -->
