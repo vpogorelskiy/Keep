@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T07:59:00Z'
+updated_date: '2026-12-22T09:16:00Z'
 labels:
   - tech
   - android
@@ -127,4 +127,9 @@ Question from the user: can the app stay on Combine everywhere, with OpenCombine
 - **So KEEP-133 is optional on that route.** What it buys: no dependency on OpenCombine (last release 0.14.0, April 2023), one implementation on both platforms instead of Combine on iOS and OpenCombine on Android, and no Android-only gaps (OpenCombine lacks `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler; GRDB's publishers exist only with Combine, so SQLiteStore carries `ValueObservation+OpenCombine`). Such a gap shows up only in the Android build, which has no CI until KEEP-139.
 - No emulator run was needed: the missing property wrappers settle it at compile time.
 - Waiting for the user's decision: keep OpenCombine for streams (defer this task), or go on with the plan.
+
+2026-12-22: the user chose the AsyncStream plan over staying on OpenCombine for streams, after the spike above; plan approved with its seven decisions.
+
+- 2026-12-22: phase 1 committed: `test_package packages:CoreUtilities,Integration` 120 passed, 0 failed; lint clean. CoreUtilities' whole `Combine+Extensions.swift` went (`async()` and `weakAssign` have no callers on main either). `StreamRecorder` (TestSupport) reads a stream in tests.
+- For the next `skip` sync: KEEP-192 moved `AnyPublisher.following` into CombineCompat on `skip`, this task moves it into CoreUtilities on main. The merge will have it in both modules; keep one (CombineCompat's on `skip`, until the bridges go).
 <!-- SECTION:NOTES:END -->
