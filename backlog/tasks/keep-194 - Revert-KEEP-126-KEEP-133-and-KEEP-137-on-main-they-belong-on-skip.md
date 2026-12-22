@@ -1,9 +1,11 @@
 ---
 id: KEEP-194
 title: 'Revert KEEP-126, KEEP-133 and KEEP-137 on main: they belong on skip'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T21:36:00Z'
+updated_date: '2026-12-22T21:38:00Z'
 labels:
   - tech
   - android
@@ -51,3 +53,15 @@ ADR numbers added by the reverted PRs disappear from `main`'s index but come bac
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Revert the merges of PR #16 (232b04a9), #15 (51c178d9) and #13 (e3b5ea93), newest first, with `git revert -m 1 --no-commit`, restore `backlog/` from HEAD so the task files keep their Done state and notes, and commit each as its own revert commit. KEEP-195 reverts these three commits on `skip`.
+2. Check: the tree outside `backlog/` equals fce035cb (after PR #14), which is what main was before PR #13.
+3. Rule change in root AGENTS.md (The `skip` branch): work done for Android, including shared-code refactors, goes to `skip` with `skip-branch`; only work iOS needs on its own goes to `main`. doc-001 is already updated on main (98f6013b).
+4. Verify: fastlane build, lint, test_all; then the draft PR and cloud_tests.
+
+Failure paths: n/a in the app. Git risk: a later sync of main into skip would carry the reverts into skip and remove the changes there; the task description and AGENTS.md say not to sync until KEEP-195 lands.
+Tests per AC: #1 `git diff --stat fce035cb HEAD -- . ':!backlog' ':!AGENTS.md'` is empty; #2 `git log` shows three revert commits and `git diff 232b04a9 HEAD -- backlog/tasks/keep-12[6]* keep-13[37]*` is empty; #3 the AGENTS.md and doc-001 diffs; #4 the fastlane lanes.
+<!-- SECTION:PLAN:END -->
