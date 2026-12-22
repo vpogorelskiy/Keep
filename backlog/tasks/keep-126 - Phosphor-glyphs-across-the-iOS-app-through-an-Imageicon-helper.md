@@ -1,11 +1,11 @@
 ---
 id: KEEP-126
 title: Phosphor glyphs across the iOS app through an Image(icon:) helper
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-22T19:18:00Z'
+updated_date: '2026-12-22T19:19:00Z'
 labels:
   - design
   - icons
