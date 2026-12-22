@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-22T08:41:00Z'
+updated_date: '2026-12-22T19:14:00Z'
 labels:
   - design
   - icons
@@ -126,6 +126,8 @@ Depends on KEEP-115 (manifest, generator, ADR). If its ADR decides against Phosp
 - Screenshots: `GlyphsScreenshotTests` (Transactions + tab bar, Add Transaction, Budget, Overview, Home, Settings; Transactions and Settings also at AX XXXL), light and dark, in `screenshots/Glyphs/` (git-ignored). Looked at them: all glyphs render, tab bar uses fill when selected, no layout changes.
 - Finding (not fixed): at AX XXXL the Settings row icons outgrow their fixed 32 pt circle badge and the titles wrap ("Cate-gories"). The badge is fixed while the symbol follows the font; SF Symbols behave the same way, Phosphor's un-trimmed 256 frame makes it slightly larger. Needs a design decision (follow-up).
 - Not done: comparison with the Penpot boards (AC #3) is by eye against KEEP-115's mapping, not against the live Penpot file.
+
+Glyph catalog check: `ios/scripts/check_glyph_catalog.py` regenerates `Glyphs.xcassets` from `design/icons/icons.json` into a temp folder and fails if the committed catalog differs (run by `fastlane lint`; unit-tested in `ios/scripts/tests/test_check_glyph_catalog.py`). The catalog stays committed: a Swift package cannot read `design/`, and generating at build time would add a Python step to every build.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

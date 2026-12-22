@@ -46,7 +46,8 @@ python3 -I scripts/icons/generate_ios.py --format symbolset --out <dir>/Glyphs.x
 
 The app's catalog is `ios/Packages/Core/Assets/Sources/Assets/Resources/Glyphs.xcassets`: regenerate it
 with `--out` pointing there whenever `icons.json` or `phosphor/` changes (the generator replaces its
-`glyph.*` symbolsets). Code draws a glyph with `Image(icon: Icons.<Feature>.<name>)` and
+`glyph.*` symbolsets). `fastlane lint` fails when the committed catalog differs from a fresh generation
+(`ios/scripts/check_glyph_catalog.py`). Code draws a glyph with `Image(icon: Icons.<Feature>.<name>)` and
 `weight: .bold` where the control is semibold or heavier.
 
 - `symbolset` (recommended): custom SF Symbols. `Image("glyph.<id>", bundle:)` sizes with the font,
