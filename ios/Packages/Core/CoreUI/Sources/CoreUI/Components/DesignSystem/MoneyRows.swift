@@ -358,18 +358,3 @@ public struct CategoryShareRow: View {
         static let separatorHeight: CGFloat = 1
     }
 }
-
-#Preview {
-    VStack(spacing: 0) {
-        MoneyRow(iconId: "coffee", title: "Coffee", subtitle: "Food · Chase", amount: "$4.50", kind: .expense, showsSeparator: true)
-        MoneyRow(iconId: "banknotes", title: "Salary", subtitle: "Income · Chase", amount: "$2,500.00", kind: .income, showsSeparator: true)
-        MoneyRow(iconId: "grocery-bag", title: "Groceries", subtitle: "Groceries · Cash", trailing: .placeholder("Any amount"), kind: .expense, showsSeparator: true)
-        MoneyRow(iconId: "wallet", title: "A very long default account name that truncates", titleGlyph: MoneyRow.Glyph(systemName: Icons.Accounts.defaultIndicator, accessibilityLabel: "Default account", tint: AppColors.accent), subtitle: "Cash · USD", trailing: .amount("$1,250.00"), kind: .balance(isNegative: false), showsSeparator: true)
-        AddRow("New Favorite") {}
-        CategoryShareRow(iconId: "cutlery", title: "Food", amount: "$420.00", share: 0.38, percentText: "38%", color: AppColors.Chart.color(at: 0), showsSeparator: true)
-        CategoryShareRow(iconId: "cutlery", title: "Food", amount: "$420.00", share: 0.38, percentText: "38%", color: AppColors.Chart.color(at: 0), isHighlighted: true)
-    }
-    .cardBackground()
-    .padding()
-    .background(AppColors.Background.grouped)
-}

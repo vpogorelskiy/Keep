@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 
@@ -52,3 +53,4 @@ public struct ActivityShareSheet: UIViewControllerRepresentable {
         init(isPresented: Binding<Bool>) { _isPresented = isPresented }
     }
 }
+#endif

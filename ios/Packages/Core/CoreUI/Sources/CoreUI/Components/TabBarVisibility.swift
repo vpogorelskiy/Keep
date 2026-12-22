@@ -1,4 +1,8 @@
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import SwiftUI
 
 /// Tells the tab container that a tab's content hid the tab bar.
@@ -44,7 +48,7 @@ public extension View {
     }
 }
 
-private struct TabBarHiddenModifier: ViewModifier {
+struct TabBarHiddenModifier: ViewModifier {
     let hidden: Bool
 
     @Environment(\.tabBarVisibility) private var visibility

@@ -16,7 +16,8 @@ public extension View {
     @ViewBuilder
     func optionalAccessibilityLabel(_ label: String?) -> some View {
         if let label {
-            accessibilityLabel(label)
+            // SkipUI takes the label as `Text` only.
+            accessibilityLabel(Text(label))
         } else {
             self
         }

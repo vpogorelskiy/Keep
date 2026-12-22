@@ -46,15 +46,11 @@ final class BudgetViewModel: ObservableObject {
             ),
             availablePeriods: [.month]
         )
-        viewModel.$selectedPeriod
-            .dropFirst()
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] period in
-                self?.selectedPeriod = period
-                self?.reload()
-            }
-            .store(in: &cancellables)
+        viewModel.onPeriodChange = { [weak self] period in
+            guard let self, self.selectedPeriod != period else { return }
+            self.selectedPeriod = period
+            self.reload()
+        }
         return viewModel
     }()
 
@@ -76,8 +72,6 @@ final class BudgetViewModel: ObservableObject {
     /// currencies and rates, accounts); each change reloads the month. Called again when the tab
     /// reappears, it reloads (as Overview does), which also picks up a changed default currency.
     func start() {
-        // Not `cancellables.isEmpty`: the body reads `dateSwitcherViewModel` first, and its lazy
-        // init stores a subscription there.
         guard !isStarted else {
             reload()
             return

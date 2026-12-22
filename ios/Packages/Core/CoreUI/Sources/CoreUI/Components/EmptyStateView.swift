@@ -65,12 +65,3 @@ public struct EmptyStateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
-
-#Preview {
-    EmptyStateView(
-        title: "No Accounts",
-        message: "You haven't created any accounts yet.\nTap the button below to add your first account.",
-        icon: Icons.Accounts.default,
-        actionTitle: "Add Account"
-    )        {}
-}

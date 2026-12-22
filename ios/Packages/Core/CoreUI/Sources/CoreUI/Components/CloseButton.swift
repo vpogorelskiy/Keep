@@ -47,7 +47,7 @@ public struct CloseButton: View {
     }
 }
 
-private struct OptionalAccessibilityIdentifier: ViewModifier {
+struct OptionalAccessibilityIdentifier: ViewModifier {
     let identifier: String?
 
     func body(content: Content) -> some View {

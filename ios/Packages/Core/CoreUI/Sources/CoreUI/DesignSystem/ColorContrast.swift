@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import UIKit
 
 /// WCAG 2 contrast ratios between design tokens, resolved for a given appearance.
@@ -67,3 +68,4 @@ public enum ColorContrast {
         static let blueWeight = 0.0722
     }
 }
+#endif

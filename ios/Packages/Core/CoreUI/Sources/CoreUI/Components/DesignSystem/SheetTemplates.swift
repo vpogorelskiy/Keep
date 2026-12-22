@@ -183,7 +183,7 @@ private enum ConfirmationSheetConstants {
 }
 
 /// A height detent that follows the measured content, once it is known.
-private struct FittedDetentModifier: ViewModifier {
+struct FittedDetentModifier: ViewModifier {
     let isEnabled: Bool
     let height: CGFloat
 
@@ -340,37 +340,5 @@ public struct PickerSheet<Preview: View, Content: View>: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.md)
         .background(AppColors.Background.sheet)
-    }
-}
-
-#Preview("Confirmation") {
-    ConfirmationSheet(
-        heroSystemImage: "person.2.fill",
-        title: "Join “Family space”?",
-        message: "Alex shared this space with you. Everyone edits the same data.",
-        details: [
-            .init(systemImage: "person.crop.circle", title: "Shared by", value: "Alex"),
-            .init(systemImage: "exclamationmark.triangle.fill", title: "Replaces data on this iPhone", subtitle: "124 transactions, 6 accounts", isWarning: true),
-        ],
-        closeLabel: "Close",
-        primary: .init("Join") {},
-        secondary: .init("Back Up My Data First") {},
-        onClose: {}
-    )
-}
-
-#Preview("Picker") {
-    PickerSheet(
-        title: "Choose Icon",
-        closeLabel: "Close",
-        confirmLabel: "Done",
-        isConfirmEnabled: false,
-        onClose: {},
-        onConfirm: {}
-    ) {
-        MoneyRow(iconId: "salad", title: "Groceries", subtitle: "Food", amount: nil, kind: .expense, on: .raised)
-            .cardBackground(.raised)
-    } content: {
-        Text("Content")
     }
 }

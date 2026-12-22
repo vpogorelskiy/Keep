@@ -313,17 +313,3 @@ public struct SectionHeader: View {
         static let textHeight: CGFloat = 16
     }
 }
-
-#Preview {
-    VStack(alignment: .leading, spacing: Spacing.xs) {
-        SectionHeader("Manage")
-        VStack(spacing: 0) {
-            FormRow("Categories", value: "14", systemImage: "folder", showsSeparator: true)
-            FormRow("Shared access", systemImage: "person.2.fill", accessory: .systemImage("lock.fill"))
-        }
-        .cardBackground()
-        SectionHeader("Today", trailing: "−$22.00")
-    }
-    .padding()
-    .background(AppColors.Background.grouped)
-}

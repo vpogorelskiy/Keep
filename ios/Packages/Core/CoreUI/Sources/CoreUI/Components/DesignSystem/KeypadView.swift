@@ -8,6 +8,7 @@ public enum KeypadKey: Equatable, Sendable {
     case delete
 }
 
+#if !os(Android)
 /// The app's amount keypad (Add Transaction, Add Category, Receipt Total). It only emits keys;
 /// building the amount is up to the caller. Digit keys are filled; "." and delete have no fill so
 /// they read as function keys.
@@ -78,9 +79,4 @@ private extension KeypadView {
         .accessibilityIdentifier(identifier)
     }
 }
-
-#Preview {
-    KeypadView(decimalSeparator: ".", deleteLabel: "Delete") { _ in }
-        .padding()
-        .background(AppColors.Background.sheet)
-}
+#endif

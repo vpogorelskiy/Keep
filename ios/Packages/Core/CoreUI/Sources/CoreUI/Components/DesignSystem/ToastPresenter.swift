@@ -1,3 +1,4 @@
+#if !os(Android)
 import SwiftUI
 
 /// Shows a `Toast` on the app root, below every sheet. Use it when a sheet closes itself and the
@@ -33,3 +34,4 @@ public extension EnvironmentValues {
         set { self[ToastPresenterKey.self] = newValue }
     }
 }
+#endif

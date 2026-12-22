@@ -10,7 +10,7 @@ public extension View {
     }
 }
 
-private struct GlassBackgroundModifier<S: Shape>: ViewModifier {
+struct GlassBackgroundModifier<S: Shape>: ViewModifier {
     let shape: S
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -18,13 +18,27 @@ private struct GlassBackgroundModifier<S: Shape>: ViewModifier {
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(AppColors.Background.surfaceRaised, in: shape)
-        } else if #available(iOS 26, *) {
-            content.glassEffect(.regular.interactive(), in: shape)
         } else {
-            content
-                .background(.regularMaterial, in: shape)
-                .shadow(color: .black.opacity(GlassConstants.shadowOpacity), radius: GlassConstants.shadowRadius, y: GlassConstants.shadowOffsetY)
+            #if os(Android)
+            material(content)
+            #else
+            if #available(iOS 26, *) {
+                content.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                material(content)
+            }
+            #endif
         }
+    }
+}
+
+// MARK: - Private Methods
+
+private extension GlassBackgroundModifier {
+    func material(_ content: Content) -> some View {
+        content
+            .background(.regularMaterial, in: shape)
+            .shadow(color: .black.opacity(GlassConstants.shadowOpacity), radius: GlassConstants.shadowRadius, y: GlassConstants.shadowOffsetY)
     }
 }
 

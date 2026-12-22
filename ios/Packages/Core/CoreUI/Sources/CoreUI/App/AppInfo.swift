@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import UIKit
 
 /// The app's name, version and icon, as the Settings header card and the About screen show them.
@@ -61,3 +62,4 @@ private extension AppInfo {
         return UIImage(named: iconName)
     }
 }
+#endif

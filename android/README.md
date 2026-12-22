@@ -1,7 +1,8 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`ios/Packages`. So far a shell with one placeholder screen.
+`ios/Packages`. So far one screen: the iOS Transactions list on in-memory demo data (`Sources/Keep/Demo/`), with a
+toolbar button that swaps in 10,000 rows.
 
 ## Setup (Apple Silicon Mac)
 
@@ -49,16 +50,19 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
 | Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
+| Add an icon: a line in the script's table, then run it (ADR 0079; needs network) | `python3 -I android/scripts/material_symbols.py` |
 | Record the Android round-trip fixture of AutomergeStore | `android/scripts/record-roundtrip-fixture.sh` |
 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
-back the `Package.resolved` files an Android build rewrites.
+back the `Package.resolved` files an Android build rewrites. They also merge the git-ignored catalogue icons
+(`scripts/merge_icons.py`).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
+| `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for SF Symbols |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |
 | `patches/` | The patches on automerge-swift (its Android binary target) and GRDB (SQLite compiled from source) |
@@ -84,3 +88,9 @@ isn't here: the iOS app is `ios/`.
   say `Foundation.UserDefaults`.
 - `NumberFormatter` outside Apple platforms keeps 2 fraction digits for every currency. `Amount` asks
   `Decimal.FormatStyle` instead; `CurrencyFormatter` in CoreUtilities hasn't been checked on Android.
+- Incremental builds don't always pick up a new folder of resources in the app module (a new symbol set stays out
+  of the APK). Remove `.build/plugins/outputs/android/Keep` and build again.
+- Skip copies the read-only Automerge package into its build folder; `env.sh` makes the copies writable so the next
+  build can replace them.
+- The Android build also compiles the app and packages for iOS (arm64), so Apple-side tools such as `actool` check
+  the same sources and resources.

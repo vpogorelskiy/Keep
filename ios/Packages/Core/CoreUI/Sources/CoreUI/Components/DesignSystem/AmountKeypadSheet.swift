@@ -1,3 +1,4 @@
+#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -144,3 +145,4 @@ public extension AmountKeypadSheet where Accessory == EmptyView {
         }
     }
 }
+#endif

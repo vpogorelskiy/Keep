@@ -8,7 +8,7 @@ public extension View {
     }
 }
 
-private struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
+struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
     let isRecognized: Bool
     let shape: S
 
@@ -18,7 +18,7 @@ private struct RecognizedHighlight<S: InsettableShape>: ViewModifier {
         content
             .overlay {
                 shape
-                    .strokeBorder(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
+                    .strokeInside(AppColors.accent, lineWidth: RecognizedHighlightConstants.lineWidth)
                     .opacity(isVisible ? 1 : 0)
                     .allowsHitTesting(false)
             }

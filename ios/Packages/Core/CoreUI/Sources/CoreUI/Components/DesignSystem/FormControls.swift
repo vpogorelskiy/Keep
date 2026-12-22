@@ -334,7 +334,7 @@ public struct TagChipsRow: View {
                     }
                     .overlay {
                         Capsule()
-                            .strokeBorder(AppColors.accent, lineWidth: Constants.outlineWidth)
+                            .strokeInside(AppColors.accent, lineWidth: Constants.outlineWidth)
                             .opacity(outlinesSelected && tag.isSelected ? 1 : 0)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)

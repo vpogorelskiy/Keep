@@ -4,9 +4,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import FactoryKit
-#if DEBUG
-import PreviewMocks
-#endif
 import RecurringApi
 import SwiftUI
 import TransactionsApi
@@ -19,16 +16,15 @@ import TransactionsApi
 public struct TransactionsScreen: View {
     // MARK: - Public Variables
 
-    @StateObject private var viewModel: TransactionsViewModel
     @Environment(\.actionHandler) var actionHandler
 
     // MARK: - Constructors
 
-    /// The view model is built once, when the screen first appears. Parents rebuild this view
-    /// whenever they re-render (presenting a sheet, hiding the tab bar); owning the view model keeps
-    /// the list, period and search state across those rebuilds.
-    public init(viewModel: @autoclosure @escaping () -> TransactionsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    /// Parents rebuild this view whenever they re-render (presenting a sheet, hiding the tab bar). The
+    /// screen keeps the first view model, with its list, period and search state, so the model's `init`
+    /// only stores values.
+    public init(viewModel: TransactionsViewModel) {
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - Public Methods
@@ -72,7 +68,7 @@ public struct TransactionsScreen: View {
         }
         .tabBarHidden(viewModel.isSearchActive)
         .task {
-            await viewModel.refresh()
+            await viewModel.activate()
         }
         .task(id: announcementKey) {
             await announceResultCount()
@@ -107,6 +103,7 @@ public struct TransactionsScreen: View {
 
     // MARK: - Private Variables
 
+    @State private var viewModel: TransactionsViewModel
     @FocusState private var isSearchFieldFocused: Bool
     /// Scroll measurements for the collapsing title. Held, not observed: the screen doesn't
     /// re-render while scrolling; only the title (which observes it) does.
@@ -235,7 +232,7 @@ public struct TransactionsScreen: View {
 
     private var searchBar: some View {
         BottomSearchBar(
-            text: $viewModel.searchQuery,
+            text: Bindable(viewModel).searchQuery,
             placeholder: Strings.Transactions.searchPlaceholder,
             clearLabel: Strings.Transactions.searchClear,
             closeLabel: Strings.Transactions.searchClose,
@@ -264,9 +261,7 @@ public struct TransactionsScreen: View {
         guard viewModel.hasSearchQuery else { return }
         try? await Task.sleep(for: Constants.announcementDelay)
         guard !Task.isCancelled else { return }
-        AccessibilityNotification.Announcement(
-            Strings.Transactions.searchResults(viewModel.searchResultCount)
-        ).post()
+        AccessibilityAnnouncement.post(Strings.Transactions.searchResults(viewModel.searchResultCount))
     }
 
     // MARK: - Constants
@@ -277,66 +272,3 @@ public struct TransactionsScreen: View {
         static let announcementDelay: Duration = .milliseconds(600)
     }
 }
-
-#if DEBUG
-// MARK: - Previews
-
-private final class PreviewGetTransactionsUseCase: GetTransactionsUseCase, @unchecked Sendable {
-    let transactions: [CoreDomain.Transaction]
-    init(_ transactions: [CoreDomain.Transaction]) { self.transactions = transactions }
-    func execute(predicates: [TransactionPredicate]) async throws -> [CoreDomain.Transaction] {
-        transactions.filter { transaction in
-            predicates.allSatisfy { $0.matches(transaction) }
-        }
-    }
-    func execute(ids: [String]) async throws -> [CoreDomain.Transaction] {
-        let set = Set(ids)
-        return transactions.filter { set.contains($0.id) }
-    }
-}
-
-private final class PreviewDeleteTransactionUseCase: DeleteTransactionUseCase {
-    func execute(id: String) async throws {}
-    func execute(groupId: String) async throws {}
-}
-
-private final class PreviewUpdateTransactionUseCase: UpdateTransactionUseCase {
-    func execute(transaction: CoreDomain.Transaction) async throws {}
-}
-
-private struct PreviewGetRecurringRulesUseCase: GetRecurringRulesUseCase {
-    func execute() async throws -> RecurringRuleList { .empty }
-    func execute(id: String) async throws -> RecurringRule? { nil }
-}
-
-@MainActor
-private func makeViewModel(transactions: [CoreDomain.Transaction] = PreviewData.transactions) -> TransactionsViewModel {
-    Container.shared.userDefaultsStorage.register { MockUserDefaultsStorage(defaultCurrencyId: "USD") }
-    Container.shared.getTransactionsUseCase.register { PreviewGetTransactionsUseCase(transactions) }
-    Container.shared.deleteTransactionUseCase.register { PreviewDeleteTransactionUseCase() }
-    Container.shared.updateTransactionUseCase.register { PreviewUpdateTransactionUseCase() }
-
-    return TransactionsViewModel(
-        getCategoriesUseCase: MockGetCategoriesUseCase(categories: PreviewData.categories),
-        getAccountsUseCase: MockGetAccountsUseCase(accounts: PreviewData.accounts),
-        getCurrenciesUseCase: MockGetCurrenciesUseCase(currencies: PreviewData.currencies),
-        getRecurringRulesUseCase: PreviewGetRecurringRulesUseCase()
-    )
-}
-
-#Preview("With Transactions") {
-    NavigationStack {
-        TransactionsScreen(viewModel: makeViewModel())
-            .navigationTitle(Strings.Common.transactionsTitle)
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-#Preview("Empty State") {
-    NavigationStack {
-        TransactionsScreen(viewModel: makeViewModel(transactions: []))
-            .navigationTitle(Strings.Common.transactionsTitle)
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-#endif

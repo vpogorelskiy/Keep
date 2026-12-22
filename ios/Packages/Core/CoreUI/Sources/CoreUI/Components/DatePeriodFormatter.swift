@@ -1,5 +1,9 @@
 import Assets
+#if canImport(Combine)
 import Combine
+#else
+import OpenCombine
+#endif
 import Foundation
 
 /// Formatting functions for the `DateSwitcher` title. Years are always shown as plain numbers, and

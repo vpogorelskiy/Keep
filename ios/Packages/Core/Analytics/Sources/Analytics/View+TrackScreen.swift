@@ -16,7 +16,7 @@ extension EnvironmentValues {
 
 // MARK: - trackScreen modifier
 
-private struct TrackScreenModifier: ViewModifier {
+struct TrackScreenModifier: ViewModifier {
     @Environment(\.analyticsService) private var analytics
     let screen: AnalyticsScreen
 

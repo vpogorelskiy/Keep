@@ -30,30 +30,38 @@ struct ScrollOffsetReader: ViewModifier {
 /// visible, 1 once it has scrolled under the navigation bar.
 ///
 /// The measurements change on every scroll frame, so they live here rather than in the screen's
-/// state; `progress` is rounded and published only when it changes, so only the title re-renders,
+/// state; `progress` is rounded and written only when it changes, so only the title re-renders,
 /// and only during the cross-fade.
 @MainActor
-final class CollapseTracker: ObservableObject {
-    @Published private(set) var progress: CGFloat = 0
+@Observable
+final class CollapseTracker {
+    private(set) var progress: CGFloat = 0
 
     /// How far the list is scrolled from the top (0 at rest). iOS 18+ only; `nil` on iOS 17.
-    var scrollOffset: CGFloat? {
+    @ObservationIgnored var scrollOffset: CGFloat? = CollapseTracker.initialScrollOffset {
         didSet { update() }
     }
 
+    // SkipUI reports the offset only once the list moves, and the iOS 17 fallback misreads the first layout.
+#if os(Android)
+    private static let initialScrollOffset: CGFloat? = 0
+#else
+    private static let initialScrollOffset: CGFloat? = nil
+#endif
+
     /// The summary card in the header row's own coordinates (its distance from the top of the list).
-    var cardFrame: CGRect = .zero {
+    @ObservationIgnored var cardFrame: CGRect = .zero {
         didSet { update() }
     }
 
     /// False once the header row scrolls out of the list and stops reporting its frame.
-    var isHeaderVisible = true {
+    @ObservationIgnored var isHeaderVisible = true {
         didSet { update() }
     }
 
     /// iOS 17 fallback: the card's global position at rest (first reading) and now.
-    private var restingCardMinY: CGFloat?
-    private var currentCardMinY: CGFloat = 0
+    @ObservationIgnored private var restingCardMinY: CGFloat?
+    @ObservationIgnored private var currentCardMinY: CGFloat = 0
 
     func cardGlobalMinYChanged(_ minY: CGFloat) {
         if restingCardMinY == nil { restingCardMinY = minY }
@@ -89,9 +97,9 @@ final class CollapseTracker: ObservableObject {
 
 // MARK: - Period Switcher
 
-/// The period switcher; observes the date switcher so the title follows period changes.
+/// The period switcher of the list.
 struct TransactionsPeriodSwitcher: View {
-    @ObservedObject var viewModel: DateSwitcherViewModel
+    let viewModel: DateSwitcherViewModel
 
     var body: some View {
         PeriodSwitcherControl(
@@ -114,8 +122,8 @@ struct TransactionsPeriodSwitcher: View {
 /// scrolled under the navigation bar. The two cross-fade with the scroll position. Tapping the
 /// collapsed title scrolls back to the top.
 struct TransactionsNavigationTitle: View {
-    @ObservedObject var dateSwitcherViewModel: DateSwitcherViewModel
-    @ObservedObject var tracker: CollapseTracker
+    let dateSwitcherViewModel: DateSwitcherViewModel
+    let tracker: CollapseTracker
     let title: String
     let total: String
     /// Search keeps the plain title.

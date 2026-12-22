@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 import Foundation
 import os
 import UIKit
@@ -264,3 +265,4 @@ private extension UITestLaunchConfigurator {
     defaults.removeObject(forKey: "hasDonated")
   }
 }
+#endif

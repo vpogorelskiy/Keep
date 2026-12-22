@@ -11,10 +11,14 @@ public extension View {
     func toolbarWithoutSystemGlass<Content: ToolbarContent>(
         @ToolbarContentBuilder content: () -> Content
     ) -> some View {
+        #if os(Android)
+        toolbar { content() }
+        #else
         if #available(iOS 26, *) {
             toolbar { content().sharedBackgroundVisibility(.hidden) }
         } else {
             toolbar { content() }
         }
+        #endif
     }
 }

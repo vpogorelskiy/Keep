@@ -1,3 +1,4 @@
+#if canImport(UIKit)
 #if DEBUG
 import Assets
 import SwiftUI
@@ -268,10 +269,5 @@ public struct DesignSystemGalleryView: View {
         .preferredColorScheme(isDark ? .dark : .light)
     }
 }
-
-#Preview {
-    NavigationStack {
-        DesignSystemGalleryView()
-    }
-}
+#endif
 #endif

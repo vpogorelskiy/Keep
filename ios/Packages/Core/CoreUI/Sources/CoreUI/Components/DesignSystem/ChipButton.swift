@@ -84,14 +84,3 @@ public struct ChipButton: View {
         static let hitSlop: CGFloat = (Size.touchTarget - height) / 2
     }
 }
-
-#Preview {
-    HStack {
-        ChipButton("October 2026", isSelected: true) {}
-        ChipButton("Account", showsMenuIndicator: true) {}
-        ChipButton(systemImage: "tag", kind: .tag, accessibilityLabel: "Tags") {}
-        ChipButton("groceries", kind: .tag, isSelected: true) {}
-    }
-    .padding()
-    .background(AppColors.Background.grouped)
-}

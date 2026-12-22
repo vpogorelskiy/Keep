@@ -2,13 +2,13 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
 import FactoryKit
 import Foundation
+import Observation
 import RecurringApi
 import SwiftUI
 import TransactionsApi
@@ -20,27 +20,29 @@ public enum ConfirmDraftResult: Equatable {
     case updateFailed
 }
 
+// The class was at the limit before it moved to @Observable; splitting it is not part of that move.
 @MainActor
-public final class TransactionsViewModel: ObservableObject {
+@Observable
+public final class TransactionsViewModel { // swiftlint:disable:this type_body_length
 
     // MARK: - Public Variables
 
-    @Published public private(set) var transactions: [CoreDomain.Transaction] = [] {
+    public private(set) var transactions: [CoreDomain.Transaction] = [] {
         didSet { invalidateDerivedState() }
     }
-    @Published public private(set) var draftTransactions: [CoreDomain.Transaction] = [] {
+    public private(set) var draftTransactions: [CoreDomain.Transaction] = [] {
         didSet { invalidateDerivedState() }
     }
-    @Published public private(set) var isLoading = false
-    @Published public private(set) var error: String?
-    @Published public var selectedPeriod: SelectedPeriod = .day(Date())
-    @Published public private(set) var accounts: [Account] = [] {
+    public private(set) var isLoading = false
+    public private(set) var error: String?
+    public var selectedPeriod: SelectedPeriod = .day(Date())
+    public private(set) var accounts: [Account] = [] {
         didSet { invalidateDerivedState() }
     }
-    @Published public private(set) var categories: [SpendingCategory] = [] {
+    public private(set) var categories: [SpendingCategory] = [] {
         didSet { invalidateDerivedState() }
     }
-    @Published public var searchQuery: String = "" {
+    public var searchQuery: String = "" {
         didSet {
             invalidateDerivedState()
             if searchQuery != oldValue { scheduleSearch() }
@@ -51,7 +53,7 @@ public final class TransactionsViewModel: ObservableObject {
         userDefaultsStorage.defaultCurrencyId
     }
 
-    public lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
+    @ObservationIgnored public lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
         let period = initialSelectedPeriod ?? selectedPeriod
         let appCalendar = appCalendar
         let vm = DateSwitcherViewModel(
@@ -100,14 +102,14 @@ public final class TransactionsViewModel: ObservableObject {
     }
 
     /// The running search, if any (tests await it).
-    private(set) var searchTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
     /// The running load of the list, its totals and drafts, if any (tests await it).
-    private(set) var loadTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
 
     // MARK: - Search
 
     /// Whether the search field is shown, from the search button until ✕.
-    @Published public private(set) var isSearchActive = false
+    public private(set) var isSearchActive = false
 
     /// Whether the query has text: the list shows results and the summary shows their count.
     public var hasSearchQuery: Bool {
@@ -354,19 +356,35 @@ public final class TransactionsViewModel: ObservableObject {
         self.selectedAccountId = selectedAccountId
         self.selectedCategoryIds = selectedCategoryIds
         self.initialSelectedPeriod = initialSelectedPeriod
-        
-        Task { @MainActor in
-            self.setupDateFormatObservation()
-            if let initialSelectedPeriod {
-                self.selectedPeriod = initialSelectedPeriod
-            }
-            await self.loadAccountsAndCategories()
-            await self.reload()
-            self.setupExternalChangesObservation()
-        }
     }
 
     // MARK: - Public Methods
+
+    /// Loads the list, then reloads it after every change until the calling task is cancelled.
+    ///
+    /// The screen calls it from `.task`, so it runs again each time the screen reappears.
+    public func activate() async {
+        // Once: on a later appearance the user's own period stays.
+        if !hasAppliedInitialPeriod {
+            hasAppliedInitialPeriod = true
+            if let initialSelectedPeriod {
+                selectedPeriod = initialSelectedPeriod
+            }
+        }
+        // Subscribed before the load, so a change made while it runs isn't missed.
+        let transactionChanges = observeTransactionsUseCase.execute().dropFirst().updates()
+        let draftChanges = observeDraftsUseCase.execute().dropFirst().updates()
+        let formatChanges = appDateFormatter.formatDidChange.updates()
+        async let transactionsFollowed: Void = followDebounced(transactionChanges) { [weak self] in
+            await self?.refresh()
+        }
+        async let draftsFollowed: Void = followDebounced(draftChanges) { [weak self] in
+            self?.reloadDrafts()
+        }
+        async let formatFollowed: Void = followDateFormat(formatChanges)
+        await refresh()
+        _ = await (transactionsFollowed, draftsFollowed, formatFollowed)
+    }
 
     /// Reloads the transactions, for example when navigating back after adding one.
     ///
@@ -477,53 +495,58 @@ public final class TransactionsViewModel: ObservableObject {
 
     // MARK: - Private Variables
 
-    @Injected(\.userDefaultsStorage) private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.appDateFormatter) private var appDateFormatter: AppDateFormatter
+    @Injected(\.userDefaultsStorage)
+    @ObservationIgnored private var userDefaultsStorage: UserDefaultsStorageProtocol
+    @Injected(\.appDateFormatter)
+    @ObservationIgnored private var appDateFormatter: AppDateFormatter
     @Injected(\.appCalendar)
-    private var appCalendar: AppCalendar
+    @ObservationIgnored private var appCalendar: AppCalendar
     @Injected(\.getTransactionDateBoundsUseCase)
-    private var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase
-    @Injected(\.getTransactionsUseCase) private var getTransactionsUseCase: GetTransactionsUseCase
+    @ObservationIgnored private var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase
+    @Injected(\.getTransactionsUseCase)
+    @ObservationIgnored private var getTransactionsUseCase: GetTransactionsUseCase
     @Injected(\.getTransactionSummaryUseCase)
-    private var getTransactionSummaryUseCase: GetTransactionSummaryUseCase
+    @ObservationIgnored private var getTransactionSummaryUseCase: GetTransactionSummaryUseCase
     @Injected(\.getDraftsUseCase)
-    private var getDraftsUseCase: GetDraftsUseCase
+    @ObservationIgnored private var getDraftsUseCase: GetDraftsUseCase
     @Injected(\.deleteDraftUseCase)
-    private var deleteDraftUseCase: DeleteDraftUseCase
+    @ObservationIgnored private var deleteDraftUseCase: DeleteDraftUseCase
     @Injected(\.confirmDraftUseCase)
-    private var confirmDraftUseCase: ConfirmDraftUseCase
+    @ObservationIgnored private var confirmDraftUseCase: ConfirmDraftUseCase
     @Injected(\.observeDraftsUseCase)
-    private var observeDraftsUseCase: ObserveDraftsUseCase
+    @ObservationIgnored private var observeDraftsUseCase: ObserveDraftsUseCase
     /// Read only when there are recurring drafts (Recurring, from Integration).
     private let getRecurringRulesUseCase: GetRecurringRulesUseCase
     /// Read only when the drafts' rules can't be loaded.
     @LazyInjected(\.analyticsService)
-    private var analytics: any AnalyticsService
+    @ObservationIgnored private var analytics: any AnalyticsService
     /// The shown drafts by id (spoken text, recurrence, interpretation state) for their rows.
-    private var draftDetails: [String: TransactionDraft] = [:]
-    private var draftRules: [String: RecurringRule] = [:]
-    @Injected(\.deleteTransactionUseCase) private var deleteTransactionUseCase: DeleteTransactionUseCase
-    @Injected(\.observeTransactionsUseCase) private var observeTransactionsUseCase: ObserveTransactionsUseCase
+    @ObservationIgnored private var draftDetails: [String: TransactionDraft] = [:]
+    @ObservationIgnored private var draftRules: [String: RecurringRule] = [:]
+    @Injected(\.deleteTransactionUseCase)
+    @ObservationIgnored private var deleteTransactionUseCase: DeleteTransactionUseCase
+    @Injected(\.observeTransactionsUseCase)
+    @ObservationIgnored private var observeTransactionsUseCase: ObserveTransactionsUseCase
 
     private let selectedAccountId: String?
     private let selectedCategoryIds: Set<String>?
     private let initialSelectedPeriod: SelectedPeriod?
+    @ObservationIgnored private var hasAppliedInitialPeriod = false
     private let getAccountsUseCase: GetAccountsUseCase
     private let getCategoriesUseCase: GetCategoriesUseCase
     private let getCurrenciesUseCase: GetCurrenciesUseCase
-    private var cancellables = Set<AnyCancellable>()
     /// The store's summary of `transactions` (same predicates, relative to `selectedAccountId`).
-    @Published private var listSummary: TransactionSummary = .empty {
+    private var listSummary: TransactionSummary = .empty {
         didSet { invalidateDerivedState() }
     }
     /// The store's matches for `searchQuery` and their summary; nil until the first search for it finishes.
-    @Published private var searchResults: SearchResults? {
+    private var searchResults: SearchResults? {
         didSet { invalidateDerivedState() }
     }
     /// Counts loads; a load applies its results only while it is the latest.
-    private var loadGeneration = 0
-    /// The drafts reload started by the last draft change (`setupExternalChangesObservation`).
-    private var draftsReloadTask: Task<Void, Never>?
+    @ObservationIgnored private var loadGeneration = 0
+    /// The drafts reload started by the last draft change (`reloadDrafts()`).
+    @ObservationIgnored private var draftsReloadTask: Task<Void, Never>?
     private var currencies: [Currency] = [] {
         didSet { invalidateDerivedState() }
     }
@@ -563,9 +586,14 @@ public final class TransactionsViewModel: ObservableObject {
         var totals: Totals?
     }
 
-    private var derivedState = DerivedState()
+    @ObservationIgnored private var derivedState = DerivedState()
+    /// Bumped with every invalidation.
+    ///
+    /// A cache hit reads none of the inputs, so observation follows the cached values through this.
+    private(set) var derivedRevision = 0
 
     private func cached<Value>(_ keyPath: WritableKeyPath<DerivedState, Value?>, make: () -> Value) -> Value {
+        _ = derivedRevision
         if let value = derivedState[keyPath: keyPath] { return value }
         let value = make()
         derivedState[keyPath: keyPath] = value
@@ -574,12 +602,14 @@ public final class TransactionsViewModel: ObservableObject {
 
     private func invalidateDerivedState() {
         derivedState = DerivedState()
+        derivedRevision &+= 1
     }
 
     // MARK: - Constants
 
     private enum Constants {
         static let availablePeriods: [DatePeriod] = [.day, .week, .month, .year, .custom, .allTime]
+        static let changeDebounce: Duration = .milliseconds(300)
     }
 }
 
@@ -857,62 +887,63 @@ private extension TransactionsViewModel {
         self.currencies = currenciesResult
     }
     
-    private func setupExternalChangesObservation() {
-        observeTransactionsUseCase.execute()
-            .dropFirst()
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                Task { await self.refresh() }
-            }
-            .store(in: &cancellables)
-        observeDraftsUseCase.execute()
-            .dropFirst()
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                // A newer change replaces a reload still running, so an older result can't land last.
-                draftsReloadTask?.cancel()
-                draftsReloadTask = Task {
-                    do {
-                        let drafts = try await self.fetchDrafts()
-                        try Task.checkCancellation()
-                        self.applyDrafts(drafts)
-                    } catch is CancellationError {
-                        Logger.shared.info("[TransactionsViewModel] Reloading drafts after a change cancelled")
-                    } catch {
-                        Logger.shared.error("[TransactionsViewModel] Can't reload drafts after a change: \(error)")
-                    }
+    /// Runs `action` once `changes` has been quiet for a moment.
+    private func followDebounced<Element: Sendable>(
+        _ changes: AsyncStream<Element>,
+        action: @escaping @MainActor () async -> Void
+    ) async {
+        var waiting: Task<Void, Never>?
+        for await _ in changes {
+            waiting?.cancel()
+            waiting = Task {
+                do {
+                    try await Task.sleep(for: Constants.changeDebounce)
+                } catch {
+                    // A newer change restarted the wait, or the screen went away.
+                    return
                 }
+                // Unstructured: a later change must not cancel a reload already running.
+                Task { await action() }
             }
-            .store(in: &cancellables)
+        }
+        waiting?.cancel()
+    }
+
+    /// Reloads only the drafts, after they changed.
+    private func reloadDrafts() {
+        // A newer change replaces a reload still running, so an older result can't land last.
+        draftsReloadTask?.cancel()
+        draftsReloadTask = Task {
+            do {
+                let drafts = try await fetchDrafts()
+                try Task.checkCancellation()
+                applyDrafts(drafts)
+            } catch is CancellationError {
+                Logger.shared.info("[TransactionsViewModel] Reloading drafts after a change cancelled")
+            } catch {
+                Logger.shared.error("[TransactionsViewModel] Can't reload drafts after a change: \(error)")
+                analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .read)
+            }
+        }
     }
 
     /// Section headers are formatted with `appDateFormatter`; rebuild them when the format changes.
-    private func setupDateFormatObservation() {
-        appDateFormatter.formatDidChange
-            .sink { [weak self] in
-                self?.invalidateDerivedState()
-                self?.objectWillChange.send()
-            }
-            .store(in: &cancellables)
+    private func followDateFormat(_ changes: AsyncStream<Void>) async {
+        for await _ in changes {
+            invalidateDerivedState()
+        }
     }
 
     private func setupDateSwitcherSubscription(_ vm: DateSwitcherViewModel) {
-        vm.$selectedPeriod
-            .dropFirst() // Skip initial value to avoid circular updates
-            .sink { [weak self] newPeriod in
-                guard let self = self else { return }
-                // Only update if different to avoid infinite loops
-                if self.selectedPeriod != newPeriod {
-                    self.selectedPeriod = newPeriod
-                    // Synchronously, so a load for the old period is cancelled before it can apply.
-                    self.startLoad()
-                }
-            }
-            .store(in: &cancellables)
+        vm.onPeriodChange = { [weak self] newPeriod in
+            // Only update if different to avoid infinite loops
+            guard let self, self.selectedPeriod != newPeriod else { return }
+            self.selectedPeriod = newPeriod
+            // Synchronously, so a load for the old period is cancelled before it can apply.
+            self.startLoad()
+        }
     }
-    
+
     /// Returns the signed amount of one transaction and the currency code of its account.
     ///
     /// Expenses are negative and incomes positive. Transfers count only relative to `selectedAccountId`:

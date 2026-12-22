@@ -75,3 +75,38 @@ let package = Package(
     ],
     swiftLanguageModes: [.v5]
 )
+
+// Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
+// Android builds the list only: the Add form, the views factory and what only they need stay out.
+if Context.environment["KEEP_ANDROID"] == "1" {
+    package.platforms = [.iOS(.v17), .macOS(.v14)]
+    let shared = [
+        "Core/Analytics", "Core/Assets", "Core/CoreDomain", "Core/CoreUI", "Core/CoreUtilities", "Core/Icons",
+        "Features/AccountsApi", "Features/CategoriesApi", "Features/CurrenciesApi", "Features/RecurringApi",
+        "Features/TransactionsApi", "Services/StorageApi"
+    ]
+    package.dependencies = shared.map { .package(path: "../../\($0)") } + [
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
+        .package(url: "https://github.com/OpenCombine/OpenCombine.git", from: "0.14.0")
+    ]
+    package.targets = [
+        .target(
+            name: "Transactions",
+            dependencies: shared.map { $0.split(separator: "/") }.map { parts in
+                .product(name: String(parts[1]), package: String(parts[1]))
+            } + [
+                .product(name: "FactoryKit", package: "Factory"),
+                .product(name: "SkipFuse", package: "skip-fuse"),
+                .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
+                .product(name: "OpenCombine", package: "OpenCombine"),
+                .product(name: "OpenCombineDispatch", package: "OpenCombine")
+            ],
+            exclude: ["UI/Add", "UI/TransactionsViewsFactoryImpl.swift"],
+            resources: [.process("Resources")],
+            plugins: [.plugin(name: "skipstone", package: "skip")]
+        )
+    ]
+}

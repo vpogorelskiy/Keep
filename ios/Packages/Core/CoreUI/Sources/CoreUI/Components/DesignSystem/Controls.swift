@@ -18,7 +18,7 @@ public struct CapsuleSegmentedControl<Value: Hashable>: View {
     @Binding private var selection: Value
     private let segments: [Segment]
 
-    @Namespace private var thumbNamespace
+    @MatchedGeometryNamespace private var thumbNamespace
 
     public init(selection: Binding<Value>, segments: [Segment]) {
         self._selection = selection
@@ -405,17 +405,4 @@ private extension View {
             self
         }
     }
-}
-
-#Preview {
-    @Previewable @State var type = 0
-    @Previewable @State var query = "coffee"
-    VStack(spacing: Spacing.md) {
-        CapsuleSegmentedControl(selection: $type, segments: [.init(0, title: "Expense"), .init(1, title: "Income")])
-        PeriodSwitcher(title: "October 2026", previousLabel: "Previous", nextLabel: "Next", canGoNext: false, onPrevious: {}, onNext: {})
-        InlineSearchField(text: $query, placeholder: "Search", clearLabel: "Clear")
-        BottomSearchBar(text: $query, placeholder: "Search", clearLabel: "Clear", closeLabel: "Close search", onClose: {})
-    }
-    .padding()
-    .background(AppColors.Background.grouped)
 }

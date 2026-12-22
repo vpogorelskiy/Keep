@@ -33,11 +33,11 @@ public extension AppFonts {
     // MARK: - Amounts (always tabular digits)
 
     /// `type.amount-title`: SF Pro Display 600 28.
-    static let amountTitle = Font.title.weight(.semibold).monospacedDigit()
+    static let amountTitle = Font.title.weight(.semibold).tabularDigits
     /// `type.amount-title2`: SF Pro Display 600 22 (donut center).
-    static let amountTitle2 = Font.title2.weight(.semibold).monospacedDigit()
+    static let amountTitle2 = Font.title2.weight(.semibold).tabularDigits
     /// `type.amount-row`: SF Pro Text 600 17.
-    static let amountRow = Font.body.weight(.semibold).monospacedDigit()
+    static let amountRow = Font.body.weight(.semibold).tabularDigits
 
     // MARK: - Titles
 
@@ -77,11 +77,11 @@ public extension View {
     }
 }
 
-private struct AmountHeroFontModifier: ViewModifier {
+struct AmountHeroFontModifier: ViewModifier {
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = Constants.heroSize
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: .semibold).monospacedDigit())
+        content.font(.system(size: size, weight: .semibold).tabularDigits)
     }
 
     private enum Constants {
@@ -108,7 +108,7 @@ public extension View {
     }
 }
 
-private struct ScaledFontModifier: ViewModifier {
+struct ScaledFontModifier: ViewModifier {
     init(
         size: CGFloat,
         weight: Font.Weight,
