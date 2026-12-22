@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T10:22:00Z'
+updated_date: '2026-12-22T10:44:00Z'
 labels:
   - tech
   - android
@@ -136,4 +136,6 @@ Question from the user: can the app stay on Combine everywhere, with OpenCombine
 
 - 2026-12-22: phase 3 committed (06ccc869). test_all: everything passed except 6 tests that assumed synchronous publisher delivery (5 in AddCategoryViewModelTests, RecurringRuleUseCasesTests.testObserve_mapsEveryChangeToTheList); they now wait for the stream's values. Rerun test_package Categories,Recurring,Favorites,Accounts,Export,Overview,Transactions,SQLiteStore: green. lint clean. The transaction page/summary observation failure is now tracked (it was only logged before): error_occurred layer local_store, entity transaction, operation read (contract updated).
 - 2026-12-22: phase 4 committed (6294ea54): ARCHITECTURE.md, storage.md (new Streams rule), swift-correctness.md, unit-tests.md, ADR 0074 update with rejected alternatives, analytics contract; SQLiteStore and AutomergeStore READMEs went with phase 3. Older ADRs (0039, 0041, 0073) keep the names they were written with. AC #1 grep: 0 hits.
+
+- 2026-12-22: draft PR #15 open, build_ui_tests green. cloud_tests got no cloud result: Xcode Cloud reports no open PR for the branch, and its last 8 runs (#39-#46) are all cancelled before starting and belong to another PR numbering (PR #109), so it looks connected to a different repository. The local fallback selects 14 UI suites (AccountsUITests, TransactionsUITests, FavoritesUITests, BudgetUITests, CategoriesUITests, SharedAccessUITests, ExportImportUITests, AddTransactionUITests, SplitTransactionUITests, FavoriteFormUITests, RecurringUITests, ApplePayUITests, ApplePayMerchantsUITests, AppIntentsUITests) and asks first (ADR 0063); asked the user.
 <!-- SECTION:NOTES:END -->
