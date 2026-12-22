@@ -1,10 +1,11 @@
 ---
 id: KEEP-126
 title: Phosphor glyphs across the iOS app through an Image(icon:) helper
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:25:00Z'
-updated_date: '2026-12-01T14:00:00Z'
+updated_date: '2026-12-22T07:36:00Z'
 labels:
   - design
   - icons
@@ -63,6 +64,52 @@ Depends on KEEP-115 (manifest, generator, ADR). If its ADR decides against Phosp
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## 0. Source material (the repo was copied without it)
+`design/` and the KEEP-115 outputs are missing from this repo. They live in the sibling repo ExpenseTracker (`origin/main`, task archived as KEEP-115; spike branch `origin/WAGE-115-Phosphor-Spike`, head 51d1723a). Copy from there with `git show`/`git archive`: `design/icons/` (icons.json, vendored Phosphor SVGs + LICENSE, README, custom/split.svg, android-sample), `scripts/icons/spike_swap.py` + `spike_sf_to_glyph.json` (temporary, deleted at the end), and the KEEP-115 notes (mapping tables) as the reference. `scripts/icons/generate_*.py` already exist here; diff them against ExpenseTracker main and take the newer.
+
+## Phase 1: catalog and helper (Assets)
+- Generate `Resources/Glyphs.xcassets` with `generate_ios.py --format symbolset` (assets `glyph.<id>`, `.bold`, `.fill`). Manifest has `calendar-check` (KEEP-168), so the Budget tab uses it, not `notepad`.
+- `Icons/Image+Glyph.swift`: `Image(icon:weight:)` with a semantic `IconWeight` (`.regular`, `.bold`; fill is part of the id) instead of the spike's `bold: Bool`; a cached bold-asset lookup (no `UIImage(named:)` per render); `Label(_:icon:)`; `UIImage(icon:)`. Non-`glyph.` names (faceid, touchid, opticid) stay SF Symbols.
+- Wrappers that take a symbol name (`GlassIconButton(systemName:)` etc.) take an icon name and draw through the helper; renamed `icon:`.
+
+## Phase 2: mechanical swap
+- Rerun `spike_swap.py` on current main: ~157 `Image(systemName:)`, 122 `systemImage:` lines (incl. `Label`, `ContentUnavailableView`, menu `Button`s, the tab bar), `Icons.*` values to `glyph.*`. Re-check its BOLD site list against the files that changed since Dec 1 (Home tab, Projects removal, Apple Pay draft icon). Tab bar: outline idle, `.fill` selected, `plus` regular. `accessibilityLabel` on the icon-only tab items.
+- `Icons.Accounts.default = "wallet"` now draws.
+- `CatalogOrSystemIcon` (user data, ADR 0022): drop the SF lookup for stored ids, code-side fallbacks (transaction type, Siri draft, recurring type) become glyph ids; stored `icon` fields stay catalogue ids (`docs/contracts/sync-document.md` → Icons). **Open question below.**
+- Build + unit tests of every touched package; commit.
+
+## Phase 3: guards and tests
+- Lint: a check in `ios/scripts/check_swift_style.py` (plus a SwiftLint custom rule if cheap) that fails on `Image(systemName:)` / `Label(…systemImage:)` / `UIImage(systemName:)` outside an allowlist (the biometric helper, `CatalogOrSystemIcon` if it keeps a lookup, Package tests). Unit test for the checker in `scripts/tests`.
+- Assets unit test: every `Icons.*` value resolves to an asset (reflection-free: an explicit list generated from the enum, or a test that scans `Icons+*.swift`), plus the `.bold`/`.fill` variants the call sites ask for.
+- UI tests: compile all; run the suites mapped to the touched screens (`ui_test_map.json`, `affected_tests`). Identifier/label lookups that matched SF names (`images["gearshape"]`) get updated.
+
+## Phase 4: docs
+- `ios/AGENTS.md` ("SF Symbols for app chrome"), `swift-correctness.md`, `swift-style.md`, ADR 0022 (note), ADR 0051 status → adopted; `design/icons/README.md`, package READMEs (Assets, Icons) as relevant; delete the spike scripts.
+
+## Phase 5: screenshots and PR
+- `GlyphsScreenshotTests` per `ios-screen-screenshots`: tab bar, Transactions, Add Transaction, Budgets, Overview, Settings, light and dark; plus each at AX5 (at least one). Compare with Penpot (Phosphor page) and attach to the notes.
+- Draft PR, `cloud_tests`, fix, mark ready.
+
+## Failure paths
+- A missing asset (typo, uncovered glyph): `Image(_, bundle:)` draws nothing silently. The Assets test catches every `Icons.*` name in CI; at runtime no new UI, `Logger` (debug assert) only in the helper if the lookup fails. No user-visible error design needed.
+- Bold lookup miss: falls back to the regular asset (as the spike), covered by a test.
+- No I/O, network, sync or cancellation paths change. Stored `icon` data is untouched, so old files keep opening; a stored SF Symbol id from an older file is the one data risk (question below).
+
+## Tests per AC
+- AC1 (all call sites through helper): lint check (AC2) is the proof for literals; Assets test resolves every `Icons.*` name; build; screenshot review.
+- AC2 (lint): `scripts/tests` cases: flagged `Image(systemName:)`, `Label(_, systemImage:)`, allowed biometrics, allowed-list file.
+- AC3: `GlyphsScreenshotTests` PNGs, light/dark + AX5, compared with Penpot, in the notes.
+- AC4: UI test targets compile; affected suites pass (`affected_tests`, then `cloud_tests`).
+
+## Open questions for approval
+1. `CatalogOrSystemIcon`: older synced files could hold an SF Symbol id in a category `icon` field (the contract proposal in ExpenseTracker's `sync-document.md` says ids are catalogue-only). Drop the SF lookup (placeholder shows for unknown ids) or keep it as a read-only fallback? Plan default: keep it as a fallback, allowlisted, until the contract is confirmed; the code-side fallbacks use glyph ids.
+2. Weight tuning (Phosphor regular reads slightly lighter than SF regular, `BOX_PER_POINT`): plan default is to ship as the spike has it and revisit only if the screenshots look off vs Penpot.
+3. `design/` is copied from ExpenseTracker as-is, including `android-sample`.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
