@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:27:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -48,3 +49,9 @@ The remaining view models and observable objects follow the KEEP-128 pattern, af
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: AppUI L, Settings/SharedAccess/Categories/CoreUI M, the rest S. Also covers IntroGuide, Help, DevTools and Analytics. Inits that do work (e.g. SettingsViewModel) move it to .task (ADR 0074).
+<!-- SECTION:NOTES:END -->

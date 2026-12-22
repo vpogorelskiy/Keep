@@ -4,6 +4,7 @@ title: 'Android release pipeline: signing, Fastlane lanes and the Play internal 
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - android
   - skip
@@ -50,3 +51,9 @@ One command builds a signed Android App Bundle and uploads it to the Google Play
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Size budget starts from KEEP-132/191: about 109 MB arm64, 181 MB for two ABIs; try a smaller ICU data file (lib_FoundationICU.so 40 MB per ABI); upload native-debug-symbols.zip with the bundle.
+<!-- SECTION:NOTES:END -->

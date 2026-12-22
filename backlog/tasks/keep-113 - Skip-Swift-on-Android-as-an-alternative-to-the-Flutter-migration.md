@@ -1,11 +1,11 @@
 ---
 id: KEEP-113
 title: Skip (Swift on Android) as an alternative to the Flutter migration
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-11-19T13:25:00Z'
-updated_date: '2026-12-22T07:32:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -102,17 +102,17 @@ Both need a Rust Automerge build for Android and new Android code for sync, voic
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The spike tasks are done (KEEP-128 Combine pilot, KEEP-129 shell, KEEP-130 Automerge on Android, KEEP-131 GRDB on Android, KEEP-132 Transactions list under SkipFuseUI) and their findings are summarized in the notes: blockers, workarounds, APK size, build times, the Material look
-- [ ] #2 A go/no-go decision against KEEP-046 (Flutter) is written up as an ADR in ios/doc/decisions/, with the rejected alternative and the open risks; it also decides whether the shared packages move out of ios/Packages
-- [ ] #3 On go: KEEP-046 is archived and the remaining m-8 tasks are re-estimated from the spike numbers. On no-go: the Skip-only m-8 tasks are archived, the framework-neutral ones (KEEP-125, KEEP-127) stay, and the `skip` branch is deleted
+- [x] #1 The spike tasks are done (KEEP-128 Combine pilot, KEEP-129 shell, KEEP-130 Automerge on Android, KEEP-131 GRDB on Android, KEEP-132 Transactions list under SkipFuseUI) and their findings are summarized in the notes: blockers, workarounds, APK size, build times, the Material look
+- [x] #2 A go/no-go decision against KEEP-046 (Flutter) is written up as an ADR in ios/doc/decisions/, with the rejected alternative and the open risks; it also decides whether the shared packages move out of ios/Packages
+- [x] #3 On go: KEEP-046 is archived and the remaining m-8 tasks are re-estimated from the spike numbers. On no-go: the Skip-only m-8 tasks are archived, the framework-neutral ones (KEEP-125, KEEP-127) stay, and the `skip` branch is deleted
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -122,7 +122,7 @@ Docs-only decision task: no code changes. Product/architecture decision, so the 
 
 ## Phases
 1. **Collect the evidence (AC #1).** Read the final summaries and notes of KEEP-128..132 plus ADRs 0073, 0074, 0075, 0078 and the android/ README on `origin/skip` (the spike code lives there, not on main). Append one "Spike findings" section to this task's notes with numbers per spike: blockers hit and workarounds (Automerge Rust core, GRDB/SQLite, Combine pilot, Fuse shell), APK size (release APK 515 MB unstripped, 3 ABIs, KEEP-191; stripped per-ABI sizes; +4.9 MB SQLite), build and test times, the Material look of the Transactions list (screenshots from KEEP-132), and the remaining Combine migration estimate from KEEP-128 (122 streams, 60 VMs, 88 test files). Missing numbers (e.g. clean-build time, stripped APK size) are measured on the `skip` branch, not guessed.
-2. **Compare against KEEP-046 (Flutter).** Reread KEEP-046's plan and estimate. Score both options on the product principles in AGENTS.md (privacy, free, cross-platform file format, provider-agnostic sync), single implementation of the sync document, iOS risk (iOS is untouched under Skip), effort and calendar time, APK size, UI quality/control, vendor risk (Skip), and what each leaves unresolved.
+2. **(Dropped by the user, 2026-12-22: no Flutter comparison; the decision is Go.)** Was: compare against KEEP-046 (Flutter). Reread KEEP-046's plan and estimate. Score both options on the product principles in AGENTS.md (privacy, free, cross-platform file format, provider-agnostic sync), single implementation of the sync document, iOS risk (iOS is untouched under Skip), effort and calendar time, APK size, UI quality/control, vendor risk (Skip), and what each leaves unresolved.
 3. **Write the ADR** `ios/doc/decisions/0076-skip-go-no-go.md` (next number after 0075) in the repo's ADR format: decision, context with the spike numbers, rejected alternatives (Flutter rewrite; Kotlin-native bridge via automerge-java; Skip Lite; OpenCombine as the permanent Combine answer), open risks with a mitigation or owner each, and the answer to "do the shared packages move out of ios/Packages?" (recommendation: no move before KEEP-141 merges `skip` into `main`; the ADR states the target layout and cost). Add the ADR to the decisions README index. Update `ios/AGENTS.md` / ADR 0075 only where the decision changes what they say.
 4. **Apply the decision to the backlog (AC #3), only after the user confirms go or no-go.**
    - Go: archive KEEP-046; re-estimate the remaining m-8 tasks (KEEP-133..154) from the spike numbers, noting the new estimate in each task; update the m-6/m-8 milestone descriptions.
@@ -145,10 +145,47 @@ n/a (docs and backlog changes only). The one risky step is a no-go cleanup (dele
 ## Questions for you
 1. OK to measure missing numbers (clean build time, stripped APK size) by building `skip` locally?
 2. Is the Go recommendation the direction you want me to test, or should the ADR stay neutral until the numbers are in?
+
+Revised 2026-12-22: user chose Go; Flutter appears only as a rejected alternative in the ADR (0080).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: split into tasks in milestone m-8 "Android app (Skip)". This task is now the go/no-go decision. The old ACs moved: #1/#2 → KEEP-129 (shell), KEEP-130 (Automerge), KEEP-131 (GRDB); #3 → KEEP-128 (Combine pilot, on main); #4 → KEEP-132 (Transactions list on fake repositories, possible once KEEP-120 is done); #5 stays here. Spike work goes on the `skip` integration branch (KEEP-124); platform-neutral prep goes on main (KEEP-125 toolchain, KEEP-126 Phosphor on iOS, KEEP-127 storage-provider seam). The module-graph refactor in m-7 (KEEP-120, KEEP-119) comes first: KEEP-120 lets screens build against fake repositories, and KEEP-119's Integration module is where Android picks its platform implementations.
+
+2026-12-22: user decision: Go, no Flutter comparison. No code in this task. Decision: ADR 0080 (number after 0079 on `skip`).
+
+## Spike findings (AC #1)
+Sources: final summaries and notes of KEEP-128..132, 191, 192. No new measurements; all numbers are the spikes' own (emulator `sdk_gphone64_arm64`, API 34, Apple M1 Pro).
+
+| Spike | Blocker | Workaround | Result |
+|---|---|---|---|
+| KEEP-128 Combine pilot | No Combine under Fuse | `@Observable` VMs + `AsyncStream` (ADR 0074); OpenCombine / CombineCompat (KEEP-192) as a stopgap | Tags on both; 532 tests pass; remaining: 122 streams, 73 sinks, 60 VMs, 88 test files |
+| KEEP-129 shell | Skip layout next to `ios/` | `android/` Gradle project, `KEEP_ANDROID=1` manifests, ADR 0076 | CoreDomain 128/128 on Android; iOS binary unchanged |
+| KEEP-130 Automerge | Rust core only as Apple XCFramework | 3-line patch of automerge-swift 0.7.2 + cargo-ndk, per-machine cache (ADR 0077) | 118 tests + cross-platform round trip; +5.6 MB stripped arm64; first core build 75 s, cached 0.16 s |
+| KEEP-131 GRDB | No SQLite to link | Manifest-only GRDB patch compiling SQLite 3.55.0 with FTS5 (ADR 0078) | 370 tests, 0 failures; +4.9 MB stripped arm64; no SkipSQL needed |
+| KEEP-132 Transactions list | SkipUI gaps | `SkipUIFallbacks.swift` stand-ins, Material Symbols (ADR 0079) | Runs on in-memory data; cold start 260 ms; 10k rows 2.6% janky; plural strings print ICU format (open) |
+
+- **APK size:** 545 MB as built → 181 MB after KEEP-191 (stripped, two ABIs, symbols outside the APK); arm64-only about 109 MB (about 53 MB deflated); `lib_FoundationICU.so` 40 MB per ABI.
+- **Build times:** debug 28 s, 51 s after a one-line change; release from a debug-only tree 9 min.
+- **Material look (KEEP-132, screenshots in `backlog/docs/keep-132/`):** layout stays close to iOS because the screen draws its own cards; Material appears in the app bar, Roboto, the period dropdown, sheets, search field and flat swipe actions.
+- **Not verified:** a real device, TalkBack, armeabi-v7a and x86_64 runtime.
+
+## Re-estimate of the m-8 tasks (AC #3), from the spike numbers
+- KEEP-133 (streams): M-L. CoreDomain 13 streams, SQLiteStore 14 (L, 14 test files), AutomergeStore 3, Integration 18. Keep `ObservedQuery` with its own value and `AsyncStream` (ADR 0074), `ValueObservation.values(in:)` only for `observePage` / `observeSummary`. CoreUtilities' own `AsyncPublisher` and `Publisher.values` go (check the two `AsyncPublisher(…)` uses first).
+- KEEP-134: XL (Transactions) + L (Recurring) + S (VoiceInput). Combined streams: decide swift-async-algorithms vs several `.task`s before starting.
+- KEEP-135: M + M + M + M + S. KEEP-136: L (AppUI) + M×4 + S×9; also covers IntroGuide, Help, DevTools, Analytics.
+- Test doubles and tests cost more than the VMs: plan by test-file count.
+- KEEP-139: add the Automerge core build/cache (`build-automerge.sh --key`), CoreUtilities tests and CurrencyFormatter on Android.
+- KEEP-140: Android plural helper over `android.icu.text.MessageFormat`; verify the catalogue icon license on Android.
+- KEEP-143/144: a Material date range picker for the custom period; set a sheet detent.
+- KEEP-152: AAB per-ABI size budget starts from 109 MB arm64; try a smaller ICU data file; upload `native-debug-symbols.zip`.
+- KEEP-141: also moves ADRs 0076..0079.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Decided Go: the Android app is built with Skip Fuse on the shared Swift packages (ADR 0080, which also records the rejected alternatives, the open risks and that the packages stay in ios/Packages). The spike findings (blockers, workarounds, APK size, build times, Material look) are in the notes. KEEP-046 (Flutter) is archived and the m-8 tasks KEEP-133, 134, 135, 136, 139, 140, 141, 144 and 152 carry their re-estimate from the spike numbers. Docs and backlog only: no code, so DoD 1 to 3 are n/a. Verified by reading the spikes' final summaries; no new measurements (emulator numbers only, no real device). Follow-ups: the open risks in ADR 0080 are tracked in the m-8 tasks.
+<!-- SECTION:FINAL_SUMMARY:END -->
