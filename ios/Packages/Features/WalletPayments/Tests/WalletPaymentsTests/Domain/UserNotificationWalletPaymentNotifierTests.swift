@@ -1,16 +1,17 @@
 import CoreUtilities
+import UserNotifications
 import WalletPaymentsApi
 import XCTest
 @testable import WalletPayments
 
 @MainActor
-final class WalletPaymentNotifierTests: XCTestCase {
+final class UserNotificationWalletPaymentNotifierTests: XCTestCase {
     // MARK: - Lifecycle
 
     override func setUp() async throws {
         authorization = FakeNotificationAuthorization()
         center = FakeNotificationCenter()
-        sut = WalletPaymentNotifier(authorization: authorization, center: center)
+        sut = UserNotificationWalletPaymentNotifier(authorization: authorization, center: center)
     }
 
     // MARK: - Tests
@@ -22,10 +23,11 @@ final class WalletPaymentNotifierTests: XCTestCase {
 
         let request = try XCTUnwrap(center.requests.first)
         XCTAssertEqual(center.requests.count, 1)
-        XCTAssertEqual(request.title, WalletPaymentNotificationContent(notice: notice).title)
-        XCTAssertEqual(request.body, "RSD 580.00 · Lidl · Dinar card")
-        XCTAssertEqual(request.draftId, "draft-1")
-        XCTAssertEqual(request.threadIdentifier, "apple-pay-drafts")
+        XCTAssertEqual(request.identifier, "draft-1")
+        XCTAssertEqual(request.content.title, WalletPaymentNotificationContent(notice: notice).title)
+        XCTAssertEqual(request.content.body, "RSD 580.00 · Lidl · Dinar card")
+        XCTAssertEqual(DraftNotification.draftId(from: request.content.userInfo), "draft-1")
+        XCTAssertEqual(request.content.threadIdentifier, "apple-pay-drafts")
     }
 
     func testQuiet_stillPosts() async {
@@ -59,7 +61,7 @@ final class WalletPaymentNotifierTests: XCTestCase {
 
     private var authorization: FakeNotificationAuthorization!
     private var center: FakeNotificationCenter!
-    private var sut: WalletPaymentNotifier!
+    private var sut: UserNotificationWalletPaymentNotifier!
     private let notice = WalletPaymentNotice(
         draftId: "draft-1",
         amount: "RSD 580.00",
@@ -72,9 +74,9 @@ final class WalletPaymentNotifierTests: XCTestCase {
 
 private final class FakeNotificationCenter: NotificationPosting, @unchecked Sendable {
     var error: Error?
-    private(set) var requests: [PaymentNotificationRequest] = []
+    private(set) var requests: [UNNotificationRequest] = []
 
-    func add(_ request: PaymentNotificationRequest) async throws {
+    func add(_ request: UNNotificationRequest) async throws {
         if let error { throw error }
         requests.append(request)
     }

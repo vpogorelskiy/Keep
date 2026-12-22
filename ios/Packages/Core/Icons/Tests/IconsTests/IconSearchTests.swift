@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 import XCTest
 @testable import Icons
 
@@ -17,6 +18,23 @@ final class IconSearchTests: XCTestCase {
         XCTAssertTrue(IconText.isWithinOneEdit("petrol", "petrel"))
         XCTAssertFalse(IconText.isWithinOneEdit("coffee", "toffees"))
         XCTAssertFalse(IconText.isWithinOneEdit("car", "card2"))
+    }
+
+    func testLemmasGiveBaseFormsWhereTheLanguageHasThem() throws {
+        try XCTSkipUnless(
+            NLTagger.availableTagSchemes(for: .word, language: .english).contains(.lemma),
+            "No English lemmas on this simulator"
+        )
+
+        let lemmas = IconText.lemmas(in: "groceries and cars", language: Constants.english)
+
+        XCTAssertEqual(lemmas["groceries"], "grocery")
+        XCTAssertEqual(lemmas["cars"], Constants.car)
+        XCTAssertNil(lemmas["and"], "a word that is its own base form isn't listed")
+    }
+
+    func testLemmasAreEmptyForALanguageWithoutThem() {
+        XCTAssertEqual(IconText.lemmas(in: "cars", language: Constants.languageWithoutLemmas), [:])
     }
 
     // MARK: - Ranking
@@ -120,6 +138,7 @@ final class IconSearchTests: XCTestCase {
         static let britishEnglish = "en-GB"
         static let german = "de"
         static let russian = "ru"
+        static let languageWithoutLemmas = "zz"
         static let car = "car"
         static let germanCar = "Auto"
         static let russianCar = "машина"

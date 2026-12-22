@@ -1,17 +1,20 @@
-import CoreUtilities
 import UIKit
 
 /// `UIApplication` background tasks. iOS gives them some time (often about 30 s, not guaranteed);
 /// when it runs out the task ends, and work left over is picked up on the next launch where the
 /// caller supports that (Siri drafts).
 @MainActor
-final class UIApplicationBackgroundTasks: BackgroundTaskExtending {
+public final class UIApplicationBackgroundTasks: BackgroundTaskExtending {
+    // MARK: - Constructors
+
+    public init() {}
+
     // MARK: - Public Methods
 
     /// Asks iOS for background time and returns the closure that ends it.
     ///
     /// The closure can be called more than once, and after the time has run out.
-    func begin(name: String) -> () -> Void {
+    public func begin(name: String) -> () -> Void {
         let task = BackgroundTask()
         task.identifier = UIApplication.shared.beginBackgroundTask(withName: name) {
             MainActor.assumeIsolated { task.end() }

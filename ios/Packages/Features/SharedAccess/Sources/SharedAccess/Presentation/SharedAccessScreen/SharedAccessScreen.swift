@@ -43,7 +43,7 @@ struct SharedAccessScreen: View {
             }
         }
         .sheet(isPresented: $viewModel.isPickingFile) {
-            DocumentOpenPicker(contentTypes: [keepDocumentType], directoryURL: nil) { url in
+            DocumentOpenPicker(contentTypes: [.keepDocument], directoryURL: nil) { url in
                 viewModel.openPickedFile(url)
             }
             .ignoresSafeArea()
@@ -124,13 +124,6 @@ struct SharedAccessScreen: View {
             // While the Share Space sheet is open, it shows the error itself.
             get: { viewModel.error != nil && !viewModel.isShowingShareSpace },
             set: { if !$0 { viewModel.error = nil } }
-        )
-    }
-
-    private var keepDocumentType: UTType {
-        .document(
-            identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
-            fileExtension: AutomergeDocumentFileNaming.fileExtension
         )
     }
 

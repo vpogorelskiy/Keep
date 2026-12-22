@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// The one rule that turns an Apple Pay merchant into the id of its `MerchantCategory`
@@ -29,12 +30,15 @@ public enum MerchantKey {
     /// The `MerchantCategory` id of `merchant`, or nil when it is empty after normalization.
     public static func id(for merchant: String) -> String? {
         guard let normalized = normalized(merchant) else { return nil }
-        return HexEncoding.lowercase(SHA256Hasher.hash(Array(normalized.utf8)))
+        return SHA256.hash(data: Data(normalized.utf8))
+            .map { String(format: Constants.hexByteFormat, $0) }
+            .joined()
     }
 
     // MARK: - Constants
 
     private enum Constants {
         static let separator = " "
+        static let hexByteFormat = "%02x"
     }
 }

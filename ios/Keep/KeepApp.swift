@@ -8,8 +8,6 @@ import SwiftUI
 @main
 struct KeepApp: App {
     init() {
-        // Installs the logger's backend before anything else logs.
-        OSLogBackend.install()
         #if DEBUG
         // UI tests (always a Debug build) collect the app's log per test.
         if let logFilePath = UITestLaunchConfigurator.appLogFilePath {
