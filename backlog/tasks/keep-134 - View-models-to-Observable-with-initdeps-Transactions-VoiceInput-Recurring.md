@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -52,3 +53,9 @@ The view models in Transactions, VoiceInput and Recurring follow the KEEP-128 pa
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Transactions XL (9 streams, 6 VMs, 17 test files), Recurring L, VoiceInput S. Decide swift-async-algorithms vs several .task for combined streams before starting.
+<!-- SECTION:NOTES:END -->

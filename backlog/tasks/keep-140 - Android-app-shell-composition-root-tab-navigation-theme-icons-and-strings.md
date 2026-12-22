@@ -4,6 +4,7 @@ title: 'Android app shell: composition root, tab navigation, theme, icons and st
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:27:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - android
   - skip
@@ -54,3 +55,9 @@ An Android app that starts, opens a local space (SQLite + Automerge file in app 
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Also: an Android plural helper over android.icu.text.MessageFormat (plural strings print their ICU format, KEEP-132); check that the catalogue icon license covers Android.
+<!-- SECTION:NOTES:END -->

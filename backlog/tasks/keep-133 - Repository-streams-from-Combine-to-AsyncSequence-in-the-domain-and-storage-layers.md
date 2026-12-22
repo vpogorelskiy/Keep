@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -61,3 +62,9 @@ Stream cancellation when the consumer goes away, observation errors (a GRDB erro
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Size M-L. Keep ObservedQuery with its own value and AsyncStream (ADR 0074); use ValueObservation.values(in:) only for observePage/observeSummary. Delete CoreUtilities' AsyncPublisher and Publisher.values after checking the two AsyncPublisher(…) uses. Counts and sizes: KEEP-128 notes.
+<!-- SECTION:NOTES:END -->

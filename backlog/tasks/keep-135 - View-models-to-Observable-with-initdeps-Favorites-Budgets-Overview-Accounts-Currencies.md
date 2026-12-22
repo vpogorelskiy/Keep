@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
+updated_date: '2026-12-22T07:35:00Z'
 labels:
   - tech
   - android
@@ -46,3 +47,9 @@ The view models in Favorites, Budgets, Overview, Accounts and Currencies follow 
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Accounts M, Budgets M, Currencies M, Favorites M, Overview S. Parent and child VMs with forwarded objectWillChange migrate together.
+<!-- SECTION:NOTES:END -->
