@@ -1,5 +1,4 @@
 import Analytics
-import AppLock
 import Assets
 import CoreUI
 import CoreUtilities
@@ -15,7 +14,8 @@ import SwiftUI
 /// `DocumentRecoveryScreen` covers everything until there is a valid file again. Until the user answers
 /// the first-launch intro (IntroGuide: "Share usage statistics", ADR 0050), it covers the tabs (recovery
 /// comes first). App lock's
-/// lock screen and app-switcher cover sit above all of it, in their own window (`appLockScene`).
+/// lock screen and app-switcher cover sit above all of it, in their own window (`appLockScene`, applied by
+/// Integration's `KeepRootView`).
 struct AppRootView: View {
     // MARK: - Private Variables
 
@@ -95,11 +95,6 @@ struct AppRootView: View {
         }
         .environment(\.analyticsService, Container.shared.analyticsService())
         .preferredColorScheme(appColorScheme)
-        // Above everything this view presents, in a window of its own (ADR 0035).
-        .appLockScene(
-            controller: Container.shared.appLockController(),
-            presenter: Container.shared.appLockWindowPresenter()
-        )
         .onOpenURL { url in
             if viewModel.handleOpenURL(url, isRecoveryShowing: isShowingRecovery) == .recoveryPrompt {
                 recoveryViewModel.confirmIncomingFile(url)

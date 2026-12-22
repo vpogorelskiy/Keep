@@ -38,14 +38,7 @@ struct ImportIssuesScreen: View {
         .background(AppColors.Background.sheet)
         .navigationTitle(Strings.Export.issuesTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(
-            item: Binding(
-                get: { viewModel.issuesFileURL.map(IdentifiableFileURL.init) },
-                set: { if $0 == nil { viewModel.clearIssuesFile() } }
-            )
-        ) { file in
-            ShareSheet(items: [file.url]) { _ in viewModel.clearIssuesFile() }
-        }
+        .shareFileSheet(item: issuesFile)
         .trackScreen(.importIssues)
     }
 
@@ -73,6 +66,14 @@ struct ImportIssuesScreen: View {
             }
         }
         .cardBackground(.raised)
+    }
+
+    /// The issues file being shared; cleared, and its file deleted, when the share sheet closes.
+    private var issuesFile: Binding<URL?> {
+        Binding(
+            get: { viewModel.issuesFileURL },
+            set: { if $0 == nil { viewModel.clearIssuesFile() } }
+        )
     }
 
     // MARK: - Constants

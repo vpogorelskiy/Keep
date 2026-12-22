@@ -16,6 +16,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
 | `App/AppUI`, feature implementations      | `*Api`, Core, the platform services                 |
 | Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
+| Platform UI (`AppleSystemUI`): `App/Integration` only imports it | Core                     |
 | `*Api`                                    | other `*Api`, Core, a platform service's `*Api` product |
 | Core                                      | Core                                                |
 
@@ -46,6 +47,8 @@ IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePacka
 # Services whose sheets, views and prompts the features and the shell use directly.
 PLATFORM_SERVICES = {"AppLock", "AppReview", "Monetization"}
 STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage"}
+# One platform's implementation of CoreUI's PlatformPresenters; only Integration registers it (ADR 0082).
+PLATFORM_UI = {"AppleSystemUI"}
 STORAGE_APIS = {"StorageApi", "AutomergeStoreApi"}
 SUPPORT_KINDS = {"TestSupport": "test-support", "PreviewMocks": "previews", "DevTools": "dev-tools"}
 UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
@@ -80,6 +83,7 @@ ALLOWED = {
     "feature": {"api", "core", "platform", "previews"},
     "storage": {"core"},  # plus STORAGE_APIS
     "platform": {"api", "core"},
+    "platform-ui": {"core"},
     "api": {"api", "core"},  # plus a platform service's *Api product
     "core": {"core"},
     "previews": {"api", "core"},
@@ -117,6 +121,8 @@ class Package:
             return "storage"
         if self.name in PLATFORM_SERVICES:
             return "platform"
+        if self.name in PLATFORM_UI:
+            return "platform-ui"
         return "feature"
 
 

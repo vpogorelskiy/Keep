@@ -18,17 +18,17 @@ struct IncomingFileSheet: View {
     var body: some View {
         content
             .presentationDragIndicator(.hidden)
-            .background {
-                if case .inviteOffer(_, let fileURL)? = coordinator.state {
-                    ActivityShareSheet(activityItems: [fileURL], isPresented: $isSharing)
-                        .frame(width: 0, height: 0)
-                }
-            }
+            .shareFileSheet(fileURL: inviteFileURL, isPresented: $isSharing)
             .onChange(of: isSharing) { wasSharing, isSharing in
                 // The share sheet closed: the Invite People offer is done.
                 if wasSharing, !isSharing { coordinator.perform(.confirm) }
             }
             .trackScreen(.incomingFile)
+    }
+
+    /// The space file the Invite People offer shares; `nil` in the other cases.
+    private var inviteFileURL: URL? {
+        if case .inviteOffer(_, let fileURL)? = coordinator.state { fileURL } else { nil }
     }
 
     @ViewBuilder private var content: some View {

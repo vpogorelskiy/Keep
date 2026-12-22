@@ -1,3 +1,5 @@
+// The UIKit list is the iOS one: SwiftUI can't reorder whole sections on iOS 17/18 (ADR 0082).
+#if os(iOS)
 import Assets
 import CoreUI
 import SwiftUI
@@ -474,3 +476,4 @@ private final class CategoriesCollectionView: UICollectionView {
         onLayout?()
     }
 }
+#endif

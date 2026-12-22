@@ -18,34 +18,6 @@ public extension InsettableShape {
 }
 
 public extension View {
-    /// Shows `content` in a popover anchored to this view.
-    ///
-    /// A tap outside the popover closes it only when `canDismiss` returns true; otherwise
-    /// `onDismissAttempt` runs. On Android `content` is a sheet instead, at medium or large height, and
-    /// `canDismiss` isn't asked: SkipUI offers popovers only on tab content.
-    func anchoredPopover<Content: View>(
-        isPresented: Binding<Bool>,
-        canDismiss: @escaping () -> Bool,
-        onDismissAttempt: @escaping () -> Void,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        #if os(Android)
-        sheet(isPresented: isPresented) {
-            content()
-                .presentationDetents([.medium, .large])
-        }
-        #else
-        background(
-            PopoverPresenter(
-                isPresented: isPresented,
-                canDismiss: canDismiss,
-                onDismissAttempt: onDismissAttempt,
-                content: content
-            )
-        )
-        #endif
-    }
-
     /// Sets the calendar that date pickers and formatters in this view read.
     ///
     /// Does nothing on Android, where SkipUI's environment has no calendar: pickers follow the device's.

@@ -32,7 +32,7 @@ struct KeepApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Container.shared.appRootViewFactory().makeAppRootView()
+            KeepRootView()
         }
     }
 }

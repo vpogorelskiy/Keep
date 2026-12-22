@@ -101,4 +101,13 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22: user decisions. (1) Categories: the UIKit list stays in Categories under #if os(iOS); AC #1 loosened for it; the Android list is KEEP-146. (2) ShareSheet and ActivityShareSheet merge into one native, self-presenting share sheet; the Export and Import share UI changes by design. KEEP-118 dropped from the dependencies: it isn't in the backlog, and whole-section and child reorder already shipped in CategoriesListView.
+
+2026-12-22 implementation notes (deviations from the plan):
+- One protocol for everything: CoreUI's `PlatformPresenters` (share, export, open, document browser, anchored popover) with `EnvironmentValues.platformPresenters`, not a separate `SystemSheets` plus a popover seam. Modifiers: `.shareFileSheet(fileURL:isPresented:)` and `.shareFileSheet(item:)`, `.exportFileSheet(item:)`, `.openDocumentSheet`, `.documentBrowserSheet`, internal `.anchoredPopover`.
+- Phases 1 and 2 landed together: `PopoverPresenter` had to move with the other wrappers.
+- The root is Integration's new `KeepRootView` (sets the presenters and `.appLockScene`); `KeepApp` only shows it. Not the app target as planned, because Integration already imports AppLock. AppUI no longer depends on AppLock.
+- The document browser lost its creation path: the only caller had `allowsDocumentCreation: false`, so the file-name alert, `templateProvider`/`onCreated` and the strings `appui.new_file_name`/`_prompt` are gone. The Logger lines planned for `templateProvider`/`failedToImport` are moot. The open confirmation texts are passed in (`DocumentOpenConfirmation`), since AppleSystemUI has no strings.
+- `DocumentOpenPicker` lost `directoryURL`: every caller passed nil.
+- No unit test for the default presenters: it's a private SwiftUI view that needs a host to run. It logs a fault and resets the binding. Covered instead by `ContainerRegistrationsTests` (key resolves, and is `ApplePlatformPresenters` on iOS).
+- Module graph: new kind `platform-ui` (`AppleSystemUI`, Core only, imported by Integration only), with 3 tests in `scripts/tests/test_check_module_graph.py`.
 <!-- SECTION:NOTES:END -->

@@ -12,8 +12,8 @@ Status: Accepted (2026-11-12)
   app-switcher privacy cover (`privacyCovered`) and is hidden while `unlocked`. Locking makes it key and
   ends editing in the app's window, so the keyboard goes away; unlocking gives key status back. While
   locked, `AppRootView`'s content is also invisible and hidden from accessibility, so nothing shows in the
-  moment before the window's first frame. `AppRootView` connects it with
-  `.appLockScene(controller:presenter:)`, which forwards the scene phase and hands over the window scene.
+  moment before the window's first frame. Integration's `KeepRootView` (until ADR 0082: `AppRootView`) connects it
+  with `.appLockScene(controller:presenter:)`, which forwards the scene phase and hands over the window scene.
 - **When it locks:** `AppLockController.start()` runs from `AppLaunchTasks.runBeforeFirstFrame()`,
   synchronously in `KeepApp.init`, so a cold launch with App lock on is locked before the first
   frame. Going inactive shows the privacy cover, except while the app's own authentication prompt is up.

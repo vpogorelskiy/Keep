@@ -40,14 +40,7 @@ struct ExportTransactionsScreen: View {
         .navigationTitle(Strings.Export.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { viewModel.start() }
-        .sheet(
-            item: Binding(
-                get: { viewModel.exportedFileURL.map(IdentifiableFileURL.init) },
-                set: { if $0 == nil { viewModel.clearExportedFile() } }
-            )
-        ) { file in
-            ShareSheet(items: [file.url]) { viewModel.finishSharing(completed: $0) }
-        }
+        .shareFileSheet(item: exportedFile) { viewModel.finishSharing(completed: $0) }
         .alert(
             Strings.Export.exportFailedTitle,
             isPresented: Binding(
@@ -152,6 +145,14 @@ struct ExportTransactionsScreen: View {
         .padding(.bottom, Spacing.xs)
     }
 
+    /// The exported CSV being shared; cleared, and its file deleted, when the share sheet closes.
+    private var exportedFile: Binding<URL?> {
+        Binding(
+            get: { viewModel.exportedFileURL },
+            set: { if $0 == nil { viewModel.clearExportedFile() } }
+        )
+    }
+
     // MARK: - Private Variables
 
     @StateObject private var viewModel: ExportTransactionsViewModel
@@ -179,12 +180,4 @@ private extension ExportTransactionsScreen {
             .frame(minHeight: Size.touchTarget)
             .accessibilityIdentifier(identifier)
     }
-}
-
-/// Makes a file URL presentable with `.sheet(item:)`.
-struct IdentifiableFileURL: Identifiable {
-    // MARK: - Public Variables
-
-    let url: URL
-    var id: String { url.absoluteString }
 }

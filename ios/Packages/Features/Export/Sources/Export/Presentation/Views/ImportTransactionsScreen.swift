@@ -52,14 +52,7 @@ struct ImportTransactionsScreen: View {
         ) { result in
             Task { await viewModel.handlePickerResult(result) }
         }
-        .sheet(
-            item: Binding(
-                get: { viewModel.templateFileURL.map(IdentifiableFileURL.init) },
-                set: { if $0 == nil { viewModel.clearTemplateFile() } }
-            )
-        ) { file in
-            ShareSheet(items: [file.url]) { _ in viewModel.clearTemplateFile() }
-        }
+        .shareFileSheet(item: templateFile)
         .navigationDestination(isPresented: $viewModel.showsReview) {
             ImportReviewScreen(viewModel: viewModel)
         }
@@ -117,6 +110,14 @@ struct ImportTransactionsScreen: View {
         .accessibilityIdentifier(UITestIdentifiers.Import.chooseFileButton)
         .padding(.horizontal, Spacing.md)
         .padding(.bottom, Spacing.xs)
+    }
+
+    /// The CSV template being shared; cleared, and its file deleted, when the share sheet closes.
+    private var templateFile: Binding<URL?> {
+        Binding(
+            get: { viewModel.templateFileURL },
+            set: { if $0 == nil { viewModel.clearTemplateFile() } }
+        )
     }
 
     // MARK: - Private Variables

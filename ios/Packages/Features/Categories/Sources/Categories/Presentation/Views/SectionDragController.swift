@@ -1,3 +1,5 @@
+// The UIKit list is the iOS one: SwiftUI can't reorder whole sections on iOS 17/18 (ADR 0082).
+#if os(iOS)
 import CoreUtilities
 import UIKit
 
@@ -308,3 +310,4 @@ final class SectionDragController: NSObject, UIGestureRecognizerDelegate {
         static let shadowOffset = CGSize(width: 0, height: 4)
     }
 }
+#endif

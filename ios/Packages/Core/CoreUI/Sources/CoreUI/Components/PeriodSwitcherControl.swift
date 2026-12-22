@@ -126,8 +126,10 @@ private extension PeriodSwitcherControl {
 
 // MARK: - Custom Period Picker State
 
-/// Which of the Custom popover's calendars is open. Shared with `PopoverPresenter`: while one is open,
-/// a tap outside the popover closes the calendar instead of the popover.
+/// Which of the Custom popover's calendars is open.
+///
+/// The popover (`anchoredPopover`) reads it too: while a calendar is open, a tap outside the popover closes the
+/// calendar instead of the popover.
 @MainActor
 @Observable
 final class CustomPeriodPickerState {
