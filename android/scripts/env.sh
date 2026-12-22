@@ -5,6 +5,18 @@ export KEEP_ANDROID=1
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 
+# Both the Swift build (skip android build) and the Android Gradle plugin (stripping the .so files) need an NDK. The only
+# one on a machine with just the Swift Android SDK is the one inside it (set ANDROID_NDK_HOME to use another). Without it
+# `swift build --swift-sdk ...-android28` fails with "No Android NDK is installed at any of the standard locations".
+if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
+    ANDROID_NDK_HOME="$(ls -d "$HOME"/Library/org.swift.swiftpm/swift-sdks/swift-*_android.artifactbundle/swift-android/android-ndk-* 2>/dev/null | sort | tail -1 || true)"
+fi
+if [[ ! -d "${ANDROID_NDK_HOME:-}" ]]; then
+    echo "error: no Android NDK: install the Swift Android SDK (android/README.md) or set ANDROID_NDK_HOME" >&2
+    exit 1
+fi
+export ANDROID_NDK_HOME
+
 ANDROID_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "$ANDROID_DIR/.." && pwd)"
 

@@ -54,6 +54,28 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
 back the `Package.resolved` files an Android build rewrites.
 
+## Release builds
+
+`scripts/build.sh assembleRelease` (APK, for the emulator) and `bundleRelease` (App Bundle, for Play). Both need an NDK:
+`scripts/env.sh` points `ANDROID_NDK_HOME` at the one inside the Swift Android SDK (set the variable to use another),
+and `Android/app/build.gradle.kts` hands it to the Android Gradle plugin as `ndkPath` and `ndkVersion`, which doesn't
+read the variable itself. Without an NDK, Swift's `swift build --swift-sdk ...-android28` fails with "No Android NDK is
+installed at any of the standard locations"; with one the plugin can't find `llvm-strip` and ships every library
+unstripped ("Unable to strip the following libraries").
+
+- **Stripped, symbols outside the APK.** The release build strips every `.so`; their debug info goes to
+  `.build/Android/app/outputs/native-debug-symbols/release/native-debug-symbols.zip` (one `.so.dbg` per library and ABI,
+  matched by build id), and `bundleRelease` also puts it into the bundle (`BUNDLE-METADATA`), where Play Console reads it
+  for symbolicated native crashes. Keep the zip of every build you ship. Without Play, symbolicate a tombstone from
+  `adb logcat -d` with the NDK's `ndk-stack -sym <unzipped zip>/arm64-v8a -dump <log>`: a Swift `fatalError` shows its
+  message and the source file and line.
+- **Size (arm64-v8a, KEEP-191).** Native libraries per ABI: about 345 MB before, 82 MB after (`lib_FoundationICU.so` is
+  40 MB of that: its data isn't debug info). The release APK went from 515 MB (three ABIs) to 181 MB (two).
+- **ABIs.** Release ships `arm64-v8a` and `armeabi-v7a`; `x86_64` is for emulators, which run the debug build (an Intel
+  Mac's emulator too). Google Play gets an App Bundle (`bundleRelease`) and delivers one ABI per phone: about 32 MB of
+  native libraries compressed per ABI against 181 MB in the APK. The APK stays for emulator checks. Skip's Swift build
+  still compiles all three ABIs; the filter only drops `x86_64` from the package.
+
 ## Layout
 
 | Path | Contents |
@@ -69,9 +91,6 @@ isn't here: the iOS app is `ios/`.
 
 ## Known limits
 
-- The release APK isn't stripped (Skip's Gradle template keeps the debug symbols of every `.so`; KEEP-191) and
-  holds three ABIs: about 515 MB. Stripped, `libKeep.so` is about 10 MB per ABI, 5.6 MB of it AutomergeStore with
-  Automerge.
 - In a skipstone module `UserDefaults` is Skip's SharedPreferences bridge, which needs the JVM. `skip android test`
   starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
 - A skipstone module also exports an internal `Bundle`: in its tests write `Foundation.Bundle.module`.
