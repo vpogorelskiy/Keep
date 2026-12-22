@@ -1,11 +1,11 @@
 ---
 id: KEEP-113
 title: Skip (Swift on Android) as an alternative to the Flutter migration
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-19T13:25:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-22T07:36:00Z'
 labels:
   - tech
   - android
