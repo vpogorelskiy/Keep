@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T08:49:00Z'
+updated_date: '2026-12-22T08:50:00Z'
 labels:
   - design
   - android
@@ -18,6 +18,7 @@ references:
   - design/README.md
   - design/penpot-conventions.md
   - design/DESIGN_TOKENS.md
+  - https://github.com/vpogorelskiy/Keep/pull/14
 type: task
 project: android
 ordinal: 10000
