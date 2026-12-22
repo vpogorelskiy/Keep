@@ -55,7 +55,7 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.incomingFileHandler()
         _ = container.localStore()
         _ = container.localStoreHydrationService()
-        _ = container.networkReachability()
+        _ = container.connectivityService()
         _ = container.overviewViewsFactory()
         _ = container.pinAccountCurrenciesUseCase()
         _ = container.recurringOccurrencesRunner()

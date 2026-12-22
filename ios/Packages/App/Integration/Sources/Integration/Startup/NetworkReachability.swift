@@ -1,15 +1,18 @@
 import Combine
+import CoreUtilities
 import Foundation
 import Network
 
 /// Whether the device is online, for the Shared access sync line. Starts watching on first use.
-final class NetworkReachability {
-    // MARK: - Public Variables
+final class NetworkReachability: ConnectivityService, @unchecked Sendable {
+    // MARK: - Public Methods
 
-    /// Emits the current value on subscription and every change after it.
-    var isOnlinePublisher: AnyPublisher<Bool, Never> {
+    func onlineUpdates() -> AsyncStream<Bool> {
         startIfNeeded()
-        return subject.removeDuplicates().eraseToAnyPublisher()
+        return AsyncStream { continuation in
+            let subscription = subject.removeDuplicates().sink { continuation.yield($0) }
+            continuation.onTermination = { _ in subscription.cancel() }
+        }
     }
 
     // MARK: - Private Variables

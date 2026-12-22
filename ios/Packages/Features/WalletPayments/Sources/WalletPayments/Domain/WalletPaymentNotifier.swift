@@ -1,7 +1,6 @@
 import Assets
 import CoreUtilities
 import Foundation
-import UserNotifications
 import WalletPaymentsApi
 
 /// The texts of a payment's notification (`WalletPaymentNotice`).
@@ -46,22 +45,50 @@ private extension WalletPaymentNotificationContent {
     }
 }
 
-/// Where payment notifications are posted: `UNUserNotificationCenter`, or a fake in tests.
-public protocol NotificationPosting: Sendable {
-    func add(_ request: UNNotificationRequest) async throws
+/// One notification about a saved payment, shown at once. Tapping it opens the draft (`DraftNotification`).
+public struct PaymentNotificationRequest: Equatable, Sendable {
+    // MARK: - Public Variables
+
+    /// The draft's id, so a newer notification for the same draft replaces the older.
+    public let identifier: String
+    public let title: String
+    public let body: String
+    public let threadIdentifier: String
+    /// The draft that tapping the notification opens.
+    public let draftId: String
+
+    // MARK: - Constructors
+
+    public init(
+        identifier: String,
+        title: String,
+        body: String,
+        threadIdentifier: String,
+        draftId: String
+    ) {
+        self.identifier = identifier
+        self.title = title
+        self.body = body
+        self.threadIdentifier = threadIdentifier
+        self.draftId = draftId
+    }
 }
 
-extension UNUserNotificationCenter: NotificationPosting {}
+/// Where payment notifications are posted: the platform's notification center, or a fake in tests.
+public protocol NotificationPosting: Sendable {
+    /// Posts `request` now. Throws when the platform refuses it.
+    func add(_ request: PaymentNotificationRequest) async throws
+}
 
-/// `UNUserNotificationCenter`-backed payment notifications. Tapping one opens the draft
-/// (`DraftNotification`). While notifications are off nothing is posted; the draft is saved anyway.
+/// Payment notifications for saved Apple Pay drafts. While notifications are off nothing is posted; the draft
+/// is saved anyway.
 @MainActor
-public final class UserNotificationWalletPaymentNotifier: WalletPaymentNotifying {
+public final class WalletPaymentNotifier: WalletPaymentNotifying {
     // MARK: - Constructors
 
     public init(
         authorization: any NotificationAuthorizing,
-        center: any NotificationPosting = UNUserNotificationCenter.current()
+        center: any NotificationPosting
     ) {
         self.authorization = authorization
         self.center = center
@@ -75,19 +102,21 @@ public final class UserNotificationWalletPaymentNotifier: WalletPaymentNotifying
             return
         }
         let texts = WalletPaymentNotificationContent(notice: notice)
-        let content = UNMutableNotificationContent()
-        content.title = texts.title
-        content.body = texts.body
-        content.threadIdentifier = Constants.threadIdentifier
-        content.userInfo = DraftNotification.userInfo(draftId: notice.draftId)
+        let request = PaymentNotificationRequest(
+            identifier: notice.draftId,
+            title: texts.title,
+            body: texts.body,
+            threadIdentifier: Constants.threadIdentifier,
+            draftId: notice.draftId
+        )
         do {
-            try await center.add(UNNotificationRequest(identifier: notice.draftId, content: content, trigger: nil))
+            try await center.add(request)
         } catch {
             Logger.shared.error("\(Constants.logTag) Posting failed: \(error)")
         }
     }
 
-    // MARK: - Private Variables
+// MARK: - Private Variables
 
     private let authorization: any NotificationAuthorizing
     private let center: any NotificationPosting
