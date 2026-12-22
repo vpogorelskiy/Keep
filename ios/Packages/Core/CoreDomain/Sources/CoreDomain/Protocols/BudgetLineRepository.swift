@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import Foundation
 
 /// The Space's budget plan (all `BudgetLine`s), stored locally and in the synced document.

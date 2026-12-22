@@ -1,11 +1,7 @@
 import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import CoreDomain
 import StorageApi
 import TestSupport

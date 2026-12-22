@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import SwiftUI
 
 /// Relays "open Settings" requests from the gear button on every tab root

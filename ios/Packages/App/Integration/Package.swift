@@ -14,6 +14,7 @@ let package = Package(
     dependencies: [
         .package(path: "../../App/AppUI"),
         .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -75,6 +76,7 @@ let package = Package(
                 "Accounts",
                 "AccountsApi",
                 "Analytics",
+                "CombineCompat",
                 "AppleFileStorage",
                 "AppLock",
                 .product(name: "AppLockApi", package: "AppLock"),

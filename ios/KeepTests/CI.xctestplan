@@ -59,6 +59,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:Packages/Core/CombineCompat",
+        "identifier" : "CombineCompatTests",
+        "name" : "CombineCompatTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:Packages/Core/CoreDomain",
         "identifier" : "CoreDomainTests",
         "name" : "CoreDomainTests"

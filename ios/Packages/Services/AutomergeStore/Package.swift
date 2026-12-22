@@ -18,6 +18,7 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../AutomergeStoreApi"),
         .package(path: "../StorageApi"),
         .package(path: "../../Core/Analytics"),
@@ -30,6 +31,7 @@ let package = Package(
         .target(
             name: "AutomergeStore",
             dependencies: [
+                "CombineCompat",
                 "Analytics",
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
                 "StorageApi",
@@ -43,6 +45,7 @@ let package = Package(
         .testTarget(
             name: "AutomergeStoreTests",
             dependencies: [
+                "CombineCompat",
                 "AutomergeStore",
                 "Analytics",
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
@@ -65,17 +68,12 @@ if Context.environment["KEEP_ANDROID"] == "1" {
     package.platforms = [.iOS(.v17), .macOS(.v14)]
     package.dependencies += [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
-        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
-        .package(url: "https://github.com/OpenCombine/OpenCombine.git", from: "0.14.0")
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0")
     ]
     for target in package.targets where target.name == "AutomergeStore" {
         target.dependencies += [
-            .product(name: "SkipFuse", package: "skip-fuse"),
-            .product(name: "OpenCombine", package: "OpenCombine")
+            .product(name: "SkipFuse", package: "skip-fuse")
         ]
         target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
-    }
-    for target in package.targets where target.name == "AutomergeStoreTests" {
-        target.dependencies += [.product(name: "OpenCombine", package: "OpenCombine")]
     }
 }

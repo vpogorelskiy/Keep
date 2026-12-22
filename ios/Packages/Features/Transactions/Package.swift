@@ -12,6 +12,7 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -37,6 +38,7 @@ let package = Package(
         .target(
             name: "Transactions",
             dependencies: [
+                "CombineCompat",
                 .product(name: "TransactionsApi", package: "TransactionsApi"),
                 "CoreDomain",
                 "CoreUI",
@@ -89,8 +91,7 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
-        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
-        .package(url: "https://github.com/OpenCombine/OpenCombine.git", from: "0.14.0")
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
     ]
     package.targets = [
         .target(
@@ -100,9 +101,7 @@ if Context.environment["KEEP_ANDROID"] == "1" {
             } + [
                 .product(name: "FactoryKit", package: "Factory"),
                 .product(name: "SkipFuse", package: "skip-fuse"),
-                .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
-                .product(name: "OpenCombine", package: "OpenCombine"),
-                .product(name: "OpenCombineDispatch", package: "OpenCombine")
+                .product(name: "SkipFuseUI", package: "skip-fuse-ui")
             ],
             exclude: ["UI/Add", "UI/TransactionsViewsFactoryImpl.swift"],
             resources: [.process("Resources")],

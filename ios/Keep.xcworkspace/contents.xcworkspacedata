@@ -17,6 +17,9 @@
       location = "group:Packages/Core/Analytics">
    </FileRef>
    <FileRef
+      location = "group:Packages/Core/CombineCompat">
+   </FileRef>
+   <FileRef
       location = "group:Packages/Core/CoreDomain">
    </FileRef>
    <FileRef

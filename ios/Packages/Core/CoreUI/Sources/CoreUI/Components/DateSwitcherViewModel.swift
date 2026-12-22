@@ -1,9 +1,5 @@
 import Assets
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import CoreDomain
 import Foundation
 import Observation

@@ -15,7 +15,7 @@ and `swift-correctness.md` → "State and main actor".
 - **Subscriptions** are a `for await` loop in an `async` method that the view calls from `.task`. SwiftUI cancels it
   when the view goes away, and a view that comes back reads again and gets the current value.
 - **Until KEEP-133,** `ObservedQuery` still holds its value in a Combine subject, and a consumer that needs a publisher
-  gets one from `AnyPublisher.following` in Integration (Settings' tag count).
+  gets one from `AnyPublisher.following` in CombineCompat (Settings' tag count).
 
 **View model inits only store and bind.** With `@State` this is a requirement, not a preference. Measured with
 Xcode 27.2 in a macOS test program that rendered a view five times:

@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import SwiftUI
 
 /// Tells the tab container that a tab's content hid the tab bar.

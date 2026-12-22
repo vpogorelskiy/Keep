@@ -11,7 +11,8 @@ SQLiteStore: CoreDomain, CoreUtilities, Analytics, StorageApi, GRDB
 ```
 
 The package also builds for Android (ADR 0078): there GRDB is a patched copy that compiles its own SQLite,
-and `ValueObservation+OpenCombine.swift` and `Publisher+MainQueue.swift` stand in for what Combine provides.
+and `ValueObservation+OpenCombine.swift` stands in for what Combine provides. Files write `import CombineCompat`,
+which is Combine on iOS and OpenCombine on Android.
 
 ## File map
 
@@ -25,7 +26,6 @@ Sources/SQLiteStore/
 │   │                               #   content checksums for the Data Store Inspector (KEEP-176)
 │   ├── ObservedQuery.swift         # a repository's published value, re-read on table changes and own writes
 │   ├── ValueObservation+OpenCombine.swift  # Android: GRDB's publisher, which it has only with Combine
-│   ├── Publisher+MainQueue.swift   # Android: receive(on:) with a DispatchQueue
 │   └── StoredValue.swift           # column formats: ms dates, JSON string lists
 ├── Records/                        # one GRDB record per table, from(_:) / toDomain() like the old SD* models
 ├── Queries/

@@ -1,8 +1,4 @@
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import Foundation
 
 /// The calendar a `DateSwitcherViewModel` computes weeks with, and when it changes.

@@ -1,6 +1,4 @@
-import Combine
-
-extension AnyPublisher where Output: Sendable, Failure == Never {
+public extension AnyPublisher where Output: Sendable, Failure == Never {
     /// Republishes a stream for a consumer that still takes a publisher.
     ///
     /// Every subscription reads its own stream, and cancelling the subscription ends it. Values arrive

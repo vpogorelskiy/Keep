@@ -1,9 +1,5 @@
 import Analytics
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import CoreDomain
 import CoreUtilities
 import StorageApi

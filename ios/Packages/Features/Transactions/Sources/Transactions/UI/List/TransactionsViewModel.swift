@@ -2,6 +2,7 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities

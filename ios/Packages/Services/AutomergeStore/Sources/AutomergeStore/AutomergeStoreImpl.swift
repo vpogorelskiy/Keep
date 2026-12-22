@@ -1,11 +1,7 @@
 import Analytics
 import Automerge
 import AutomergeStoreApi
-#if canImport(Combine)
-import Combine
-#else
-import OpenCombine
-#endif
+import CombineCompat
 import CoreUtilities
 import Foundation
 import StorageApi
