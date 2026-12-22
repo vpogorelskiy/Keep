@@ -3,11 +3,11 @@ id: KEEP-192
 title: >-
   CombineCompat: one package that re-exports Combine or OpenCombine, and the
   shared Publisher helpers
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-22T05:44:00Z'
-updated_date: '2026-12-22T06:43:00Z'
+updated_date: '2026-12-22T07:28:00Z'
 labels:
   - android
   - skip
@@ -81,7 +81,7 @@ What stays where it is: `SQLiteStore/Database/ValueObservation+OpenCombine.swift
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -124,4 +124,12 @@ Dependency direction: CombineCompat sits below CoreDomain; it imports nothing fr
 Deviations: (1) `AnyPublisher.following` (Integration, ADR 0074) moved into CombineCompat too, at the user's request, with its tests; Integration's Container+Settings imports CombineCompat. (2) The Android shell (android/Package.swift, DemoRepositories.swift) used OpenCombine directly: it now depends on CombineCompat. (3) CombineCompat needs a Skip/skip.yml like the other native modules. (4) The two remaining `canImport(Combine)` hits are real code switches in SQLiteStore (ValueObservation+OpenCombine, hydration wait), not import switches. Checks: test_package of CombineCompat, CoreDomain, CoreUtilities, CoreUI, Analytics, SQLiteStore, AutomergeStore, StorageApi, Transactions, Integration: 1265 passed, 0 failed; lint clean; android/scripts/build.sh: BUILD SUCCESSFUL. DoD 2 n/a (no screen changes).
 
 Removed CoreUtilities/Extensions/Combine+Extensions.swift (async(), weakAssign, values and an internal AsyncPublisher): nothing called them. Tests of CoreUtilities, Analytics, SQLiteStore, WalletPayments, Transactions, Integration: 1063 passed, 0 failed. affected_tests ran the affected unit tests; UI suites not run (import-only change, user decision pending).
+
+DoD 2 n/a: no screen changes; UI suites skipped by the user's decision (import-only change).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added the Core package CombineCompat: it re-exports Combine on iOS and OpenCombine (with Dispatch and Foundation) on Android, and its manifest is the only one that names OpenCombine. 62 files replaced the canImport(Combine) switch with import CombineCompat; 13 manifests and the Android shell depend on the package instead of OpenCombine. receive(on: DispatchQueue), updates() and AnyPublisher.following now exist once in CombineCompat, with unit tests; the copies in CoreUI, SQLiteStore, Transactions and Integration are gone. The unused CoreUtilities/Combine+Extensions.swift was deleted. Docs: ARCHITECTURE module table, android/AGENTS.md, SQLiteStore README, CombineCompat README, ADR 0074 reference. Verified: test_package of 10 touched packages (1265 passed), then 1063 passed after the deletion, 0 failed; lint clean; android/scripts/build.sh BUILD SUCCESSFUL; affected unit tests passed; UI suites skipped by decision (import-only change). Follow-ups: delete CombineCompat once KEEP-133 and KEEP-134 to 136 remove the last Combine imports.
+<!-- SECTION:FINAL_SUMMARY:END -->
