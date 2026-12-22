@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T09:07:00Z'
+updated_date: '2026-12-22T09:10:00Z'
 labels:
   - tech
   - android
@@ -111,3 +111,17 @@ Every package that will build for Android uses only Foundation and Swift APIs th
 - **AC 3**: lint test cases (fails on `import UIKit` in a Domain folder and in an `*Api` package, passes on the same import in a feature's Presentation folder and in AppUI); `fastlane lint` on the branch.
 - **AC 4**: `fastlane build`, `test_package` for every touched package and importer (CoreDomain, CoreUtilities, Icons, StorageApi, SQLiteStore, Recurring, RecurringApi, WalletPayments, Transactions, SharedAccess, Integration), `test_all` once at the end (CoreDomain and CoreUtilities are used everywhere), `cloud_tests`. No screen changes, so no screenshots.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Phase 1 (lint) done 2026-12-22. `ios/scripts/check_module_graph.py` check 5: `APPLE_ONLY_MODULES` (UIKit, CryptoKit, NaturalLanguage, Network, os, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation; `import os.log` counts as `os`) in shared code. Shared = Sources/ of StorageApi, AutomergeStoreApi, SQLiteStore, AutomergeStore, every `*Api` package, Core except CoreUI and except `Presentation/` folders inside Core, and every `Domain/` folder of a feature. Combine sits in `PENDING_APPLE_ONLY_MODULES` (not enforced until KEEP-136). A UIKit import in a Domain folder is reported once, by the older Domain rule.
+Deviation from the plan: Core's `Presentation/` folders count as UI (the only hit is `Icons/Presentation/CatalogOrSystemIcon.swift`, a SwiftUI view), like feature Presentation folders.
+Deviation from the plan: a `BASELINE` of the 10 hits below keeps `fastlane lint` green during the phases. A new hit fails at once, and so does a baseline entry whose hit is gone, so each phase deletes its lines; it is empty at the end (phase 6).
+Hit list (scope item 1), all as predicted in the plan:
+- CryptoKit: CoreDomain `MerchantKey`, `OccurrenceID`; SQLiteStore `LocalStoreDiagnostics` (phase 2)
+- os: CoreUtilities `Logger`; StorageApi `Bundle+BuildSetting` (phase 3)
+- UIKit: CoreUtilities `UIApplicationBackgroundTasks`; UserNotifications: CoreUtilities `AppBadgeSetting`, Recurring/Domain `RecurringReminderNotificationCenter`, WalletPayments/Domain `WalletPaymentNotifier` (phase 4)
+- NaturalLanguage: Icons `IconText` (phase 5)
+Verified: `python3 -I -m unittest discover -s scripts/tests -t scripts/tests` (95 tests, incl. 10 new and a run on the real codebase) and `fastlane lint` pass. No Swift changed, so no app build or package tests this phase.
+<!-- SECTION:NOTES:END -->
