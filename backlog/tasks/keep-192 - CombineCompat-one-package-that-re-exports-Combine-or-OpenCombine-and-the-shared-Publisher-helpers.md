@@ -3,11 +3,11 @@ id: KEEP-192
 title: >-
   CombineCompat: one package that re-exports Combine or OpenCombine, and the
   shared Publisher helpers
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T05:44:00Z'
-updated_date: '2026-12-22T07:28:00Z'
+updated_date: '2026-12-22T07:29:00Z'
 labels:
   - android
   - skip
