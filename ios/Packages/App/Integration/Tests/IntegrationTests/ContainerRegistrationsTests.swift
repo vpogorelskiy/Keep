@@ -3,6 +3,7 @@ import CoreUI
 import CoreUtilities
 import DevTools
 import FactoryKit
+@testable import Icons
 import SQLiteStore
 import XCTest
 @testable import Integration
@@ -50,12 +51,15 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.fixtureLoader()
         _ = container.generateRecurringOccurrencesUseCase()
         _ = container.getBudgetMonthSummaryUseCase()
+        _ = container.iconPickerViewsFactory()
+        _ = container.iconSuggester()
         _ = container.importTransactionsUseCase()
         _ = container.incomingFileCoordinator()
         _ = container.incomingFileHandler()
         _ = container.localStore()
         _ = container.localStoreHydrationService()
-        _ = container.networkReachability()
+        _ = container.backgroundTaskExtender()
+        _ = container.connectivityService()
         _ = container.overviewViewsFactory()
         _ = container.pinAccountCurrenciesUseCase()
         _ = container.recurringOccurrencesRunner()
@@ -124,4 +128,22 @@ final class ContainerRegistrationsTests: XCTestCase {
     // MARK: - Private Variables
 
     private var arguments: [String] = []
+
+    func testConnectivityService_IsTheSystemMonitorAndOneInstance() {
+        let first = Container.shared.connectivityService()
+
+        XCTAssertTrue(first is NetworkReachability)
+        XCTAssertTrue(first as AnyObject === Container.shared.connectivityService() as AnyObject)
+    }
+
+    func testIconSuggester_FindsBaseFormsWithNaturalLanguageAndIsOneInstance() {
+        let suggester = Container.shared.iconSuggester()
+
+        XCTAssertTrue(suggester.lemmatizer is NLWordLemmatizer)
+        XCTAssertTrue(suggester === Container.shared.iconSuggester())
+    }
+
+    func testBackgroundTaskExtender_IsTheUIApplicationOne() {
+        XCTAssertTrue(Container.shared.backgroundTaskExtender() is UIApplicationBackgroundTasks)
+    }
 }

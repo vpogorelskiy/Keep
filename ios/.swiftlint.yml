@@ -149,7 +149,7 @@ custom_rules:
     name: "print"
     regex: '(?<![\w.])(print|debugPrint)\('
     excluded_match_kinds: [comment, doccomment, string]
-    message: "Use os.Logger instead of print (swift-correctness.md)."
+    message: "Use Logger.shared instead of print (swift-correctness.md)."
     severity: warning
   try_optional_save_decode:
     name: "try? on save or decode"

@@ -178,5 +178,67 @@ class StorageProviderSeamTests(GraphTestCase):
         self.assertFinding("A.swift:2", "may not use isUbiquitousItem")
 
 
+class AppleOnlyImportTests(GraphTestCase):
+    def test_shared_sources_may_not_import_an_apple_only_framework(self):
+        shared = {
+            "CoreDomain": "Sources/CoreDomain/ValueObjects/A.swift",
+            "AccountsApi": "Sources/AccountsApi/Presentation/A.swift",
+            "StorageApi": "Sources/StorageApi/A.swift",
+            "SQLiteStore": "Sources/SQLiteStore/Repositories/A.swift",
+            "Accounts": "Sources/Accounts/Domain/UseCases/A.swift",
+        }
+        for package, path in shared.items():
+            for module in sorted(graph.APPLE_ONLY_MODULES):
+                with self.subTest(package=package, module=module):
+                    self.source(package, path, f"import Foundation\nimport {module}\n")
+                    if package == "Accounts" and module == "UIKit":
+                        # A Domain/ folder's own UI rule reports it, once.
+                        self.assertFinding("A.swift:2", "a Domain/ folder may not import UIKit")
+                    else:
+                        self.assertFinding("A.swift:2", f"shared code may not import {module}", "ADR 0081")
+                    (self.root / "Packages" / GROUPS[package] / package / path).unlink()
+
+    def test_submodule_import_counts_as_its_framework(self):
+        self.source("CoreDomain", "Sources/CoreDomain/A.swift", "import os.log\n")
+        self.assertFinding("A.swift:1", "may not import os")
+
+    def test_attributes_and_access_levels_do_not_hide_an_import(self):
+        self.source("CoreDomain", "Sources/CoreDomain/A.swift", "@preconcurrency import UserNotifications\n")
+        self.assertFinding("A.swift:1", "may not import UserNotifications")
+
+    def test_apple_only_imports_pass_outside_shared_code(self):
+        self.source("CoreUI", "Sources/CoreUI/A.swift", "import UIKit\n")
+        self.source("CoreDomain", "Sources/CoreDomain/Presentation/A.swift", "import UIKit\n")
+        self.source("Accounts", "Sources/Accounts/Presentation/A.swift", "import UIKit\nimport Speech\n")
+        self.source("Accounts", "Sources/Accounts/A.swift", "import UserNotifications\n")
+        self.source("AppUI", "Sources/AppUI/A.swift", "import UIKit\nimport UserNotifications\n")
+        self.source("Integration", "Sources/Integration/A.swift", "import UIKit\nimport Network\nimport os\n")
+        self.source("AppLock", "Sources/AppLock/A.swift", "import LocalAuthentication\n")
+        self.source("AppleFileStorage", "Sources/AppleFileStorage/A.swift", "import UIKit\n")
+        self.source("DevTools", "Sources/DevTools/A.swift", "import CryptoKit\n")
+        self.assertClean()
+
+    def test_tests_may_import_an_apple_only_framework(self):
+        self.source("CoreDomain", "Tests/CoreDomainTests/A.swift", "import CryptoKit\n")
+        self.source("Accounts", "Tests/AccountsTests/Domain/A.swift", "import UserNotifications\n")
+        self.assertClean()
+
+    def test_combine_is_not_enforced_until_keep_136(self):
+        self.source("AccountsApi", "Sources/AccountsApi/A.swift", "import Combine\n")
+        self.assertClean()
+        self.assertEqual(len(graph.check(self.root, frozenset(graph.APPLE_ONLY_MODULES | graph.PENDING_APPLE_ONLY_MODULES))), 1)
+
+    def test_document_core_reports_a_banned_import_once(self):
+        self.package("AutomergeStore", "StorageApi")
+        self.source("AutomergeStore", "Sources/AutomergeStore/A.swift", "import os\n")
+        self.assertFinding("A.swift:1", "AutomergeStore may not import os (ADR 0073)")
+
+
+class CodebaseTests(unittest.TestCase):
+    def test_the_codebase_is_clean(self):
+        """What `fastlane lint` runs: a new Apple-only import in shared code fails it."""
+        self.assertEqual(graph.check(graph.IOS_ROOT), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -54,7 +54,7 @@ private struct ContainerSharedAccessViewModelDeps: SharedAccessViewModelDeps {
             ?? AnyPublisher.following { Container.shared.syncableStorage().syncStatusUpdates() }
     }
     var isOnlinePublisher: AnyPublisher<Bool, Never> {
-        sharedAccessPreviewCase?.isOnlinePublisher ?? Container.shared.networkReachability().isOnlinePublisher
+        sharedAccessPreviewCase?.isOnlinePublisher ?? Container.shared.connectivityService().onlinePublisher()
     }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
 
@@ -80,10 +80,6 @@ extension Container {
             }
         }
         .singleton
-    }
-
-    var networkReachability: Factory<NetworkReachability> {
-        self { NetworkReachability() }.singleton
     }
 
     var incomingFileHandler: Factory<IncomingFileHandling> {
