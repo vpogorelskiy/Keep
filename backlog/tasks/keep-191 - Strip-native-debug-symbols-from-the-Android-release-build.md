@@ -1,7 +1,7 @@
 ---
 id: KEEP-191
 title: Strip native debug symbols from the Android release build
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-21T13:16:00Z'
@@ -105,3 +105,9 @@ Crash check: stripped release APK installed and started on the API 34 arm64 emul
 Known quirk: native-debug-symbols.zip still lists x86_64 (AGP builds it from the unfiltered libs); harmless.
 ABI decision as approved: App Bundle to Play, release arm64-v8a + armeabi-v7a, x86_64 debug only; recorded in android/README.md (not an ADR).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Android release build now strips every native library and writes the symbols to native-debug-symbols.zip outside the APK (and into the App Bundle for Play). Causes: AGP can't strip without an NDK it can see (it ignores ANDROID_NDK_HOME), and Skip's Swift step needs one too. android/scripts/env.sh now exports the Swift Android SDK's NDK, build.gradle.kts passes it as ndkPath/ndkVersion, drops keepDebugSymbols, sets debugSymbolLevel FULL and limits release to arm64-v8a + armeabi-v7a. APK: 515 MB -> 181 MB; per-ABI native libs 345 -> 82 MB (arm64). Verified on the emulator: the stripped APK starts, and a forced Swift fatalError is symbolicated to the source line with ndk-stack and the symbols zip. android/README.md has a Release builds section (NDK, symbols, sizes, ABI decision). Follow-ups: lib_FoundationICU.so is 40 MB of data per ABI (candidate for a smaller ICU data file); a Play upload flow once the app ships.
+<!-- SECTION:FINAL_SUMMARY:END -->
