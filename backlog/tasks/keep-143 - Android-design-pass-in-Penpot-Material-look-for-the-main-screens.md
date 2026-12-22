@@ -1,10 +1,11 @@
 ---
 id: KEEP-143
 title: 'Android design pass in Penpot: Material look for the main screens'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-22T07:43:00Z'
 labels:
   - design
   - android
@@ -52,3 +53,48 @@ SkipUI renders SwiftUI as Jetpack Compose with Material 3, so the Android app is
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Design work in Penpot plus docs under design/; no app code. Penpot MCP must be connected (it wasn't at planning time).
+
+### Open questions for the user (block phase 0 and 2)
+- Q1 `design/` is missing from this repo. It exists only in the old ExpenseTracker repo (DESIGN_TOKENS.md, penpot-conventions.md, README.md, tokens.json, icons/, app-icon/); the publishing commit 33b958c1 left it out. ios/DesignTokens/generate_colorsets.py and .claude/rules/design.md still point at it. Proposal: restore README.md, DESIGN_TOKENS.md, penpot-conventions.md and tokens.json from ExpenseTracker main into `design/` (public repo, so icons/ and app-icon/ stay out unless the user says otherwise), then add the Android docs on top.
+- Q2 Material You dynamic color: proposal **off**. The app keeps the teal brand tokens on every device, so screenshots match Penpot.
+- Q3 Android token values: proposal **same values as iOS** (one `semantic/color` set; SkipUI reads the same colorsets). Material-only roles get new tokens in a new set `platform/android` only where nothing fits (e.g. tonal surface containers).
+
+### Pattern decisions (recommendations, AC #2)
+| iOS pattern | Android counterpart | Why |
+|---|---|---|
+| Tab bar with a middle + (tap: Add, hold: voice) | M3 Navigation bar with 4 destinations (Home, Transactions, Budget, Overview) + a FAB above it, bottom-right, on every tab. Tap: Add Transaction; long-press: voice input (same gesture as iOS) | M3 doesn't put actions into the navigation bar; the FAB is the platform's primary-action slot |
+| Glass toolbar (gear left, title centred, glass buttons) | M3 top app bar: left-aligned title, flat icon actions (search, settings) on the right, tonal fill on scroll; no glass | What SkipUI already renders (KEEP-132); glassEffect doesn't exist on Android |
+| Swipe actions (confirm/favorite, delete/skip/copy) | Keep the swipes (SkipUI renders them as flat colour blocks), and add a long-press menu (M3 dropdown) with the same actions as the accessible, discoverable path. Delete shows a snackbar with Undo where iOS deletes in place | Swipes work and are shared code; long-press is what Android users try first and what TalkBack reaches |
+| Multi-detent sheets (.medium/.large) | M3 modal bottom sheet: medium → partially expanded, large → expanded; content-height sheets (keypad, pickers) wrap their content. Settings opens as a full-screen destination (pushed), not a sheet | M3 bottom sheets have exactly these two states; a large settings tree is a screen on Android |
+| Custom period popover | M3 date range picker (modal), app tint, the app's first weekday | Gap from KEEP-132 |
+| Alerts / confirmation | M3 dialog | Platform default |
+| Toast | M3 snackbar (bottom, above the FAB) | Platform default |
+
+### Phases
+0. **design/ docs** (after Q1): restore the files, commit.
+1. **Penpot kit** on the "Design System" page, an "Android" section: Roboto type styles for the M3 type scale mapped to `type.*`; Material Symbols components for the glyphs the screens use (the same mapping as ADR 0079 / android/scripts/material_symbols.py on `skip`); components: top app bar, navigation bar (4 items, selected state), FAB, bottom sheet (partial/expanded), dropdown menu, snackbar, dialog, outlined text field / search bar, date range picker. Light and dark through tokens.
+2. **Token → Material mapping**: `design/android.md` with the M3 colour roles (primary = accent, onPrimary = on-accent, primaryContainer/secondaryContainer = accent-soft, background = bg.grouped, surface = bg.surface, surfaceContainerHigh = bg.surface-raised, onSurface = text.primary, onSurfaceVariant = text.secondary, outlineVariant = separator, error = money.negative, …), the type scale (displaySmall ← amount-hero, titleLarge ← title, bodyLarge ← body, labelLarge ← control, …), the shape scale (radius.* → M3 shapes), the pattern table above, and what the Android shell must set (MaterialTheme colour scheme, so date pickers and text fields stop using Material blue) as a note for KEEP-144. Link it from design/README.md and DESIGN_TOKENS.md.
+3. **Boards** (412×915, the medium phone the emulator uses), light and dark, on each journey's existing page:
+   - Transactions list: default (nav bar + FAB), long-press menu, search, custom period date range picker
+   - Add Transaction: partially expanded sheet with keypad, expanded with the keyboard
+   - Home, Budget, Overview (default each)
+   - Settings root (pushed screen)
+   - Space open/create: Space Recovery (file can't be opened) and the opening overlay
+   - App lock: lock screen and privacy cover
+   Built from the components of phase 1 and checked against the KEEP-132 screenshots (backlog/docs/keep-132/).
+4. **Conventions**: design/penpot-conventions.md gets an Android section: boards named `<Screen> / Android / <Light|Dark>` (+ ` — <State>`), on the same journey page as iOS, on their own line below the iOS boards, 412 wide, every 492 px; kit components under `Android / …`; Material Symbols as `Material Symbols / <name>`.
+5. **Review**: export every Android board (PNG) into backlog/docs/keep-143/, look at each next to its iOS board, fix, list the boards in the notes, final summary, PR.
+
+### Failure paths
+n/a (no app code). Penpot risks: one writer at a time; open and check the page before writing; never search the whole file without a page root (penpot-conventions.md → Agent rules).
+
+### Tests per AC
+- AC #1: an export of each board in the list above, light and dark, reviewed against the iOS board and the KEEP-132 screenshot; list in the notes.
+- AC #2: the pattern table in design/android.md, plus the boards that show each one (nav bar + FAB, long-press menu, bottom sheet states, top app bar).
+- AC #3: design/android.md and the Android section of design/penpot-conventions.md exist, the links from design/README.md resolve, and the tokens named in the mapping exist in tokens.json (a quick script check).
+<!-- SECTION:PLAN:END -->
