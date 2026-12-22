@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import StorageApi
 
@@ -77,11 +78,8 @@ final class MockSyncableStorage: SyncableStorageProtocol {
         deletedEntities[collection]?.contains(id) ?? false
     }
 
-    func syncStatusUpdates() -> AsyncStream<SyncStatus> {
-        AsyncStream { continuation in
-            continuation.yield(.idle)
-            continuation.finish()
-        }
+    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
+        Just(.idle).eraseToAnyPublisher()
     }
 
     func startWatchingForChanges() async {}

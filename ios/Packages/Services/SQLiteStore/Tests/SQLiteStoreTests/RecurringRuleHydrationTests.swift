@@ -5,7 +5,6 @@ import Foundation
 import GRDB
 @testable import SQLiteStore
 import StorageApi
-import TestSupport
 import XCTest
 
 /// Shared rules mirror the document; private rules and reminder settings are this device's own.
@@ -78,15 +77,16 @@ final class RecurringRuleHydrationTests: XCTestCase {
         XCTAssertEqual(try rules(in: .private, of: store).map(\.id), ["s2"])
     }
 
-    func testStoreChanges_reportsWhatTheStoreApplied() async throws {
+    func testStoreChangesPublisher_reportsWhatTheStoreApplied() async throws {
         let (service, _) = try makeService()
-        let received = StreamRecorder(service.storeChanges())
-        defer { received.stop() }
+        var received: [DocumentChanges] = []
+        let subscription = service.storeChangesPublisher.sink { received.append($0) }
 
         await service.applyExternalChanges(.entities([.recurringRule: ["s1"]]))
         await service.applyExternalChanges(.all)
 
-        await waitUntil { received.values == [.entities([.recurringRule: ["s1"]]), .all] }
+        XCTAssertEqual(received, [.entities([.recurringRule: ["s1"]]), .all])
+        subscription.cancel()
     }
 
     func testRecovery_writesSharedRulesBack_notPrivateOnes() async throws {

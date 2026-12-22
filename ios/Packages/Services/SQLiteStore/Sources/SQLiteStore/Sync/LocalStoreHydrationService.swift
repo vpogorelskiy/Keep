@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -12,6 +13,18 @@ import StorageApi
 /// balances and used tags need no extra pass because they're computed in SQL.
 @MainActor
 public final class LocalStoreHydrationService {
+    // MARK: - Public Variables
+
+    /// Emits once the store reflects a change of the document.
+    ///
+    /// It emits after each hydration pass (`.all`, also when another file was opened), after each merged
+    /// external change (what it touched, or `.all` when the store was rebuilt) and after a rebuild that
+    /// follows a failed write (`.all`). The store's own repository writes aren't reported. It emits on the
+    /// main actor.
+    public var storeChangesPublisher: AnyPublisher<DocumentChanges, Never> {
+        storeChangesSubject.eraseToAnyPublisher()
+    }
+
     // MARK: - Constructors
 
     public init(
@@ -46,16 +59,6 @@ public final class LocalStoreHydrationService {
 
     // MARK: - Public Methods
 
-    /// Streams each time the store reflects a change of the document, until the reading task is cancelled.
-    ///
-    /// A value arrives after each hydration pass (`.all`, also when another file was opened), after each
-    /// merged external change (what it touched, or `.all` when the store was rebuilt) and after a rebuild
-    /// that follows a failed write (`.all`). The store's own repository writes aren't reported. Only
-    /// changes after the call arrive, and none is dropped while the reader is busy.
-    nonisolated public func storeChanges() -> AsyncStream<DocumentChanges> {
-        storeChangesBroadcast.events()
-    }
-
     /// Starts keeping the store in step with the document.
     ///
     /// It hydrates whenever the document becomes available, applies external changes, rebuilds after a
@@ -66,12 +69,27 @@ public final class LocalStoreHydrationService {
         guard !isStarted else { return }
         isStarted = true
 
-        if let cloudSharing {
-            // Both streams are requested here, before `start()` returns, so the first `.available` and
-            // a change merged right after it are not missed.
-            readAvailability(cloudSharing.documentAvailabilityUpdates())
-            readExternalChanges(cloudSharing.externalChanges())
-        }
+        cloudSharing?.documentAvailabilityPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] availability in
+                guard let self else { return }
+                let previousTask = availabilityTask
+                availabilityTask = Task { [weak self] in
+                    await previousTask?.value
+                    await self?.availabilityDidChange(availability)
+                }
+            }
+            .store(in: &cancellables)
+
+        cloudSharing?.externalChangesPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] changes in
+                guard let self else { return }
+                Task { [weak self] in
+                    await self?.applyExternalChanges(changes)
+                }
+            }
+            .store(in: &cancellables)
 
         // A failed repository write leaves the store out of step with the document: rebuild it.
         await writeGate.setResyncHandler { [weak self] in
@@ -83,12 +101,16 @@ public final class LocalStoreHydrationService {
 
     /// Returns once the first hydration pass after launch has finished, or right away if it already has.
     ///
-    /// It lets launch-time work that writes data, such as UI-test fixtures, run after hydration. It returns
-    /// early when the calling task is cancelled.
+    /// It lets launch-time work that writes data, such as UI-test fixtures, run after hydration.
     public func waitUntilHydrated() async {
-        for await hasHydrated in hasHydrated.updates() where hasHydrated {
-            return
+        guard !hasHydratedSubject.value else { return }
+        var subscription: AnyCancellable?
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            subscription = hasHydratedSubject
+                .first { $0 }
+                .sink { _ in continuation.resume() }
         }
+        subscription?.cancel()
     }
 
     /// Returns once launch-time work may read and write the store.
@@ -99,8 +121,12 @@ public final class LocalStoreHydrationService {
     /// doesn't, because the gate keeps refusing during it too. It returns early when the calling task is
     /// cancelled, so callers check `Task.isCancelled` afterwards.
     public func waitUntilHydratedOrUnavailable() async {
-        // The stream ends when the task is cancelled, so the wait does too.
-        for await isReady in isReady.updates() where isReady {
+        let isReady = hasHydratedSubject
+            .combineLatest(isUnavailableSubject)
+            .map { hasHydrated, isUnavailable in hasHydrated || isUnavailable }
+        // Combine's `AsyncPublisher` ends its iteration when the task is cancelled, so the wait does too.
+        // (Spelled out: GRDB also adds a `values` to publishers.)
+        for await ready in AsyncPublisher(isReady) where ready {
             return
         }
     }
@@ -147,9 +173,8 @@ public final class LocalStoreHydrationService {
             Logger.shared.error("[LocalStoreHydration] seeding default data failed: \(error)")
             analytics.trackError(layer: .localStore, error: error, operation: .migrate)
         }
-        hasHydrated.send(true)
-        updateReadiness()
-        storeChangesBroadcast.send(.all)
+        hasHydratedSubject.send(true)
+        storeChangesSubject.send(.all)
     }
 
     /// Rebuilds the store from the document (external file merges, data erase).
@@ -187,7 +212,7 @@ public final class LocalStoreHydrationService {
         if result.isUpToDate, let version {
             cloudSharing?.markReflected(version)
         }
-        storeChangesBroadcast.send(result.wasIncremental ? changes : .all)
+        storeChangesSubject.send(result.wasIncremental ? changes : .all)
         return result.wasIncremental
     }
 
@@ -240,16 +265,14 @@ public final class LocalStoreHydrationService {
     private var userDefaults: UserDefaultsStorageProtocol
     private let preferredLanguages: @Sendable () -> [String]
     private var isStarted = false
-    /// Reads the availability stream, one availability at a time.
-    private var availabilityReading: Task<Void, Never>?
-    private var externalChangesReading: Task<Void, Never>?
-    private let hasHydrated = ValueBroadcast(false)
+    /// The last availability change being handled, so changes are handled in order.
+    private var availabilityTask: Task<Void, Never>?
+    private let hasHydratedSubject = CurrentValueSubject<Bool, Never>(false)
     /// True once the gate refuses writes because the document is unavailable, until it is available
     /// (a retry keeps it, like the gate).
-    private var isUnavailable = false
-    /// Whether launch-time work may read and write the store: hydrated, or the document is unavailable.
-    private let isReady = ValueBroadcast(false)
-    private let storeChangesBroadcast = EventBroadcast<DocumentChanges>()
+    private let isUnavailableSubject = CurrentValueSubject<Bool, Never>(false)
+    private let storeChangesSubject = PassthroughSubject<DocumentChanges, Never>()
+    private var cancellables: Set<AnyCancellable> = []
 
     // MARK: - Constants
 
@@ -266,30 +289,6 @@ extension LocalStoreHydrationService: DefaultDataSeeding {}
 // MARK: - Private Methods
 
 private extension LocalStoreHydrationService {
-    func updateReadiness() {
-        isReady.sendIfChanged(hasHydrated.value || isUnavailable)
-    }
-
-    /// Handles each availability after the previous one, so a hydration never overlaps the next change.
-    func readAvailability(_ updates: AsyncStream<DocumentAvailability>) {
-        availabilityReading = Task { [weak self] in
-            for await availability in updates {
-                guard let self else { return }
-                await availabilityDidChange(availability)
-            }
-        }
-    }
-
-    /// Applies each merged change in its own task, as soon as it arrives.
-    func readExternalChanges(_ changes: AsyncStream<DocumentChanges>) {
-        externalChangesReading = Task { [weak self] in
-            for await change in changes {
-                guard let self else { return }
-                Task { await self.applyExternalChanges(change) }
-            }
-        }
-    }
-
     /// Everything the store is rebuilt from, read from the document with references repaired.
     struct DocumentSnapshot: Sendable {
         let transactions: [Transaction]
@@ -460,7 +459,7 @@ private extension LocalStoreHydrationService {
     func resyncAfterFailedWrite() async {
         if let cloudSharing { await writeGate.recheckOpenSharedFile(cloudSharing) }
         if await !rehydrateFromAutomerge() { cloudSharing?.markReflected(Data()) }
-        storeChangesBroadcast.send(.all)
+        storeChangesSubject.send(.all)
     }
 
     func apply(_ changes: DocumentChanges) async -> (wasIncremental: Bool, isUpToDate: Bool) {
@@ -489,14 +488,12 @@ private extension LocalStoreHydrationService {
         case .opening:
             await writeGate.hold()
         case .available:
-            isUnavailable = false
-            updateReadiness()
+            isUnavailableSubject.send(false)
             await hydrateIfNeeded()
         case .unavailable:
             await writeGate.refuse(because: availability)
             // After the gate refuses: work released by this signal must not see held writes.
-            isUnavailable = true
-            updateReadiness()
+            isUnavailableSubject.send(true)
         }
     }
 }

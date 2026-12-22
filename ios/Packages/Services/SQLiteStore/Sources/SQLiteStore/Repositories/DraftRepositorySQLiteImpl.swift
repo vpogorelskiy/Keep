@@ -1,3 +1,4 @@
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -9,6 +10,16 @@ import GRDB
 /// `SyncWriteGate` and they can be saved while the document is closed. Hydration and rebuilds don't touch
 /// them (ADR 0037).
 public final class DraftRepositorySQLiteImpl: DraftRepository {
+    // MARK: - Public Variables
+
+    /// Starts with the first read, never with an empty list before it.
+    ///
+    /// The app icon's badge counts these drafts, and a placeholder `[]` would clear it for a moment at
+    /// every launch (ADR 0069).
+    public var draftsPublisher: AnyPublisher<[TransactionDraft], Never> {
+        drafts.publisher.compactMap { $0 }.eraseToAnyPublisher()
+    }
+
     // MARK: - Constructors
 
     public init(store: LocalStore) {
@@ -21,25 +32,6 @@ public final class DraftRepositorySQLiteImpl: DraftRepository {
     }
 
     // MARK: - Public Methods
-
-    /// Starts with the first read, never with an empty list before it.
-    ///
-    /// The app icon's badge counts these drafts, and a placeholder `[]` would clear it for a moment at
-    /// every launch (ADR 0069).
-    public func draftsUpdates() -> AsyncStream<[TransactionDraft]> {
-        let reads = drafts.updates()
-        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-            let reading = Task {
-                for await drafts in reads {
-                    if let drafts {
-                        continuation.yield(drafts)
-                    }
-                }
-                continuation.finish()
-            }
-            continuation.onTermination = { _ in reading.cancel() }
-        }
-    }
 
     /// Every draft, oldest first. A row that can't be read at all (corrupt data) is logged with what
     /// was said and removed, so it can't hide in the store; field changes don't make rows unreadable
@@ -129,7 +121,7 @@ private extension DraftRepositorySQLiteImpl {
         ])
     }
 
-    /// What the stream shows: the drafts that can be read.
+    /// What the publisher shows: the drafts that can be read.
     @Sendable
     static func fetchReadableDrafts(_ db: Database) throws -> [TransactionDraft] {
         try readDrafts(in: db).readable
@@ -137,7 +129,7 @@ private extension DraftRepositorySQLiteImpl {
 
     /// Returns the drafts that can be read, oldest first, and the rows that can't, with the reason.
     ///
-    /// Rows with the same time stay in the order they were added. The streamed list skips the unreadable
+    /// Rows with the same time stay in the order they were added. The published list skips the unreadable
     /// rows, and ``getDrafts()`` removes them.
     static func readDrafts(in db: Database) throws -> (readable: [TransactionDraft], unreadable: [(row: DraftRecord, error: Error)]) {
         var readable: [TransactionDraft] = []

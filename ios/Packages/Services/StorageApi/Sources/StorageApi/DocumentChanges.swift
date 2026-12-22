@@ -1,7 +1,7 @@
 import Foundation
 
 /// What an external change to the synced document touched.
-public enum DocumentChanges: Equatable, Sendable {
+public enum DocumentChanges: Equatable {
     /// Anything may have changed: observers should rebuild from the whole document.
     case all
     /// Only these entities changed (created, edited or deleted), keyed by collection.

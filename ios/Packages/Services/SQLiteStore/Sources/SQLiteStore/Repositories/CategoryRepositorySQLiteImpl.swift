@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -8,6 +9,12 @@ import StorageApi
 /// Categories from the local store. Writes go to the store, then to the document, through
 /// `SyncWriteGate`.
 public final class CategoryRepositorySQLiteImpl: CategoryRepository {
+    // MARK: - Public Variables
+
+    public var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
+        categories.publisher
+    }
+
     // MARK: - Constructors
 
     public init(
@@ -30,11 +37,7 @@ public final class CategoryRepositorySQLiteImpl: CategoryRepository {
 
     // MARK: - Public Methods
 
-    public func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
-        categories.updates()
-    }
-
-    /// Also hands the result to the readers of ``categoriesUpdates()``.
+    /// Also publishes the result.
     public func getCategories() async throws -> [SpendingCategory] {
         let results = try await store.writer.read(Self.fetchCategories)
         await categories.reload()

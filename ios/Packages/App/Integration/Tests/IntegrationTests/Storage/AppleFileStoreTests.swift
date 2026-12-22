@@ -1,10 +1,10 @@
 @testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
+import Combine
 import CoreDomain
 import CoreUtilities
 import StorageApi
-import TestSupport
 import XCTest
 
 final class AppleFileStoreTests: XCTestCase {
@@ -13,6 +13,7 @@ final class AppleFileStoreTests: XCTestCase {
     var testFileURL: URL!
     var fileManager: FileManager!
     var mockDefaults: MockUserDefaultsStorage!
+    var cancellables: Set<AnyCancellable> = []
 
     override func setUp() {
         super.setUp()
@@ -34,6 +35,7 @@ final class AppleFileStoreTests: XCTestCase {
 
     override func tearDown() {
         sut = nil
+        cancellables.removeAll()
 
         if let tempDirectory = tempDirectory {
             try? fileManager.removeItem(at: tempDirectory)
@@ -126,7 +128,6 @@ final class AppleFileStoreTests: XCTestCase {
         XCTAssertEqual(fetched?.name, account.name)
     }
 
-    @MainActor
     func testExternalUpdate_WhenAppActive_MergeOccurs_ExternalChangesPublished() async throws {
         try await sut.configure()
 
@@ -155,15 +156,17 @@ final class AppleFileStoreTests: XCTestCase {
         )
         try await externalWriter.save(accountB, id: accountB.id)
 
-        let externalChanges = StreamRecorder(sut.externalChanges())
-        defer { externalChanges.stop() }
+        let externalChange = expectation(description: "externalChangesPublisher emits after merge")
+        sut.externalChangesPublisher
+            .sink { _ in externalChange.fulfill() }
+            .store(in: &cancellables)
 
         try await sut._test_simulateExternalChange(from: sharedURL)
 
         let fetched: Account? = try await sut.fetch(id: accountB.id)
         XCTAssertEqual(fetched?.name, accountB.name)
 
-        await waitUntil { !externalChanges.values.isEmpty }
+        await fulfillment(of: [externalChange], timeout: 2.0)
     }
 
     func testDisableSharing_WritesCurrentDoc_ToLocalFile() async throws {

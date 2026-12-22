@@ -12,7 +12,6 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(path: "../../Support/TestSupport"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -44,7 +43,6 @@ let package = Package(
             dependencies: [
                 "Export",
                 "Assets",
-                "TestSupport",
                 .product(name: "TransactionsApi", package: "TransactionsApi")
             ]
         )

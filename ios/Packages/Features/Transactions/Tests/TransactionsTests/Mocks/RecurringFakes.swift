@@ -1,12 +1,11 @@
 import Analytics
+import Combine
 import CoreDomain
-import CoreUtilities
 import Foundation
 import RecurringApi
 import StorageApi
-import TestSupport
-@testable import Transactions
 import TransactionsApi
+@testable import Transactions
 
 // In-memory stand-ins for the tests of recurring drafts: skip on delete, confirm. The
 // generator's and rule use cases' fakes are in RecurringTests.
@@ -24,9 +23,9 @@ final class FakeRecurringRuleRepository: RecurringRuleRepository {
     var leftoverPrivateCopies: [String] = []
     private(set) var savedRules: [RecurringRule] = []
     private(set) var deletedIds: [String] = []
-    let subject = ValueBroadcast<[RecurringRule]>([])
+    let subject = CurrentValueSubject<[RecurringRule], Never>([])
 
-    func rulesUpdates() -> AsyncStream<[RecurringRule]> { subject.updates() }
+    var rulesPublisher: AnyPublisher<[RecurringRule], Never> { subject.eraseToAnyPublisher() }
 
     func getRules() async throws -> [RecurringRule] {
         if let readError { throw readError }
@@ -81,7 +80,7 @@ final class FakeDraftRepository: DraftRepository {
     private(set) var deletedIds: [String] = []
     private(set) var deletedRuleIds: [String] = []
 
-    func draftsUpdates() -> AsyncStream<[TransactionDraft]> { .just(drafts) }
+    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { Just(drafts).eraseToAnyPublisher() }
 
     func getDrafts() async throws -> [TransactionDraft] {
         let snapshot = drafts

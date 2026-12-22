@@ -1,6 +1,7 @@
 import Analytics
 import Assets
 import CategoriesApi
+import Combine
 import CoreDomain
 import CoreUI
 import FactoryKit
@@ -236,10 +237,7 @@ private class MockCategoryRepository: CategoryRepository {
     func updateCategory(_ category: SpendingCategory) async throws {}
     func deleteCategory(id: String) async throws {}
 
-    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
-        AsyncStream { continuation in
-            continuation.yield([])
-            continuation.finish()
-        }
+    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
+        Just([]).eraseToAnyPublisher()
     }
 }

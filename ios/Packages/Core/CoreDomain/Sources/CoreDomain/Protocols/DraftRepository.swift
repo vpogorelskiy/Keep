@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Drafts waiting for review (`TransactionDraft`).
@@ -21,10 +22,7 @@ public protocol DraftRepository {
     func deleteDrafts(recurringRuleId: String) async throws
     /// Deletes every draft: "Erase all data", or another space file was opened.
     func deleteAllDrafts() async throws
-    /// Follows every draft: the stored ones first, then the new list after each change.
-    ///
-    /// The first value is read from the store, never an empty placeholder. Each call starts its own
-    /// stream, which ends when the task reading it is cancelled. A slow reader gets the latest list and
-    /// misses the ones in between.
-    func draftsUpdates() -> AsyncStream<[TransactionDraft]>
+    /// Every draft: the stored ones first (never an empty placeholder before the first read), then
+    /// again after each change.
+    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { get }
 }

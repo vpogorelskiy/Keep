@@ -2,7 +2,6 @@ import Analytics
 import CoreDomain
 import Foundation
 import RecurringApi
-import TestSupport
 import XCTest
 @testable import Recurring
 
@@ -56,12 +55,9 @@ final class RecurringRuleUseCasesTests: XCTestCase {
     func testObserve_mapsEveryChangeToTheList() async {
         var lists: [RecurringRuleList] = []
         let subscription = ObserveRecurringRulesUseCaseImpl(deps: deps).execute().sink { lists.append($0) }
-        // The stream keeps only the newest value: sent before the first one is read, the change would replace it.
-        await waitUntil { lists.count == 1 }
 
         deps.rules.subject.send([.rent()])
 
-        await waitUntil { lists.count == 2 }
         XCTAssertEqual(lists.map(\.count), [0, 1])
         subscription.cancel()
     }

@@ -1,5 +1,5 @@
 import Combine
-import CoreUtilities
+@testable import Integration
 import TestSupport
 import XCTest
 

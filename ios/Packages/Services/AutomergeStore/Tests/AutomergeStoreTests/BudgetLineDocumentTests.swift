@@ -3,7 +3,6 @@ import Automerge
 import AutomergeStoreApi
 import CoreDomain
 import StorageApi
-import TestSupport
 import XCTest
 
 /// Budget lines in the document: the `value` group, deletes and restores, and the
@@ -274,7 +273,6 @@ final class BudgetLineDocumentTests: XCTestCase {
         XCTAssertNil(try DocumentChangeExtractor.merge(deviceB, into: deviceA))
     }
 
-    @MainActor
     func testStore_FirstPlanFromAnotherDeviceInALosingMap_ReachesObservers() async throws {
         let (deviceA, deviceB) = try devicesThatEachCreatedTheRootMap()
         let receiver = deviceA.fork()
@@ -288,15 +286,13 @@ final class BudgetLineDocumentTests: XCTestCase {
         try writer.write(line, collection: collection, id: line.id, into: creator)
         let creatorURL = tempDirectory.appendingPathComponent("creator.\(AutomergeDocumentFileNaming.fileExtension)")
         try creator.save().write(to: creatorURL)
-        let reported = StreamRecorder(sut.externalChanges())
-        defer { reported.stop() }
+        var reported: [DocumentChanges] = []
+        let cancellable = sut.externalChangesPublisher.sink { reported.append($0) }
+        defer { cancellable.cancel() }
 
         try await sut._test_simulateExternalChange(from: creatorURL)
 
-        await waitUntil { reported.values == [.entities([.budgetLine: [line.id]])] }
-        // Asserting that no second change follows: let the reader take what is still buffered.
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(reported.values, [.entities([.budgetLine: [line.id]])])
+        XCTAssertEqual(reported, [.entities([.budgetLine: [line.id]])])
         let lines: [BudgetLine] = try await sut.fetchAll(type: BudgetLine.self)
         XCTAssertEqual(lines, [line])
     }

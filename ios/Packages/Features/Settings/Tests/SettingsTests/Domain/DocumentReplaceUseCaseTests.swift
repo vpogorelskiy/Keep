@@ -1,9 +1,9 @@
 import Analytics
+import Combine
 import CoreDomain
 import Foundation
 @testable import Settings
 import StorageApi
-import TestSupport
 import XCTest
 
 /// Snapshots around the use cases that replace or erase the data.
@@ -210,8 +210,8 @@ private final class FakeSharing: CloudSharingConfigurable {
     var hasSharedFileLink: Bool { false }
     var documentVersion: Data? { nil }
     var documentAvailability: DocumentAvailability { .available }
-    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { AsyncStream { $0.finish() } }
-    func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
+    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { Empty().eraseToAnyPublisher() }
+    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { Empty().eraseToAnyPublisher() }
 
     var openError: Error?
     func openExistingSharedFile(url: URL) async throws {
@@ -233,7 +233,7 @@ private final class FakeSharing: CloudSharingConfigurable {
 }
 
 private final class FakeFavorites: FavoriteRepository {
-    func favoritesUpdates() -> AsyncStream<[Favorite]> { .finished() }
+    var favoritesPublisher: AnyPublisher<[Favorite], Never> { Empty().eraseToAnyPublisher() }
 
     func getFavorites() async throws -> [Favorite] { [] }
     func getFavorite(id: String) async throws -> Favorite? { nil }
@@ -250,7 +250,7 @@ private final class FakeDrafts: DraftRepository {
         self.log = log
     }
 
-    func draftsUpdates() -> AsyncStream<[TransactionDraft]> { .just([]) }
+    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { Just([]).eraseToAnyPublisher() }
     func getDrafts() async throws -> [TransactionDraft] { [] }
     func getDraft(id: String) async throws -> TransactionDraft? { nil }
     func saveDraft(_ draft: TransactionDraft) async throws {}
@@ -272,7 +272,7 @@ private final class FakeRecurringRules: RecurringRuleRepository {
         self.log = log
     }
 
-    func rulesUpdates() -> AsyncStream<[RecurringRule]> { .just([]) }
+    var rulesPublisher: AnyPublisher<[RecurringRule], Never> { Just([]).eraseToAnyPublisher() }
     func getRules() async throws -> [RecurringRule] { [] }
     func getRule(id: String) async throws -> RecurringRule? { nil }
     func saveRule(_ rule: RecurringRule) async throws {}
@@ -294,7 +294,7 @@ private final class FakeReminders: RecurringReminderRepository {
         self.log = log
     }
 
-    func remindersUpdates() -> AsyncStream<[RecurringReminder]> { .just([]) }
+    var remindersPublisher: AnyPublisher<[RecurringReminder], Never> { Just([]).eraseToAnyPublisher() }
     func getReminders() async throws -> [RecurringReminder] { [] }
     func getReminder(ruleId: String) async throws -> RecurringReminder? { nil }
     func saveReminder(_ reminder: RecurringReminder) async throws {}

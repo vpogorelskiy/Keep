@@ -25,7 +25,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - A `start()` that must run once guards on its own flag, not on `cancellables.isEmpty`: a lazy property read
   earlier (by `body`) may already have stored a subscription there.
 - A ViewModel that derives figures from other data (categories, currencies, accounts) reloads when that data
-  changes, not only on its own entity's stream.
+  changes, not only on its own entity's publisher.
 - A form that awaits more work after its save succeeded (a lookup, a follow-up question, another write) keeps
   Save disabled until it closes or shows the next alert: the save state is over by then, and a second tap
   saves again (KEEP-104).

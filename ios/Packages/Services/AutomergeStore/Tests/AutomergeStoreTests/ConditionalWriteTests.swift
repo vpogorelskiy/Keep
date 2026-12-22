@@ -1,6 +1,7 @@
 import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
+import Combine
 import CoreDomain
 import StorageApi
 import TestSupport
@@ -9,25 +10,27 @@ import XCTest
 /// The store over a conditional-write provider (an ETag, like Google Drive): a write against an
 /// outdated version merges the newer remote file and retries (ADR 0073).
 final class ConditionalWriteTests: XCTestCase {
+    var cancellables: Set<AnyCancellable> = []
     let date = Date(timeIntervalSince1970: 1_700_000_000)
 
-    @MainActor
+    override func tearDown() {
+        cancellables.removeAll()
+        super.tearDown()
+    }
+
     func testSave_RemoteChangedSinceOpen_MergesRetriesAndPublishesTheChange() async throws {
         let file = try makeFile()
         let (sut, _) = makeStore(file)
         try await sut.configure()
-        let published = StreamRecorder(sut.externalChanges())
-        defer { published.stop() }
+        var published: [DocumentChanges] = []
+        sut.externalChangesPublisher.sink { published.append($0) }.store(in: &cancellables)
         file.writeRemotely(try remoteContents(file, adding: "remote"))
 
         try await sut.save(makeTransaction(id: "local"), id: "local")
 
         XCTAssertEqual(file.mismatchCount, 1)
         XCTAssertEqual(file.writeCount, 1)
-        await waitUntil { published.values == [.entities([.transaction: ["remote"]])] }
-        // Asserting that no second change follows: let the reader take what is still buffered.
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(published.values, [.entities([.transaction: ["remote"]])])
+        XCTAssertEqual(published, [.entities([.transaction: ["remote"]])])
         let written = try SpaceDocument(contents: file.remoteContents)
         XCTAssertEqual(try transactionIds(in: written.automerge), ["local", "remote"])
         let fetched: Transaction? = try await sut.fetch(id: "remote")
@@ -90,20 +93,16 @@ final class ConditionalWriteTests: XCTestCase {
         XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
     }
 
-    @MainActor
-    func testRemoteContentsFromTheFile_ReachExternalChanges() async throws {
+    func testRemoteContentsFromTheFile_ReachExternalChangesPublisher() async throws {
         let file = try makeFile()
         let (sut, _) = makeStore(file)
         try await sut.configure()
-        let published = StreamRecorder(sut.externalChanges())
-        defer { published.stop() }
+        var published: [DocumentChanges] = []
+        sut.externalChangesPublisher.sink { published.append($0) }.store(in: &cancellables)
 
         try file.delegate?.spaceFileDidReceiveRemoteContents(try remoteContents(file, adding: "remote"))
 
-        await waitUntil { published.values == [.entities([.transaction: ["remote"]])] }
-        // Asserting that no second change follows: let the reader take what is still buffered.
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(published.values, [.entities([.transaction: ["remote"]])])
+        await waitUntil { published == [.entities([.transaction: ["remote"]])] }
         let fetched: Transaction? = try await sut.fetch(id: "remote")
         XCTAssertNotNil(fetched)
     }

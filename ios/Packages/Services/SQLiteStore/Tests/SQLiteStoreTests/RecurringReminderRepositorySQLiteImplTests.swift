@@ -41,14 +41,14 @@ final class RecurringReminderRepositorySQLiteImplTests: XCTestCase {
         XCTAssertTrue(afterDeleteAll.isEmpty)
     }
 
-    @MainActor
-    func testStream_yieldsAfterChanges() async throws {
-        let received = StreamRecorder(sut.remindersUpdates())
-        defer { received.stop() }
+    func testPublisher_emitsAfterChanges() async throws {
+        var received: [[String]] = []
+        let subscription = sut.remindersPublisher.sink { received.append($0.map(\.ruleId)) }
+        defer { subscription.cancel() }
 
         try await sut.saveReminder(RecurringReminder(ruleId: "b", isEnabled: true))
         try await sut.saveReminder(RecurringReminder(ruleId: "a", isEnabled: false))
 
-        await waitUntil { received.values.last?.map(\.ruleId) == ["a", "b"] }
+        await waitUntil { received.last == ["a", "b"] }
     }
 }
