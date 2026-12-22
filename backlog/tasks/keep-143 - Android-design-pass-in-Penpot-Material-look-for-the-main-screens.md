@@ -1,11 +1,11 @@
 ---
 id: KEEP-143
 title: 'Android design pass in Penpot: Material look for the main screens'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T09:13:00Z'
+updated_date: '2026-12-22T11:51:00Z'
 labels:
   - design
   - android
@@ -119,6 +119,8 @@ Open: design/tokens.json lacks the new platform/android set until it is re-expor
 DoD #1-#3 n/a: no code changes (design and docs only). DoD #4: design/README.md, DESIGN_TOKENS.md, penpot-conventions.md and the new android.md updated.
 
 2026-12-22: user: the Android navigation bar shows icons only, like iOS (no labels). The kit's Navigation Bar variants lost their labels and are 64 dp high; every board's bar and the Undo snackbar moved down to match; exports of Transactions, Home, Budget and Overview refreshed. KEEP-144: pass the tab names as content descriptions for TalkBack.
+
+tokens.json: platform/android set added through the Penpot Plugin API, the same plugin export route as the first version (brand/indigo and semantic/chart still skipped). The six existing sets match Penpot value for value; only the API's token order differs in semantic/color, so the file keeps its order. generate_colorsets.py: no changes under ios/.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
