@@ -58,7 +58,7 @@ Every board exists as `… / Android / Light` and `… / Android / Dark`.
 | Space Recovery | `Space Recovery` (File Problem) |
 
 The kit is on the "Design System" page, section "Android (Material 3)"; the glyphs on the "Material Symbols"
-page. Exports of every board, one image per page: `backlog/docs/keep-143/`.
+page.
 
 ## Colors → Material roles
 
