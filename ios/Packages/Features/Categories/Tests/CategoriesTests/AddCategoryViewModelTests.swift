@@ -385,9 +385,10 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.type, .expense)
     }
 
-    func testEditingTypeCannotChange() {
+    func testEditingTypeCannotChange() async {
         mockRepository.categories = [SpendingCategory(id: "food", name: "Food")]
         let vm = makeSUT(categoryId: "food")
+        await waitUntilCategoriesLoaded(in: vm)
         vm.type = .income
         XCTAssertEqual(vm.type, .expense)
     }
@@ -402,7 +403,7 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.newCategoryShortcutType, .expense)
     }
 
-    func testParentPickerOnlyOffersSameTypeRootsExceptSelf() {
+    func testParentPickerOnlyOffersSameTypeRootsExceptSelf() async {
         mockRepository.categories = [
             SpendingCategory(id: "food", name: "Food"),
             SpendingCategory(id: "other", name: "Other"),
@@ -410,6 +411,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             SpendingCategory(id: "income", name: "Salary", type: .income)
         ]
         let vm = makeSUT(categoryId: "food")
+        await waitUntilCategoriesLoaded(in: vm)
         XCTAssertEqual(vm.availableParentCategories.map(\.id), ["other"])
     }
 
@@ -459,13 +461,14 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(mockRecordIconUsage.recordedIconIds, [])
     }
 
-    func testIconPickerRequestDescribesASubcategoryForm() {
+    func testIconPickerRequestDescribesASubcategoryForm() async {
         mockRepository.categories = [
             SpendingCategory(id: "food", name: "Food", parentCategoryId: nil, icon: "cutlery", type: .expense),
             SpendingCategory(id: "groceries", name: "Groceries", parentCategoryId: "food", icon: "salad", type: .expense),
             SpendingCategory(id: "cafe", name: "Cafe", parentCategoryId: "food", icon: "coffee", type: .expense),
             SpendingCategory(id: "housing", name: "Housing", parentCategoryId: nil, icon: "house", type: .expense)
         ]
+        await waitUntilCategoriesLoaded(in: sut)
         sut.setSelectedParentCategoryId("food")
         sut.name = "Bakery"
         sut.setSelectedIcon("bread")
@@ -482,10 +485,11 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(request.sectionOrder, .category)
     }
 
-    func testIconPickerRequestSuggestsFromTheParentWhileTheNameIsEmpty() {
+    func testIconPickerRequestSuggestsFromTheParentWhileTheNameIsEmpty() async {
         mockRepository.categories = [
             SpendingCategory(id: "food", name: "Food", parentCategoryId: nil, icon: "cutlery", type: .expense)
         ]
+        await waitUntilCategoriesLoaded(in: sut)
         sut.setSelectedParentCategoryId("food")
 
         XCTAssertEqual(sut.iconPickerRequest(recentIconIds: []).suggestionName, "Food")
@@ -498,10 +502,11 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(sut.iconPickerRequest(recentIconIds: []).suggestionName, "")
     }
 
-    func testIconPickerRequestMarksIncomeAndLeavesOutTheEditedCategory() {
+    func testIconPickerRequestMarksIncomeAndLeavesOutTheEditedCategory() async {
         let salary = SpendingCategory(id: "salary", name: "Salary", parentCategoryId: nil, icon: "cash-in-hand", type: .income)
         let bonus = SpendingCategory(id: "bonus", name: "Bonus", parentCategoryId: nil, icon: "dollar-bag", type: .income)
         mockRepository.categories = [salary, bonus]
+        await waitUntilCategoriesLoaded(in: sut)
         sut.loadCategory(salary)
 
         let request = sut.iconPickerRequest(recentIconIds: [])
@@ -516,6 +521,12 @@ final class AddCategoryViewModelTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension AddCategoryViewModelTests {
+    /// Waits until the view model holds the repository's categories, which now arrive asynchronously.
+    func waitUntilCategoriesLoaded(in viewModel: AddCategoryViewModel) async {
+        let ids = mockRepository.categories.map(\.id)
+        await waitUntil { viewModel.allCategories.map(\.id) == ids }
+    }
+
     func makeSUT(categoryId: String?) -> AddCategoryViewModel {
         AddCategoryViewModel(deps: makeDeps(), categoryId: categoryId)
     }

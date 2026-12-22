@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -14,12 +13,6 @@ import StorageApi
 /// plan (the store had no lines), `entityUpdated` for any other save, `entityDeleted` when the whole plan
 /// is deleted.
 public final class BudgetLineRepositorySQLiteImpl: BudgetLineRepository {
-    // MARK: - Public Variables
-
-    public var budgetLinesPublisher: AnyPublisher<[BudgetLine], Never> {
-        lines.publisher
-    }
-
     // MARK: - Constructors
 
     public init(
@@ -41,6 +34,10 @@ public final class BudgetLineRepositorySQLiteImpl: BudgetLineRepository {
     }
 
     // MARK: - Public Methods
+
+    public func budgetLinesUpdates() -> AsyncStream<[BudgetLine]> {
+        lines.updates()
+    }
 
     public func getBudgetLines() async throws -> [BudgetLine] {
         try await store.writer.read(BudgetLineRecord.fetchLines)

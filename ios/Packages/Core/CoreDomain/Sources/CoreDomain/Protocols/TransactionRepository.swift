@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// Reads and writes transactions.
@@ -59,11 +58,17 @@ public protocol TransactionRepository {
     /// Accounts without such transactions are absent.
     func getAccountBalances(asOf date: Date) async throws -> [String: Amount]
 
-    /// The query's page, republished whenever transactions change.
-    func observePage(_ query: TransactionQuery) -> AnyPublisher<TransactionPage, Never>
+    /// Follows the query's page: the current one first, then a new one whenever transactions change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled, or when the
+    /// observation fails (the failure is logged and tracked). A slow reader gets the latest page.
+    func pageUpdates(_ query: TransactionQuery) -> AsyncStream<TransactionPage>
 
-    /// The summary of `predicates`, republished whenever transactions or accounts change.
-    func observeSummary(predicates: [TransactionPredicate], relativeTo accountId: String?) -> AnyPublisher<TransactionSummary, Never>
+    /// Follows the summary of `predicates`: the current one first, then a new one whenever transactions or
+    /// accounts change.
+    ///
+    /// The stream ends like ``pageUpdates(_:)``'s.
+    func summaryUpdates(predicates: [TransactionPredicate], relativeTo accountId: String?) -> AsyncStream<TransactionSummary>
 
     /// Creates a new transaction.
     func createTransaction(_ transaction: Transaction) async throws
@@ -84,10 +89,15 @@ public protocol TransactionRepository {
     /// with the number of operations processed so far. Safe to call from any concurrency context.
     func performBatch(_ operations: [TransactionBatchOperation], onProgress: (@Sendable (Int, Int) -> Void)?) async throws
 
-    /// Observes all transactions.
-    var transactionsPublisher: AnyPublisher<[Transaction], Never> { get }
+    /// Follows every transaction: the current list first, then the new one after each change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled. A slow reader
+    /// gets the latest list and misses the ones in between.
+    func transactionsUpdates() -> AsyncStream<[Transaction]>
 
-    /// Re-reads storage and re-emits through transactionsPublisher. Called after bulk data resets.
+    /// Re-reads storage and hands the result to every reader of ``transactionsUpdates()``.
+    ///
+    /// Called after bulk data resets.
     func refresh() async
 }
 
@@ -165,12 +175,12 @@ public extension TransactionRepository {
         return balances
     }
 
-    func observePage(_ query: TransactionQuery) -> AnyPublisher<TransactionPage, Never> {
-        Empty().eraseToAnyPublisher()
+    func pageUpdates(_ query: TransactionQuery) -> AsyncStream<TransactionPage> {
+        AsyncStream { $0.finish() }
     }
 
-    func observeSummary(predicates: [TransactionPredicate], relativeTo accountId: String?) -> AnyPublisher<TransactionSummary, Never> {
-        Empty().eraseToAnyPublisher()
+    func summaryUpdates(predicates: [TransactionPredicate], relativeTo accountId: String?) -> AsyncStream<TransactionSummary> {
+        AsyncStream { $0.finish() }
     }
 }
 

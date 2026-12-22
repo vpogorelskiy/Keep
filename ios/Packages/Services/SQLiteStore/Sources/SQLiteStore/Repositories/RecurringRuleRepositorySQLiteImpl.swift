@@ -1,4 +1,3 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -7,7 +6,7 @@ import StorageApi
 
 /// Recurring rules in two tables, one per scope:
 /// - **shared** rules in `recurring_rule`, a mirror of the document's `RecurringRule` collection:
-///   store write, publisher reload, then the document, through `SyncWriteGate`, like other synced
+///   store write, stream reload, then the document, through `SyncWriteGate`, like other synced
 ///   entities. A rebuild replaces the table from the document.
 /// - **private** rules in `recurring_rule_local`: this device only, no gate (they can be written while
 ///   the document is closed), never in the document, kept by rebuilds.
@@ -15,12 +14,6 @@ import StorageApi
 /// A rule moving between scopes keeps its id. While it moves, the row is briefly in both tables (or
 /// stays there after a failure halfway); reads then show the shared row.
 public final class RecurringRuleRepositorySQLiteImpl: RecurringRuleRepository {
-    // MARK: - Public Variables
-
-    public var rulesPublisher: AnyPublisher<[RecurringRule], Never> {
-        rules.publisher
-    }
-
     // MARK: - Constructors
 
     public init(
@@ -40,6 +33,10 @@ public final class RecurringRuleRepositorySQLiteImpl: RecurringRuleRepository {
     }
 
     // MARK: - Public Methods
+
+    public func rulesUpdates() -> AsyncStream<[RecurringRule]> {
+        rules.updates()
+    }
 
     public func getRules() async throws -> [RecurringRule] {
         try await store.writer.read(Self.fetchRules)

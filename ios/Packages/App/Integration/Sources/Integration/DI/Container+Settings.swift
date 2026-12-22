@@ -1,6 +1,7 @@
 import AppLock
 import AppLockApi
 import Combine
+import CoreUtilities
 import Currencies
 import CurrenciesApi
 import FactoryKit
@@ -29,6 +30,7 @@ private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
             .eraseToAnyPublisher()
     }
     /// Tags belong to the Tags feature, which Settings can't import.
+    // TODO(KEEP-136): pass the stream once SettingsViewModel reads it with `for await`.
     var tagCount: AnyPublisher<Int, Never> {
         AnyPublisher.following { Container.shared.observeTagsUseCase().execute() }
             .map(\.count)

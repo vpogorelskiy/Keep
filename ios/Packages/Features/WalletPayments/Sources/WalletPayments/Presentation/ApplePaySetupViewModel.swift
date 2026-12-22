@@ -184,7 +184,9 @@ private extension ApplePaySetupViewModel {
     /// Keeps the Merchants row's count in step with the store. Once per view model.
     func observeMerchants() {
         guard merchantsCancellable == nil else { return }
-        merchantsCancellable = deps.merchantCategoryRepository.merchantCategoriesPublisher
+        let repository = deps.merchantCategoryRepository
+        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
+        merchantsCancellable = AnyPublisher.following { repository.merchantCategoriesUpdates() }
             .map(\.count)
             .removeDuplicates()
             .receive(on: DispatchQueue.main)

@@ -50,7 +50,9 @@ public struct ObserveRecurringRulesUseCaseImpl: ObserveRecurringRulesUseCase {
 
     public func execute() -> AnyPublisher<RecurringRuleList, Never> {
         let clock = deps.clock
-        return deps.recurringRuleRepository.rulesPublisher
+        let repository = deps.recurringRuleRepository
+        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
+        return AnyPublisher.following { repository.rulesUpdates() }
             .map { RecurringRuleListBuilder.list(of: $0, today: clock.today) }
             .eraseToAnyPublisher()
     }

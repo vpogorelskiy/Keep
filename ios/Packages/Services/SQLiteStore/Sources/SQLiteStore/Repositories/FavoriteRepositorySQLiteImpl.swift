@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreDomain
 import Foundation
 import GRDB
@@ -7,12 +6,6 @@ import GRDB
 /// Favorites are personal, so they are kept only in the local store and never written to the shared
 /// document.
 public final class FavoriteRepositorySQLiteImpl: FavoriteRepository {
-    // MARK: - Public Variables
-
-    public var favoritesPublisher: AnyPublisher<[Favorite], Never> {
-        favorites.publisher
-    }
-
     // MARK: - Constructors
 
     public init(
@@ -30,6 +23,10 @@ public final class FavoriteRepositorySQLiteImpl: FavoriteRepository {
     }
 
     // MARK: - Public Methods
+
+    public func favoritesUpdates() -> AsyncStream<[Favorite]> {
+        favorites.updates()
+    }
 
     public func createFavorite(_ favorite: Favorite) async throws {
         try await store.writer.write { db in try FavoriteRecord.from(favorite).upsert(db) }

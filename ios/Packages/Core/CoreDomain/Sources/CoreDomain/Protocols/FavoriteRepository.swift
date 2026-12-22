@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// Reads and writes favorites.
@@ -27,10 +26,15 @@ public protocol FavoriteRepository {
     /// Deletes every favorite.
     func deleteAllFavorites() async throws
 
-    /// Observes all favorites.
-    var favoritesPublisher: AnyPublisher<[Favorite], Never> { get }
+    /// Follows every favorite: the current list first, then the new one after each change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled. A slow reader
+    /// gets the latest list and misses the ones in between.
+    func favoritesUpdates() -> AsyncStream<[Favorite]>
 
-    /// Re-reads storage and re-emits through favoritesPublisher. Called after bulk data resets.
+    /// Re-reads storage and hands the result to every reader of ``favoritesUpdates()``.
+    ///
+    /// Called after bulk data resets.
     func refresh() async
 }
 

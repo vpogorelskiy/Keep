@@ -1,6 +1,7 @@
 import BudgetsApi
 import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 struct ObserveBudgetPlanUseCaseImpl: ObserveBudgetPlanUseCase {
@@ -11,7 +12,8 @@ struct ObserveBudgetPlanUseCaseImpl: ObserveBudgetPlanUseCase {
     // MARK: - Public Methods
 
     func execute() -> AnyPublisher<[BudgetLine], Never> {
-        repository.budgetLinesPublisher
+        // TODO(KEEP-135): return the stream once the view models read it with `for await`.
+        AnyPublisher.following { [repository] in repository.budgetLinesUpdates() }
     }
 }
 

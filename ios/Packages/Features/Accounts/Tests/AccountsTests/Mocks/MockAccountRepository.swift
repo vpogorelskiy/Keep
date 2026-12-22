@@ -1,5 +1,5 @@
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 final class MockAccountRepository: AccountRepository, @unchecked Sendable {
@@ -12,10 +12,10 @@ final class MockAccountRepository: AccountRepository, @unchecked Sendable {
     var deleteError: Error?
     private(set) var deletedAccountIds: [String] = []
 
-    private let subject = CurrentValueSubject<[Account], Never>([])
+    private let subject = ValueBroadcast<[Account]>([])
 
-    var accountsPublisher: AnyPublisher<[Account], Never> {
-        subject.eraseToAnyPublisher()
+    func accountsUpdates() -> AsyncStream<[Account]> {
+        subject.updates()
     }
 
     func getAccounts() async throws -> [Account] {

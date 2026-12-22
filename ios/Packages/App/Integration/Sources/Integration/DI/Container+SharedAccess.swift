@@ -48,8 +48,10 @@ private struct ContainerSharedAccessViewModelDeps: SharedAccessViewModelDeps {
     var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { Container.shared.configureCloudSharingUseCase() }
+    // TODO(KEEP-136): pass the stream once SharedAccessViewModel reads it with `for await`.
     var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
-        sharedAccessPreviewCase?.syncStatusPublisher ?? Container.shared.syncableStorage().syncStatusPublisher
+        sharedAccessPreviewCase?.syncStatusPublisher
+            ?? AnyPublisher.following { Container.shared.syncableStorage().syncStatusUpdates() }
     }
     var isOnlinePublisher: AnyPublisher<Bool, Never> {
         sharedAccessPreviewCase?.isOnlinePublisher ?? Container.shared.networkReachability().isOnlinePublisher

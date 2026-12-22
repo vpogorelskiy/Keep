@@ -61,7 +61,9 @@ private struct ContainerRecurringOccurrencesServiceDeps: RecurringOccurrencesSer
         Container.shared.generateRecurringOccurrencesUseCase()
     }
     var relevantStoreChangesPublisher: AnyPublisher<Void, Never> {
-        Container.shared.localStoreHydrationService().storeChangesPublisher
+        let hydration = Container.shared.localStoreHydrationService()
+        // TODO(KEEP-134): pass the stream once the occurrences service reads it with `for await`.
+        return AnyPublisher.following { hydration.storeChanges() }
             .filter { $0.touches([.recurringRule, .transaction]) }
             .map { _ in () }
             .eraseToAnyPublisher()

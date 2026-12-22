@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// The Space's merchant → category mappings (`MerchantCategory`), stored locally and in the synced
@@ -19,10 +18,15 @@ public protocol MerchantCategoryRepository {
     /// Deletes the mapping from the store and the document. Nothing happens when it doesn't exist.
     func deleteMerchantCategory(id: String) async throws
 
-    /// Emits every mapping (as `getMerchantCategories`) whenever they change.
-    var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> { get }
+    /// Follows every mapping, as `getMerchantCategories` returns them, then the new list after each change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled. A slow reader
+    /// gets the latest list and misses the ones in between.
+    func merchantCategoriesUpdates() -> AsyncStream<[MerchantCategory]>
 
-    /// Re-reads storage and re-emits through `merchantCategoriesPublisher`. Called after bulk data resets.
+    /// Re-reads storage and hands the result to every reader of ``merchantCategoriesUpdates()``.
+    ///
+    /// Called after bulk data resets.
     func refresh() async
 }
 

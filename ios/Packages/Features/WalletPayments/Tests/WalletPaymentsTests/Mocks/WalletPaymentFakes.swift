@@ -61,9 +61,9 @@ final class FakeMerchantCategoryRepository: MerchantCategoryRepository {
     var writeError: Error?
     private(set) var saved: [MerchantCategory] = []
     private(set) var deletedIds: [String] = []
-    private let subject = CurrentValueSubject<[MerchantCategory], Never>([])
+    private let subject = ValueBroadcast<[MerchantCategory]>([])
 
-    var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> { subject.eraseToAnyPublisher() }
+    func merchantCategoriesUpdates() -> AsyncStream<[MerchantCategory]> { subject.updates() }
     func getMerchantCategories() async throws -> [MerchantCategory] { stored }
 
     func saveMerchantCategory(_ mapping: MerchantCategory) async throws {

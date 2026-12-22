@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 /// Recurring rules of both scopes (`RecurringRule.Scope`).
@@ -35,6 +34,9 @@ public protocol RecurringRuleRepository {
     /// - Returns: the ids whose private copy was removed.
     @discardableResult
     func deleteLeftoverPrivateCopies() async throws -> [String]
-    /// Every rule (`getRules()`), after each change, including changes from other devices.
-    var rulesPublisher: AnyPublisher<[RecurringRule], Never> { get }
+    /// Follows every rule, as `getRules()` returns them, then the new list after each change.
+    ///
+    /// Changes from other devices arrive too. Each call starts its own stream, which ends when the task
+    /// reading it is cancelled. A slow reader gets the latest list and misses the ones in between.
+    func rulesUpdates() -> AsyncStream<[RecurringRule]>
 }
