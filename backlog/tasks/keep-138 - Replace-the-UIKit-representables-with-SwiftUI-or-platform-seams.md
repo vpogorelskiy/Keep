@@ -38,7 +38,7 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No UIViewRepresentable or UIViewControllerRepresentable remains in feature packages or CoreUI, except iOS implementations behind a protocol registered from Integration and the UIKit categories list (CategoriesListView) under #if os(iOS)
+- [x] #1 No UIViewRepresentable or UIViewControllerRepresentable remains in feature packages or CoreUI, except iOS implementations behind a protocol registered from Integration and the UIKit categories list (CategoriesListView) under #if os(iOS)
 - [ ] #2 File sharing, document picking and category reordering work as before on iOS; the UI suites that cover them pass
 - [ ] #3 Light/dark screenshots of the touched screens are unchanged (the Export and Import share UI becomes the native share sheet, by decision)
 <!-- AC:END -->
