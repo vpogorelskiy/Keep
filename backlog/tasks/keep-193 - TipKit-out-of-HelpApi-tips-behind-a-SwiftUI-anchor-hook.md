@@ -1,11 +1,11 @@
 ---
 id: KEEP-193
 title: 'TipKit out of HelpApi: tips behind a SwiftUI anchor hook'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-22T20:43:00Z'
-updated_date: '2026-12-23T16:42:00Z'
+updated_date: '2026-12-23T17:45:00Z'
 labels:
   - tech
   - android
@@ -14,6 +14,8 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-137
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/22
 priority: medium
 type: chore
 project: ios
@@ -34,18 +36,18 @@ Risk: the split tip sits in the Add Transaction sheet, so the environment value 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 HelpApi imports no TipKit; the TipKit code lives in Help
-- [ ] #2 TipKit is in APPLE_ONLY_MODULES (check_module_graph.py) and fastlane lint passes
-- [ ] #3 Hold to Speak and Split Receipt tips and their Settings > Developer previews show as before, including the split tip inside the Add Transaction sheet
-- [ ] #4 ADR 0062 and ADR 0081 describe the new wiring
+- [x] #1 HelpApi imports no TipKit; the TipKit code lives in Help
+- [x] #2 TipKit is in APPLE_ONLY_MODULES (check_module_graph.py) and fastlane lint passes
+- [x] #3 Hold to Speak and Split Receipt tips and their Settings > Developer previews show as before, including the split tip inside the Add Transaction sheet
+- [x] #4 ADR 0062 and ADR 0081 describe the new wiring
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -88,4 +90,17 @@ Rejected: the value through `AppUIDeps`, set by AppUI (the description): one mor
 
 <!-- SECTION:NOTES:BEGIN -->
 User, 2026-12-23: don't run cloud tests or UI tests to validate this task; unit tests and screenshots are fine.
+
+Wiring: KeepRootView (Integration) sets the environment value, not AppUIDeps as the description suggests; approved by the user on 2026-12-23.
+DoD 2: no visual change, so nothing to match in Penpot; the before and after screenshots are byte-identical. UI tests compile (built with the screenshot run) but, as the user asked, no UI test suite or cloud test ran.
+AC 3: the Hold to Speak Developer preview is covered by unit tests only; the split one has a new screenshot test. The screenshots were taken before the last code commit, which only makes the modifier internal instead of private (Skip can't bridge private views); build and unit tests ran again after it.
+HelpApi wasn't built for Android.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+TipKit is out of HelpApi. HelpApi keeps .featureTip(_:arrowEdge:) and hands the view to the FeatureTipAnchoring in the SwiftUI environment; without one, no tip shows (Android, previews). The TipKit code (tip types, previews, rule events, popover workarounds) moved to Help behind TipKitFeatureTipAnchoring, and Integration's KeepRootView sets it, next to platformPresenters. TipKit is in APPLE_ONLY_MODULES, so lint keeps it out of shared code. ADR 0062, ADR 0081, UI_STRUCTURE and the Integration README describe the new wiring.
+
+Verified: build, lint, 31 module-graph tests, Help and Integration unit tests (118 passed, 0 failed, 1 skipped), and six before/after screenshots that are byte-identical. No cloud or UI test suites, as the user asked.
+<!-- SECTION:FINAL_SUMMARY:END -->
