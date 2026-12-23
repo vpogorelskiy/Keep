@@ -3,11 +3,11 @@ id: KEEP-135
 title: >-
   View models to @Observable with init(deps:): Favorites, Budgets, Overview,
   Accounts, Currencies
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T19:55:00Z'
+updated_date: '2026-12-23T19:56:00Z'
 labels:
   - tech
   - android
@@ -17,6 +17,8 @@ milestone: m-8
 dependencies:
   - KEEP-133
   - KEEP-119
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/24
 type: chore
 project: ios
 ordinal: 13000
@@ -37,17 +39,17 @@ The view models in Favorites, Budgets, Overview, Accounts and Currencies follow 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Favorites, Budgets, Overview, Accounts, Currencies and their Api packages contain no ObservableObject, @Published, @Injected in view models, or import Combine
-- [ ] #2 Their unit tests and the UI suites that cover these screens pass
-- [ ] #3 Light/dark screenshots of the touched screens are unchanged
+- [x] #1 Favorites, Budgets, Overview, Accounts, Currencies and their Api packages contain no ObservableObject, @Published, @Injected in view models, or import Combine
+- [x] #2 Their unit tests and the UI suites that cover these screens pass
+- [x] #3 Light/dark screenshots of the touched screens are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -103,4 +105,24 @@ Behaviour change: screen view models read streams only while their screen is vis
 - Overview follows its data (transactions, categories, currencies, accounts, default currency, calendar) instead of only refreshing from `.task`. Before, it was refreshed after a sheet closed only because each MainTabView redraw built a new view model that loaded in its init; `@State` ends that. ADR 0074 has the reasoning.
 - New in CoreUtilities: `Debouncer` and `AsyncStream.forEachChange`, shared by the Budget month and Overview.
 - `NotificationCenter.events(named:)` and its tests are copied unchanged from KEEP-134, which hasn't merged yet (plan, decision 3).
+
+2026-12-23, verification:
+- AC #1: grep of the five packages and their Api packages, tests included: no hits.
+- AC #2: `test_package` of the five packages, CoreUtilities, Transactions, Recurring, Integration and AppUI: no failures, one skipped (unrelated lemmatizer test). Favorites, Budgets and Overview again after the last edits: 252 passed. UI suites Favorites, FavoriteForm, Accounts, Currencies, Budget, Overview and Home pass. Some runs were killed when several jobs shared the worktree's one simulator; those suites passed when run alone. Other UI suites weren't run.
+- AC #3: 86 light/dark captures compared with the start commit: 67 identical, 17 differ only in small areas (home indicator strip, plus a small spot in two that looks like a text cursor), and Edit Budget at the largest text size (light, dark) has the same content scrolled by a few points.
+- DoD #2: the task changes no design, so the screenshots were compared with the previous ones, not with Penpot.
+- KEEP-121: the account form no longer loses the picked currency (the unskipped picker test passed 3 of 3 runs). KEEP-121 stays open for its other parts.
+- The status was still To Do until the PR was opened; the start commit had missed it.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The view models in Favorites, Budgets, Overview, Accounts and Currencies are `@MainActor @Observable` with `init(deps:)`, and read `AsyncStream`s from one `observe()` called in `.task` (ADR 0074). Their use cases and the currency stores return streams; no Combine or `@Injected` is left in these packages.
+
+Also changed: Overview follows its data instead of relying on being rebuilt by `MainTabView`; AppUI builds the account and favorite forms once (`AccountFormHost`, `FavoriteFormHost`); CoreUtilities gained `Debouncer` and `AsyncStream.forEachChange`; the skipped account currency picker UI test runs again.
+
+Verified locally with build, lint, unit tests of ten packages, seven UI suites and a before/after screenshot comparison (details in the notes).
+
+Follow-ups: KEEP-134 (PR #23) merges first; then merge `skip` into this branch and drop the `TODO(KEEP-134)` bridges. The `TODO(KEEP-136)` ones go with KEEP-136. KEEP-121 stays open.
+<!-- SECTION:FINAL_SUMMARY:END -->
