@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T16:46:00Z'
+updated_date: '2026-12-23T16:50:00Z'
 labels:
   - tech
   - android
@@ -94,4 +94,6 @@ Behaviour change: screen view models read streams only while their screen is vis
 2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Accounts M, Budgets M, Currencies M, Favorites M, Overview S. Parent and child VMs with forwarded objectWillChange migrate together.
 
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-119's module are in. KEEP-134 and KEEP-136 are in progress in parallel workspaces. Plan waits for the user's approval.
+
+2026-12-23: plan approved by the user, with KEEP-134 merging first and the seven UI suites run locally. The user allowed opencode subagents (GLM-5.3) for parallel work.
 <!-- SECTION:NOTES:END -->
