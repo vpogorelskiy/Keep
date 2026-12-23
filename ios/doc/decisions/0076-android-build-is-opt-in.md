@@ -1,6 +1,6 @@
 # 0076. The shared packages build for Android only when `KEEP_ANDROID=1`, with OpenCombine standing in for Combine (2026-12-20)
 
-Status: Accepted (KEEP-129). Temporary: ends with a no-go in KEEP-113; OpenCombine ends with KEEP-133.
+Status: Accepted (KEEP-129). Temporary: ends with a no-go in KEEP-113; since KEEP-133 only use cases and view models need OpenCombine (KEEP-134 to 136 end it).
 
 **Decision:**
 - Each shared package the Android app uses has a block at the end of `Package.swift` that adds the Skip

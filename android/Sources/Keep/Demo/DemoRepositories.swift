@@ -1,33 +1,31 @@
-import CombineCompat
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 /// Transactions kept in memory, standing in for the store until the app links one.
 final class DemoTransactionRepository: TransactionRepository, @unchecked Sendable {
-    // MARK: - Public Variables
-
-    var transactionsPublisher: AnyPublisher<[CoreDomain.Transaction], Never> {
-        subject.eraseToAnyPublisher()
-    }
-
     // MARK: - Constructors
 
     init(
         transactions: [CoreDomain.Transaction],
         accounts: [Account]
     ) {
-        subject = CurrentValueSubject(transactions)
+        self.transactions = ValueBroadcast(transactions)
         currencyByAccount = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0.currencyCode) })
     }
 
     // MARK: - Public Methods
 
+    func transactionsUpdates() -> AsyncStream<[CoreDomain.Transaction]> {
+        transactions.updates()
+    }
+
     func replaceAll(with transactions: [CoreDomain.Transaction]) {
-        subject.send(transactions)
+        self.transactions.send(transactions)
     }
 
     func getTransactions() async throws -> [CoreDomain.Transaction] {
-        subject.value
+        transactions.value
     }
 
     func getTransactions(from startDate: Date, to endDate: Date) async throws -> [CoreDomain.Transaction] {
@@ -47,16 +45,16 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
     }
 
     func countTransactions() async throws -> Int {
-        subject.value.count
+        transactions.value.count
     }
 
     func getTransaction(id: String) async throws -> CoreDomain.Transaction? {
-        subject.value.first { $0.id == id }
+        transactions.value.first { $0.id == id }
     }
 
     func getTransactions(ids: [String]) async throws -> [CoreDomain.Transaction] {
         let wanted = Set(ids)
-        return subject.value.filter { wanted.contains($0.id) }
+        return transactions.value.filter { wanted.contains($0.id) }
     }
 
     func searchTransactions(query: String) async throws -> [CoreDomain.Transaction] {
@@ -92,15 +90,15 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
     }
 
     func createTransaction(_ transaction: CoreDomain.Transaction) async throws {
-        subject.send(subject.value + [transaction])
+        transactions.send(transactions.value + [transaction])
     }
 
     func updateTransaction(_ transaction: CoreDomain.Transaction) async throws {
-        subject.send(subject.value.map { $0.id == transaction.id ? transaction : $0 })
+        transactions.send(transactions.value.map { $0.id == transaction.id ? transaction : $0 })
     }
 
     func deleteTransaction(id: String) async throws {
-        subject.send(subject.value.filter { $0.id != id })
+        transactions.send(transactions.value.filter { $0.id != id })
     }
 
     func performBatch(
@@ -126,7 +124,7 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
 
     // MARK: - Private Variables
 
-    private let subject: CurrentValueSubject<[CoreDomain.Transaction], Never>
+    private let transactions: ValueBroadcast<[CoreDomain.Transaction]>
     private let currencyByAccount: [String: String]
 }
 
@@ -134,7 +132,7 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
 
 private extension DemoTransactionRepository {
     func matching(_ predicates: [TransactionPredicate]) -> [CoreDomain.Transaction] {
-        subject.value
+        transactions.value
             .filter { transaction in predicates.allSatisfy { $0.matches(transaction) } }
             .sorted { $0.date > $1.date }
     }
@@ -146,51 +144,49 @@ private extension DemoTransactionRepository {
 
 /// Drafts kept in memory.
 final class DemoDraftRepository: DraftRepository, @unchecked Sendable {
-    // MARK: - Public Variables
-
-    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> {
-        subject.eraseToAnyPublisher()
-    }
-
     // MARK: - Constructors
 
     init(drafts: [TransactionDraft]) {
-        subject = CurrentValueSubject(drafts)
+        self.drafts = ValueBroadcast(drafts)
     }
 
     // MARK: - Public Methods
 
+    func draftsUpdates() -> AsyncStream<[TransactionDraft]> {
+        drafts.updates()
+    }
+
     func getDrafts() async throws -> [TransactionDraft] {
-        subject.value
+        drafts.value
     }
 
     func getDraft(id: String) async throws -> TransactionDraft? {
-        subject.value.first { $0.id == id }
+        drafts.value.first { $0.id == id }
     }
 
     func saveDraft(_ draft: TransactionDraft) async throws {
-        subject.send(subject.value.filter { $0.id != draft.id } + [draft])
+        drafts.send(drafts.value.filter { $0.id != draft.id } + [draft])
     }
 
     func updatePendingDraft(_ draft: TransactionDraft) async throws -> Bool {
-        guard subject.value.contains(where: { $0.id == draft.id && $0.needsInterpretation }) else { return false }
+        guard drafts.value.contains(where: { $0.id == draft.id && $0.needsInterpretation }) else { return false }
         try await saveDraft(draft)
         return true
     }
 
     func deleteDraft(id: String) async throws {
-        subject.send(subject.value.filter { $0.id != id })
+        drafts.send(drafts.value.filter { $0.id != id })
     }
 
     func deleteDrafts(recurringRuleId: String) async throws {
-        subject.send(subject.value.filter { $0.recurrence?.ruleId != recurringRuleId })
+        drafts.send(drafts.value.filter { $0.recurrence?.ruleId != recurringRuleId })
     }
 
     func deleteAllDrafts() async throws {
-        subject.send([])
+        drafts.send([])
     }
 
     // MARK: - Private Variables
 
-    private let subject: CurrentValueSubject<[TransactionDraft], Never>
+    private let drafts: ValueBroadcast<[TransactionDraft]>
 }

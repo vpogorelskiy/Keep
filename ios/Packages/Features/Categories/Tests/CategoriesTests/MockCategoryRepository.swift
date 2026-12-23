@@ -1,6 +1,6 @@
-import Foundation
-import Combine
 import CoreDomain
+import CoreUtilities
+import Foundation
 @testable import Categories
 
 /// Mock repository for testing category use cases
@@ -17,11 +17,11 @@ class MockCategoryRepository: CategoryRepository {
     var shouldThrowError = false
     var error: Error?
     
-    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
-        categoriesSubject.eraseToAnyPublisher()
+    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
+        categoriesSubject.updates()
     }
     
-    private let categoriesSubject = CurrentValueSubject<[SpendingCategory], Never>([])
+    private let categoriesSubject = ValueBroadcast<[SpendingCategory]>([])
     
     func getCategories() async throws -> [SpendingCategory] {
         if shouldThrowError, let error = error {

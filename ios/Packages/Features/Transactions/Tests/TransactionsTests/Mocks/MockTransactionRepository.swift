@@ -1,6 +1,6 @@
-import Combine
 import CoreDomain
 import Foundation
+import TestSupport
 
 class MockTransactionRepository: TransactionRepository {
     // MARK: - Public Variables
@@ -10,8 +10,8 @@ class MockTransactionRepository: TransactionRepository {
     var deletedIds: [String] = []
     var transactions: [Transaction] = []
     
-    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
-        Just(transactions).eraseToAnyPublisher()
+    func transactionsUpdates() -> AsyncStream<[Transaction]> {
+        .just(transactions)
     }
 
 

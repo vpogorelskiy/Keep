@@ -1,5 +1,5 @@
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import Foundation
 
@@ -14,7 +14,8 @@ public struct ObserveCategoriesUseCaseImpl: ObserveCategoriesUseCase {
     // MARK: - Public Methods
 
     public func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        repository.categoriesPublisher
+        // TODO(KEEP-136): return the stream once the view models read it with `for await`.
+        AnyPublisher.following { [repository] in repository.categoriesUpdates() }
     }
 
     // MARK: - Private Variables

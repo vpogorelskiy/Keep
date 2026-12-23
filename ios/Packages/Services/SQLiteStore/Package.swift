@@ -17,7 +17,6 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../StorageApi"),
         .package(path: "../../Core/Analytics"),
         .package(path: "../../Core/CoreDomain"),
@@ -29,7 +28,6 @@ let package = Package(
         .target(
             name: "SQLiteStore",
             dependencies: [
-                "CombineCompat",
                 "Analytics",
                 "CoreDomain",
                 "CoreUtilities",
@@ -44,7 +42,6 @@ let package = Package(
         .testTarget(
             name: "SQLiteStoreTests",
             dependencies: [
-                "CombineCompat",
                 "SQLiteStore",
                 "Analytics",
                 "CoreDomain",

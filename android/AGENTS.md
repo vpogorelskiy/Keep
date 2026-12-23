@@ -17,8 +17,8 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   iOS can need a new `patches/grdb-android.patch`.
 - Write `import CombineCompat`, never `import Combine` or `import OpenCombine`, in a package built for Android: it
   re-exports Combine on iOS and OpenCombine here, and it is the only manifest that names OpenCombine. OpenCombine lacks
-  `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler (`CombineCompat` adds `receive(on:)`), and
-  GRDB's publishers exist only with Combine: put any other Android stand-in under `#if !canImport(Combine)`.
+  `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler (`CombineCompat` adds `receive(on:)`): put any
+  other Android stand-in under `#if !canImport(Combine)`. New streams are `AsyncStream`s (ADR `../ios/doc/decisions/0074`).
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).

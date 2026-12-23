@@ -13,6 +13,8 @@ Use it in any package built for Android. Packages that only run on iOS can keep 
 | `Publisher+Updates.swift` | `updates()`: a publisher's values as an `AsyncStream` that keeps the newest unread one (ADR 0074) |
 | `AnyPublisher+Following.swift` | `AnyPublisher.following`: an `AsyncStream` republished for a consumer that still takes a publisher |
 
-`ValueObservation+OpenCombine.swift` stays in SQLiteStore because it depends on GRDB.
+The domain and storage packages don't use it: since KEEP-133 their streams are `AsyncStream`s. What is left are the use cases
+and view models that still expose publishers, which read those streams through `AnyPublisher.following`. That bridge lives
+only here (KEEP-195). KEEP-134 to 136 move them off publishers; once nothing imports CombineCompat, delete the package.
 
-CombineCompat depends on nothing in the repo. Once nothing imports it any more (KEEP-133, KEEP-134 to 136), delete the package.
+CombineCompat depends on nothing in the repo.

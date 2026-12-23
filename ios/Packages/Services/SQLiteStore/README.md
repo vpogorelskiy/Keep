@@ -10,9 +10,7 @@ is the synced source of truth; the store's synced tables are a cache of it that 
 SQLiteStore: CoreDomain, CoreUtilities, Analytics, StorageApi, GRDB
 ```
 
-The package also builds for Android (ADR 0078): there GRDB is a patched copy that compiles its own SQLite,
-and `ValueObservation+OpenCombine.swift` stands in for what Combine provides. Files write `import CombineCompat`,
-which is Combine on iOS and OpenCombine on Android.
+The package also builds for Android (ADR 0078): there GRDB is a patched copy that compiles its own SQLite.
 
 ## File map
 
@@ -25,7 +23,6 @@ Sources/SQLiteStore/
 │   ├── LocalStoreDiagnostics.swift # developer-only (ALLOW_IAP_BYPASS) file facts, row counts and
 │   │                               #   content checksums for the Data Store Inspector (KEEP-176)
 │   ├── ObservedQuery.swift         # a repository's published value, re-read on table changes and own writes
-│   ├── ValueObservation+OpenCombine.swift  # Android: GRDB's publisher, which it has only with Combine
 │   └── StoredValue.swift           # column formats: ms dates, JSON string lists
 ├── Records/                        # one GRDB record per table, from(_:) / toDomain() like the old SD* models
 ├── Queries/
@@ -67,15 +64,15 @@ amounts (`TransactionSearchText`, CoreDomain); FTS5 (trigram) indexes it through
 Each `*RepositorySQLiteImpl` keeps the protocol's behaviour:
 
 1. The store write: one SQL transaction (a split, a batch or a tag rename is all-or-nothing).
-2. `ObservedQuery.reload()`: the publisher, or the stream (`updates()`, tags so far), shows the write when the
-   method returns.
+2. `ObservedQuery.reload()`: the entity's stream (`accountsUpdates()`, `tagUsageUpdates()`, …) holds the write
+   when the method returns.
 3. The document write (`SyncableStorageProtocol`).
 
-Steps 1–3 run inside `SyncWriteGate.write`, except for local-only data. Publishers also re-read when
+Steps 1–3 run inside `SyncWriteGate.write`, except for local-only data. Streams also re-read when
 another write touches their tables (`DatabaseRegionObservation`).
 
-- **Transactions:** every `TransactionPredicate` runs in SQL. `getTransactionPage` and `observePage`
-  page by key on `(date DESC, id DESC)`. `getTransactionSummary` and `observeSummary` give the count
+- **Transactions:** every `TransactionPredicate` runs in SQL. `getTransactionPage` and `pageUpdates`
+  page by key on `(date DESC, id DESC)`. `getTransactionSummary` and `summaryUpdates` give the count
   plus per-currency income and expense; `getCategoryTotals` gives income and expense per category and
   account (Overview); `getAccountBalances(asOf:)` every account's transactions balance at a past moment.
   No screen sums transactions in memory for a total.
@@ -87,7 +84,7 @@ another write touches their tables (`DatabaseRegionObservation`).
   names (`TagName`); tags from the document are kept as stored.
 - **Drafts:** local-only (ADR 0037). `deleteDrafts(recurringRuleId:)` removes a rule's drafts in SQL.
 - **Recurring rules** (`RecurringRuleRepositorySQLiteImpl`, ADR 0041): one repository over both rule
-  tables; its publisher reads both. A shared rule follows steps 1–3 through the gate; a private rule is a
+  tables; its stream reads both. A shared rule follows steps 1–3 through the gate; a private rule is a
   store write only (no gate, so it works while the document is closed). `saveRule` validates the rule
   (the scope must follow Create as) and moves a rule saved in the other scope, keeping the id: private
   → shared removes an old tombstone and writes the document; shared → private deletes it from the
@@ -128,7 +125,7 @@ another write touches their tables (`DatabaseRegionObservation`).
   this device's category order (`UserDefaults`, `categoryOrder`, the one Reorder changes) unless one is
   already saved, also when the first space opened already has categories. Ids never change (a restored
   default reuses its id); the order isn't stored in the document.
-- `storeChangesPublisher` reports what the store took from the document (after hydration, a merge or a
+- `storeChanges()` reports what the store took from the document (after hydration, a merge or a
   rebuild); the recurring occurrence generator listens to it.
 - `waitUntilHydrated()` returns after the first hydration pass. `waitUntilHydratedOrUnavailable()` also
   returns while the document is unavailable (after `SyncWriteGate` refuses writes) and when its task is

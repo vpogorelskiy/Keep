@@ -13,7 +13,8 @@ public struct ObserveTransactionsUseCaseImpl: ObserveTransactionsUseCase {
     // MARK: - Public Methods
 
     public func execute() -> AnyPublisher<[Transaction], Never> {
-        repository.transactionsPublisher
+        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
+        AnyPublisher.following { [repository] in repository.transactionsUpdates() }
     }
 
     // MARK: - Private Variables

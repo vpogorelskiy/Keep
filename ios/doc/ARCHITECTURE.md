@@ -8,7 +8,10 @@ change when a layer, package or flow changes.
 
 SwiftUI, iOS 17+, Swift 5.9 tools (Swift 5 language mode). Local SPM packages. MVVM with
 `ObservableObject` ViewModels and Combine, moving to `@Observable` and `AsyncStream` (Tags is done, ADR 0074);
-async/await for operations. DI with Factory 2.5.3.
+async/await for operations. Repositories and storage report changes through `AsyncStream`s (`accountsUpdates()`,
+`documentAvailabilityUpdates()`): the current value first, then each change. Feature use cases still hand
+publishers to their ViewModels, bridged from those streams with `AnyPublisher.following` until the ViewModels move.
+ DI with Factory 2.5.3.
 Storage: SQLite through GRDB 7 (local queries) + Automerge 0.7.2 (synced document). StoreKit 2 for the tip jar.
 Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds and tests.
 
@@ -61,8 +64,8 @@ Keep (app target)
   unit test), and again after `Container.shared.reset()`. The concrete keys (`localStore`, `syncWriteGate`,
   `automergeStoreImpl`) are internal to Integration. A feature's unit tests and previews register mocks for the
   keys they use (KEEP-120).
-- `CoreDomain` gets `CombineCompat`, which has no dependencies, and `Assets` has none; `Icons` depends only on `Assets` (section
-  titles); `CoreUI` depends only on `Assets`, `CoreDomain` and `Icons`; `CoreUtilities` only on Factory.
+- `CoreDomain`, `Assets` and `CombineCompat` have no dependencies; `Icons` depends only on `Assets` (section titles); `CoreUI`
+  depends only on `Assets`, `CombineCompat`, `CoreDomain` and `Icons`; `CoreUtilities` only on `CombineCompat` and Factory.
 
 ## Feature anatomy
 
@@ -132,8 +135,8 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
   keyset pages (`TransactionQuery`), per-currency totals (`TransactionSummary`), per-category totals
   (`CategoryTotals`, Overview) and account balances (also as of a past moment, for the trends chart),
   which are computed on read, never stored. Screens convert those totals to one currency; none sums
-  transactions in memory. Publishers re-read when a write touches their tables
-  (`ObservedQuery`); screens can observe a page or summary.
+  transactions in memory. Streams re-read when a write touches their tables
+  (`ObservedQuery`); screens can observe a page or summary (`pageUpdates`, `summaryUpdates`).
 - **Hydration:** when the document opens, `LocalStoreHydrationService` fills an empty store from it in one
   transaction, or applies what changed since the heads the store last reflected (a full rebuild when
   they're unknown). Merges report the entities they touched, and `LocalStoreChangeApplier` re-reads only
@@ -236,7 +239,7 @@ generator and `SaveTransactionWithRepeatUseCase` need both, so they are register
   for automatic rules, under payment-based occurrence ids, then reconciles drafts that are no longer due.
   `RecurringOccurrencesService` runs it at launch after hydration (or once the space turns out to be
   unavailable: `LocalStoreHydrationService.waitUntilHydratedOrUnavailable()`), on foreground, on day
-  change, after merges that touched rules or transactions (`LocalStoreHydrationService.storeChangesPublisher`), and
+  change, after merges that touched rules or transactions (`LocalStoreHydrationService.storeChanges()`), and
   coalesces bursts; forms run it after saving a rule. Nothing runs in the background. Without a document,
   only private rules generate (shared rules are skipped, `RecurringOccurrencesReport.skippedSharedRules`).
   A schedule ends at year 9999 (later days have no `yyyy-MM-dd` form).
@@ -261,7 +264,7 @@ generator and `SaveTransactionWithRepeatUseCase` need both, so they are register
   occurrences of each reminded rule (60 overall, soonest first, identifiers
   `recurring-reminder.<ruleId>.<day>`, text "<Name> is due today", no amount), so a rule keeps
   reminding while the app stays closed. It
-  reschedules after each generator run, any rule or reminder change (its repositories' publishers: edits
+  reschedules after each generator run, any rule or reminder change (its repositories' streams: edits
   here, sync-driven rule changes, Erase all data, another file or a space copy opened), foreground, and
   clock or time-zone change. Without notification permission nothing is scheduled. The permission helper
   (`NotificationAuthorizing`) is in CoreUtilities, shared with Siri drafts.

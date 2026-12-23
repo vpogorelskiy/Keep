@@ -12,6 +12,7 @@ let package = Package(
         )
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUtilities"),
         .package(path: "../../Core/Assets"),
@@ -29,6 +30,7 @@ let package = Package(
         .target(
             name: "WalletPayments",
             dependencies: [
+                "CombineCompat",
                 "CoreDomain",
                 "CoreUtilities",
                 "Assets",

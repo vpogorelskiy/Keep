@@ -10,13 +10,10 @@ let package = Package(
             targets: ["CoreDomain"]
         )
     ],
-    dependencies: [
-        .package(path: "../CombineCompat")
-    ],
     targets: [
         .target(
             name: "CoreDomain",
-            dependencies: ["CombineCompat"]
+            dependencies: []
         ),
         .testTarget(
             name: "CoreDomainTests",

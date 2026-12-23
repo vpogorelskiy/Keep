@@ -11,7 +11,6 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
@@ -19,7 +18,6 @@ let package = Package(
         .target(
             name: "StorageApi",
             dependencies: [
-                "CombineCompat",
                 .product(name: "CoreDomain", package: "CoreDomain"),
                 .product(name: "FactoryKit", package: "Factory")
             ],
