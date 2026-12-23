@@ -1,11 +1,11 @@
 ---
 id: KEEP-197
 title: Nightly builds from skip; stop the regular merge of main into skip
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-23T10:32:00Z'
-updated_date: '2026-12-23T10:56:00Z'
+updated_date: '2026-12-23T10:57:00Z'
 labels:
   - tech
   - android
@@ -14,6 +14,8 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-195
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/19
 priority: high
 type: chore
 project: shared
@@ -42,17 +44,17 @@ KEEP-141 has to point the nightly back at `main`.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 No document or skill asks for a regular merge of main into skip
-- [ ] #2 A nightly dry run from the installed job builds its notes from origin/skip
+- [x] #2 A nightly dry run from the installed job builds its notes from origin/skip
 - [x] #3 A nightly test failure creates a task labelled skip-branch whose workspace starts from origin/skip (covered by the lane tests)
-- [ ] #4 The nightly job is installed and its worktree exists
+- [x] #4 The nightly job is installed and its worktree exists
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -97,4 +99,12 @@ No tag bootstrap: `nightly/keep-1.0.0-16` is already in `skip`'s history.
 
 <!-- SECTION:NOTES:BEGIN -->
 AC 1: grep for weekly / sync_skip / before a skip task over AGENTS.md files, .claude, scripts and ios/doc; the only old wording left is in ADR 0075's original text, replaced by its amendment. AC 3: nightly_fix_task_test.rb (18 runs) and nightly_scripts_test.rb (9 runs) pass. Also corrected the ios-release skill: a version bump on main doesn't reach the nightly without a sync.
+
+AC 2 and 4 (2026-12-23): install_nightly.sh --time 01:00 created ~/Developer/keep-nightly and loaded the agent; its worktree was put on this branch's head and its nightly_beta.sh --dry-run targeted origin/skip 4f3431c7 (22 app commits since nightly/keep-1.0.0-16). Run from a shell, not through launchctl kickstart, which would upload. install_nightly.sh --check passes; the 00:55 pmset wake is set. DoD 1-3: n/a, no packages, screens or Swift changed; the two nightly Ruby test files pass.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Until KEEP-141 the nightly TestFlight build comes from skip: the wrapper and installer use origin/skip, and a nightly fix task (still on main's backlog) gets skip-branch and m-8, with its workspace from origin/skip. The regular sync of main into skip is gone; sync_skip.py stays for a requested sync and KEEP-141. ADRs 0055, 0063, 0075, the runbook and the ios-release skill are updated; KEEP-141 has a criterion to revert. The nightly job is reinstalled at 01:00. Verified by nightly_fix_task_test.rb, nightly_scripts_test.rb and a dry run of the installed script. Follow-ups: the job follows skip for good only once PR 19 is merged (otherwise rerun install_nightly.sh --time 01:00 from the skip checkout); the first real run on skip is the first proof it builds and passes unattended; a version bump on main doesn't reach the nightly without a sync.
+<!-- SECTION:FINAL_SUMMARY:END -->
