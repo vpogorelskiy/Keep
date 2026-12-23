@@ -1,5 +1,5 @@
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import Foundation
 
