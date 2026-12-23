@@ -36,7 +36,6 @@ public final class RecurringViewsFactoryImpl: RecurringViewsFactory {
             observeAccountsUseCase: deps.observeAccountsUseCase,
             observeCategoriesUseCase: deps.observeCategoriesUseCase
         )
-        // Built lazily by the screen (it owns the view model), not on every rebuild of Settings.
         return AnyView(RecurringRulesScreen(viewModel: RecurringRulesViewModel(deps: deps)))
     }
 

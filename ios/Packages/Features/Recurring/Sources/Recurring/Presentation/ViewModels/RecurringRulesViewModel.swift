@@ -7,6 +7,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import Foundation
+import Observation
 import RecurringApi
 
 public protocol RecurringRulesViewModelDeps {
@@ -25,7 +26,8 @@ public protocol RecurringRulesViewModelDeps {
 /// Failures show as a toast: a failed delete, and Edit Recurring that couldn't open its rule
 /// (`RecurringRulesFeedback`).
 @MainActor
-public final class RecurringRulesViewModel: ObservableObject {
+@Observable
+public final class RecurringRulesViewModel {
     public typealias Deps = RecurringRulesViewModelDeps
 
     /// One rule as the list shows it.
@@ -51,14 +53,14 @@ public final class RecurringRulesViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published public private(set) var activeRows: [Row] = []
-    @Published public private(set) var endedRows: [Row] = []
+    public private(set) var activeRows: [Row] = []
+    public private(set) var endedRows: [Row] = []
     /// False until the rules were read once.
-    @Published public private(set) var hasLoaded = false
+    public private(set) var hasLoaded = false
     /// The rule whose delete confirmation is up.
-    @Published public var pendingDeletion: Row?
+    public var pendingDeletion: Row?
     /// The failure toast to show; the toast clears it.
-    @Published public var toast: Toast?
+    public var toast: Toast?
 
     public var isEmpty: Bool {
         hasLoaded && activeRows.isEmpty && endedRows.isEmpty
@@ -81,23 +83,19 @@ public final class RecurringRulesViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Starts observing the rules, accounts and categories, and messages from Edit Recurring. Later
-    /// calls do nothing.
-    public func start() {
-        guard cancellable == nil else { return }
-        feedbackCancellable = deps.feedback.messages
-            .sink { [weak self] message in self?.showFailure(message) }
-        let observeRules = deps.observeRecurringRulesUseCase
-        cancellable = Publishers.CombineLatest3(
-            AnyPublisher.following { observeRules.execute() },
-            // TODO(KEEP-134): read the streams with `for await`.
-            AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() },
-            deps.observeCategoriesUseCase.execute()
-        )
-        .receive(on: DispatchQueue.main)
-        .sink { [weak self] list, accounts, categories in
-            self?.apply(list: list, accounts: accounts, categories: categories)
+    /// Follows the rules, accounts and categories, and messages from Edit Recurring, until the calling task
+    /// is cancelled.
+    ///
+    /// The screen calls it from `.task`, so it runs again when Edit Recurring closes.
+    public func observe() async {
+        async let messagesFollowed: Void = followMessages()
+        async let accountsFollowed: Void = followAccounts()
+        async let categoriesFollowed: Void = followCategories()
+        for await list in deps.observeRecurringRulesUseCase.execute() {
+            self.list = list
+            rebuildRows()
         }
+        _ = await (messagesFollowed, accountsFollowed, categoriesFollowed)
     }
 
     /// The trailing swipe: asks for confirmation first.
@@ -125,8 +123,10 @@ public final class RecurringRulesViewModel: ObservableObject {
     private let calendar: Calendar
     private let locale: Locale
     private let now: () -> Date
-    private var cancellable: AnyCancellable?
-    private var feedbackCancellable: AnyCancellable?
+    /// The latest rules, accounts and categories; nil until they first arrive.
+    @ObservationIgnored private var list: RecurringRuleList?
+    @ObservationIgnored private var accounts: [Account]?
+    @ObservationIgnored private var categories: [SpendingCategory]?
 
     // MARK: - Constants
 
@@ -142,11 +142,32 @@ private extension RecurringRulesViewModel {
         toast = Toast(message: message, icon: Icons.Recurring.failure)
     }
 
-    func apply(
-        list: RecurringRuleList,
-        accounts: [Account],
-        categories: [SpendingCategory]
-    ) {
+    func followMessages() async {
+        for await _ in deps.feedback.changes() {
+            guard let message = deps.feedback.takeMessage() else { continue }
+            showFailure(message)
+        }
+    }
+
+    func followAccounts() async {
+        for await accounts in deps.observeAccountsUseCase.execute() {
+            self.accounts = accounts
+            rebuildRows()
+        }
+    }
+
+    func followCategories() async {
+        // TODO(KEEP-135): read the stream itself once the use case returns one.
+        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+            self.categories = categories
+            rebuildRows()
+        }
+    }
+
+    /// Does nothing until the rules, the accounts and the categories have all arrived: a row without them
+    /// would show no amount and the wrong name.
+    func rebuildRows() {
+        guard let list, let accounts, let categories else { return }
         let context = RowContext(
             accounts: Dictionary(accounts.map { ($0.id, $0) }) { first, _ in first },
             categories: Dictionary(categories.map { ($0.id, $0) }) { first, _ in first },

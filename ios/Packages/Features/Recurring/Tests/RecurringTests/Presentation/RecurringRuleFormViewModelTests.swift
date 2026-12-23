@@ -1,9 +1,9 @@
 import AccountsApi
 import Assets
-import Combine
 import CoreDomain
 import CoreUI
 import Icons
+import Observation
 import RecurringApi
 import TestSupport
 import XCTest
@@ -19,7 +19,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.preferredAccount = "acc-2"
         let sut = makeSut(deps)
 
-        await sut.start()
+        await sut.load()
         await waitUntil { sut.accountId == "acc-2" }
 
         XCTAssertEqual(sut.type, .expense)
@@ -36,7 +36,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let deps = makeDeps()
         let sut = makeSut(deps)
 
-        await sut.start()
+        await sut.load()
 
         await waitUntil { sut.accountId == "acc-1" }
     }
@@ -44,7 +44,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
     func testValidation_NeedsACategory_AnyAmountIsFineForDrafts() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
-        await sut.start()
+        await sut.load()
         await waitUntil { sut.accountId == "acc-1" }
         XCTAssertFalse(sut.isValid, "no category yet")
         XCTAssertEqual(sut.namePlaceholder, Strings.Recurring.formNamePlaceholder, "not the row's own label")
@@ -60,7 +60,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
     func testTypes_ExpenseAndIncomeOnly_SwitchingClearsACategoryOfTheOtherType() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
-        await sut.start()
+        await sut.load()
         sut.setCategory(categoryId: "cat-food")
         await waitUntil { sut.categoryName == "Food" }
 
@@ -84,7 +84,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
             SpendingCategory(id: "cat-other", name: "Other", type: .expense)
         ])
         let sut = makeSut(deps)
-        await sut.start()
+        await sut.load()
         await waitUntil { sut.accountId == "acc-1" }
 
         XCTAssertEqual(sut.accountIconId, AccountType.cash.iconId, "an account without an icon shows its type's")
@@ -122,6 +122,18 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         XCTAssertNil(sut.amountSheetState, "Done closes the sheet")
         XCTAssertTrue(sut.isValid)
         XCTAssertTrue(sut.amountText?.contains("12") ?? false)
+    }
+
+    /// The form reads Create as from the cards' own view model.
+    func testCreateAsInTheCards_InvalidatesTheForm() async {
+        let sut = await makeValidNewRule(makeDeps())
+        let invalidated = expectation(description: "a view reading isValid is invalidated")
+        withObservationTracking { _ = sut.isValid } onChange: { invalidated.fulfill() }
+
+        sut.repeatSettings.setCreateAs(.transaction)
+
+        await fulfillment(of: [invalidated], timeout: 1)
+        XCTAssertFalse(sut.isValid, "an automatic transaction needs its amount")
     }
 
     func testAmountSheet_EmptyDoneForADraftRule_IsAnyAmount() async {
@@ -243,7 +255,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
     func testValidation_CategoryIsRequired_EvenWithAnyAccount() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
-        await sut.start()
+        await sut.load()
         await waitUntil { sut.accountId == "acc-1" }
         sut.clearAccount()
 
@@ -379,7 +391,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let deps = makeDeps()
         deps.getRules.rules = [makeAutomaticRule()]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         sut.repeatSettings.setCreateAs(.draft)
@@ -403,7 +415,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let deps = makeDeps()
         deps.getRules.rules = [makeAutomaticRule()]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         sut.repeatSettings.setCreateAs(.draft)
@@ -420,7 +432,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         rule.amount = 900
         deps.getRules.rules = [rule]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         sut.repeatSettings.setCreateAs(.transaction)
@@ -437,7 +449,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let deps = makeDeps()
         deps.getRules.rules = [makeAutomaticRule()]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         await sut.save()
@@ -463,7 +475,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let sut = makeSut(deps, ruleId: "rule-1")
         XCTAssertTrue(sut.isLoading)
 
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         XCTAssertEqual(sut.title, Strings.Recurring.formEditTitle)
@@ -488,7 +500,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.getRules.rules = [rule]
         deps.getReminder.reminder = RecurringReminder(ruleId: "rule-1", isEnabled: true)
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         await sut.repeatSettings.setRemindsOnDueDay(false)
@@ -503,28 +515,28 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
 
     func testEdit_RuleGone_ClosesTheForm_WithAToastOnTheList() async {
         let deps = makeDeps()
-        let feedback = FeedbackLog(deps.feedbackChannel)
+        let feedback = deps.feedbackChannel
         let sut = makeSut(deps, ruleId: "missing")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertTrue(sut.didFinish)
         XCTAssertFalse(sut.isLoading)
-        XCTAssertEqual(feedback.messages, [Strings.Recurring.openFailed])
+        XCTAssertEqual(feedback.takeMessage(), Strings.Recurring.openFailed)
         XCTAssertNil(sut.failureMessage, "the form closes; the list shows the toast")
     }
 
     func testEdit_LoadFails_ClosesTracks_WithAToastOnTheList() async {
         let deps = makeDeps()
         deps.getRules.error = MockRepeatError.failed
-        let feedback = FeedbackLog(deps.feedbackChannel)
+        let feedback = deps.feedbackChannel
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertTrue(sut.didFinish)
         XCTAssertEqual(deps.recorder.errors.count, 1)
-        XCTAssertEqual(feedback.messages, [Strings.Recurring.openFailed])
+        XCTAssertEqual(feedback.takeMessage(), Strings.Recurring.openFailed)
     }
 
     func testEdit_RuleFromANewerApp_ClosesWithAToastOnTheList() async {
@@ -532,25 +544,25 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         var rule = makeAutomaticRule()
         rule.frequency = RecurrenceFrequency(storedValue: "fortnightly")
         deps.getRules.rules = [rule]
-        let feedback = FeedbackLog(deps.feedbackChannel)
+        let feedback = deps.feedbackChannel
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertTrue(sut.didFinish)
-        XCTAssertEqual(feedback.messages, [Strings.Recurring.openFailed])
+        XCTAssertEqual(feedback.takeMessage(), Strings.Recurring.openFailed)
     }
 
     func testEdit_Opened_SendsNothingToTheList() async {
         let deps = makeDeps()
         deps.getRules.rules = [makeRule(scope: .private)]
-        let feedback = FeedbackLog(deps.feedbackChannel)
+        let feedback = deps.feedbackChannel
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertFalse(sut.didFinish)
-        XCTAssertTrue(feedback.messages.isEmpty)
+        XCTAssertNil(feedback.takeMessage())
     }
 
     func testEdit_CancelledFirstLoad_NextStartLoadsTheRule() async throws {
@@ -559,7 +571,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.getRules.error = CancellationError()
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertTrue(sut.isLoading, "a cancelled load leaves the form loading, not blank")
         XCTAssertFalse(sut.isValid)
@@ -570,7 +582,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
 
         // The view's `.task` runs again.
         deps.getRules.error = nil
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         XCTAssertEqual(sut.name, "Groceries")
@@ -585,14 +597,14 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.getReminder.error = CancellationError()
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
 
         XCTAssertTrue(sut.isLoading, "Remind me isn't shown as off when it wasn't read")
         XCTAssertNotEqual(sut.name, "Groceries", "nothing is applied")
         XCTAssertTrue(deps.recorder.errors.isEmpty)
 
         deps.getReminder.error = nil
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         XCTAssertTrue(sut.repeatSettings.remindsOnDueDay)
@@ -604,7 +616,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.getReminder.error = MockRepeatError.failed
         let sut = makeSut(deps, ruleId: "rule-1")
 
-        await sut.start()
+        await sut.load()
         await waitUntil { !sut.isLoading && sut.isValid }
 
         XCTAssertFalse(sut.repeatSettings.remindsOnDueDay)
@@ -617,7 +629,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         let deps = makeDeps()
         deps.getRules.rules = [makeRule(scope: .private)]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
 
         sut.requestDelete()
         XCTAssertTrue(sut.isConfirmingDelete)
@@ -632,7 +644,7 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         deps.delete.error = MockRepeatError.failed
         deps.getRules.rules = [makeRule(scope: .private)]
         let sut = makeSut(deps, ruleId: "rule-1")
-        await sut.start()
+        await sut.load()
 
         await sut.confirmDelete()
 
@@ -662,19 +674,23 @@ private extension RecurringRuleFormViewModelTests {
         _ deps: TestRecurringRuleFormDeps,
         ruleId: String? = nil
     ) -> RecurringRuleFormViewModel {
-        RecurringRuleFormViewModel(
+        let sut = RecurringRuleFormViewModel(
             deps: deps,
             ruleId: ruleId,
             calendar: RecurringUITestClock.calendar,
             locale: RecurringUITestClock.locale,
             now: { RecurringUITestClock.now }
         )
+        // The view's `.task`.
+        let following = Task { await sut.observeLookups() }
+        addTeardownBlock { following.cancel() }
+        return sut
     }
 
     /// A new rule with an account and a category, ready to save.
     func makeValidNewRule(_ deps: TestRecurringRuleFormDeps) async -> RecurringRuleFormViewModel {
         let sut = makeSut(deps)
-        await sut.start()
+        await sut.load()
         sut.setCategory(categoryId: "cat-food")
         await waitUntil { sut.isValid && sut.accountId != nil }
         return sut
@@ -704,24 +720,4 @@ private extension RecurringRuleFormViewModelTests {
             updatedAt: Date(timeIntervalSince1970: 1_790_000_000)
         )
     }
-}
-
-// MARK: - FeedbackLog
-
-/// What the form sent to the Recurring list.
-@MainActor
-private final class FeedbackLog {
-    // MARK: - Public Variables
-
-    private(set) var messages: [String] = []
-
-    // MARK: - Constructors
-
-    init(_ feedback: RecurringRulesFeedback) {
-        cancellable = feedback.messages.sink { [weak self] in self?.messages.append($0) }
-    }
-
-    // MARK: - Private Variables
-
-    private var cancellable: AnyCancellable?
 }

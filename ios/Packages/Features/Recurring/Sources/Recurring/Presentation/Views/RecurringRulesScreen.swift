@@ -12,9 +12,8 @@ import SwiftUI
 public struct RecurringRulesScreen: View {
     // MARK: - Constructors
 
-    /// `viewModel` is built once: the router rebuilds this view whenever Settings re-renders.
-    public init(viewModel: @autoclosure @escaping () -> RecurringRulesViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+    public init(viewModel: RecurringRulesViewModel) {
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -53,7 +52,7 @@ public struct RecurringRulesScreen: View {
             }
             .toast($viewModel.toast)
             .task {
-                viewModel.start()
+                await viewModel.observe()
             }
             .trackScreen(.recurringRules)
     }
@@ -113,7 +112,7 @@ public struct RecurringRulesScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: RecurringRulesViewModel
+    @State private var viewModel: RecurringRulesViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     @Environment(\.analyticsService)

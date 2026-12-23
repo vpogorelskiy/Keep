@@ -2,13 +2,13 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import Foundation
 import Icons
+import Observation
 import RecurringApi
 
 public protocol RecurringRuleFormViewModelDeps {
@@ -49,35 +49,36 @@ public protocol RecurringRuleFormViewModelDeps {
 /// reminder. A rule that can't be opened (gone, from a newer app, unreadable) closes the form with a
 /// toast on the list (`RecurringRulesFeedback`).
 @MainActor
-public final class RecurringRuleFormViewModel: ObservableObject {
+@Observable
+public final class RecurringRuleFormViewModel {
     public typealias Deps = RecurringRuleFormViewModelDeps
 
     // MARK: - Public Variables
 
     /// Expense or Income; rules have no transfers.
-    @Published public private(set) var type: TransactionType = .expense
+    public private(set) var type: TransactionType = .expense
     /// The rule's name; empty uses the category's name in the list.
-    @Published public var name = ""
+    public var name = ""
     /// Nil is Any amount.
-    @Published public private(set) var amount: Amount?
-    @Published public private(set) var accountId: String?
-    @Published public private(set) var categoryId: String?
-    @Published public private(set) var tags: [String] = []
+    public private(set) var amount: Amount?
+    public private(set) var accountId: String?
+    public private(set) var categoryId: String?
+    public private(set) var tags: [String] = []
     /// The schedule and options cards; replaced once an edited rule has loaded.
-    @Published public private(set) var repeatSettings: RepeatSettingsViewModel
+    public private(set) var repeatSettings: RepeatSettingsViewModel
     /// The keypad input while the amount sheet is open; nil when it is closed.
-    @Published public private(set) var amountInput: String?
-    @Published public private(set) var isLoading: Bool
-    @Published public private(set) var isSaving = false
+    public private(set) var amountInput: String?
+    public private(set) var isLoading: Bool
+    public private(set) var isSaving = false
     /// The name in the "Make … a draft?" confirmation while it is up.
     ///
     /// ✓ would move a shared rule to this iPhone (Create as Transaction → Draft).
-    @Published public var makeDraftConfirmation: String?
-    @Published public var isConfirmingDelete = false
+    public var makeDraftConfirmation: String?
+    public var isConfirmingDelete = false
     /// The form is done (saved, deleted, or the rule is gone): the screen closes.
-    @Published public private(set) var didFinish = false
+    public private(set) var didFinish = false
     /// The failure toast to show (save, reminder or delete failed); the screen clears it.
-    @Published public var failureMessage: String?
+    public var failureMessage: String?
 
     public var isEditing: Bool { ruleId != nil }
 
@@ -156,22 +157,28 @@ public final class RecurringRuleFormViewModel: ObservableObject {
             locale: locale,
             now: now
         )
-        bindRepeatSettings()
     }
 
     // MARK: - Public Methods
 
-    /// Loads the rule being edited and starts observing accounts and categories. Later calls do
-    /// nothing once a load has completed; a cancelled load (the view's `.task` ended) leaves the form
-    /// loading, so the next call loads again instead of showing a blank Edit form.
-    public func start() async {
-        guard !hasStarted else { return }
-        if cancellables.isEmpty { observeAccountsAndCategories() }
-        if let ruleId {
-            guard await load(ruleId: ruleId) else { return }
-            isLoading = false
-        }
-        hasStarted = true
+    /// Loads the rule being edited, once.
+    ///
+    /// A cancelled load (the view's `.task` ended) leaves the form loading, so the next call loads again
+    /// instead of showing a blank Edit form.
+    public func load() async {
+        guard let ruleId, !hasLoaded else { return }
+        guard await load(ruleId: ruleId) else { return }
+        isLoading = false
+        hasLoaded = true
+    }
+
+    /// Follows the accounts and categories until the calling task is cancelled.
+    ///
+    /// The view calls it from `.task`, so it runs again when the form comes back from a pushed picker.
+    public func observeLookups() async {
+        async let accountsFollowed: Void = followAccounts()
+        async let categoriesFollowed: Void = followCategories()
+        _ = await (accountsFollowed, categoriesFollowed)
     }
 
     /// Expense | Income. A category of the other type is cleared.
@@ -274,16 +281,14 @@ public final class RecurringRuleFormViewModel: ObservableObject {
     private let calendar: Calendar
     private let locale: Locale
     private let now: () -> Date
-    private var original: RecurringRule?
-    private var originalReminder: RecurringReminder?
+    @ObservationIgnored private var original: RecurringRule?
+    @ObservationIgnored private var originalReminder: RecurringReminder?
     private var accounts: [Account] = []
     private var categories: [SpendingCategory] = []
-    /// A completed `start()`: the rule (if any) has loaded, or the form has closed.
-    private var hasStarted = false
+    /// The edited rule has loaded, or the form has closed.
+    @ObservationIgnored private var hasLoaded = false
     /// New Recurring has filled in the preferred account (once the accounts loaded).
-    private var hasPickedInitialAccount = false
-    private var cancellables = Set<AnyCancellable>()
-    private var repeatSettingsCancellable: AnyCancellable?
+    @ObservationIgnored private var hasPickedInitialAccount = false
 
     private var category: SpendingCategory? {
         categoryId.flatMap { id in categories.first { $0.id == id } }
@@ -315,27 +320,17 @@ extension RecurringRuleFormViewModel: RecurringRuleFormContext {
 // MARK: - Private Methods
 
 private extension RecurringRuleFormViewModel {
-    /// The form reads Create as (Any amount, ✓), so changes in the cards redraw it.
-    func bindRepeatSettings() {
-        repeatSettingsCancellable = repeatSettings.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
+    func followAccounts() async {
+        for await accounts in deps.observeAccountsUseCase.execute() {
+            accountsChanged(accounts)
+        }
     }
 
-    func observeAccountsAndCategories() {
-        // TODO(KEEP-134): read the stream with `for await`.
-        AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] accounts in
-                self?.accountsChanged(accounts)
-            }
-            .store(in: &cancellables)
-        deps.observeCategoriesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] categories in
-                self?.categories = categories
-                self?.objectWillChange.send()
-            }
-            .store(in: &cancellables)
+    func followCategories() async {
+        // TODO(KEEP-135): read the stream itself once the use case returns one.
+        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+            self.categories = categories
+        }
     }
 
     func accountsChanged(_ accounts: [Account]) {
@@ -349,12 +344,11 @@ private extension RecurringRuleFormViewModel {
                 accountId = (preferred ?? accounts.first)?.id
             }
         }
-        objectWillChange.send()
     }
 
     /// Loads the edited rule and this device's reminder setting into the form. Returns false when
     /// cancelled: nothing is applied and the form stays loading (✓ disabled), so a save can't create a
-    /// new rule from a blank form; `start()` loads again next time.
+    /// new rule from a blank form; `load()` loads again next time.
     func load(ruleId: String) async -> Bool {
         let rule: RecurringRule
         do {
@@ -366,7 +360,7 @@ private extension RecurringRuleFormViewModel {
             }
             rule = found
         } catch is CancellationError {
-            Logger.shared.info("[RecurringRuleForm] Loading rule \(ruleId) was cancelled; the next start loads it again")
+            Logger.shared.info("[RecurringRuleForm] Loading rule \(ruleId) was cancelled; the next appearance loads it again")
             return false
         } catch {
             Logger.shared.error("[RecurringRuleForm] Couldn't load rule \(ruleId): \(error)")
@@ -441,7 +435,6 @@ private extension RecurringRuleFormViewModel {
             locale: locale,
             now: now
         )
-        bindRepeatSettings()
     }
 
     func performSave(_ settings: RepeatSettings) async {
