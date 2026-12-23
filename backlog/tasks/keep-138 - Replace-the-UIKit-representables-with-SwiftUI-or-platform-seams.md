@@ -1,11 +1,11 @@
 ---
 id: KEEP-138
 title: Replace the UIKit representables with SwiftUI or platform seams
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-23T14:23:00Z'
+updated_date: '2026-12-23T16:21:00Z'
 labels:
   - tech
   - android
@@ -16,6 +16,7 @@ dependencies:
   - KEEP-113
 references:
   - backlog/tasks/keep-118 - Reorder-categories.md
+  - https://github.com/vpogorelskiy/Keep/pull/21
 type: chore
 project: ios
 ordinal: 16000
@@ -39,16 +40,16 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 No UIViewRepresentable or UIViewControllerRepresentable remains in feature packages or CoreUI, except iOS implementations behind a protocol registered from Integration and the UIKit categories list (CategoriesListView) under #if os(iOS)
-- [ ] #2 File sharing, document picking and category reordering work as before on iOS; the UI suites that cover them pass
+- [x] #2 File sharing, document picking and category reordering work as before on iOS; the UI suites that cover them pass
 - [x] #3 Light/dark screenshots of the touched screens are unchanged (the Export and Import share UI becomes the native share sheet, by decision)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -118,4 +119,36 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 - `android/scripts/build.sh` builds the APK with these changes. CI doesn't run on PRs into skip, so `fastlane affected_tests` replaces `cloud_tests`.
 
 **Screenshots (AC #3), 2026-12-23:** light/dark of Categories, ExportTransactions, ImportTransactions, SharedAccess, DocumentRecovery, Overview, Transactions and AppLock, 138 per side, baseline from origin/skip f40ad029 in a temporary worktree. The content matches. The differences are a run-to-run scroll offset on Settings (AppLock), the fixture's "Last change" time on Shared access, and the home indicator, which the branch's simulator didn't draw. On the baseline's simulator the branch's DocumentRecovery set is pixel-identical to the baseline, home indicator included. The share sheets themselves aren't in any screenshot suite.
+
+2026-12-23 checks before review:
+- PR https://github.com/vpogorelskiy/Keep/pull/21 (into skip). No CI there, so `fastlane affected_tests run:true` ran locally. It selects everything because Keep/ changed. Unit tests: 2,958 passed, 0 failed, 3 skipped.
+- The lane also flags the Home, AppIntents and DesignSystemGallery UI suites, only because Keep/, CoreUI and AppUI are project-wide. None covers a flow this task changed, and per ADR 0063 they weren't run without the user's go-ahead. The suites for the edited features (ExportImport, SharedAccess, Categories, the Transactions popover, AppLaunch) passed earlier.
+- AC #2, system pickers: temporary UI tests (not committed) opened each one on this branch and on an origin/skip baseline worktree, with screenshots compared: the join-a-space open picker (opens and cancels), the Share Space export picker (Save to On My iPhone), and the recovery screen's 'Open Another File' document browser and 'Save to New iCloud File' export picker. They match skip. The browser takes over 4 s to load the first time, on both. One capture of the recovery export picker was laid out under the status bar; a second run was normal, so it was a glitch while the remote view was still loading. Picking a file and finishing a save weren't driven: those run in the system's remote view, and the delegate code is unchanged apart from the move.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+**What changed.** The UIKit representables are out of CoreUI, AppUI and the feature packages (except the Categories list), so the shared UI can build for Android.
+- CoreUI has a `PlatformPresenters` seam: a protocol plus `EnvironmentValues.platformPresenters`, with one-line modifiers `.shareFileSheet`, `.exportFileSheet`, `.openDocumentSheet`, `.documentBrowserSheet` and `anchoredPopover`. Without an implementation it logs a fault and shows nothing, except the popover, which falls back to SwiftUI's own (a sheet on Android).
+- The new iOS-only package `Services/AppleSystemUI` holds the UIKit implementations: the share sheet, the export and open pickers, the document browser and the popover tap catcher. Only Integration imports it, and `KeepRootView` sets it in the environment.
+- `ShareSheet` and `ActivityShareSheet` are merged into one native share sheet, so Export, Import and Import issues now show the system sheet directly (decided).
+- `.appLockScene` moved to Integration's root view.
+- The UIKit Categories list stays under `#if os(iOS)`; KEEP-146 builds the Android list.
+- The SwiftLint rule `uikit_representable_in_shared_ui` keeps AC #1 true, and `check_module_graph.py` knows the `platform-ui` kind.
+- Docs: ADR 0082 (renumbered from 0081 when rebasing onto skip), ARCHITECTURE.md and the READMEs.
+
+**Why.** UIKit views don't exist on Android (Skip). A seam keeps the iOS behaviour exactly, including iCloud Collaborate, export-by-move and the browser's confirmation, while Android gets its own implementations later (KEEP-142/146).
+
+**Verified.**
+- Builds: `fastlane build` and the Android APK (`android/scripts/build.sh`).
+- Lint and the module-graph check pass.
+- Unit tests: affected_tests, 2,958 passed and 0 failed.
+- UI suites for the edited flows pass.
+- Screenshots: 138 light/dark captures of 8 screens match skip.
+- Every system picker opens as on skip, checked with temporary UI tests.
+
+**Follow-ups.**
+- Android presenters (SAF, an ACTION_SEND intent) come with the Android screens (KEEP-142/146), and the Android pickers need methods without `UTType`.
+- The Home, AppIntents and DesignSystemGallery UI suites, which the lane flags as project-wide, weren't run.
+<!-- SECTION:FINAL_SUMMARY:END -->
