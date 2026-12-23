@@ -4,10 +4,12 @@ title: Android end-to-end tests for the main flows (Compose tests or Maestro)
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
   - tests
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-144
@@ -22,7 +24,7 @@ ordinal: 29000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Why
 The 46 XCUITest files don't run on Android. The ~329 accessibility identifiers carry over as Compose test tags, so Android end-to-end tests can reuse them.

@@ -4,11 +4,12 @@ title: 'TipKit out of HelpApi: tips behind a SwiftUI anchor hook'
 status: To Do
 assignee: []
 created_date: '2026-12-22T20:43:00Z'
-updated_date: '2026-12-22T20:43:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - tech
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-137
@@ -21,6 +22,8 @@ ordinal: 137000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**Base branch:** `skip` (label `skip-branch`).
+
 HelpApi (shared, builds for Android under Skip) imports TipKit in Presentation/Tips: the two tip types, the featureTip(_:arrowEdge:) modifier with its iOS 17 / iOS 26 popover workarounds, FeatureTipPreviews and FeatureTipRuleEvents. TipKit is Apple-only, so HelpApi can't compile for Android, and TipKit is the one framework ADR 0081 leaves out of APPLE_ONLY_MODULES (Known gaps).
 
 Suggested fix (from the KEEP-137 discussion): HelpApi keeps .featureTip(id, arrowEdge:) but without TipKit: it reads a FeatureTipAnchoring value from the SwiftUI environment and delegates to it; the default anchors nothing. The TipKit code moves to Help (tip types, popover workarounds unchanged, previews, rule events) with a TipKitFeatureTipAnchoring. Integration hands it to AppUI through AppUIDeps, and AppUI sets the environment value once at the root. Android shows no tips by default, or later a Compose version behind the same hook. Update ADR 0062 (features anchor tips through HelpApi) and ADR 0081 (drop the known gap).

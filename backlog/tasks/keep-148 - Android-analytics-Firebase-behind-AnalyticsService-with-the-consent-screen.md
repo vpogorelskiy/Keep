@@ -4,15 +4,15 @@ title: 'Android analytics: Firebase behind AnalyticsService, with the consent sc
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
   - analytics
   - privacy
+  - skip-branch
 milestone: m-8
-dependencies:
-  - KEEP-141
-  - KEEP-114
+dependencies: []
 references:
   - >-
     backlog/tasks/keep-114 -
@@ -26,7 +26,7 @@ ordinal: 25000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 The same analytics events as iOS (`docs/contracts/` analytics events) are sent from Android, only after consent, through the existing `AnalyticsService` seam.
@@ -52,3 +52,9 @@ The same analytics events as iOS (`docs/contracts/` analytics events) are sent f
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also depends on KEEP-114 (analytics consent). It has no task file in the repo, so it is not listed as a dependency.
+<!-- SECTION:NOTES:END -->
