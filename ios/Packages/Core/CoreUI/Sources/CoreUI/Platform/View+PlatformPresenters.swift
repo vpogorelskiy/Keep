@@ -111,7 +111,7 @@ public extension View {
 // MARK: - Platform Presenter Modifier
 
 /// Puts the view a ``PlatformPresenters`` method returns into the background, where it presents from.
-private struct PlatformPresenterModifier<Presenter: View>: ViewModifier {
+struct PlatformPresenterModifier<Presenter: View>: ViewModifier {
     // MARK: - Public Variables
 
     @ViewBuilder let presenter: (any PlatformPresenters) -> Presenter

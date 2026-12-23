@@ -178,7 +178,7 @@ private struct MissingPlatformPresenters: PlatformPresenters {
 }
 
 /// Logs that a presentation was asked for without presenters, and closes it again so the screen stays usable.
-private struct MissingPresenterView: View {
+struct MissingPresenterView: View {
     // MARK: - Public Variables
 
     let name: String
