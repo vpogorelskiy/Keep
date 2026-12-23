@@ -4,7 +4,7 @@ title: Merge the `skip` integration branch into main and retire it
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T10:00:00Z'
+updated_date: '2026-12-23T10:32:00Z'
 labels:
   - tech
   - android
@@ -32,6 +32,7 @@ dependencies:
   - KEEP-193
   - KEEP-195
   - KEEP-196
+  - KEEP-197
 type: chore
 project: shared
 ordinal: 19000
@@ -50,7 +51,7 @@ Part of the Android (Skip) plan, the last task of the milestone. **PR:** `skip` 
 2. **Verify iOS is unaffected:** fastlane build, test_all and the UI suites pass; the iOS app size and launch time are compared with `main` before the merge.
 3. **Android CI** runs on `main` (KEEP-139's job).
 4. **Shared package location:** carry out what the KEEP-113 ADR decided (e.g. move `ios/Packages` shared packages to a top-level folder), or record that they stay.
-5. **Workflow:** remove the `skip-branch` label handling, or keep it documented as unused. Update AGENTS.md (branch rule, layout), the backlog skills, and `android/AGENTS.md`. Delete the `skip` branch (ask first).
+5. **Workflow:** remove the `skip-branch` label handling, or keep it documented as unused. Update AGENTS.md (branch rule, layout), the backlog skills, and `android/AGENTS.md`. Point the nightly build back at `main` (KEEP-197). Delete the `skip` branch (ask first).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
