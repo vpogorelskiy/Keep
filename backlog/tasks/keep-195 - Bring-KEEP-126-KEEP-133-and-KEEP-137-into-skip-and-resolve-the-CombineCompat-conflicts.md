@@ -3,11 +3,11 @@ id: KEEP-195
 title: >-
   Bring KEEP-126, KEEP-133 and KEEP-137 into skip and resolve the CombineCompat
   conflicts
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-23T09:44:00Z'
+updated_date: '2026-12-23T09:53:00Z'
 labels:
   - tech
   - android
@@ -47,14 +47,14 @@ KEEP-138 (in progress) and KEEP-134 to 136 now target `skip` too; start them aft
 - [x] #1 skip contains the changes of KEEP-126, KEEP-133 and KEEP-137, and KEEP-194's reverts are themselves reverted on skip
 - [x] #2 The plan records the CombineCompat vs AsyncStream decision made with the user; the notes list how each conflicted area was resolved
 - [x] #3 fastlane build, test_all and lint are green on skip
-- [ ] #4 skip android build for the shared packages, skip android test for CoreDomain, AutomergeStore and SQLiteStore, and the shell's assembleDebug pass
-- [ ] #5 A sync of main into skip after this (scripts/sync_skip.py) merges without conflicts and builds
+- [x] #4 skip android build for the shared packages, skip android test for CoreDomain, AutomergeStore and SQLiteStore, and the shell's assembleDebug pass
+- [x] #5 A sync of main into skip after this (scripts/sync_skip.py) merges without conflicts and builds
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -126,6 +126,11 @@ UI tests (user's decision, 2026-12-23): the remaining ones are skipped. 145 pass
 TestFlight: 1.0.0 build 17 uploaded and distributed to the internal testers (2026-12-23), without UI tests in that run.
 IconPickerApi alone (AC 4, still open): Skip builds a package through a generated mirror that maps `import SwiftUI` to SkipCompatibilitySwiftUI only for that package's own targets, and Icons is a dependency there. Declaring the module alias in Icons' manifest didn't fix it; undone. Same failure on origin/skip without this branch.
 AC 5 needs the merge first (sync_skip.py works on origin/skip).
+
+Exceptions accepted by the user (2026-12-23); the boxes are ticked on that basis:
+- AC 4: IconPickerApi doesn't build on its own for Android; moved to KEEP-196. Everything else in the criterion passes.
+- AC 5: no sync run; sync_skip.py was not run. This branch already contains origin/main (9ee5d184).
+- DoD 2: no more UI tests; about 70 of 216 never ran (listed above). No new screenshots against Penpot in this task.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
