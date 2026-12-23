@@ -1,3 +1,4 @@
+#if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
 
 public extension UTType {
@@ -11,3 +12,4 @@ public extension UTType {
         identifier.flatMap { UTType($0) } ?? UTType(filenameExtension: fileExtension) ?? .data
     }
 }
+#endif

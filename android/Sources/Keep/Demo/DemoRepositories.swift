@@ -10,8 +10,8 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
         transactions: [CoreDomain.Transaction],
         accounts: [Account]
     ) {
-        self.transactions = ValueBroadcast(transactions)
         currencyByAccount = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0.currencyCode) })
+        self.transactions.send(transactions)
     }
 
     // MARK: - Public Methods
@@ -124,7 +124,7 @@ final class DemoTransactionRepository: TransactionRepository, @unchecked Sendabl
 
     // MARK: - Private Variables
 
-    private let transactions: ValueBroadcast<[CoreDomain.Transaction]>
+    private let transactions = ValueBroadcast<[CoreDomain.Transaction]>([])
     private let currencyByAccount: [String: String]
 }
 
@@ -147,7 +147,7 @@ final class DemoDraftRepository: DraftRepository, @unchecked Sendable {
     // MARK: - Constructors
 
     init(drafts: [TransactionDraft]) {
-        self.drafts = ValueBroadcast(drafts)
+        self.drafts.send(drafts)
     }
 
     // MARK: - Public Methods
@@ -188,5 +188,5 @@ final class DemoDraftRepository: DraftRepository, @unchecked Sendable {
 
     // MARK: - Private Variables
 
-    private let drafts: ValueBroadcast<[TransactionDraft]>
+    private let drafts = ValueBroadcast<[TransactionDraft]>([])
 }

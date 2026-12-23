@@ -45,5 +45,7 @@ let package = Package(
             resources: [.process("Resources")],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         )
-    ]
+    ],
+    // Like every shared package: the domain entities aren't Sendable yet.
+    swiftLanguageModes: [.v5]
 )

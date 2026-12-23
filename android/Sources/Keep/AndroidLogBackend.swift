@@ -1,6 +1,4 @@
-import protocol CoreUtilities.LogBackend
-import enum CoreUtilities.LogLevel
-import SkipFuse
+import CoreUtilities
 
 /// The shared code's log output on Android: logcat (ADR 0081; iOS has `OSLogBackend` in Integration).
 final class AndroidLogBackend: LogBackend, @unchecked Sendable {
@@ -9,7 +7,7 @@ final class AndroidLogBackend: LogBackend, @unchecked Sendable {
     /// Makes logcat the backend of the shared `Logger`. Call it first thing at launch: until then its lines go to
     /// standard error, which Android drops.
     static func install() {
-        CoreUtilities.Logger.shared.use(AndroidLogBackend())
+        Logger.shared.use(AndroidLogBackend())
     }
 
     func write(
@@ -17,14 +15,10 @@ final class AndroidLogBackend: LogBackend, @unchecked Sendable {
         level: LogLevel
     ) {
         switch level {
-        case .debug: log.debug("\(message)")
-        case .info: log.info("\(message)")
-        case .warning: log.warning("\(message)")
-        case .error: log.error("\(message)")
+        case .debug: sharedCodeLogger.debug("\(message)")
+        case .info: sharedCodeLogger.info("\(message)")
+        case .warning: sharedCodeLogger.warning("\(message)")
+        case .error: sharedCodeLogger.error("\(message)")
         }
     }
-
-    // MARK: - Private Variables
-
-    private let log = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", category: "General")
 }
