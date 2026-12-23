@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-23T16:46:00Z'
 labels:
   - tech
   - android
@@ -49,8 +49,49 @@ The view models in Favorites, Budgets, Overview, Accounts and Currencies follow 
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Pattern: ADR 0074 (Tags). One PR into `skip`, one commit per phase.
+
+### Decisions (for approval)
+1. **The use cases become streams here:** `ObserveAccountsUseCase`, `ObserveFavoritesUseCase`, `ObserveCurrenciesUseCase` and `ObserveBudgetPlanUseCase` return `AsyncStream`. `CurrenciesStore` and `CurrencyPreferencesStore` move from Combine subjects to `ValueBroadcast` / `EventBroadcast` (AC #1). Unmigrated readers in Transactions and Recurring keep a bridge marked `TODO(KEEP-134)`; categories stay a publisher, read here with `.updates()` marked `TODO(KEEP-136)`, so `import CombineCompat` remains in a few files (`import Combine` doesn't).
+2. **Combined streams without swift-async-algorithms** (same choice as KEEP-134): several `for await` loops as child tasks of one `observe()`; currencies + custom rates combined inside the use case; the Budgets 300 ms debounce becomes a cancellable sleeping task, keeping the per-source "drop first, drop equal" filter that stops the reload loop.
+3. **KEEP-134 runs in parallel and merges first (recommended).** It touches the same consumers and `monthDataChanges()`, and adds `NotificationCenter.events(named:)` to CoreUtilities. After it merges: `git merge origin/skip`, drop both sets of bridges, use its helper. If it isn't merged when this is implemented, its helper file is copied unchanged.
+4. **`@Injected` goes into each view model's Deps**, supplied by the factory's private Deps struct (Currencies' pattern). Integration only changes if a cross-module service is missing.
+5. **AppUI builds the account and favorite forms once** (`@State` host view holding the factory result). Today the routers and `AppSheet` build them inside view closures; with `@State` screens, the router's context could point to a different view model than the one on screen, and picker choices would be lost.
+
+### Phases
+1. Before any change: light/dark screenshots of the touched screens from the start commit.
+2. Streams: use cases, currency stores, `PinAccountCurrenciesUseCase` (stored task), test doubles to `AsyncStreamStub`.
+3. Favorites: both view models `@Observable` + `init(deps:)`; `observe()` from `.task`; the form's one-time prefill load stays separate so returning from a picker doesn't overwrite edits; `objectWillChange` goes; `@State` / `@Bindable`; form host in AppUI.
+4. Accounts: three view models; `AccountsViewModel` and `AddAccountViewModel` inits stop launching work (`observe()` / `load()` once, from `.task`); UserDefaults changes read through `NotificationCenter.events(named:)`; form host in AppUI.
+5. Currencies: two view models; `CurrenciesScreen` moves `onAppear` to `.task`; a cancelled first load retries.
+6. Budgets: four view models, `monthDataChanges()` as a stream.
+7. Overview: `@Observable` + `init(deps:)`; the load leaves `init` (the screen's `.task` already refreshes); `@State`. Check that a currency or first-weekday change in Settings still updates the screen (today a parent redraw can replace the view model).
+8. Docs: ADR 0074 update (KEEP-135), AGENTS/rules/README text that names the old API.
+
+Behaviour change: screen view models read streams only while their screen is visible, and catch up with the current value on return (e.g. the default-account check after a synced deletion). `PinAccountCurrenciesUseCase` stays app-wide.
+
+## Failure paths
+- **Store read fails:** unchanged; the repository logs it, streams have no error case, the screen keeps what it shows.
+- **`.task` cancelled mid-load** (currencies list, account form, budget editor/picker): `CancellationError` is caught first and logged at `.info`, no error UI; the load runs again on the next `.task`.
+- **Currency cache/bundle load, save, delete, reorder failures:** existing errors, logging and `trackError`, unchanged.
+- **Data changed while a screen is covered:** the current value arrives on return.
+- No new error UI.
+
+## Tests per AC
+- **#1:** grep of the five packages and their Api packages for `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `@Injected` in view models and `import Combine`: 0 hits.
+- **#2, unit:** `test_package` of the five packages, Transactions, Recurring, CoreUtilities, Integration, AppUI. Existing behaviour tests stay. New: stores deliver current value then changes; observe loops stop on cancel and restart with the current value; equal re-emissions don't reload the budget month, a burst reloads once; form load runs once across `observe()` restarts; cancelled loads retry and show no error.
+- **#2, UI:** `build_ui_tests`, then FavoritesUITests, FavoriteFormUITests, AccountsUITests, CurrenciesUITests, BudgetUITests, OverviewUITests, HomeUITests locally (PRs into `skip` get no cloud run). Needs the user's go-ahead (ADR 0063).
+- **#3:** screenshots from the finished branch compared with phase 1: Favorites, Accounts, Currencies, Budget, Overview, Home.
+- **DoD:** `fastlane build`, `lint`.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Accounts M, Budgets M, Currencies M, Favorites M, Overview S. Parent and child VMs with forwarded objectWillChange migrate together.
+
+2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-119's module are in. KEEP-134 and KEEP-136 are in progress in parallel workspaces. Plan waits for the user's approval.
 <!-- SECTION:NOTES:END -->
