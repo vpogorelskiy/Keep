@@ -3,10 +3,11 @@ id: KEEP-136
 title: >-
   View models to @Observable with init(deps:): Settings family, SharedAccess,
   AppLock, Monetization, AppUI, CoreUI
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-23T16:45:00Z'
 labels:
   - tech
   - android
