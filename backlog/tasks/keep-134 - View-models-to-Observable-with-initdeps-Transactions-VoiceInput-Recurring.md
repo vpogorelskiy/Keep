@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T18:45:00Z'
+updated_date: '2026-12-23T20:12:00Z'
 labels:
   - tech
   - android
@@ -136,6 +136,12 @@ Android: the list's view model takes its services through `TransactionsViewModel
 Not verified, by the user's decision (unit tests only): the UI suites of AC #2, the light/dark screenshots of AC #3, and DoD #2. They stay unchecked, and the UI tests weren't compiled either. PRs into `skip` get no Xcode Cloud run, so nothing else has run them.
 
 2026-12-23, checks: `fastlane build` and `lint` pass; unit tests of CoreUtilities, Transactions, Recurring, VoiceInput, Budgets, Settings, Integration and AppUI: 1,124 passed, 1 skipped (an existing XCTSkipUnless in Integration); Transactions and Recurring again after the last change to their test files: 641 passed. `android/scripts/build.sh` passes; its first Swift build attempt failed with "No Android NDK is installed", and the script's own retry succeeded.
+
+Review full 2026-12-23: 0 Critical, 9 Important (6 test-gap, 2 comments, 1 project-rule), 11 Advisory; added: two lines in unit-tests.md (a test that sends a value through every followed stream; two tests for a one-time load)
+
+2026-12-23, review fixes: all nine Important findings are fixed. A failed draft confirmation in the transactions list is now logged and tracked (it was only shown). Unit tests of Transactions, Recurring, Budgets and Integration: 818 passed, 1 skipped; build and lint pass. The new tests were checked by breaking the code they guard: the eight tests expected to fail did, and no others. Advisory findings are left as they are.
+
+Found in the review, older than this task and not fixed here: a failed delete in the transactions list sets an error that the following reload clears at once, so the user never sees it; a failed exchange-rate load in the Add Transaction form isn't retried, so a transfer between currencies suggests a 1:1 amount. Both change what the user sees and belong in a separate task.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
