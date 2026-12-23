@@ -1,7 +1,7 @@
 ---
 id: KEEP-196
 title: IconPickerApi builds on its own for Android
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-23T09:53:00Z'
@@ -17,6 +17,7 @@ dependencies:
 references:
   - https://github.com/vpogorelskiy/Keep/pull/18
   - ios/doc/decisions/0076
+  - https://github.com/vpogorelskiy/Keep/pull/20
 priority: low
 type: bug
 project: android
