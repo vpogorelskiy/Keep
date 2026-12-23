@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T10:32:00Z'
-updated_date: '2026-12-23T10:53:00Z'
+updated_date: '2026-12-23T10:56:00Z'
 labels:
   - tech
   - android
@@ -41,9 +41,9 @@ KEEP-141 has to point the nightly back at `main`.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No document or skill asks for a regular merge of main into skip
+- [x] #1 No document or skill asks for a regular merge of main into skip
 - [ ] #2 A nightly dry run from the installed job builds its notes from origin/skip
-- [ ] #3 A nightly test failure creates a task labelled skip-branch whose workspace starts from origin/skip (covered by the lane tests)
+- [x] #3 A nightly test failure creates a task labelled skip-branch whose workspace starts from origin/skip (covered by the lane tests)
 - [ ] #4 The nightly job is installed and its worktree exists
 <!-- AC:END -->
 
@@ -92,3 +92,9 @@ No tag bootstrap: `nightly/keep-1.0.0-16` is already in `skip`'s history.
 3. Fix task for skip: lane tests (`ruby fastlane/test/nightly_fix_task_test.rb`, `nightly_scripts_test.rb`).
 4. Job installed: `install_nightly.sh --check`, `launchctl print`, `git worktree list`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC 1: grep for weekly / sync_skip / before a skip task over AGENTS.md files, .claude, scripts and ios/doc; the only old wording left is in ADR 0075's original text, replaced by its amendment. AC 3: nightly_fix_task_test.rb (18 runs) and nightly_scripts_test.rb (9 runs) pass. Also corrected the ios-release skill: a version bump on main doesn't reach the nightly without a sync.
+<!-- SECTION:NOTES:END -->

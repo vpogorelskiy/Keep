@@ -58,6 +58,8 @@ The release flow is ADR `ios/doc/decisions/0068-ios-release-flow.md`; read it fi
      --body "release/ios-<x.y.z> is cut. main moves on to <next>, so nightly builds stop claiming <x.y.z> (ADR 0068)."
    cd - && git worktree remove .claude/worktrees/version-ios-<next> && git branch -d version/ios-<next>
    ```
+   Until KEEP-141 the nightly builds `skip` (ADR 0055), which keeps the old version until `main` is synced into
+   it (ADR 0075): tell the user.
 4. **Report:** the release branch and its commit, the PR URL. Tell the user to merge the version PR soon, with
    a merge commit (`/merge-pr` skips the task steps for `version/ios-*`). Next steps: review fixes go into the
    release branch (`backlog-start` with `base:release/ios-<x.y.z>`), then `/ios-release` from a checkout of the

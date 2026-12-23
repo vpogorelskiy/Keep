@@ -1,19 +1,21 @@
 # Nightly TestFlight beta
 
-Every night the dev Mac builds `origin/main` and uploads it to TestFlight, but only when the app changed
+Every night the dev Mac builds `origin/skip` (until KEEP-141 merges it, then `origin/main` again) and uploads it to TestFlight, but only when the app changed
 since the last nightly upload. "What to Test" lists those changes. A unit or UI-test failure creates or
 updates a backlog fix task and starts a plan-only Orca workspace; that task is the durable after-night
 report. Design and rejected alternatives: ADR 0055 and ADR 0063.
+
+Work merged into `main` isn't in the nightly until `main` is synced into `skip` (ADR 0075).
 
 | Piece | Where |
 |---|---|
 | Lane | `bundle exec fastlane nightly_beta` (`ios/fastlane/Fastfile`) |
 | Wrapper launchd runs | `ios/scripts/nightly/nightly_beta.sh` |
 | launchd agent | `~/Library/LaunchAgents/com.vpogorelskiy.keep.nightly.plist`, made from `ios/scripts/nightly/com.vpogorelskiy.keep.nightly.plist.template` |
-| Nightly worktree | `~/Developer/keep-nightly`, detached on `origin/main`. Don't work in it |
+| Nightly worktree | `~/Developer/keep-nightly`, detached on `origin/skip`. Don't work in it |
 | Logs | `~/Library/Logs/KeepNightly/<YYYY-MM-DD-HHMM>.log` (newest 30 kept), launchd's own output in `launchd.out` |
 | Last run | `~/Library/Logs/KeepNightly/last-run.json` (result, step, summary, fix task, log, timings) |
-| Failure report | A `nightly-fix` backlog task on `main`, plus an Orca workspace whose agent plans and waits for approval |
+| Failure report | A `nightly-fix` backlog task on `main` (label `skip-branch`), plus an Orca workspace from `skip` whose agent plans and waits for approval |
 | Marker | Annotated tags `nightly/keep-<version>-<build>` on origin |
 
 ## What a run does
@@ -25,7 +27,7 @@ report. Design and rejected alternatives: ADR 0055 and ADR 0063.
    - checks the installed launchd plist with `install_nightly.sh --check`; a stale plist is a warning,
      not a failed run;
    - checks the API key (except for `--dry-run`), runs `git fetch origin --tags`, checks that the worktree
-     is clean, then checks out a detached `origin/main`;
+     is clean, then checks out a detached `origin/skip`;
    - runs `bundle install` if gems are missing.
 2. `fastlane nightly_beta`:
    - Finds the newest `nightly/*` tag in HEAD's history and the non-merge commits since it that touch
@@ -40,7 +42,8 @@ report. Design and rejected alternatives: ADR 0055 and ADR 0063.
      updates one `nightly-fix` backlog task. The task contains the failures and messages, nightly log,
      `test_output/unit/` and `test_output/ui/` paths, tested commit and `<nightly tag>..<sha>` range. An open
      task covering the same tests gets a dated recurrence note instead of a duplicate. The task is committed
-     and pushed to `main`, then a new Orca workspace starts a Claude agent with instructions to research,
+     and pushed to `main`, then a new Orca workspace from `origin/skip` starts a Claude agent with instructions
+     to take the task file from `main`, research,
      write the plan in the task, and wait for the user's approval before changing code.
    - Tags HEAD `nightly/keep-<version>-<build>` and pushes the tag only after a fully successful run.
 3. The fix task is the durable report the user sees after the night. When a fix task is created or updated,
@@ -59,13 +62,13 @@ Prerequisites:
 - `backlog` is on PATH (`/opt/homebrew/bin`), and Orca is installed. The wrapper adds
   `/Applications/Orca.app/Contents/Resources/bin` to PATH and starts Orca with `orca open` when needed.
 
-From any worktree of the repo:
+From a checkout of `skip` or a branch cut from it (`main`'s copy of the installer would set the job to `main`):
 
 ```bash
 ios/scripts/nightly/install_nightly.sh            # optional: --time 03:00 --path ~/Developer/keep-nightly
 ```
 
-This creates the nightly worktree on `origin/main` (or moves an existing, clean one there), writes and
+This creates the nightly worktree on `origin/skip` (or moves an existing, clean one there), writes and
 loads the launchd agent, and prints the remaining steps. If only the pre-rename `~/Developer/wage-nightly`
 exists, it cleans that worktree's simulator and moves it to `~/Developer/keep-nightly`. Check the
 installed plist without changing it with `install_nightly.sh --check --path ~/Developer/keep-nightly`.

@@ -37,3 +37,6 @@ when the task runs only its own feature's tests.
 **Consequence:** A regression outside the edited feature can reach `main` and fail in the nightly. That
 failure is durable work: the nightly files or updates a fix task, pushes it to `main`, and starts an Orca
 agent that researches and writes a plan but waits for approval before changing code.
+
+**Update (2026-12-23, KEEP-197):** until KEEP-141 the nightly runs on `skip`, not `main` (ADR 0055). A regression
+on `main` shows up there only after a sync (ADR 0075).

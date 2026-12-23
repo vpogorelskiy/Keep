@@ -1,6 +1,6 @@
 # 0055. Nightly TestFlight builds: fastlane + launchd on the dev Mac, from a worktree on origin/main, marked by git tags (2026-12-01)
 
-Status: Accepted (KEEP-083); updated by KEEP-171 (2026-12-11)
+Status: Accepted (KEEP-083); updated by KEEP-171 (2026-12-11) and KEEP-197 (2026-12-23, below)
 
 **Decision:**
 - Every night at 03:00, a launchd agent (`com.vpogorelskiy.keep.nightly`) on the dev Mac runs
@@ -103,3 +103,9 @@ reliable runner is the dev Mac.
   between dark wakes. Skipping is explicit and retries the next night.
 - *Stop before UI tests after a unit failure:* it hides independent UI regressions and delays the full
   picture needed for one useful fix task.
+
+**Update (2026-12-23, KEEP-197), until KEEP-141:** the nightly builds `origin/skip` instead of `origin/main`
+(wrapper and installer). A fix task is still committed to `main`'s backlog, but carries `skip-branch` in milestone
+m-8, its workspace starts from `origin/skip` and its PR goes into `skip`. KEEP-141 points all of it back at `main`.
+- *Why:* the user's call; the builds to try are the ones with the Android work (ADR 0075).
+- *Rejected: two nightlies, one per branch:* two full test runs a night and two sets of TestFlight builds.
