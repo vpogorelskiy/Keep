@@ -21,6 +21,7 @@ references:
   - ios/Packages/Features/Transactions/
   - ios/Packages/Features/VoiceInput/
   - ios/Packages/Features/Recurring/
+  - https://github.com/vpogorelskiy/Keep/pull/23
 type: chore
 project: ios
 ordinal: 12000
@@ -136,3 +137,13 @@ Not verified, by the user's decision (unit tests only): the UI suites of AC #2, 
 
 2026-12-23, checks: `fastlane build` and `lint` pass; unit tests of CoreUtilities, Transactions, Recurring, VoiceInput, Budgets, Settings, Integration and AppUI: 1,124 passed, 1 skipped (an existing XCTSkipUnless in Integration); Transactions and Recurring again after the last change to their test files: 641 passed. `android/scripts/build.sh` passes; its first Swift build attempt failed with "No Android NDK is installed", and the script's own retry succeeded.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The view models of Transactions, VoiceInput and Recurring are `@MainActor @Observable` with `init(deps:)` and read `AsyncStream`s from the view's `.task` (ADR 0074). The use cases for transactions, drafts and recurring rules return streams; the Add Transaction forms' display state is computed.
+
+Verified with the app build, lint, the Android build and the unit tests of the eight affected packages. UI suites and screenshots were not run (user's decision).
+
+Follow-ups: KEEP-135 and KEEP-136 convert the accounts, categories, favorites and date-format publishers and remove the bridges in Budgets and Settings.
+<!-- SECTION:FINAL_SUMMARY:END -->
