@@ -70,7 +70,7 @@ Skip is being tried for the Android app (KEEP-113 decides go or no-go against Fl
 
 ## The `skip` branch
 
-Integration branch for the Android app built with Skip, until its shell runs (milestone m-8, ADR
+Integration branch for the Android app built with Skip, until the app is ready (milestone m-8, ADR
 `ios/doc/decisions/0075`).
 
 - **Work done for Android goes there:** Skip-specific changes (skipstone plugin, `skip.yml`, Android builds of
@@ -84,8 +84,8 @@ Integration branch for the Android app built with Skip, until its shell runs (mi
   planning checkout looks.
 - **CI:** none. "PR Tests" doesn't run on PRs into `skip` (ADR 0054), so test them locally
   (`fastlane affected_tests`); the sync only builds the app.
-- **Lifetime:** KEEP-141 merges `skip` into `main` once the Android shell builds; after that Android tasks branch
-  off `main` like any other. A no-go in KEEP-113 deletes it.
+- **Lifetime:** KEEP-141, the milestone's last task, merges `skip` into `main`; until then every m-8 task starts
+  from `skip` and merges into it. A no-go in KEEP-113 deletes it.
 
 ## Maintaining the agent setup
 
