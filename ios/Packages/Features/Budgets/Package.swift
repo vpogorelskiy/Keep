@@ -51,6 +51,7 @@ let package = Package(
             name: "BudgetsTests",
             dependencies: [
                 "Budgets",
+                "CombineCompat",
                 "TestSupport",
                 "CoreDomain",
                 "CoreUI",

@@ -47,6 +47,7 @@ let package = Package(
             name: "OverviewTests",
             dependencies: [
                 "Overview",
+                "CombineCompat",
                 .product(name: "OverviewApi", package: "OverviewApi"),
                 "Assets",
                 "CoreDomain",

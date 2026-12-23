@@ -40,12 +40,7 @@ final class CurrenciesUITests: BaseUITest {
         XCTAssertEqual(rateField.value as? String, "2")
     }
 
-    func testAccountCurrencyPickerChecksTheAccountCurrency() throws {
-        // The app sometimes re-creates the account form's view model when the picker closes, so the form
-        // goes back to the default currency.
-        // TODO(KEEP-121): Remove the skip once the form keeps the picked currency.
-        try XCTSkipIf(true, "The account form can lose the picked currency")
-
+    func testAccountCurrencyPickerChecksTheAccountCurrency() {
         openAccounts()
         tapElement(UITestIdentifiers.Accounts.addAccountRow)
         tapElement(UITestIdentifiers.Accounts.currencyRow)

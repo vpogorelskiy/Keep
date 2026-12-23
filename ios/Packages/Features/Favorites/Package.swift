@@ -53,6 +53,7 @@ let package = Package(
             name: "FavoritesTests",
             dependencies: [
                 "Favorites",
+                "CombineCompat",
                 "Assets",
                 "CoreUI",
                 "CoreUtilities",

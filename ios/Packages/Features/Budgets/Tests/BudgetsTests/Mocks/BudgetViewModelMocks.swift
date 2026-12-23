@@ -3,7 +3,7 @@ import Analytics
 @testable import Budgets
 import BudgetsApi
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi

@@ -1,7 +1,7 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities

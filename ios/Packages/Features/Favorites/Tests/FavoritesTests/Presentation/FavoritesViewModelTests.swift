@@ -1,6 +1,6 @@
 import AccountsApi
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUtilities
 import FavoritesApi
