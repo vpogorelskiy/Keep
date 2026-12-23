@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T10:32:00Z'
-updated_date: '2026-12-23T10:52:00Z'
+updated_date: '2026-12-23T10:53:00Z'
 labels:
   - tech
   - android
@@ -54,3 +54,41 @@ KEEP-141 has to point the nightly back at `main`.
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+The fix task stays on `main`'s backlog (the module still checks out `origin/main`, commits and pushes there). Only what is built and where the fix is done move to `skip`.
+
+### Phase 1: nightly from skip (code and tests)
+- `nightly_beta.sh`: default target `origin/skip` (`KEEP_NIGHTLY_REF` still overrides).
+- `install_nightly.sh`: create or move the nightly worktree on `origin/skip`.
+- `nightly_fix_task.rb`: labels `skip-branch,nightly-fix,tech`; milestone `m-8`; workspace `--base-branch origin/skip`; the agent prompt says to take the task file from main first (`git checkout origin/main -- 'backlog/tasks/keep-<n> - *.md'`), commit it with the start and open the PR with `--base skip`; the description says the nightly failed on `skip`.
+- Fastfile: `nightly_beta` description (then the matching line in `fastlane/README.md`).
+- Tests: `nightly_fix_task_test.rb` (label, milestone, base branch, prompt, push still to main); `nightly_scripts_test.rb` (the wrapper checks out `origin/skip` by default).
+
+### Phase 2: docs
+- Remove the weekly / before-a-task sync: root `AGENTS.md`, `backlog-task` skill, `sync_skip.py` docstring. The script stays, for a sync the user asks for and for KEEP-141 (running it then still needs no extra go-ahead).
+- ADR 0075: amendment with the rejected alternatives (keep the weekly sync; nightly stays on main) and the costs: bigger conflicts at KEEP-141, main's work missing from the nightly.
+- ADR 0055 and 0063: amendment for the temporary base. `doc/NIGHTLY_BETA.md` and `ios/AGENTS.md`: `origin/skip`, install from a skip checkout.
+- KEEP-141: add an acceptance criterion that the nightly (both scripts, fix task labels, milestone, base, docs) points back at `main`.
+
+### Phase 3: PR, then reinstall the job (ask first)
+The wrapper launchd runs is the copy inside the nightly worktree, so the job only follows `skip` once this PR is merged into `skip`.
+1. Before the merge: run `install_nightly.sh` (creates the missing worktree, reloads the 01:00 agent); put that worktree on this branch's pushed head; run its installed `nightly_beta.sh --dry-run` and check the notes come from `origin/skip` (AC 2, AC 4).
+2. That dry run leaves the worktree on `origin/skip`, which still has the old scripts until the merge. So right after `/merge-pr`, run `install_nightly.sh` again from the `skip` checkout and repeat the dry run. If a 01:00 run falls in between, it builds `main`.
+
+No tag bootstrap: `nightly/keep-1.0.0-16` is already in `skip`'s history.
+
+### Failure paths
+- `origin/skip` missing or the fetch fails: the wrapper fails at `git checkout` / `git fetch`, records `last-run.json` and posts the existing notification.
+- Fix task push, Orca or workspace failure: unchanged handling (status names the step; the task is on `main` to start by hand).
+- The new workspace has no task file (it is cut from `skip`): covered by the prompt; the file is already on `origin/main` when the workspace is created.
+- A skip build that fails only under launchd (Skip toolchain, plugins): a dry run stops before building, so only the first real night proves it; it is logged and notified as today.
+
+### Tests per AC
+1. No regular-merge rule: grep of docs, skills and scripts for `weekly`, `sync_skip`, "before a skip task"; read each hit.
+2. Dry run from the installed job: phase 3, log shows `Target:` = `origin/skip` head and the notes.
+3. Fix task for skip: lane tests (`ruby fastlane/test/nightly_fix_task_test.rb`, `nightly_scripts_test.rb`).
+4. Job installed: `install_nightly.sh --check`, `launchctl print`, `git worktree list`.
+<!-- SECTION:PLAN:END -->
