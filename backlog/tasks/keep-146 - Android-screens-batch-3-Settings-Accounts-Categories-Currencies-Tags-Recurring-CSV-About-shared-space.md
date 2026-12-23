@@ -6,12 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-23T09:56:00Z'
 labels:
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
-  - KEEP-141
   - KEEP-136
   - KEEP-138
   - KEEP-142
@@ -24,7 +25,7 @@ ordinal: 23000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 Everything reachable from Settings works on Android, sharing views and view models with iOS.

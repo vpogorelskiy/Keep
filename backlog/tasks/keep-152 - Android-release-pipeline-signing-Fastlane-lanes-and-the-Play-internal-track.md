@@ -4,14 +4,14 @@ title: 'Android release pipeline: signing, Fastlane lanes and the Play internal 
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
   - release
+  - skip-branch
 milestone: m-8
-dependencies:
-  - KEEP-141
+dependencies: []
 references:
   - https://docs.fastlane.tools/actions/supply/
   - https://support.google.com/googleplay/android-developer/answer/9842756
@@ -23,7 +23,7 @@ ordinal: 30000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 One command builds a signed Android App Bundle and uploads it to the Google Play internal testing track, as `ios/` does for TestFlight.

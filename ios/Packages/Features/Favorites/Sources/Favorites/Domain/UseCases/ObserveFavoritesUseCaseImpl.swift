@@ -1,4 +1,4 @@
-import Combine
+import CombineCompat
 import CoreDomain
 import FavoritesApi
 import Foundation
@@ -13,7 +13,8 @@ public struct ObserveFavoritesUseCaseImpl: ObserveFavoritesUseCase {
     // MARK: - Public Methods
 
     public func execute() -> AnyPublisher<[Favorite], Never> {
-        repository.favoritesPublisher
+        // TODO(KEEP-135): return the stream once the view models read it with `for await`.
+        AnyPublisher.following { [repository] in repository.favoritesUpdates() }
     }
 
     // MARK: - Private Variables

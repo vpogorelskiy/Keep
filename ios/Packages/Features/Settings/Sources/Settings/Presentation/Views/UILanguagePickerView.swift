@@ -85,7 +85,7 @@ struct UILanguagePickerView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: Icons.Common.success)
+                    Image(icon: Icons.Common.success, weight: .bold)
                         .scaledFont(size: 14, weight: .semibold)
                         .foregroundColor(AppColors.accent)
                 }

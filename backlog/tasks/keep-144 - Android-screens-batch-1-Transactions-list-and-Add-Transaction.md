@@ -4,14 +4,14 @@ title: 'Android screens, batch 1: Transactions list and Add Transaction'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-23T09:56:00Z'
 labels:
   - android
   - skip
   - transactions
+  - skip-branch
 milestone: m-8
 dependencies:
-  - KEEP-141
   - KEEP-134
   - KEEP-143
 type: feature
@@ -22,7 +22,7 @@ ordinal: 21000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 The Transactions tab and the Add Transaction flow work on Android against real storage. They share the SwiftUI views and view models with iOS and use `#if os(Android)` only where SkipUI has gaps.

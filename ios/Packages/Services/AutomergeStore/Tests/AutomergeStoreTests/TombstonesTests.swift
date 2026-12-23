@@ -1,14 +1,13 @@
 import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
-import CombineCompat
 import CoreDomain
 import StorageApi
+import TestSupport
 import XCTest
 
 final class TombstonesTests: XCTestCase {
     var tempDirectory: URL!
-    var cancellables: Set<AnyCancellable> = []
     let date = Date(timeIntervalSince1970: 1_700_000_000)
 
     override func setUp() {
@@ -18,11 +17,11 @@ final class TombstonesTests: XCTestCase {
     }
 
     override func tearDown() {
-        cancellables.removeAll()
         try? FileManager.default.removeItem(at: tempDirectory)
         super.tearDown()
     }
 
+    @MainActor
     func testEditOnOneDevice_DeleteOnOther_DeleteWinsAndLaterSavesAreIgnored() async throws {
         let urlA = tempDirectory.appendingPathComponent("a.\(AutomergeDocumentFileNaming.fileExtension)")
         let urlB = tempDirectory.appendingPathComponent("b.\(AutomergeDocumentFileNaming.fileExtension)")
@@ -45,16 +44,15 @@ final class TombstonesTests: XCTestCase {
         let afterMerge: Transaction? = try await deviceA.fetch(id: original.id)
         XCTAssertNil(afterMerge)
 
-        let reload = expectation(description: "rejected write asks observers to reload")
-        deviceA.externalChangesPublisher
-            .sink { changes in
-                XCTAssertEqual(changes, .entities([.transaction: [original.id]]))
-                reload.fulfill()
-            }
-            .store(in: &cancellables)
+        // A rejected write asks observers to reload.
+        let reload = StreamRecorder(deviceA.externalChanges())
+        defer { reload.stop() }
         edited.notes = "late edit"
         try await deviceA.save(edited, id: original.id)
-        await fulfillment(of: [reload], timeout: 1)
+        await waitUntil { reload.values == [.entities([.transaction: [original.id]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(reload.values, [.entities([.transaction: [original.id]])])
 
         let afterResave: Transaction? = try await deviceA.fetch(id: original.id)
         XCTAssertNil(afterResave)
@@ -108,6 +106,7 @@ final class TombstonesTests: XCTestCase {
         XCTAssertEqual(try Tombstones.deletedIds(collection: DocumentCollection.transaction.rawValue, in: reloaded), ["t1", "t2"])
     }
 
+    @MainActor
     func testSaveBatch_RejectedIds_PublishOneChange() async throws {
         let url = tempDirectory.appendingPathComponent("a.\(AutomergeDocumentFileNaming.fileExtension)")
         let sut = makeStore(at: url)
@@ -118,13 +117,14 @@ final class TombstonesTests: XCTestCase {
         }
         try await sut.deleteBatch(ids: ["t1", "t2"], type: Transaction.self)
 
-        var published: [DocumentChanges] = []
-        sut.externalChangesPublisher
-            .sink { published.append($0) }
-            .store(in: &cancellables)
+        let published = StreamRecorder(sut.externalChanges())
+        defer { published.stop() }
         for try await _ in sut.saveBatch(transactions.map { (entity: $0, id: $0.id) }) {}
 
-        XCTAssertEqual(published, [.entities([.transaction: ["t1", "t2"]])])
+        await waitUntil { published.values == [.entities([.transaction: ["t1", "t2"]])] }
+        // Asserting that no second change follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(published.values, [.entities([.transaction: ["t1", "t2"]])])
     }
 
     func testRestoreDeleted_AllowsSavingTheIdAgain_AndKeepsOtherTombstones() async throws {

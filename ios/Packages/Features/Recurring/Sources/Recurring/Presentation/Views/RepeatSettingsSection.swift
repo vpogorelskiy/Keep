@@ -378,7 +378,7 @@ private struct MenuRowLabel: View {
                 Text(value)
                     .font(AppFonts.body)
                     .lineLimit(1)
-                Image(systemName: Icons.Recurring.menuChevron)
+                Image(icon: Icons.Recurring.menuChevron)
                     .font(AppFonts.caption)
                     .accessibilityHidden(true)
             }

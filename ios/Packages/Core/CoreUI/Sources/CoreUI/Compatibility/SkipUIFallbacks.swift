@@ -1,4 +1,5 @@
 #if os(Android)
+import Assets
 import SwiftUI
 
 // Stand-ins for view modifiers SkipUI doesn't offer, under SwiftUI's own names, so shared views compile unchanged.
@@ -69,33 +70,38 @@ public extension View {
     }
 }
 
-/// Stand-in for SwiftUI's empty state: an icon over a title.
+/// Stand-in for SwiftUI's empty state: the label's icon over its title.
 public struct ContentUnavailableView: View {
-    private let title: String
-    private let systemImage: String
+    // MARK: - Constructors
 
-    public init(
-        _ title: String,
-        systemImage: String
-    ) {
-        self.title = title
-        self.systemImage = systemImage
+    public init(@ViewBuilder label: () -> Label<Text, Image>) {
+        self.label = label()
     }
 
-    /// Shows the searched text with a magnifier; SkipUI has no localized "no results" copy to use.
-    public static func search(text: String) -> ContentUnavailableView {
-        ContentUnavailableView(text, systemImage: "magnifyingglass")
-    }
+    // MARK: - UI Structure
 
     public var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: systemImage)
+            label
+                .labelStyle(.iconOnly)
                 .font(.largeTitle)
-            Text(title)
+            label
+                .labelStyle(.titleOnly)
                 .font(.headline)
         }
         .foregroundStyle(AppColors.Text.secondary)
         .frame(maxWidth: .infinity)
     }
+
+    // MARK: - Public Methods
+
+    /// Shows the searched text with a magnifier; SkipUI has no localized "no results" copy to use.
+    public static func search(text: String) -> ContentUnavailableView {
+        ContentUnavailableView { Label(text, icon: Icons.DesignSystem.search) }
+    }
+
+    // MARK: - Private Variables
+
+    private let label: Label<Text, Image>
 }
 #endif

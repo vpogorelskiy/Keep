@@ -115,7 +115,7 @@ private extension MerchantCategoriesScreen {
                     .lineLimit(1)
             }
             Spacer(minLength: Spacing.xs)
-            Image(systemName: Icons.WalletPayments.disclosure)
+            Image(icon: Icons.WalletPayments.disclosure, weight: .bold)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
@@ -133,7 +133,7 @@ private extension MerchantCategoriesScreen {
             CategoryIconView(iconId: iconId, size: .small, on: .raised)
                 .accessibilityHidden(true)
         } else {
-            Image(systemName: Icons.WalletPayments.noCategory)
+            Image(icon: Icons.WalletPayments.noCategory)
                 .font(.subheadline)
                 .foregroundStyle(AppColors.Text.secondary)
                 .frame(width: Constants.iconSize, height: Constants.iconSize)

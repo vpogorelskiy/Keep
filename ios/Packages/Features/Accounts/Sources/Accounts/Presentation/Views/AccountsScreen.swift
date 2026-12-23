@@ -98,7 +98,7 @@ public struct AccountsScreen: View {
         } label: {
             FormRow(
                 Strings.Common.addAccount,
-                systemImage: Icons.Accounts.add,
+                icon: Icons.Accounts.add,
                 titleColor: AppColors.accent,
                 accessory: .none
             )
@@ -122,7 +122,7 @@ public struct AccountsScreen: View {
                 }
             }
         } label: {
-            Image(systemName: Icons.Accounts.groupingMenu)
+            Image(icon: Icons.Accounts.groupingMenu)
                 .foregroundStyle(AppColors.Text.primary)
         }
         .accessibilityLabel(Strings.Accounts.groupingMenu)
@@ -253,7 +253,7 @@ private extension AccountsScreen {
                     analytics.track(.rowTapped(entityType: .account))
                     setDefaultAfterSwipeCloses(account)
                 } label: {
-                    Label(Strings.Accounts.setAsDefault, systemImage: Icons.Accounts.setDefault)
+                    Label(Strings.Accounts.setAsDefault, icon: Icons.Accounts.setDefault)
                 }
                 .tint(AppColors.accent)
             }
@@ -262,7 +262,7 @@ private extension AccountsScreen {
             Button(role: .destructive) {
                 accountPendingDeletion = account
             } label: {
-                Image(systemName: Icons.Accounts.swipeDelete)
+                Image(icon: Icons.Accounts.swipeDelete)
             }
             .accessibilityLabel(Strings.Common.delete)
             .accessibilityIdentifier(UITestIdentifiers.Accounts.swipeDelete)

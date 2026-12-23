@@ -1,7 +1,7 @@
 # 0051. Phosphor glyphs for app chrome on every platform (2026-12-01, KEEP-115)
 
-Status: Accepted. Not adopted in the iOS app yet: the app still draws SF Symbols until KEEP-126
-swaps them (the spike branch `KEEP-115-Phosphor-Spike` shows the swap).
+Status: Accepted. Adopted in the iOS app by KEEP-126: every `Icons.*` constant draws through
+`Image(icon:)` / `Label(_:icon:)` (Assets), and lint (`sf_symbol_literal`) rejects `Image(systemName:)`.
 
 **Decision:**
 - **App chrome uses Phosphor** (phosphoricons.com, MIT) on iOS, Android and in Penpot: tab bar,

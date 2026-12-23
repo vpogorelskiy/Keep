@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 import GRDB
@@ -148,19 +147,18 @@ final class DraftRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(ids, ["a"])
     }
 
-    func testPublisher_emitsAfterDeleteAndDeleteAll() async throws {
-        var received: [[String]] = []
-        let subscription = sut.draftsPublisher.sink { received.append($0.map(\.id)) }
-        defer { subscription.cancel() }
+    func testStream_yieldsAfterDeleteAndDeleteAll() async throws {
+        let received = StreamRecorder(sut.draftsUpdates())
+        defer { received.stop() }
         try await sut.saveDraft(makeDraft(id: "a", createdAt: Date(timeIntervalSince1970: 1)))
         try await sut.saveDraft(makeDraft(id: "b", createdAt: Date(timeIntervalSince1970: 2)))
-        await waitUntil { received.last == ["a", "b"] }
+        await waitUntil { received.values.last?.map(\.id) == ["a", "b"] }
 
         try await sut.deleteDraft(id: "a")
-        await waitUntil { received.last == ["b"] }
+        await waitUntil { received.values.last?.map(\.id) == ["b"] }
 
         try await sut.deleteAllDrafts()
-        await waitUntil { received.last == [] }
+        await waitUntil { received.values.last?.isEmpty == true }
     }
 
     // MARK: - Recurring drafts
@@ -236,39 +234,44 @@ final class DraftRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(ids, ["good"])
     }
 
-    func testPublisher_emitsAfterChanges() async throws {
-        var received: [[String]] = []
-        let subscription = sut.draftsPublisher.sink { received.append($0.map(\.id)) }
-        defer { subscription.cancel() }
+    func testStream_yieldsAfterChanges() async throws {
+        let received = StreamRecorder(sut.draftsUpdates())
+        defer { received.stop() }
 
         try await sut.saveDraft(makeDraft(id: "a"))
 
-        await waitUntil { received.last == ["a"] }
+        await waitUntil { received.values.last?.map(\.id) == ["a"] }
     }
 
-    /// The badge counts what this publishes first (ADR 0069): a new repository over stored drafts starts
+    /// The badge counts what this yields first (ADR 0069): a new repository over stored drafts starts
     /// with them, not with an empty placeholder.
-    func testPublisher_firstValueIsTheStoredDrafts() async throws {
+    func testStream_firstValueIsTheStoredDrafts() async throws {
         try await sut.saveDraft(makeDraft(id: "a"))
         try await sut.saveDraft(makeDraft(id: "b"))
         let reopened = DraftRepositorySQLiteImpl(store: store)
-        var received: [[String]] = []
 
-        let subscription = reopened.draftsPublisher.sink { received.append($0.map(\.id)) }
-        defer { subscription.cancel() }
+        let received = StreamRecorder(reopened.draftsUpdates())
+        defer { received.stop() }
 
-        await waitUntil { !received.isEmpty }
-        XCTAssertEqual(received.first, ["a", "b"])
+        await waitUntil { !received.values.isEmpty }
+        XCTAssertEqual(received.values.first?.map(\.id), ["a", "b"])
     }
 
-    func testPublisher_emptyStore_publishesEmptyListAfterTheRead() async throws {
-        var received: [[String]] = []
+    func testStream_emptyStore_yieldsEmptyListAfterTheRead() async throws {
+        let received = StreamRecorder(sut.draftsUpdates())
+        defer { received.stop() }
 
-        let subscription = sut.draftsPublisher.sink { received.append($0.map(\.id)) }
-        defer { subscription.cancel() }
+        await waitUntil { !received.values.isEmpty }
+        XCTAssertEqual(received.values.map { $0.map(\.id) }, [[]])
+    }
 
-        await waitUntil { !received.isEmpty }
-        XCTAssertEqual(received, [[]])
+    func testStream_endsWhenTheReaderIsCancelled() async throws {
+        let received = StreamRecorder(sut.draftsUpdates())
+        await waitUntil { !received.values.isEmpty }
+
+        received.stop()
+
+        await waitUntil { received.hasFinished }
     }
 }
 

@@ -50,7 +50,7 @@ public struct CategoryRow: View {
 
     private var collapseButton: some View {
         Button(action: onToggleCollapsed) {
-            Image(systemName: Icons.Categories.chevronDown)
+            Image(icon: Icons.Categories.chevronDown)
                 .rotationEffect(.degrees(isCollapsed ? 0 : Constants.expandedRotation))
                 .font(AppFonts.captionEmphasized)
                 .foregroundStyle(AppColors.Text.tertiary)

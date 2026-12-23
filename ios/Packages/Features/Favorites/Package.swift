@@ -12,6 +12,8 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
+        .package(path: "../../Support/TestSupport"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -30,6 +32,7 @@ let package = Package(
         .target(
             name: "Favorites",
             dependencies: [
+                "CombineCompat",
                 .product(name: "FavoritesApi", package: "FavoritesApi"),
                 "CoreDomain",
                 "CoreUI",
@@ -52,7 +55,9 @@ let package = Package(
                 "Favorites",
                 "Assets",
                 "CoreUI",
+                "CoreUtilities",
                 "Icons",
+                "TestSupport",
                 .product(name: "FavoritesApi", package: "FavoritesApi")
             ]
         )

@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import Foundation
 @testable import SQLiteStore
@@ -96,17 +95,17 @@ final class MerchantCategoryRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(stored, [lidl])
     }
 
-    func testPublisher_AlreadyHoldsTheMappingWhenTheWriteReturns() async throws {
-        var latest: [MerchantCategory] = []
-        let subscription = sut.merchantCategoriesPublisher.sink { latest = $0 }
-        defer { subscription.cancel() }
+    func testStream_AlreadyHoldsTheMappingWhenTheWriteReturns() async throws {
+        var mappings = sut.merchantCategoriesUpdates().makeAsyncIterator()
         let lidl = try mapping("Lidl", category: "groceries")
 
         try await sut.saveMerchantCategory(lidl)
-        XCTAssertEqual(latest, [lidl])
+        let afterSave = await mappings.next()
+        XCTAssertEqual(afterSave, [lidl])
 
         try await sut.deleteMerchantCategory(id: lidl.id)
-        XCTAssertEqual(latest, [])
+        let afterDelete = await mappings.next()
+        XCTAssertEqual(afterDelete, [])
     }
 
     func testDocumentWriteFails_ErrorReachesTheCaller() async throws {

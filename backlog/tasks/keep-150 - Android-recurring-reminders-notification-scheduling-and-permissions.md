@@ -4,12 +4,13 @@ title: 'Android recurring reminders: notification scheduling and permissions'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
-  - KEEP-141
   - KEEP-137
   - KEEP-146
 type: feature
@@ -20,7 +21,7 @@ ordinal: 27000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 Recurring-transaction reminders fire on Android at the same moments as on iOS (`UNCalendarNotificationTrigger` there), scheduled by the shared Recurring domain through the scheduler seam from KEEP-137.

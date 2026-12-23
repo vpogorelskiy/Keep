@@ -40,7 +40,7 @@ struct RecurringRuleFormView: View {
         .navigationBarBackButtonHidden(true)
         .toolbarWithoutSystemGlass {
             ToolbarItem(placement: .cancellationAction) {
-                GlassIconButton(systemName: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
+                GlassIconButton(icon: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
                     analytics.track(.closeTapped(screen: viewModel.analyticsScreen))
                     dismiss()
                 }
@@ -102,7 +102,7 @@ struct RecurringRuleFormView: View {
         .toast($toast)
         .onChange(of: viewModel.failureMessage) { _, message in
             guard let message else { return }
-            toast = Toast(message: message, systemImage: Icons.Recurring.failure)
+            toast = Toast(message: message, icon: Icons.Recurring.failure)
             viewModel.failureMessage = nil
         }
         .onChange(of: viewModel.didFinish) { _, didFinish in
@@ -219,7 +219,7 @@ struct RecurringRuleFormView: View {
                 Button {
                     viewModel.clearAccount()
                 } label: {
-                    Image(systemName: Icons.DesignSystem.clear)
+                    Image(icon: Icons.DesignSystem.clear)
                         .font(AppFonts.body)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(width: Size.touchTarget, height: Size.touchTarget)

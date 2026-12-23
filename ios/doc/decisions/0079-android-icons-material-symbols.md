@@ -16,3 +16,15 @@ Status: Accepted (KEEP-132). Temporary like ADR 0075/0076: ends with a no-go in 
 - Exporting the SF Symbols as SVGs: Apple's licence forbids it.
 - A second set of Android names in `Icons.*`: every constant and call site would need a platform branch.
 - SkipUI's built-in Material subset alone: it covers few of the names the list uses.
+
+## Update (2026-12-23, KEEP-195): Phosphor glyphs replace most stand-ins
+
+KEEP-126 (ADR 0051) moved `Icons.*` from SF Symbol names to Phosphor glyphs. Phosphor may ship on Android, and SkipUI's
+`Image(_:bundle:)` also draws symbol sets from a package's bundle, so Android draws the same
+`Assets/Resources/Glyphs.xcassets` as iOS through `Image(icon:)`.
+
+- Material Symbols stay only for the two names a transaction row can show that aren't glyphs: `custom.arrow.split` and
+  `square.2.layers.3d.fill`. The other sixteen sets are gone.
+- SkipUI can't tell whether an asset exists, so both platforms pick bold drawings from the list `GlyphNames.boldGlyphs`
+  instead of asking the catalogue; `GlyphsTests` compares the two. That also keeps UIKit and `os` out of Assets (ADR 0081);
+  `UIImage(icon:)` is in CoreUI.

@@ -18,7 +18,6 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../AutomergeStoreApi"),
         .package(path: "../StorageApi"),
         .package(path: "../../Core/Analytics"),
@@ -31,7 +30,6 @@ let package = Package(
         .target(
             name: "AutomergeStore",
             dependencies: [
-                "CombineCompat",
                 "Analytics",
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
                 "StorageApi",
@@ -45,7 +43,6 @@ let package = Package(
         .testTarget(
             name: "AutomergeStoreTests",
             dependencies: [
-                "CombineCompat",
                 "AutomergeStore",
                 "Analytics",
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),

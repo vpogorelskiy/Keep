@@ -4,14 +4,35 @@ title: Merge the `skip` integration branch into main and retire it
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-23T10:32:00Z'
 labels:
   - tech
   - android
   - skip
 milestone: m-8
 dependencies:
+  - KEEP-134
+  - KEEP-135
+  - KEEP-136
+  - KEEP-138
+  - KEEP-139
   - KEEP-140
+  - KEEP-142
+  - KEEP-144
+  - KEEP-145
+  - KEEP-146
+  - KEEP-147
+  - KEEP-148
+  - KEEP-149
+  - KEEP-150
+  - KEEP-151
+  - KEEP-152
+  - KEEP-153
+  - KEEP-154
+  - KEEP-193
+  - KEEP-195
+  - KEEP-196
+  - KEEP-197
 type: chore
 project: shared
 ordinal: 19000
@@ -20,17 +41,17 @@ ordinal: 19000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3 gate. **PR:** `skip` → `main`.
+Part of the Android (Skip) plan, the last task of the milestone. **PR:** `skip` → `main`.
 
 ### Why
-Once the foundation packages build under Skip (KEEP-139) and the shell runs (KEEP-140), the remaining Android work is mostly `android/` code and `#if os(Android)` branches in shared SwiftUI views: the same files iOS features edit. Keeping that on a side branch for months would pile up conflicts. From here on, Android tasks branch off `main` like any other.
+`skip` holds all the Android work until the app is ready, so `main` carries only what ships with iOS (changed 2026-12-23; before, the merge came right after the shell). The cost is a long-lived branch that edits the same shared views as iOS features, so sync it at least weekly.
 
 ### Scope
 1. Final `main` → `skip` sync, then a PR from `skip` into `main`. Review it as a whole: iOS build settings, Package.resolved, the app target, Fastlane lanes.
 2. **Verify iOS is unaffected:** fastlane build, test_all and the UI suites pass; the iOS app size and launch time are compared with `main` before the merge.
 3. **Android CI** runs on `main` (KEEP-139's job).
 4. **Shared package location:** carry out what the KEEP-113 ADR decided (e.g. move `ios/Packages` shared packages to a top-level folder), or record that they stay.
-5. **Workflow:** remove the `skip-branch` label handling, or keep it documented as unused. Update AGENTS.md (branch rule, layout), the backlog skills, and `android/AGENTS.md`. Relabel open m-8 tasks from `skip-branch` to base `main`. Delete the `skip` branch (ask first).
+5. **Workflow:** remove the `skip-branch` label handling, or keep it documented as unused. Update AGENTS.md (branch rule, layout), the backlog skills, and `android/AGENTS.md`. Point the nightly build back at `main` (KEEP-197). Delete the `skip` branch (ask first).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -38,7 +59,7 @@ Once the foundation packages build under Skip (KEEP-139) and the shell runs (KEE
 - [ ] #1 skip is merged into main; fastlane build, test_all and the UI suites pass on main, and the iOS app size and launch time match main before the merge (numbers in the notes)
 - [ ] #2 The Android build and tests run in CI on main
 - [ ] #3 The shared-package location from the KEEP-113 ADR is applied, or the decision to keep ios/Packages is recorded
-- [ ] #4 AGENTS.md, android/AGENTS.md and the backlog skills no longer describe an active skip branch; open m-8 tasks no longer carry the skip-branch label; the skip branch is deleted
+- [ ] #4 AGENTS.md, android/AGENTS.md and the backlog skills no longer describe an active skip branch; the skip branch is deleted
 <!-- AC:END -->
 
 ## Definition of Done

@@ -1,7 +1,6 @@
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import FactoryKit
@@ -90,14 +89,14 @@ public struct CategoriesScreen: View {
         } else {
             ToolbarButtonGroup([
                 .init(
-                    systemName: Icons.DesignSystem.add,
+                    icon: Icons.DesignSystem.add,
                     accessibilityLabel: Strings.Common.addCategory,
                     accessibilityIdentifier: UITestIdentifiers.Categories.addButton
                 ) {
                     actionHandler.handle(CategoriesActions.addCategory(type: viewModel.selectedType))
                 },
                 .init(
-                    systemName: Icons.Categories.reorder,
+                    icon: Icons.Categories.reorder,
                     accessibilityLabel: Strings.Categories.reorder,
                     accessibilityIdentifier: UITestIdentifiers.Categories.reorderButton
                 ) {
@@ -237,7 +236,10 @@ private class MockCategoryRepository: CategoryRepository {
     func updateCategory(_ category: SpendingCategory) async throws {}
     func deleteCategory(id: String) async throws {}
 
-    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
-        Just([]).eraseToAnyPublisher()
+    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
+        AsyncStream { continuation in
+            continuation.yield([])
+            continuation.finish()
+        }
     }
 }

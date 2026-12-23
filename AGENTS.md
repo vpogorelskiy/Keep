@@ -70,14 +70,13 @@ Skip is being tried for the Android app (KEEP-113 decides go or no-go against Fl
 
 ## The `skip` branch
 
-Integration branch for the Android app built with Skip, until its shell runs (milestone m-8, ADR
+Integration branch for the Android app built with Skip, until the app is ready (milestone m-8, ADR
 `ios/doc/decisions/0075`).
 
 - **Work done for Android goes there:** Skip-specific changes (skipstone plugin, `skip.yml`, Android builds of
   dependencies, `android/`) and the refactors of the shared code that Android needs (Combine removal, seams,
   view models, icons). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it.
-  Only work the iOS app needs on its own goes to `main` and reaches `skip` through a sync. KEEP-126, 133 and 137
-  were reverted on `main` (KEEP-194); don't sync until KEEP-195 has brought them into `skip`.
+  Only work the iOS app needs on its own goes to `main` and reaches `skip` through a sync.
 - **Sync** before a `skip` task starts and at least weekly: `python3 -I scripts/sync_skip.py` merges `main` into
   `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
@@ -85,8 +84,8 @@ Integration branch for the Android app built with Skip, until its shell runs (mi
   planning checkout looks.
 - **CI:** none. "PR Tests" doesn't run on PRs into `skip` (ADR 0054), so test them locally
   (`fastlane affected_tests`); the sync only builds the app.
-- **Lifetime:** KEEP-141 merges `skip` into `main` once the Android shell builds; after that Android tasks branch
-  off `main` like any other. A no-go in KEEP-113 deletes it.
+- **Lifetime:** KEEP-141, the milestone's last task, merges `skip` into `main`; until then every m-8 task starts
+  from `skip` and merges into it. A no-go in KEEP-113 deletes it.
 
 ## Maintaining the agent setup
 

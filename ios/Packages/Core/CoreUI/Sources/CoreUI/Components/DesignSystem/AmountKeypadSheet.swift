@@ -81,7 +81,7 @@ public struct AmountKeypadSheet<Accessory: View>: View {
                 .accessibilityAddTraits(.isHeader)
             HStack {
                 GlassIconButton(
-                    systemName: Icons.DesignSystem.close,
+                    icon: Icons.DesignSystem.close,
                     accessibilityLabel: Strings.Common.close,
                     action: onClose
                 )

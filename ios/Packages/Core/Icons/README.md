@@ -6,8 +6,8 @@ renders an icon by id, ranked search, suggestions for a name, and the recently u
 that shows them is the `IconPicker` feature package (ADR 0030).
 
 App chrome (tab bar, toolbars, settings, about, menus, empty states) does **not** use this package. It
-uses SF Symbols from `Icons.*` in Assets, rendered with `Image(systemName:)`. Decision: ADR 0022
-(`ios/doc/decisions/0022-icon-catalogue-bare-ids-keyword-metadata.md`).
+uses Phosphor glyphs from `Icons.*` in Assets, rendered with `Image(icon:)`. Decisions: ADR 0022
+(`ios/doc/decisions/0022-icon-catalogue-bare-ids-keyword-metadata.md`) and ADR 0051.
 
 ## Targets
 
@@ -66,12 +66,12 @@ Runtime
     stored icon id ("salad") → CatalogOrSystemIcon
         ├── UIImage(named: "Colorful/salad")  catalogue image
         ├── UIImage(systemName:)              SF Symbol, for ids that aren't in the catalogue
-        ├── Image(customSymbol:)              Assets custom symbol ("custom.arrow.split" on split rows)
+        ├── Image(customSymbol:)              Assets custom symbol (a Phosphor glyph id, "custom.arrow.split" on split rows)
         └── CatalogIconID.category            "folder" placeholder for unknown ids
     IconCatalog.metadata(for: id, language: "pt-BR")
         └── IconMetadata-pt-BR → IconMetadata-pt → IconMetadata-en   (loaded lazily, cached per locale)
     IconSearch.results(for: "car", language:)       ranked ids (tiers below), index cached per language
-    IconSuggester.suggestions(for: "Groceries", …)  same tiers + NLTagger lemmas, stop words, context boosts
+    IconSuggester.suggestions(for: "Groceries", …)  same tiers + lemmas from its `WordLemmatizing`, stop words, context boosts
 ```
 
 ### Search and suggestions (ADR 0030)
@@ -111,7 +111,7 @@ default's localized name appears in its icon's keywords.
 
 - **Two icon systems:** many SF Symbol names (`folder`, `wallet`, `car`, `house`, `gift`) are also catalogue
   ids, and `CatalogOrSystemIcon` prefers the catalogue. Pass it only catalogue ids or `CatalogIconID`;
-  chrome uses `Image(systemName:)` with `Icons.*`. The one deliberate symbol in a user-data row is the
+  chrome uses `Image(icon:)` with `Icons.*`. The one deliberate symbol in a user-data row is the
   split transaction (`Icons.Transactions.split`, tinted `Text.primary`), not a stored id.
 - **`folder` is the placeholder**, so no default uses it: the "Other" category uses `categorize`.
 - **Flattened resources:** SPM `.process("Resources")` flattens folders, so metadata files need unique
@@ -134,8 +134,8 @@ default's localized name appears in its icon's keywords.
   `card-teal` (the brand accent) is the credit card default.
 - **Keyword order matters:** suggestions break ties by the position of the matching keyword, so put the
   most typical words first.
-- **`NLTagger` in unit tests** logs `UAFAssetProvider` sandbox warnings (linguistic assets can't download
-  there). Harmless: lemmas are optional and matching works on the plain words.
+- **`NLWordLemmatizer` in unit tests** (Integration) logs `UAFAssetProvider` sandbox warnings (linguistic assets
+  can't download there). Harmless: lemmas are optional and matching works on the plain words.
 - **Licence:** the external catalogue files are not in git (their licence allows use inside the built
   app with attribution, not redistributing stand-alone files — KEEP-160 task notes, AC #3). icons8
   attribution belongs on the About screen (task KEEP-019, B15 About screen).

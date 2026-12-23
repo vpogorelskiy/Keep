@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -10,13 +9,6 @@ import StorageApi
 /// (`TransactionQueries.balances`) instead of a stored column. Writes go to the store, then to the
 /// document, through `SyncWriteGate`.
 public final class AccountRepositorySQLiteImpl: AccountRepository {
-    // MARK: - Public Variables
-
-    /// Republished when accounts change, and when transactions do (balances).
-    public var accountsPublisher: AnyPublisher<[Account], Never> {
-        accounts.publisher
-    }
-
     // MARK: - Constructors
 
     public init(
@@ -38,6 +30,11 @@ public final class AccountRepositorySQLiteImpl: AccountRepository {
     }
 
     // MARK: - Public Methods
+
+    /// Also yields when transactions change (balances).
+    public func accountsUpdates() -> AsyncStream<[Account]> {
+        accounts.updates()
+    }
 
     public func getAccounts() async throws -> [Account] {
         try await store.writer.read(Self.fetchAccounts)

@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import StorageApi
@@ -51,13 +50,13 @@ final class WriteAccessTests: XCTestCase {
         let sut = try makeHydrationService(sharing: sharing, gate: gate)
         await sut.start()
 
-        sharing.availabilitySubject.send(.opening(isDownloading: false))
-        sharing.availabilitySubject.send(.unavailable(.timedOut))
+        sharing.availability.send(.opening(isDownloading: false))
+        sharing.availability.send(.unavailable(.timedOut))
         await waitForAccess(gate, .refusing(.unavailable(.timedOut)))
 
         // A retry keeps refusing, and a success opens the gate.
-        sharing.availabilitySubject.send(.opening(isDownloading: false))
-        sharing.availabilitySubject.send(.available)
+        sharing.availability.send(.opening(isDownloading: false))
+        sharing.availability.send(.available)
         await sut.waitUntilHydrated()
         await waitForAccess(gate, .open)
     }
@@ -87,8 +86,8 @@ final class WriteAccessTests: XCTestCase {
 
     func testFailedWrite_RechecksTheFileAndForgetsHeadsWhenTheDocumentCantBeRead() async throws {
         let sharing = MockCloudSharing()
-        sharing.availabilitySubject.send(.available)
-        sharing.onRecheck = { sharing.availabilitySubject.send(.unavailable(.missing)) }
+        sharing.availability.send(.available)
+        sharing.onRecheck = { sharing.availability.send(.unavailable(.missing)) }
         let gate = SyncWriteGate()
         let storage = MockSyncableStorage()
         storage.shouldThrowOnFetchAll = NSError(domain: "document", code: 1)
@@ -122,7 +121,7 @@ final class WriteAccessTests: XCTestCase {
         )
         await sut.start()
 
-        sharing.availabilitySubject.send(.available)
+        sharing.availability.send(.available)
         await sut.waitUntilHydrated()
 
         let categories = try await repository.getCategories()
@@ -139,12 +138,12 @@ final class WriteAccessTests: XCTestCase {
             await sut.waitUntilHydratedOrUnavailable()
             hasReturned.value = true
         }
-        sharing.availabilitySubject.send(.opening(isDownloading: false))
+        sharing.availability.send(.opening(isDownloading: false))
         // Asserting that the wait did not return while the document is opening: give it time to.
         try await Task.sleep(for: .milliseconds(50))
         XCTAssertFalse(hasReturned.value)
 
-        sharing.availabilitySubject.send(.unavailable(.timedOut))
+        sharing.availability.send(.unavailable(.timedOut))
         await wait.value
 
         let access = await gate.access
@@ -156,7 +155,7 @@ final class WriteAccessTests: XCTestCase {
         let sut = try makeHydrationService(sharing: sharing, gate: SyncWriteGate(access: .holding))
         await sut.start()
 
-        sharing.availabilitySubject.send(.available)
+        sharing.availability.send(.available)
         await sut.waitUntilHydratedOrUnavailable()
         await sut.waitUntilHydrated()
     }
@@ -166,10 +165,10 @@ final class WriteAccessTests: XCTestCase {
         let gate = SyncWriteGate(access: .holding)
         let sut = try makeHydrationService(sharing: sharing, gate: gate)
         await sut.start()
-        sharing.availabilitySubject.send(.unavailable(.timedOut))
+        sharing.availability.send(.unavailable(.timedOut))
         await sut.waitUntilHydratedOrUnavailable()
 
-        sharing.availabilitySubject.send(.opening(isDownloading: false))
+        sharing.availability.send(.opening(isDownloading: false))
         await sut.waitUntilHydratedOrUnavailable()
 
         let access = await gate.access
@@ -180,7 +179,7 @@ final class WriteAccessTests: XCTestCase {
         let sharing = MockCloudSharing()
         let sut = try makeHydrationService(sharing: sharing, gate: SyncWriteGate(access: .holding))
         await sut.start()
-        sharing.availabilitySubject.send(.opening(isDownloading: false))
+        sharing.availability.send(.opening(isDownloading: false))
         let hasReturned = ReturnFlag()
         let wait = Task {
             await sut.waitUntilHydratedOrUnavailable()

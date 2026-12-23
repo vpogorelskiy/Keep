@@ -6,17 +6,18 @@ import UIKit
 
 /// Renders the icon of a category, account, transaction or favorite.
 ///
-/// A catalogue icon (`"salad"`), otherwise an SF Symbol (`"gearshape"`), otherwise a custom symbol from the
-/// Assets bundle (`Icons.Transactions.split` for split transactions), otherwise the catalogue's placeholder,
+/// A catalogue icon (`"salad"`), otherwise an SF Symbol (`"gearshape"`, read-only fallback for ids that older
+/// files may hold), otherwise a custom symbol from the Assets bundle (a Phosphor glyph such as
+/// `Icons.Transactions.income`, or `Icons.Transactions.split`), otherwise the catalogue's placeholder,
 /// so an unknown id never leaves an empty space. Symbols take the foreground style; catalogue images keep
 /// their colours.
 ///
 /// The catalogue wins when an id is both a catalogue icon and an SF Symbol (`folder`, `wallet`, `car`…).
-/// For app chrome (tab bar, toolbars, settings, menus, empty states) use `Image(systemName:)` with
+/// For app chrome (tab bar, toolbars, settings, menus, empty states) use `Image(icon:)` with
 /// `Icons.*` instead of this view.
 ///
-/// On Android a symbol is one of the app module's assets with the SF Symbol's name, and only the symbols
-/// a transaction row falls back to are known.
+/// On Android a glyph comes from the Assets bundle as on iOS, and the two names that aren't glyphs from the
+/// app module's symbol sets (ADR 0079). Only the symbols a transaction row falls back to are known.
 public struct CatalogOrSystemIcon: View {
     // MARK: - Constructors
 
@@ -34,7 +35,7 @@ public struct CatalogOrSystemIcon: View {
                 .resizable()
                 .scaledToFit()
         } else if Self.androidSymbols.contains(iconId) {
-            Image(systemName: iconId)
+            Image(icon: iconId)
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()

@@ -52,7 +52,7 @@ struct TagRowLabel: View {
                 .foregroundStyle(AppColors.Text.secondary)
         }
         if isSelected {
-            Image(systemName: Icons.Tags.selected)
+            Image(icon: Icons.Tags.selected, weight: .bold)
                 .font(AppFonts.body.weight(.semibold))
                 .foregroundStyle(AppColors.accent)
                 .accessibilityHidden(true)
@@ -88,7 +88,7 @@ struct TagAddRow: View {
                 Text(Strings.Tags.addRow(name))
                     .font(AppFonts.body)
             } icon: {
-                Image(systemName: Icons.Tags.add)
+                Image(icon: Icons.Tags.add, weight: .bold)
                     .font(AppFonts.body.weight(.semibold))
             }
             .foregroundStyle(AppColors.accent)

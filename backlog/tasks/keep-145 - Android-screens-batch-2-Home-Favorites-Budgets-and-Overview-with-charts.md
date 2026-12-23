@@ -4,12 +4,13 @@ title: 'Android screens, batch 2: Home (Favorites), Budgets and Overview with ch
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-23T09:56:00Z'
 labels:
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
-  - KEEP-141
   - KEEP-135
   - KEEP-143
 type: feature
@@ -20,7 +21,7 @@ ordinal: 22000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 The Home, Budget and Overview tabs work on Android against real storage, sharing views and view models with iOS.

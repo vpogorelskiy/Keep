@@ -3,7 +3,7 @@ id: doc-001
 title: Android app with Skip - plan overview
 type: specification
 created_date: '2026-12-19T16:42:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-23T10:00:00Z'
 tags:
   - android
   - skip
@@ -24,7 +24,7 @@ If this doc and a task disagree, the task is right; fix the doc.
   (`docs/contracts/sync-document.md`) on both platforms.
 - **Prove it before paying for it.** A spike answers the risky questions, then KEEP-113 decides go or no-go against
   Flutter (KEEP-046). The large refactors start only after a go.
-- **Keep iOS unaffected.** Work done for Android stays on the `skip` branch until the Android shell runs, including
+- **Keep iOS unaffected.** Work done for Android stays on the `skip` branch until the app is ready, including
   the refactors of the shared code (since KEEP-194). Only work the iOS app needs on its own goes to `main`.
 - **The result is a Material app,** not a copy of the iOS design, so it gets its own Penpot pass (KEEP-143).
 
@@ -39,8 +39,8 @@ If this doc and a task disagree, the task is right; fix the doc.
 | **Gate** | **Go or no-go, written up as an ADR** | **KEEP-113** (milestone m-6) | – |
 | 2. Refactors | Shared code without Combine, UIKit or other Apple-only APIs | KEEP-133 to 138 | `skip` |
 | 3a. Shell | An Android app that starts and opens a local space | KEEP-139, 140 | `skip` |
+| 3b. App | Files, design, screens, platform features, release | KEEP-142 to 154, 193, 196 | `skip` |
 | **Gate** | **`skip` merged into `main` and retired** | **KEEP-141** | `skip` → `main` |
-| 3b. App | Files, design, screens, platform features, release | KEEP-142 to 154 | `main` |
 
 Phase 2 and phase 3a overlap: the shell needs KEEP-133 and KEEP-137, but not the view-model batches
 (KEEP-134 to 136) or KEEP-138. Those are needed by the screens in phase 3b.
@@ -79,7 +79,7 @@ flowchart TD
     K140["140 Android shell"]
   end
   K141{"141 Merge skip into main"}
-  subgraph P3B["Phase 3b: app on main"]
+  subgraph P3B["Phase 3b: app on skip"]
     K142["142 Space file through SAF"]
     K143["143 Penpot Android design"]
     K144["144 Transactions, Add"]
@@ -119,31 +119,31 @@ flowchart TD
   K139 --> K140
   K126 --> K140
   K140 --> K141
+  K145 --> K141
+  K147 --> K141
+  K148 --> K141
+  K149 --> K141
+  K150 --> K141
+  K151 --> K141
+  K153 --> K141
+  K154 --> K141
   K127 --> K142
   K130 --> K142
-  K141 --> K142
   K113 --> K143
   K132 --> K143
-  K141 --> K144
   K134 --> K144
   K143 --> K144
-  K141 --> K145
   K135 --> K145
   K143 --> K145
-  K141 --> K146
   K136 --> K146
   K138 --> K146
   K142 --> K146
   K143 --> K146
   K144 --> K147
-  K141 --> K148
-  K141 --> K149
   K136 --> K149
-  K141 --> K150
   K137 --> K150
   K146 --> K150
   K144 --> K151
-  K141 --> K152
   K146 --> K153
   K152 --> K153
   K127 --> K154
@@ -154,7 +154,7 @@ flowchart TD
 
 The longest chain, counted in tasks (nothing is estimated yet, so it isn't a duration):
 
-124 or 125 → 129 → 130, 131 or 132 → **113** → 133 or 137 → 139 → 140 → **141** → 142 → 146 → 150 or 153
+124 or 125 → 129 → 130, 131 or 132 → **113** → 133 → 136 → 146 → 150 or 153 → **141**
 
 What this means for planning:
 
@@ -162,7 +162,7 @@ What this means for planning:
 - **KEEP-127 and KEEP-128 come next.** KEEP-130 (Automerge) waits for the first, KEEP-132 (the UI test) for the second.
 - **KEEP-126 (Phosphor) has slack.** Nothing needs it before the shell (KEEP-140).
 - **KEEP-143 (design) can start right after a go,** alongside the refactors, so the boards are ready for the screens.
-- **KEEP-134 to 136 and KEEP-138 can run while the shell is built.** All the screen tasks wait for KEEP-141.
+- **KEEP-134 to 136 and KEEP-138 can run while the shell is built.** The screen tasks wait for them.
 
 ## What the spike must answer
 
@@ -187,7 +187,7 @@ The rules are in the root `AGENTS.md` (The `skip` branch); the reasons in ADR `i
 - Only work the iOS app needs on its own goes to `main`; it reaches `skip` through a sync (`scripts/sync_skip.py`).
 - KEEP-126, 133 and 137 were first merged into `main` and reverted there (KEEP-194); KEEP-195 brings them into
   `skip`.
-- `skip` ends with KEEP-141. After that, Android tasks branch off `main` like any other.
+- `skip` ends with KEEP-141, the last task of the plan. Until then every task of the plan branches off `skip`.
 
 ## Related
 

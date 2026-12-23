@@ -6,11 +6,12 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-06T14:12:00Z'
-updated_date: '2026-12-19T16:46:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - sync
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-127
@@ -28,7 +29,7 @@ ordinal: 20500
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Promoted from DRAFT-010 on 2026-12-01 as part of the Android (Skip) plan. **Base branch:** `main`.
+Promoted from DRAFT-010 on 2026-12-01 as part of the Android (Skip) plan. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 A space can live in the user's Google Drive and sync through the Drive REST API on both iOS and Android. The provider is written once in Swift on top of the provider seam from KEEP-127.

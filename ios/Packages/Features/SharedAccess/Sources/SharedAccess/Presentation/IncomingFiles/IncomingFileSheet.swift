@@ -107,7 +107,7 @@ private extension IncomingFileSheet {
                 title: Strings.IncomingFile.useOnIPhoneTitle(space.name),
                 message: Strings.IncomingFile.useOnIPhoneMessage,
                 details: [
-                    ConfirmationDetail(systemImage: Icons.SharedAccess.owner, title: Strings.IncomingFile.owner, value: Strings.IncomingFile.you),
+                    ConfirmationDetail(icon: Icons.SharedAccess.owner, title: Strings.IncomingFile.owner, value: Strings.IncomingFile.you),
                     lastChangeDetail(space),
                     replacesDetail(impact)
                 ].compactMap { $0 },
@@ -127,7 +127,7 @@ private extension IncomingFileSheet {
                 title: Strings.IncomingFile.switchTitle(space.name),
                 message: Strings.IncomingFile.switchMessage(current: current),
                 details: [
-                    ConfirmationDetail(systemImage: Icons.SharedAccess.sharedSpace, title: Strings.IncomingFile.currentSpace, value: current),
+                    ConfirmationDetail(icon: Icons.SharedAccess.sharedSpace, title: Strings.IncomingFile.currentSpace, value: current),
                     sharedByDetail(space),
                     accessDetail(viewOnly: false)
                 ].compactMap { $0 },
@@ -161,7 +161,7 @@ private extension IncomingFileSheet {
                 title: Strings.IncomingFile.useFileTitle(space.name),
                 message: Strings.IncomingFile.useFileMessage,
                 details: [
-                    ConfirmationDetail(systemImage: Icons.SharedAccess.iCloud, title: Strings.IncomingFile.location, value: Strings.IncomingFile.iCloudDrive),
+                    ConfirmationDetail(icon: Icons.SharedAccess.iCloud, title: Strings.IncomingFile.location, value: Strings.IncomingFile.iCloudDrive),
                     lastChangeDetail(space),
                     replacesDetail(impact)
                 ].compactMap { $0 },
@@ -246,13 +246,13 @@ private extension IncomingFileSheet {
 
     func sharedByDetail(_ space: IncomingSpace) -> ConfirmationDetail? {
         ownerName(space).map {
-            ConfirmationDetail(systemImage: Icons.SharedAccess.owner, title: Strings.IncomingFile.sharedBy, value: $0)
+            ConfirmationDetail(icon: Icons.SharedAccess.owner, title: Strings.IncomingFile.sharedBy, value: $0)
         }
     }
 
     func accessDetail(viewOnly: Bool) -> ConfirmationDetail {
         ConfirmationDetail(
-            systemImage: viewOnly ? Icons.SharedAccess.viewOnly : Icons.SharedAccess.canEdit,
+            icon: viewOnly ? Icons.SharedAccess.viewOnly : Icons.SharedAccess.canEdit,
             title: Strings.IncomingFile.yourAccess,
             value: viewOnly ? Strings.IncomingFile.viewOnly : Strings.IncomingFile.canEdit
         )
@@ -265,7 +265,7 @@ private extension IncomingFileSheet {
                 impact.accounts.map { Strings.IncomingFile.replacesCounts(transactions: transactions, accounts: $0) }
             }
             return ConfirmationDetail(
-                systemImage: Icons.SharedAccess.replacesData,
+                icon: Icons.SharedAccess.replacesData,
                 title: Strings.IncomingFile.replacesData,
                 subtitle: counts,
                 isWarning: true
@@ -276,7 +276,7 @@ private extension IncomingFileSheet {
     func leavingDetail(_ sharedSpace: String?) -> ConfirmationDetail? {
         sharedSpace.map {
             ConfirmationDetail(
-                systemImage: Icons.SharedAccess.iCloud,
+                icon: Icons.SharedAccess.iCloud,
                 title: Strings.IncomingFile.leaves($0),
                 subtitle: Strings.IncomingFile.leavesDetail
             )
@@ -286,7 +286,7 @@ private extension IncomingFileSheet {
     func lastChangeDetail(_ space: IncomingSpace) -> ConfirmationDetail? {
         space.modificationDate.map {
             ConfirmationDetail(
-                systemImage: Icons.SharedAccess.lastChange,
+                icon: Icons.SharedAccess.lastChange,
                 title: Strings.IncomingFile.lastChange,
                 value: $0.formatted(date: .abbreviated, time: .shortened)
             )

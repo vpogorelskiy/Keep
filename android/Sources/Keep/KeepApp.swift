@@ -5,6 +5,9 @@ import SwiftUI
 /// A logger for the Keep module.
 let logger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "Keep")
 
+/// Where the shared packages' log lines go (`AndroidLogBackend`). Declared here because `Logger` there is CoreUtilities'.
+let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "General")
+
 /// The shared top-level view for the app, loaded from the platform-specific App delegates below.
 ///
 /// The default implementation merely loads the `ContentView` for the app and logs a message.
@@ -30,6 +33,7 @@ let logger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "Keep"
     }
 
     /* SKIP @bridge */public func onInit() {
+        AndroidLogBackend.install()
         logger.debug("onInit")
     }
 

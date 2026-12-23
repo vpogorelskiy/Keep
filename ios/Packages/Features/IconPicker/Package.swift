@@ -15,8 +15,7 @@ let package = Package(
         .package(path: "../../Core/Assets"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/Icons"),
-        .package(path: "../IconPickerApi"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
+        .package(path: "../IconPickerApi")
     ],
     targets: [
         .target(
@@ -25,8 +24,7 @@ let package = Package(
                 .product(name: "IconPickerApi", package: "IconPickerApi"),
                 "Assets",
                 "CoreUI",
-                "Icons",
-                .product(name: "FactoryKit", package: "Factory")
+                "Icons"
             ],
             resources: [.process("Resources")]
         ),

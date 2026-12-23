@@ -141,7 +141,7 @@ struct MainTabView: View {
             updateIncomingFileSheet(isActive: isActive)
         }
         .onReceive(incomingFiles.upToDatePublisher) { spaceName in
-            toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), systemImage: Icons.Settings.toastDone)
+            toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), icon: Icons.Settings.toastDone)
         }
         .onChange(of: presentedSheet) { oldSheet, newSheet in
             if oldSheet == .incomingFile, newSheet == nil, incomingFiles.isActive {
@@ -184,7 +184,7 @@ struct MainTabView: View {
             .tag(AppTab.home)
             .accessibilityIdentifier(UITestIdentifiers.TabBar.home)
             .tabItem {
-                Image(systemName: selectedTab == .home
+                Image(icon: selectedTab == .home
                       ? Icons.AppUI.Tab.homeSelected
                       : Icons.AppUI.Tab.home)
                 .environment(\.symbolVariants, .none)
@@ -198,7 +198,7 @@ struct MainTabView: View {
             .tag(AppTab.transactions)
             .accessibilityIdentifier(UITestIdentifiers.TabBar.transactions)
             .tabItem {
-                Image(systemName: selectedTab == .transactions
+                Image(icon: selectedTab == .transactions
                       ? Icons.AppUI.Tab.transactionsSelected
                       : Icons.AppUI.Tab.transactions)
                 .environment(\.symbolVariants, .none)
@@ -209,7 +209,7 @@ struct MainTabView: View {
             Color.clear
                 .tag(AppTab.add)
                 .tabItem {
-                    Image(systemName: Icons.AppUI.Tab.add)
+                    Image(icon: Icons.AppUI.Tab.add)
                         .environment(\.symbolVariants, .none)
                         .accessibilityLabel(UITestIdentifiers.TabBar.add)
                         .accessibilityIdentifier(UITestIdentifiers.TabBar.add)
@@ -222,7 +222,7 @@ struct MainTabView: View {
             .tag(AppTab.budget)
             .accessibilityIdentifier(UITestIdentifiers.TabBar.budget)
             .tabItem {
-                Image(systemName: selectedTab == .budget
+                Image(icon: selectedTab == .budget
                       ? Icons.AppUI.Tab.budgetSelected
                       : Icons.AppUI.Tab.budget)
                 .environment(\.symbolVariants, .none)
@@ -236,7 +236,7 @@ struct MainTabView: View {
             .tag(AppTab.overview)
             .accessibilityIdentifier(UITestIdentifiers.TabBar.overview)
             .tabItem {
-                Image(systemName: selectedTab == .overview
+                Image(icon: selectedTab == .overview
                       ? Icons.AppUI.Tab.overviewSelected
                       : Icons.AppUI.Tab.overview)
                 .environment(\.symbolVariants, .none)
@@ -353,7 +353,7 @@ private extension MainTabView {
         selectedTab = presentation.selectedTab
         presentedSheet = presentation.sheet
         if presentation.showsUnavailableToast {
-            toast = Toast(message: Strings.Common.transactionOpenFailed, systemImage: Icons.Transactions.loadFailed)
+            toast = Toast(message: Strings.Common.transactionOpenFailed, icon: Icons.Transactions.loadFailed)
         }
     }
 }

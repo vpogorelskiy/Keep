@@ -11,16 +11,16 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUtilities"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
             name: "StorageApi",
             dependencies: [
-                "CombineCompat",
                 .product(name: "CoreDomain", package: "CoreDomain"),
+                .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "FactoryKit", package: "Factory")
             ],
             swiftSettings: [

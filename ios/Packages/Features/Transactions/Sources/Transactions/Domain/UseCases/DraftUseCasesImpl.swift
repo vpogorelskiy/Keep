@@ -123,7 +123,8 @@ public struct ObserveDraftsUseCaseImpl: ObserveDraftsUseCase {
     // MARK: - Public Methods
 
     public func execute() -> AnyPublisher<[TransactionDraft], Never> {
-        repository.draftsPublisher
+        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
+        AnyPublisher.following { [repository] in repository.draftsUpdates() }
     }
 
     // MARK: - Private Variables

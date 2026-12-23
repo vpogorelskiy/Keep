@@ -43,7 +43,7 @@ struct SharedAccessScreen: View {
             }
         }
         .sheet(isPresented: $viewModel.isPickingFile) {
-            DocumentOpenPicker(contentTypes: [.keepDocument], directoryURL: nil) { url in
+            DocumentOpenPicker(contentTypes: [keepDocumentType], directoryURL: nil) { url in
                 viewModel.openPickedFile(url)
             }
             .ignoresSafeArea()
@@ -68,7 +68,7 @@ struct SharedAccessScreen: View {
 
     private var notSetUpContent: some View {
         VStack(spacing: Spacing.md) {
-            Image(systemName: Icons.SharedAccess.sharedSpace)
+            Image(icon: Icons.SharedAccess.sharedSpace)
                 .font(.title)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.heroSize, height: Constants.heroSize)
@@ -127,6 +127,13 @@ struct SharedAccessScreen: View {
         )
     }
 
+    private var keepDocumentType: UTType {
+        .document(
+            identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
+            fileExtension: AutomergeDocumentFileNaming.fileExtension
+        )
+    }
+
     private enum Constants {
         static let heroSize: CGFloat = 64
         static let statusIconSize: CGFloat = 44
@@ -146,12 +153,12 @@ private extension SharedAccessScreen {
         }
         card {
             Button { viewModel.isSharing = true } label: {
-                FormRow(Strings.SharedAccess.invitePeople, systemImage: Icons.SharedAccess.invitePeople, showsSeparator: true)
+                FormRow(Strings.SharedAccess.invitePeople, icon: Icons.SharedAccess.invitePeople, showsSeparator: true)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.SharedAccess.invitePeople)
             Button { showInFiles() } label: {
-                FormRow(Strings.SharedAccess.showInFiles, systemImage: Icons.SharedAccess.showInFiles)
+                FormRow(Strings.SharedAccess.showInFiles, icon: Icons.SharedAccess.showInFiles)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.SharedAccess.showInFiles)
@@ -167,14 +174,14 @@ private extension SharedAccessScreen {
             FormRow(
                 Strings.SharedAccess.owner,
                 value: Strings.SharedAccess.you,
-                systemImage: Icons.SharedAccess.owner,
+                icon: Icons.SharedAccess.owner,
                 accessory: .none
             )
         } else {
             if let owner = ownerName(status) {
-                FormRow(Strings.SharedAccess.sharedBy, value: owner, systemImage: Icons.SharedAccess.owner, accessory: .none, showsSeparator: true)
+                FormRow(Strings.SharedAccess.sharedBy, value: owner, icon: Icons.SharedAccess.owner, accessory: .none, showsSeparator: true)
             }
-            FormRow(Strings.SharedAccess.yourAccess, value: Strings.SharedAccess.canEdit, systemImage: Icons.SharedAccess.canEdit, accessory: .none)
+            FormRow(Strings.SharedAccess.yourAccess, value: Strings.SharedAccess.canEdit, icon: Icons.SharedAccess.canEdit, accessory: .none)
         }
     }
 
@@ -199,7 +206,7 @@ private extension SharedAccessScreen {
 
     func statusCard(_ status: SharedAccessStatus) -> some View {
         HStack(spacing: Spacing.sm) {
-            Image(systemName: Icons.SharedAccess.sharedSpace)
+            Image(icon: Icons.SharedAccess.sharedSpace)
                 .font(.title3)
                 .foregroundStyle(AppColors.accent)
                 .frame(width: Constants.statusIconSize, height: Constants.statusIconSize)

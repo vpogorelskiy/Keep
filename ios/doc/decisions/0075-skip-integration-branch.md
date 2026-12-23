@@ -1,6 +1,6 @@
-# 0075. Skip-specific work goes to a `skip` integration branch until the Android shell runs (2026-12-20)
+# 0075. Skip-specific work goes to a `skip` integration branch until the Android app is ready (2026-12-20)
 
-Status: Accepted (KEEP-124). Temporary: ends with KEEP-141, or with a no-go in KEEP-113.
+Status: Accepted (KEEP-124). Temporary: ends with KEEP-141. Amended 2026-12-23 (below).
 
 **Decision:**
 - A long-lived `skip` branch, cut from `main`, takes the Skip-specific work of the Android plan (milestone m-8).
@@ -38,5 +38,12 @@ also needs continue there.
 - A `skip` task starts only after its task file and its dependencies are on `origin/main` and `skip` has them.
 - A task on `main` that needs the code of a `skip` task waits for KEEP-141; `Done` doesn't mean merged into `main`.
 - A test broken on `skip` shows up only when someone runs it; the sync catches build failures alone.
-- KEEP-141 merges `skip` into `main`, removes the label handling and the two scripts' reason to exist, and
+- KEEP-141 is the last task of milestone m-8. It merges `skip` into `main`, removes the label handling and the two scripts' reason to exist, and
   deletes the branch.
+
+**Amendment (2026-12-23, KEEP-195):** KEEP-141 no longer follows the Android shell. It depends on every other
+task of m-8, and all of them, the screens and platform features too, carry `skip-branch`.
+- *Rejected: merging once the shell builds, with later Android tasks on `main`* (the original plan). It keeps the
+  branch short-lived and conflicts small, but puts unfinished Android work into `main`.
+- *Cost:* `skip` lives much longer and edits the same shared SwiftUI views as iOS features. The weekly sync is
+  what keeps the conflicts small, and `skip` still has no CI.

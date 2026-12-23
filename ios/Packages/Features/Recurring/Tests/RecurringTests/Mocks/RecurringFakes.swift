@@ -1,11 +1,12 @@
 import Analytics
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
+@testable import Recurring
 import RecurringApi
 import StorageApi
+import TestSupport
 import TransactionsApi
-@testable import Recurring
 
 // In-memory stand-ins for the recurring-rule tests. Calls arrive one at a time (the
 // runner serializes them), so they keep plain state.
@@ -23,9 +24,9 @@ final class FakeRecurringRuleRepository: RecurringRuleRepository {
     var leftoverPrivateCopies: [String] = []
     private(set) var savedRules: [RecurringRule] = []
     private(set) var deletedIds: [String] = []
-    let subject = CurrentValueSubject<[RecurringRule], Never>([])
+    let subject = ValueBroadcast<[RecurringRule]>([])
 
-    var rulesPublisher: AnyPublisher<[RecurringRule], Never> { subject.eraseToAnyPublisher() }
+    func rulesUpdates() -> AsyncStream<[RecurringRule]> { subject.updates() }
 
     func getRules() async throws -> [RecurringRule] {
         if let readError { throw readError }
@@ -80,7 +81,7 @@ final class FakeDraftRepository: DraftRepository {
     private(set) var deletedIds: [String] = []
     private(set) var deletedRuleIds: [String] = []
 
-    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { Just(drafts).eraseToAnyPublisher() }
+    func draftsUpdates() -> AsyncStream<[TransactionDraft]> { .just(drafts) }
 
     func getDrafts() async throws -> [TransactionDraft] {
         let snapshot = drafts
@@ -123,9 +124,9 @@ final class FakeReminderRepository: RecurringReminderRepository {
     var deleteError: Error?
     var readError: Error?
     private(set) var deletedRuleIds: [String] = []
-    let subject = CurrentValueSubject<[RecurringReminder], Never>([])
+    let subject = ValueBroadcast<[RecurringReminder]>([])
 
-    var remindersPublisher: AnyPublisher<[RecurringReminder], Never> { subject.eraseToAnyPublisher() }
+    func remindersUpdates() -> AsyncStream<[RecurringReminder]> { subject.updates() }
 
     func getReminders() async throws -> [RecurringReminder] {
         if let readError { throw readError }

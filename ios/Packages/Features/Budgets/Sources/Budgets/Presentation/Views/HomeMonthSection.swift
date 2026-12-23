@@ -77,7 +77,7 @@ private extension HomeMonthSection {
         } label: {
             HStack(spacing: Spacing.xxs) {
                 Text(Strings.Budgets.planYourMonth)
-                Image(systemName: Icons.Budgets.planLinkChevron)
+                Image(icon: Icons.Budgets.planLinkChevron)
                     .font(AppFonts.footnoteEmphasized)
                     .accessibilityHidden(true)
             }

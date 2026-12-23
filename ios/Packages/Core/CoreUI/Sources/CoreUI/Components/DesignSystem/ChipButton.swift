@@ -12,7 +12,7 @@ public struct ChipButton: View {
     }
 
     private let title: String?
-    private let systemImage: String?
+    private let icon: String?
     private let kind: Kind
     private let isSelected: Bool
     private let showsMenuIndicator: Bool
@@ -22,7 +22,7 @@ public struct ChipButton: View {
 
     public init(
         _ title: String? = nil,
-        systemImage: String? = nil,
+        icon: String? = nil,
         kind: Kind = .filter,
         isSelected: Bool = false,
         showsMenuIndicator: Bool = false,
@@ -31,7 +31,7 @@ public struct ChipButton: View {
         action: @escaping () -> Void
     ) {
         self.title = title
-        self.systemImage = systemImage
+        self.icon = icon
         self.kind = kind
         self.isSelected = isSelected
         self.showsMenuIndicator = showsMenuIndicator
@@ -43,8 +43,8 @@ public struct ChipButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.xxs) {
-                if let systemImage {
-                    Image(systemName: systemImage)
+                if let icon {
+                    Image(icon: icon, weight: .bold)
                         .font(.footnote.weight(.semibold))
                 }
                 if let title {
@@ -53,7 +53,7 @@ public struct ChipButton: View {
                         .lineLimit(1)
                 }
                 if showsMenuIndicator {
-                    Image(systemName: Icons.DesignSystem.chevronDown)
+                    Image(icon: Icons.DesignSystem.chevronDown, weight: .bold)
                         .font(.caption2.weight(.semibold))
                 }
             }
