@@ -117,7 +117,7 @@ public struct AddAccountScreen: View {
                 Button {
                     viewModel.name = ""
                 } label: {
-                    Image(systemName: Icons.DesignSystem.clear)
+                    Image(icon: Icons.DesignSystem.clear)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(width: Size.touchTarget, height: Size.touchTarget)
                 }
@@ -134,7 +134,7 @@ public struct AddAccountScreen: View {
     private var iconPreview: some View {
         CategoryIconView(iconId: viewModel.selectedIcon, size: .large, on: .raised)
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: Icons.Accounts.editIcon)
+                Image(icon: Icons.Accounts.editIcon)
                     .font(AppFonts.caption2)
                     .foregroundStyle(AppColors.onAccent)
                     .frame(width: badgeSize, height: badgeSize)

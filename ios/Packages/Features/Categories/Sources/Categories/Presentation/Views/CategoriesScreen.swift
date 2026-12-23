@@ -90,14 +90,14 @@ public struct CategoriesScreen: View {
         } else {
             ToolbarButtonGroup([
                 .init(
-                    systemName: Icons.DesignSystem.add,
+                    icon: Icons.DesignSystem.add,
                     accessibilityLabel: Strings.Common.addCategory,
                     accessibilityIdentifier: UITestIdentifiers.Categories.addButton
                 ) {
                     actionHandler.handle(CategoriesActions.addCategory(type: viewModel.selectedType))
                 },
                 .init(
-                    systemName: Icons.Categories.reorder,
+                    icon: Icons.Categories.reorder,
                     accessibilityLabel: Strings.Categories.reorder,
                     accessibilityIdentifier: UITestIdentifiers.Categories.reorderButton
                 ) {

@@ -153,8 +153,10 @@ struct BudgetPlanEditorScreen: View {
                     withAnimation { viewModel.removeLine(id: line.id) }
                 }
                     .contextMenu {
-                        Button(Strings.BudgetEditor.removeLine, systemImage: Icons.Budgets.removeLine, role: .destructive) {
+                        Button(role: .destructive) {
                             viewModel.removeLine(id: line.id)
+                        } label: {
+                            Label(Strings.BudgetEditor.removeLine, icon: Icons.Budgets.removeLine)
                         }
                     }
             }
@@ -171,7 +173,7 @@ struct BudgetPlanEditorScreen: View {
             actionHandler.handle(BudgetsActions.addCategories(excludedCategoryIds: viewModel.categoryIdsInPlan))
         } label: {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: Icons.Budgets.addCategory)
+                Image(icon: Icons.Budgets.addCategory)
                     .font(AppFonts.subheadlineEmphasized)
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -257,7 +259,7 @@ private extension BudgetPlanEditorScreen {
         HStack(spacing: 0) {
             if let onDelete {
                 Button(action: onDelete) {
-                    Image(systemName: Icons.Budgets.deleteLine)
+                    Image(icon: Icons.Budgets.deleteLine)
                         .font(AppFonts.body)
                         .symbolRenderingMode(.multicolor)
                         .frame(width: deleteGlyphWidth, height: deleteGlyphWidth)
@@ -322,7 +324,7 @@ private extension BudgetPlanEditorScreen {
         if let iconId = line.iconId {
             CategoryIconView(iconId: iconId, on: .raised)
         } else {
-            Image(systemName: Icons.Budgets.everythingElse)
+            Image(icon: Icons.Budgets.everythingElse)
                 .font(AppFonts.subheadlineEmphasized)
                 .foregroundStyle(AppColors.Text.secondary)
                 .frame(width: Size.iconContainer, height: Size.iconContainer)

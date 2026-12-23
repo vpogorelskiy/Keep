@@ -1,11 +1,12 @@
 #if !os(Android)
+import Assets
 import SwiftUI
 
 /// A short message shown above the tab bar or home indicator, with an optional action (Undo).
 public struct Toast: Identifiable, Equatable {
     public let id = UUID()
     public let message: String
-    let systemImage: String?
+    let icon: String?
     public let actionTitle: String?
     let actionAccessibilityIdentifier: String?
     public let action: (() -> Void)?
@@ -13,14 +14,14 @@ public struct Toast: Identifiable, Equatable {
 
     public init(
         message: String,
-        systemImage: String? = nil,
+        icon: String? = nil,
         actionTitle: String? = nil,
         actionAccessibilityIdentifier: String? = nil,
         duration: TimeInterval = 4,
         action: (() -> Void)? = nil
     ) {
         self.message = message
-        self.systemImage = systemImage
+        self.icon = icon
         self.actionTitle = actionTitle
         self.actionAccessibilityIdentifier = actionAccessibilityIdentifier
         self.duration = duration
@@ -44,8 +45,8 @@ public struct ToastView: View {
 
     public var body: some View {
         HStack(spacing: Spacing.sm) {
-            if let systemImage = toast.systemImage {
-                Image(systemName: systemImage)
+            if let icon = toast.icon {
+                Image(icon: icon)
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
             }

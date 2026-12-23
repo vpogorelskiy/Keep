@@ -32,7 +32,7 @@ final class CategoryDeletionFeedback: ObservableObject {
     func showDeleted(_ snapshot: CategoryDeletionSnapshot) {
         toast = undoToast(
             message: Strings.Categories.deleted(snapshot.category.name),
-            systemImage: Icons.Categories.delete,
+            icon: Icons.Categories.delete,
             snapshot: snapshot
         )
     }
@@ -53,12 +53,12 @@ final class CategoryDeletionFeedback: ObservableObject {
 private extension CategoryDeletionFeedback {
     func undoToast(
         message: String,
-        systemImage: String?,
+        icon: String?,
         snapshot: CategoryDeletionSnapshot
     ) -> Toast {
         Toast(
             message: message,
-            systemImage: systemImage,
+            icon: icon,
             actionTitle: Strings.Categories.undo,
             actionAccessibilityIdentifier: UITestIdentifiers.Categories.undoButton,
             duration: Constants.undoDuration
@@ -77,7 +77,7 @@ private extension CategoryDeletionFeedback {
                 deps.analytics.trackError(layer: .presentation, error: error, entityType: .category, operation: .write)
                 toast = undoToast(
                     message: CategoryDeletionFailure.userMessage(for: error, fallback: Strings.Categories.deleteErrorUndo),
-                    systemImage: nil,
+                    icon: nil,
                     snapshot: snapshot
                 )
             }

@@ -39,7 +39,7 @@ public struct KeypadView: View {
                 key(.decimalSeparator, identifier: UITestIdentifiers.Keypad.decimalSeparator) { Text(decimalSeparator) }
                 key(.digit(0), identifier: UITestIdentifiers.Keypad.key("0")) { Text("0") }
                 key(.delete, identifier: UITestIdentifiers.Keypad.delete) {
-                    Image(systemName: Icons.DesignSystem.keypadDelete)
+                    Image(icon: Icons.DesignSystem.keypadDelete)
                         .accessibilityLabel(deleteLabel)
                 }
             }

@@ -83,7 +83,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
         let row = try await loadedRow("d1")
 
         XCTAssertEqual(row.subtitleGlyph, MoneyRow.Glyph(
-            systemName: Icons.Transactions.repeat,
+            icon: Icons.Transactions.repeat,
             accessibilityLabel: Strings.Transactions.draftRepeats
         ))
         XCTAssertEqual(row.listSubtitle, "Weekly \u{00B7} Food & Drink")
@@ -107,7 +107,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
         let row = try await loadedRow("d1")
 
         XCTAssertEqual(row.listSubtitle, "Food & Drink")
-        XCTAssertEqual(row.subtitleGlyph?.systemName, Icons.Transactions.repeat)
+        XCTAssertEqual(row.subtitleGlyph?.icon, Icons.Transactions.repeat)
         XCTAssertTrue(row.isRecurringDraft)
     }
 
@@ -142,7 +142,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
         let row = try await loadedRow("a1")
 
         XCTAssertEqual(row.subtitleGlyph, MoneyRow.Glyph(
-            systemName: "square.2.layers.3d.fill",
+            icon: "square.2.layers.3d.fill",
             accessibilityLabel: "From Apple Pay"
         ))
         XCTAssertEqual(row.categoryIcon, "salad")
@@ -156,7 +156,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
 
         let row = try await loadedRow("a1")
 
-        XCTAssertEqual(row.subtitleGlyph?.systemName, Icons.Transactions.applePayDraft)
+        XCTAssertEqual(row.subtitleGlyph?.icon, Icons.Transactions.applePayDraft)
         XCTAssertEqual(row.categoryIcon, Icons.Transactions.applePayDraft)
     }
 
@@ -169,7 +169,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
         let row = try await loadedRow("s1")
 
         XCTAssertEqual(row.subtitleGlyph, MoneyRow.Glyph(
-            systemName: Icons.Transactions.siriDraft,
+            icon: Icons.Transactions.siriDraft,
             accessibilityLabel: Strings.Transactions.draftFromSiri
         ))
         XCTAssertEqual(row.listSubtitle, "coffee four fifty")
@@ -201,7 +201,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
 
         XCTAssertEqual(row.displayTitle, Strings.Transactions.draftSpokenText("taxi to the airport"))
         XCTAssertEqual(row.displayTitle, "\u{201C}taxi to the airport\u{201D}")
-        XCTAssertEqual(row.subtitleGlyph?.systemName, Icons.Transactions.siriDraft)
+        XCTAssertEqual(row.subtitleGlyph?.icon, Icons.Transactions.siriDraft)
         XCTAssertEqual(row.listSubtitle, Strings.Transactions.draftInterpreting)
         XCTAssertEqual(row.categoryIcon, Icons.Transactions.siriDraft)
         XCTAssertTrue(row.hidesAmount, "no amount column instead of −$0.00")

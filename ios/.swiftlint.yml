@@ -123,6 +123,16 @@ custom_rules:
     message: "Read stored account types with AccountType(storedValue:): it maps retired and unknown values (ADR 0025)."
     severity: error
 
+  # App chrome draws Phosphor glyphs through Image(icon:) / Label(_:icon:) (ADR 0051, KEEP-126). SF Symbols
+  # stay only for the Apple-only biometric glyphs, in the helper and CatalogOrSystemIcon.
+  sf_symbol_literal:
+    name: "SF Symbol call"
+    regex: '\b(?:UIImage|Image)\(systemName:|\b(?:Label|Button|ContentUnavailableView)\([^\n]*\bsystemImage:'
+    excluded: ".*/(Image\\+Glyph|CatalogOrSystemIcon)\\.swift|.*/Tests/.*|.*UITests/.*"
+    excluded_match_kinds: [comment, doccomment]
+    message: "Draw app chrome with Image(icon: Icons.*) / Label(_, icon:) (Phosphor glyphs, ADR 0051); SF Symbols are only for Face ID, Touch ID and Optic ID."
+    severity: error
+
   # Correctness checks from .claude/rules/ios/swift-correctness.md (KEEP-092). Silence a deliberate
   # exception with `// swiftlint:disable:next <rule>` plus the reason.
   empty_catch:

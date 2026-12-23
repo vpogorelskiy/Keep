@@ -28,7 +28,7 @@ public struct SupportCard: View {
     private var card: some View {
         HStack(alignment: .top, spacing: 0) {
             HStack(alignment: .top, spacing: Spacing.sm) {
-                Image(systemName: Icons.Monetization.supportCard)
+                Image(icon: Icons.Monetization.supportCard)
                     .font(AppFonts.body)
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -79,7 +79,7 @@ public struct SupportCard: View {
         Button {
             withAnimation { viewModel.dismiss() }
         } label: {
-            Image(systemName: Icons.Monetization.supportCardDismiss)
+            Image(icon: Icons.Monetization.supportCardDismiss)
                 .font(AppFonts.footnoteEmphasized)
                 .foregroundStyle(AppColors.Text.tertiary)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)

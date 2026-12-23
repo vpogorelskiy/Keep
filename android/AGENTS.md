@@ -25,5 +25,5 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI
   lacks gets a same-name stand-in in `SkipUIFallbacks.swift`; API it marks unavailable or ambiguous gets a named helper in
-  `View+PlatformCompat.swift` whose doc says what Android does. An SF Symbol a screen
-  names needs a symbol set here (ADR `../ios/doc/decisions/0079`).
+  `View+PlatformCompat.swift` whose doc says what Android does. Icons are the shared Phosphor
+  glyphs (`Image(icon:)`); an SF Symbol name needs a symbol set here (ADR `../ios/doc/decisions/0079`).

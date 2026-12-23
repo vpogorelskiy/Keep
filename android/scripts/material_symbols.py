@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Writes the Android app's symbol sets: Material Symbols standing in for the SF Symbols the shared screens name.
+"""Writes the Android app's symbol sets: Material Symbols standing in for the icon names that aren't glyphs.
+
+The Phosphor glyphs (glyph.*) come from the shared Assets package and need nothing here.
 
 SkipUI draws Image(systemName:) from a symbol set of that name in the app module's assets, and SF Symbols may not
 ship on Android. The SVGs follow Apple's symbol template, because the Android build also compiles the catalogue with
@@ -16,24 +18,8 @@ TEMPLATE = (REPO / "ios/Packages/Core/Assets/Sources/Assets/Resources/Symbols.xc
 SCALE = 90 / 960
 
 # SF Symbol name, Material Symbol name, filled.
-SYMBOLS = """magnifyingglass search 0
-list.bullet.rectangle list_alt 0
-arrow.down.left south_west 0
-arrow.up.right north_east 0
-heart favorite 0
-doc.on.doc content_copy 0
-trash delete 0
-checkmark.circle.fill check_circle 1
-custom.arrow.split call_split 0
-cart.fill shopping_cart 1
-dollarsign.circle.fill monetization_on 1
-arrow.left.arrow.right swap_horiz 0
-arrow.triangle.2.circlepath sync 0
-mic.fill mic 1
-square.2.layers.3d.fill layers 1
-xmark.circle.fill cancel 1
-xmark close 0
-circle circle 0"""
+SYMBOLS = """custom.arrow.split call_split 0
+square.2.layers.3d.fill layers 1"""
 def scaled(path):
     assert not re.search("[Aa]", path), "arc flags must not be scaled"
     out = re.sub(r"-?(?:\d*\.\d+|\d+)", lambda m: " " + format(float(m.group()) * SCALE, ".3f") + " ", path)

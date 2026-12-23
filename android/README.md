@@ -84,7 +84,7 @@ unstripped ("Unable to strip the following libraries").
 | Path | Contents |
 |---|---|
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
-| `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for SF Symbols |
+| `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |
 | `patches/` | The patches on automerge-swift (its Android binary target) and GRDB (SQLite compiled from source) |

@@ -112,7 +112,7 @@ final class ExportTransactionsViewModel: ObservableObject {
     func finishSharing(completed: Bool) {
         clearExportedFile()
         if completed, let count = summary?.transactionCount {
-            toast = Toast(message: Strings.Export.exportedToast(count: count), systemImage: Icons.Export.toastDone)
+            toast = Toast(message: Strings.Export.exportedToast(count: count), icon: Icons.Export.toastDone)
         }
     }
 

@@ -19,7 +19,7 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | Tests the branch affects (the selection Xcode Cloud runs) | `bundle exec fastlane affected_tests` (`run:true`: affected unit tests plus one edited-feature UI suite; ask before more) |
 | Affected tests in Xcode Cloud, after pushing | `bundle exec fastlane cloud_tests` (local fallback has the same narrow UI rule; `local:true` or env `ET_CLOUD_TESTS=off` forces local; PRs into `release/*` always run locally; ADR 0054, 0068) |
 | Xcode Cloud runs of all worktrees: queued, running, recent | `bundle exec fastlane cloud_status` (`active:true` only queued and running; `limit:<n>`) |
-| Lint Swift changed since the branch's base (the PR's, else the task's; `base:<ref>`) with layout rules + SwiftLint, the module graph and raw colors (`scripts/check_raw_colors.py`, also in Xcode Cloud) | `bundle exec fastlane lint` |
+| Lint Swift changed since the branch's base (the PR's, else the task's; `base:<ref>`) with layout rules + SwiftLint, the module graph, raw colors (`scripts/check_raw_colors.py`, also in Xcode Cloud) and that `Glyphs.xcassets` matches `design/icons` (`scripts/check_glyph_catalog.py`) | `bundle exec fastlane lint` |
 | Check category icon data (also run by `test_all` and Icons/SQLiteStore tests) | `bundle exec fastlane validate_icons` |
 | Screenshots of a screen (light + dark) | `bundle exec fastlane screen_screenshots screen:<Screen> [state:<state>]` |
 | App Store screenshots for the listing, from the Penpot boards (never uploads; ADR 0065) | `ios-store-screenshots-penpot` skill: `scripts/store_screenshots/mockup_texts.py` → rows built and exported in Penpot → `penpot/finalize_export.swift` → `fastlane/screenshots/<locale>/` |
@@ -107,7 +107,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
 - New ViewModels: `@MainActor @Observable final class`, `init(deps:)`, no Combine; streams are `AsyncStream`s read in
   `.task` (ADR 0074). Existing ones stay `ObservableObject` + `@Published` until KEEP-134 to 136; don't mix the two in one type.
 - Inits only store and bind; launch work goes behind `start()` called from `AppLaunchTasks.run()`.
-- No user-facing string or SF Symbol literal in feature code; magic numbers in `Constants`.
+- No user-facing string or icon name literal (SF Symbol or glyph) in feature code; magic numbers in `Constants`.
 
 ## Module rules
 
@@ -138,13 +138,17 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   Workflow: the `ios-add-localization` skill.
 - The app's name is `AppConstants.name` (Assets). Strings hold the token `{appName}` and their accessor ends in
   `.resolvingAppName()`; never type the name into a string (the skill lists the three exceptions).
-- SF Symbol names: `Icons.<Feature>.*` in `Packages/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
+- Icon names: `Icons.<Feature>.*` in `Packages/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
 - Two icon systems, never mixed:
   - **Colorful catalogue** for user data: transaction rows, category lists and buttons, account lists and
     buttons, favorites. Render with `CatalogOrSystemIcon` / `CategoryIconView`; defaults come from
     `CatalogIconID` (account types: `AccountType.iconId`), never from `Icons.*`.
-  - **SF Symbols** (`Icons.*`) for app chrome: tab bar, toolbars, settings, about, menus, empty states.
-    Render with `Image(systemName:)`. Many SF names (`folder`, `wallet`, `car`, `house`) are also catalogue
+  - **Phosphor glyphs** (`Icons.*`, ADR 0051) for app chrome: tab bar, toolbars, settings, about, menus,
+    empty states. Render with `Image(icon:)` / `Label(_, icon:)` (Assets; `weight: .bold` where the control
+    draws semibold or heavier; the tab bar uses the `.fill` glyph when selected). Glyph ids come from
+    `design/icons/icons.json` (`design/icons/README.md` → Adding a glyph). Never `Image(systemName:)`: lint
+    fails on it (`sf_symbol_literal`); only Face ID, Touch ID, Optic ID and the Apple Pay draft marker stay SF
+    Symbols, inside the helper. Many glyph names (`folder`, `wallet`, `car`, `house`) are also catalogue
     ids, and `CatalogOrSystemIcon` would draw the colorful image.
 - The catalogue: `IconCatalog` in `Packages/Core/Icons` (bare ids like `"salad"`, images under `Colorful/`).
   Source of truth is `scripts/icon_catalogue_source.json` (ids/sections) plus `IconMetadata-<locale>.json`

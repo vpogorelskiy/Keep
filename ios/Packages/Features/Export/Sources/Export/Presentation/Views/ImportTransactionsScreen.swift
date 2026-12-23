@@ -99,7 +99,7 @@ struct ImportTransactionsScreen: View {
         Button {
             Task { await viewModel.saveTemplate() }
         } label: {
-            FormRow(Strings.Export.getTemplate, systemImage: Icons.Export.template)
+            FormRow(Strings.Export.getTemplate, icon: Icons.Export.template)
                 .cardBackground(.raised)
         }
         .buttonStyle(.plain)
@@ -137,7 +137,7 @@ struct ImportTransactionsScreen: View {
 private extension ImportTransactionsScreen {
     func problemCard(_ problem: ImportFileProblem) -> some View {
         HStack(alignment: .top, spacing: Spacing.sm) {
-            ImportIconBadge(systemImage: Icons.Export.warning, style: .warning)
+            ImportIconBadge(icon: Icons.Export.warning, style: .warning)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(problem.title)
                     .font(AppFonts.headline)
@@ -164,13 +164,13 @@ struct ImportIconBadge: View {
 
     // MARK: - Public Variables
 
-    let systemImage: String
+    let icon: String
     let style: Style
 
     // MARK: - UI Structure
 
     var body: some View {
-        Image(systemName: systemImage)
+        Image(icon: icon)
             .font(.subheadline)
             .foregroundStyle(style == .accent ? AppColors.accent : AppColors.Money.negative)
             .frame(width: Constants.size, height: Constants.size)

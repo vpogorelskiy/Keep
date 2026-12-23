@@ -74,7 +74,7 @@ private extension OpenSourceLibrariesScreen {
                     .foregroundStyle(AppColors.Text.secondary)
             }
             Spacer(minLength: Spacing.xs)
-            Image(systemName: Icons.DesignSystem.chevronRight)
+            Image(icon: Icons.DesignSystem.chevronRight, weight: .bold)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)

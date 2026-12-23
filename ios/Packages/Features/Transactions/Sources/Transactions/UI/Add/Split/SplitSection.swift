@@ -47,7 +47,7 @@ struct SplitCategoryRows: View {
                 Button(role: .destructive) {
                     actions.deleteRow(row.id)
                 } label: {
-                    Label(Strings.Common.delete, systemImage: Icons.Transactions.swipeDelete)
+                    Label(Strings.Common.delete, icon: Icons.Transactions.swipeDelete)
                 }
             }
             .accessibilityIdentifier(UITestIdentifiers.Split.row(name: row.title))
@@ -58,7 +58,7 @@ struct SplitCategoryRows: View {
 
         Button(action: actions.addCategory) {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: Icons.Transactions.tagAdd)
+                Image(icon: Icons.Transactions.tagAdd, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -84,7 +84,7 @@ struct SplitCategoryRows: View {
         case .remaining(let amountText):
             Button(action: actions.assignRemaining) {
                 HStack(spacing: Spacing.sm) {
-                    Image(systemName: Icons.Transactions.assignRemaining)
+                    Image(icon: Icons.Transactions.assignRemaining)
                         .font(.title3)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(width: Size.iconContainer, height: Size.iconContainer)
@@ -112,7 +112,7 @@ struct SplitCategoryRows: View {
             .splitListRow(isFirst: split.rows.isEmpty, isLast: false)
         case let .over(overByText, newTotalText):
             HStack(spacing: Spacing.sm) {
-                Image(systemName: Icons.Transactions.overTotal)
+                Image(icon: Icons.Transactions.overTotal)
                     .font(.body)
                     .foregroundStyle(AppColors.Money.negative)
                     .frame(width: Size.iconContainer, height: Size.iconContainer)

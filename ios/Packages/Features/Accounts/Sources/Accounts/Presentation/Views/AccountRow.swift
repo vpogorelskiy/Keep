@@ -47,7 +47,7 @@ private extension AccountRow {
     /// The default account's star, read by VoiceOver as "Default account".
     var defaultGlyph: MoneyRow.Glyph {
         MoneyRow.Glyph(
-            systemName: Icons.Accounts.defaultIndicator,
+            icon: Icons.Accounts.defaultIndicator,
             accessibilityLabel: Strings.Accounts.formDefaultAccount,
             tint: AppColors.accent
         )

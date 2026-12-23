@@ -29,7 +29,7 @@ public struct TabNavigationScreen<Content: View>: View {
                         Button {
                             settingsHandler.openSettings()
                         } label: {
-                            Image(systemName: Icons.AppUI.settings)
+                            Image(icon: Icons.AppUI.settings, weight: .bold)
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(AppColors.Text.primary)
                         }

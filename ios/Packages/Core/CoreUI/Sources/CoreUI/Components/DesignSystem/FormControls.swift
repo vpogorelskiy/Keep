@@ -314,7 +314,7 @@ public struct TagChipsRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.xs) {
                 ChipButton(
-                    systemImage: Icons.DesignSystem.tag,
+                    icon: Icons.DesignSystem.tag,
                     kind: .tag,
                     on: .raised,
                     accessibilityLabel: pickerLabel,
@@ -325,7 +325,7 @@ public struct TagChipsRow: View {
                 ForEach(tags, id: \.value) { tag in
                     ChipButton(
                         tag.value,
-                        systemImage: tag.isSelected ? Icons.DesignSystem.tagSelected : Icons.DesignSystem.add,
+                        icon: tag.isSelected ? Icons.DesignSystem.tagSelected : Icons.DesignSystem.add,
                         kind: .tag,
                         isSelected: tag.isSelected,
                         on: .raised

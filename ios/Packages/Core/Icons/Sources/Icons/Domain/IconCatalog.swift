@@ -7,7 +7,7 @@ import Foundation
 /// one. Ids are stored bare in user data (`"salad"`). The namespace keeps them apart from SF Symbols
 /// in the asset lookup, but many ids share a name with an SF Symbol (`folder`, `wallet`, `car`), and
 /// `CatalogOrSystemIcon` prefers the catalogue. Use catalogue ids (`CatalogIconID`) for user data and
-/// `Image(systemName:)` for app chrome.
+/// `Image(icon:)` for app chrome.
 public final class IconCatalog: @unchecked Sendable {
     /// One section and its icon ids, in catalogue order.
     public struct Section: Equatable, Sendable {

@@ -68,7 +68,7 @@ private extension FavoritesRouterModifier {
     func openTransactionForm(favoriteId: String) async {
         let resolver = FavoriteTapResolver(deps: TapDeps(getFavoritesUseCase: deps.getFavoritesUseCase, analytics: analytics))
         guard let prefill = await resolver.prefill(favoriteId: favoriteId) else {
-            toastPresenter(Toast(message: Strings.Common.transactionOpenFailed, systemImage: Icons.Transactions.loadFailed))
+            toastPresenter(Toast(message: Strings.Common.transactionOpenFailed, icon: Icons.Transactions.loadFailed))
             return
         }
         sheetPresenter(.transaction(destination: .add(prefill: prefill)))

@@ -242,8 +242,9 @@ legacy `Project.icon` held SF Symbol names; Projects are retired, see Layout.)
 this: the icon picker, the default categories and accounts (checked by `validate_icons`), account
 types; CSV import sets no icon. Ids from before the catalogue (sticker and `colorful-*` ids, SF Symbol
 names from the first picker) were never released; test data was reset (ADR 0022). The iOS renderer
-(`CatalogOrSystemIcon`) still also accepts an SF Symbol name and then a custom symbol, for its own
-fallbacks (a transaction without a category, a split, a Siri draft), not for stored values.
+(`CatalogOrSystemIcon`) still also accepts an SF Symbol name and then a custom symbol (a Phosphor glyph id
+such as `glyph.shopping-cart.fill`, or the split symbol), for its own fallbacks (a transaction without a
+category, a split, a Siri draft), not for stored values.
 
 **Proposal (KEEP-115, not implemented yet):** one platform-neutral namespace for stored icons.
 

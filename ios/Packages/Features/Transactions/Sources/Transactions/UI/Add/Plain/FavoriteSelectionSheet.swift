@@ -64,7 +64,7 @@ struct FavoriteSelectionSheet: View {
             dismiss()
         } label: {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: Icons.Transactions.favoriteRemoveName)
+                Image(icon: Icons.Transactions.favoriteRemoveName)
                     .foregroundStyle(AppColors.Text.secondary)
                     .frame(width: Size.iconContainer)
                 Text(Strings.Transactions.favoritesRemoveName)
@@ -117,7 +117,7 @@ struct FavoriteSelectionSheet: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.sm) {
-            Image(systemName: Icons.Transactions.favoritePickerEmpty)
+            Image(icon: Icons.Transactions.favoritePickerEmpty)
                 .scaledFont(size: Constants.emptyIconSize, relativeTo: .largeTitle)
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
