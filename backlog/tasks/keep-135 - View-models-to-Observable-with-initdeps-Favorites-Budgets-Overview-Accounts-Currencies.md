@@ -3,11 +3,11 @@ id: KEEP-135
 title: >-
   View models to @Observable with init(deps:): Favorites, Budgets, Overview,
   Accounts, Currencies
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T20:13:00Z'
+updated_date: '2026-12-23T20:56:00Z'
 labels:
   - tech
   - android
