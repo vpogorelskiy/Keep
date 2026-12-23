@@ -105,7 +105,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   first line, `init(deps: Deps, …)` with `deps` first.
 - An `init` with 2+ parameters: one parameter per line.
 - New ViewModels: `@MainActor @Observable final class`, `init(deps:)`, no Combine; streams are `AsyncStream`s read in
-  `.task` (ADR 0074). Existing ones stay `ObservableObject` + `@Published` until KEEP-134 and KEEP-136; don't mix the two in one type.
+  `.task` (ADR 0074). Existing ones stay `ObservableObject` + `@Published` until KEEP-136; don't mix the two in one type.
 - Inits only store and bind; launch work goes behind `start()` called from `AppLaunchTasks.run()`.
 - No user-facing string or icon name literal (SF Symbol or glyph) in feature code; magic numbers in `Constants`.
 

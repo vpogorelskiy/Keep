@@ -25,6 +25,9 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - A factory that returns a view and its router context is called in a host view's `@State` (`AccountFormHost`): the
   host keeps the first pair, but the factory runs on every `init` of the host, so it and the view model's `init` only
   store and bind. For a factory with side effects, use a `StateObject` holder (`TransactionFormHost`).
+- A pushed screen cancels the `.task` of the one it covers. A one-time load marks itself done only when it finished, so a
+  cancelled one runs again on return and a finished one doesn't overwrite what the user entered. A message posted for the
+  covered screen must wait for it: a stream without a current value would drop it.
 - A view owns an `ObservableObject` ViewModel through `@StateObject`, created once. Don't build it inside `body` or a sheet's
   content closure: each redraw makes a new one and drops its state and subscriptions.
 - `@Published` emits in `willSet`: in a `sink`, use the closure's value, not the property (still the old one).

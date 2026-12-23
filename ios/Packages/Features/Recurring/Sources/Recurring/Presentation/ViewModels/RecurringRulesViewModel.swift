@@ -157,7 +157,7 @@ private extension RecurringRulesViewModel {
     }
 
     func followCategories() async {
-        // TODO(KEEP-135): read the stream itself once the use case returns one.
+        // TODO(KEEP-136): read the stream itself once the use case returns one.
         for await categories in deps.observeCategoriesUseCase.execute().updates() {
             self.categories = categories
             rebuildRows()

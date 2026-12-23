@@ -85,7 +85,7 @@ final class TransactionFormDetails {
 
     /// Keeps the categories up to date until the calling task is cancelled.
     func observeCategories() async {
-        // TODO(KEEP-135): read the stream itself once the use case returns one.
+        // TODO(KEEP-136): read the stream itself once the use case returns one.
         for await categories in deps.observeCategoriesUseCase.execute().updates() {
             self.categories = categories
             didReceiveCategories = true
