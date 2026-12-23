@@ -44,7 +44,7 @@ struct DocumentRecoveryScreen: View {
         .trackScreen(.documentRecovery)
         .sheet(isPresented: $viewModel.isPickingFile) {
             DocumentBrowserSheet(
-                contentTypes: [keepDocumentType],
+                contentTypes: [.keepDocument],
                 allowsDocumentCreation: false,
                 onOpen: viewModel.openPickedFile,
                 isPresented: $viewModel.isPickingFile
@@ -72,7 +72,7 @@ struct DocumentRecoveryScreen: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            Image(icon: copy.icon)
+            Image(systemName: copy.icon)
                 // swiftlint:disable:next fixed_font_size - the glyph fills the fixed-size hero circle
                 .font(.system(size: Constants.heroIconSize))
                 .foregroundStyle(copy.iconTint)
@@ -199,13 +199,6 @@ struct DocumentRecoveryScreen: View {
 
     private var copy: Copy {
         Copy(viewModel.screen)
-    }
-
-    private var keepDocumentType: UTType {
-        .document(
-            identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
-            fileExtension: AutomergeDocumentFileNaming.fileExtension
-        )
     }
 
     // MARK: - Constants

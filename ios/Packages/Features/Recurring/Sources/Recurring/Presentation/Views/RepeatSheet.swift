@@ -33,7 +33,7 @@ struct RepeatSheet: View {
             .toolbarWithoutSystemGlass {
                 ToolbarItem(placement: .cancellationAction) {
                     GlassIconButton(
-                        icon: Icons.DesignSystem.close,
+                        systemName: Icons.DesignSystem.close,
                         accessibilityLabel: Strings.Common.close
                     ) {
                         analytics.track(.closeTapped(screen: .repeatSettings))

@@ -22,9 +22,7 @@ final class AppIdentifiersTests: XCTestCase {
 
         XCTAssertEqual(exported.compactMap { $0["UTTypeIdentifier"] as? String }, [configured])
         XCTAssertEqual(opened.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }, [configured])
-        XCTAssertEqual(AutomergeDocumentFileNaming.typeIdentifier(in: .main), configured)
-        // The file pickers' type (`UTType.document`, CoreUI) is this one only when the system knows it.
-        XCTAssertEqual(UTType(configured)?.identifier, configured)
+        XCTAssertEqual(UTType.keepDocument.identifier, configured)
     }
 
     /// Info.plist can't take the container from the build setting here, because it's a dictionary key.

@@ -110,10 +110,11 @@ final class RecurringRuleRepositorySQLiteImplTests: XCTestCase {
 
         XCTAssertEqual(rules.map(\.id), ["b", "a"])
         XCTAssertEqual(rules.map(\.scope), [.shared, .private])
-        let published = StreamRecorder(sut.rulesUpdates())
-        defer { published.stop() }
-        await waitUntil { published.values.last?.count == 2 }
-        XCTAssertEqual(published.values.last, rules)
+        var published: [RecurringRule] = []
+        let subscription = sut.rulesPublisher.sink { published = $0 }
+        await waitUntil { published.count == 2 }
+        XCTAssertEqual(published, rules)
+        subscription.cancel()
     }
 
     func testRuleInBothTables_isReadAsShared() async throws {

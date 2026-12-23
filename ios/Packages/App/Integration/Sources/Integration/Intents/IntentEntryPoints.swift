@@ -15,14 +15,12 @@ public enum IntentEntryPoints {
         text: String,
         overrides: VoiceEntryOverrides
     ) async -> String {
-        OSLogBackend.install()
-        return await Container.shared.siriVoiceEntryRunner().run(text: text, overrides: overrides).text
+        await Container.shared.siriVoiceEntryRunner().run(text: text, overrides: overrides).text
     }
 
     /// Siri's question for the transaction; `type` is the shortcut's type, nil for the general one.
     public static func voicePrompt(for type: TransactionType?) -> String {
-        OSLogBackend.install()
-        return Container.shared.siriVoicePrompts().takePrompt(for: type)
+        Container.shared.siriVoicePrompts().takePrompt(for: type)
     }
 
     /// Saves a Wallet payment as a draft. Throws when the draft can't be stored.
@@ -31,7 +29,6 @@ public enum IntentEntryPoints {
         merchant: String?,
         card: String?
     ) async throws {
-        OSLogBackend.install()
         let payment = WalletPayment(amountText: amountText, merchant: merchant, card: card)
         _ = try await Container.shared.walletPaymentRunner().run(payment)
     }

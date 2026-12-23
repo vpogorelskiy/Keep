@@ -52,7 +52,7 @@ struct IconTile: View {
     }
 
     private var checkBadge: some View {
-        Image(icon: Icons.DesignSystem.confirm, weight: .bold)
+        Image(systemName: Icons.DesignSystem.confirm)
             // swiftlint:disable:next fixed_font_size - the glyph fills a fixed-size badge on a fixed-size tile
             .font(.system(size: Constants.badgeGlyphSize, weight: .bold))
             .foregroundStyle(AppColors.onAccent)

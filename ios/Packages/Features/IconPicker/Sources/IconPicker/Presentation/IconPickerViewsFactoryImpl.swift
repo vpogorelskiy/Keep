@@ -1,13 +1,10 @@
 import IconPickerApi
-import Icons
 import SwiftUI
 
 public final class IconPickerViewsFactoryImpl: IconPickerViewsFactory {
     // MARK: - Constructors
 
-    public init(suggester: IconSuggester) {
-        self.suggester = suggester
-    }
+    public init() {}
 
     // MARK: - Public Methods
 
@@ -18,12 +15,8 @@ public final class IconPickerViewsFactoryImpl: IconPickerViewsFactory {
     ) -> AnyView {
         // The sheet owns its view model (`@StateObject`), so a re-render of the hosting view keeps it.
         let sheet = MainActor.assumeIsolated {
-            IconPickerSheet(request: request, suggester: suggester, onConfirm: onConfirm, onClose: onClose)
+            IconPickerSheet(request: request, onConfirm: onConfirm, onClose: onClose)
         }
         return AnyView(sheet)
     }
-
-    // MARK: - Private Variables
-
-    private let suggester: IconSuggester
 }

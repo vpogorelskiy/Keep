@@ -5,7 +5,7 @@ extension Icons {
     public enum Categories {
         /// SF Symbol for empty states and chrome. A category's own icon is a catalogue id
         /// (`CatalogIconID` in the Icons package), never this constant.
-        public static let `default` = "glyph.folder"
+        public static let `default` = "folder"
 
         // Icon options array for user selection
         public static let iconOptions: [String] = [
@@ -34,15 +34,15 @@ extension Icons {
             "gift"
         ]
 
-        public static let reorder = "glyph.arrows-down-up"
-        public static let delete = "glyph.trash"
+        public static let reorder = "arrow.up.arrow.down"
+        public static let delete = "trash"
 
         // MARK: - UI Icons
-        public static let editIcon = "glyph.pencil-simple"
-        public static let chevronRight = "glyph.caret-right"
-        public static let chevronDown = "glyph.caret-down"
+        public static let editIcon = "pencil"
+        public static let chevronRight = "chevron.right"
+        public static let chevronDown = "chevron.down"
 
         // Reorder grip shown on root rows in edit mode (whole-section drag affordance)
-        public static let reorderGrip = "glyph.list"
+        public static let reorderGrip = "line.3.horizontal"
     }
 }

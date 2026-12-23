@@ -223,7 +223,7 @@ private extension VoiceCaptureSheet {
         identifier: String
     ) -> some View {
         HStack(alignment: .top, spacing: Spacing.sm) {
-            Image(icon: Icons.VoiceInput.microphone)
+            Image(systemName: Icons.VoiceInput.microphone)
                 .font(Constants.iconFont)
                 .foregroundStyle(AppColors.Text.secondary)
                 .frame(width: Constants.iconCircle, height: Constants.iconCircle)

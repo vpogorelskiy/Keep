@@ -130,24 +130,20 @@ public struct SettingsScreen: View {
         section(Strings.Settings.sectionManage) {
             row(
                 Strings.Settings.accounts,
-                icon: Icons.Settings.accounts,
+                systemImage: Icons.Settings.accounts,
                 identifier: UITestIdentifiers.Settings.accountsRow,
                 isLast: false
             ) {
                 actionHandler.handle(SettingsActions.openAccounts)
             }
-            row(
-                Strings.Settings.categories,
-                icon: Icons.Settings.categories,
-                identifier: UITestIdentifiers.Settings.categoriesRow,
-                isLast: false
-            ) {
+            row(Strings.Settings.categories, systemImage: Icons.Settings.categories,
+                identifier: UITestIdentifiers.Settings.categoriesRow, isLast: false) {
                 actionHandler.handle(SettingsActions.openCategories)
             }
             row(
                 Strings.Settings.currencies,
                 value: String(viewModel.pinnedCurrenciesCount),
-                icon: Icons.Settings.currencies,
+                systemImage: Icons.Settings.currencies,
                 identifier: UITestIdentifiers.Settings.currenciesRow,
                 isLast: false
             ) {
@@ -156,7 +152,7 @@ public struct SettingsScreen: View {
             row(
                 Strings.Settings.tags,
                 value: viewModel.tagCount.map(String.init),
-                icon: Icons.Settings.tags,
+                systemImage: Icons.Settings.tags,
                 identifier: UITestIdentifiers.Settings.tagsRow,
                 isLast: false
             ) {
@@ -165,7 +161,7 @@ public struct SettingsScreen: View {
             row(
                 Strings.Settings.recurring,
                 value: viewModel.recurringRuleCount.map(String.init),
-                icon: Icons.Settings.recurring,
+                systemImage: Icons.Settings.recurring,
                 identifier: UITestIdentifiers.Settings.recurringRow
             ) {
                 actionHandler.handle(SettingsActions.openRecurring)
@@ -176,36 +172,36 @@ public struct SettingsScreen: View {
     private var generalSection: some View {
         section(Strings.Settings.sectionGeneral) {
             row(Strings.Settings.theme, value: themeLabel(for: viewModel.currentTheme),
-                icon: Icons.Settings.appearance,
+                systemImage: Icons.Settings.appearance,
                 identifier: UITestIdentifiers.Settings.themeRow, isLast: false) {
                 actionHandler.handle(SettingsActions.selectTheme)
             }
             row(Strings.Settings.defaultCurrency, value: viewModel.defaultCurrencyId,
-                icon: Icons.Settings.defaultCurrency,
+                systemImage: Icons.Settings.defaultCurrency,
                 identifier: UITestIdentifiers.Settings.defaultCurrencyRow, isLast: false) {
                 actionHandler.handle(SettingsActions.selectDefaultCurrency)
             }
             row(Strings.Settings.dateFormat, value: viewModel.dateFormatPreview(viewModel.currentDateFormat),
-                icon: Icons.Settings.dateFormat,
+                systemImage: Icons.Settings.dateFormat,
                 identifier: UITestIdentifiers.Settings.dateFormatRow, isLast: false) {
                 showDateFormatPicker = true
             }
             row(
                 Strings.Settings.firstWeekday,
                 value: viewModel.firstWeekdayValue,
-                icon: Icons.Settings.firstWeekday,
+                systemImage: Icons.Settings.firstWeekday,
                 identifier: UITestIdentifiers.Settings.firstWeekdayRow,
                 isLast: false
             ) {
                 showFirstWeekdayPicker = true
             }
             row(Strings.Settings.appLanguage, value: viewModel.currentUILanguageLabel,
-                icon: Icons.Settings.appLanguage,
+                systemImage: Icons.Settings.appLanguage,
                 identifier: UITestIdentifiers.Settings.appLanguageRow, isLast: false) {
                 actionHandler.handle(SettingsActions.selectUILanguage)
             }
             row(Strings.Settings.voiceInputLanguage, value: viewModel.voiceRecognitionLanguageLabel,
-                icon: Icons.Settings.voiceLanguage,
+                systemImage: Icons.Settings.voiceLanguage,
                 identifier: UITestIdentifiers.Settings.voiceLanguageRow) {
                 actionHandler.handle(SettingsActions.selectVoiceLanguage)
             }
@@ -221,7 +217,7 @@ public struct SettingsScreen: View {
             VStack(spacing: 0) {
                 FormToggleRow(
                     Strings.Settings.appLock,
-                    icon: appLockIcon(for: viewModel.appLock.availability),
+                    systemImage: appLockIcon(for: viewModel.appLock.availability),
                     isOn: Binding(
                         get: { viewModel.appLock.isEnabled },
                         set: { isOn in Task { await viewModel.setAppLockEnabled(isOn) } }
@@ -235,7 +231,7 @@ public struct SettingsScreen: View {
                     row(
                         Strings.Settings.appLockRequire,
                         value: AppLockDelay.title(viewModel.appLock.delay),
-                        icon: Icons.AppLock.delay,
+                        systemImage: Icons.AppLock.delay,
                         identifier: UITestIdentifiers.Settings.appLockDelayRow
                     ) {
                         actionHandler.handle(SettingsActions.selectAppLockDelay)
@@ -257,7 +253,7 @@ public struct SettingsScreen: View {
             row(
                 Strings.Settings.sharedAccess,
                 value: viewModel.sharedAccessValue,
-                icon: Icons.Settings.sharedAccess,
+                systemImage: Icons.Settings.sharedAccess,
                 identifier: UITestIdentifiers.Settings.sharingRow,
                 isLast: false
             ) {
@@ -265,7 +261,7 @@ public struct SettingsScreen: View {
             }
             row(
                 Strings.Settings.exportTransactions,
-                icon: Icons.Settings.exportCSV,
+                systemImage: Icons.Settings.exportCSV,
                 identifier: UITestIdentifiers.Settings.exportCSVRow,
                 isLast: false
             ) {
@@ -273,7 +269,7 @@ public struct SettingsScreen: View {
             }
             row(
                 Strings.Settings.importTransactions,
-                icon: Icons.Settings.importCSV,
+                systemImage: Icons.Settings.importCSV,
                 identifier: UITestIdentifiers.Settings.importCSVRow
             ) {
                 actionHandler.handle(SettingsActions.importCSV)
@@ -289,7 +285,7 @@ public struct SettingsScreen: View {
             } label: {
                 FormRow(
                     Strings.Settings.addDefaultData,
-                    icon: Icons.Settings.addDefaultData,
+                    systemImage: Icons.Settings.addDefaultData,
                     accessory: .none,
                     showsSeparator: viewModel.showsApplePay
                 )
@@ -300,7 +296,7 @@ public struct SettingsScreen: View {
             if viewModel.showsApplePay {
                 row(
                     Strings.Settings.applePay,
-                    icon: Icons.WalletPayments.settingsRow,
+                    systemImage: Icons.WalletPayments.settingsRow,
                     identifier: UITestIdentifiers.Settings.applePayRow
                 ) {
                     actionHandler.handle(SettingsActions.openApplePay)
@@ -334,7 +330,7 @@ public struct SettingsScreen: View {
                         .foregroundStyle(AppColors.Text.secondary)
                 }
                 Spacer(minLength: Spacing.xs)
-                Image(icon: Icons.DesignSystem.chevronRight, weight: .bold)
+                Image(systemName: Icons.DesignSystem.chevronRight)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppColors.Text.tertiary)
                     .accessibilityHidden(true)
@@ -361,7 +357,7 @@ public struct SettingsScreen: View {
                 } label: {
                     FormRow(
                         Strings.Settings.supportApp,
-                        icon: Icons.Settings.supportApp,
+                        systemImage: Icons.Settings.supportApp,
                         accessory: .none,
                         showsSeparator: true
                     )
@@ -373,7 +369,7 @@ public struct SettingsScreen: View {
             Button {
                 openWriteReview()
             } label: {
-                FormRow(Strings.Settings.rateApp, icon: Icons.Settings.rateApp, accessory: .external)
+                FormRow(Strings.Settings.rateApp, systemImage: Icons.Settings.rateApp, accessory: .external)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.Settings.rateAppRow)
@@ -402,7 +398,7 @@ public struct SettingsScreen: View {
     private func handle(_ result: SettingsActionResult, action: InPlaceAction) {
         switch result {
         case .succeeded:
-            toast = Toast(message: action.successMessage, icon: Icons.Settings.toastDone)
+            toast = Toast(message: action.successMessage, systemImage: Icons.Settings.toastDone)
         case .failed:
             failedAction = action
         case .skipped:
@@ -430,13 +426,13 @@ public struct SettingsScreen: View {
     private func row(
         _ title: String,
         value: String? = nil,
-        icon: String,
+        systemImage: String,
         identifier: String,
         isLast: Bool = true,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            FormRow(title, value: value, icon: icon, showsSeparator: !isLast)
+            FormRow(title, value: value, systemImage: systemImage, showsSeparator: !isLast)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

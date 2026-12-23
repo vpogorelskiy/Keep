@@ -37,7 +37,7 @@ public struct BaseNavigationScreen<Content: View>: View {
                             Button {
                                 dismiss()
                             } label: {
-                                Image(icon: Icons.AppUI.chevronLeft)
+                                Image(systemName: Icons.AppUI.chevronLeft)
                             }
                         }
                     }

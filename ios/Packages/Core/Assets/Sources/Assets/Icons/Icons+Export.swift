@@ -3,13 +3,13 @@ import Foundation
 public extension Icons {
     /// Icons for the CSV export and import screens.
     enum Export {
-        public static let template = "glyph.download-simple"
-        public static let file = "glyph.file-text"
-        public static let newAccounts = "glyph.credit-card"
-        public static let newCategories = "glyph.folder"
-        public static let warning = "glyph.warning"
-        public static let success = "glyph.check"
-        public static let toastDone = "glyph.check-circle.fill"
-        public static let chevron = "glyph.caret-right"
+        public static let template = "square.and.arrow.down"
+        public static let file = "doc.text"
+        public static let newAccounts = "creditcard"
+        public static let newCategories = "folder"
+        public static let warning = "exclamationmark.triangle"
+        public static let success = "checkmark"
+        public static let toastDone = "checkmark.circle.fill"
+        public static let chevron = "chevron.right"
     }
 }

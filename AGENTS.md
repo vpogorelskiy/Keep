@@ -72,10 +72,11 @@ Planned sibling: an Android or Flutter app, with its own `AGENTS.md`.
 Integration branch for the Android app built with Skip, until its shell runs (milestone m-8, ADR
 `ios/doc/decisions/0075`).
 
-- **Only Skip-specific changes go there** (skipstone plugin, `skip.yml`, Android builds of dependencies,
-  `android/`). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it. Anything
-  that builds and helps iOS on its own (refactors, Combine removal, seams) goes to `main` and reaches `skip`
-  through a sync.
+- **Work done for Android goes there:** Skip-specific changes (skipstone plugin, `skip.yml`, Android builds of
+  dependencies, `android/`) and the refactors of the shared code that Android needs (Combine removal, seams,
+  view models, icons). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it.
+  Only work the iOS app needs on its own goes to `main` and reaches `skip` through a sync. KEEP-126, 133 and 137
+  were reverted on `main` (KEEP-194); don't sync until KEEP-195 has brought them into `skip`.
 - **Sync** before a `skip` task starts and at least weekly: `python3 -I scripts/sync_skip.py` merges `main` into
   `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).

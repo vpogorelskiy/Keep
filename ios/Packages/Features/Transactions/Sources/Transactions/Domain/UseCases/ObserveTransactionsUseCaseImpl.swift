@@ -1,6 +1,5 @@
 import Combine
 import CoreDomain
-import CoreUtilities
 import Foundation
 import TransactionsApi
 
@@ -14,8 +13,7 @@ public struct ObserveTransactionsUseCaseImpl: ObserveTransactionsUseCase {
     // MARK: - Public Methods
 
     public func execute() -> AnyPublisher<[Transaction], Never> {
-        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
-        AnyPublisher.following { [repository] in repository.transactionsUpdates() }
+        repository.transactionsPublisher
     }
 
     // MARK: - Private Variables

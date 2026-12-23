@@ -88,7 +88,7 @@ struct ParentCategoryPickerScreen: View {
     }
 
     private var checkmark: some View {
-        Image(icon: Icons.DesignSystem.confirm)
+        Image(systemName: Icons.DesignSystem.confirm)
             .foregroundStyle(AppColors.accent)
             .accessibilityHidden(true)
     }

@@ -33,7 +33,7 @@ struct TagsListScreen: View {
             }
             .toolbarWithoutSystemGlass {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    GlassIconButton(icon: Icons.DesignSystem.add, accessibilityLabel: Strings.Tags.newTagTitle) {
+                    GlassIconButton(systemName: Icons.DesignSystem.add, accessibilityLabel: Strings.Tags.newTagTitle) {
                         viewModel.startCreating()
                     }
                     .accessibilityIdentifier(UITestIdentifiers.Tags.addButton)
@@ -89,7 +89,7 @@ struct TagsListScreen: View {
             Color.clear
         } else if viewModel.isEmpty, viewModel.searchText.isEmpty {
             ContentUnavailableView {
-                Label(Strings.Tags.emptyTitle, icon: Icons.Tags.empty)
+                Label(Strings.Tags.emptyTitle, systemImage: Icons.Tags.empty)
             } description: {
                 Text(Strings.Tags.emptyMessage)
             } actions: {
@@ -207,7 +207,7 @@ private extension TagsListScreen {
         Button {
             viewModel.startRenaming(tag)
         } label: {
-            Label(Strings.Tags.renameAction, icon: Icons.Tags.rename)
+            Label(Strings.Tags.renameAction, systemImage: Icons.Tags.rename)
         }
         .tint(AppColors.Text.secondary)
     }
@@ -218,7 +218,7 @@ private extension TagsListScreen {
         Button {
             Task { await viewModel.requestDelete(tag) }
         } label: {
-            Label(Strings.Common.delete, icon: Icons.Tags.delete)
+            Label(Strings.Common.delete, systemImage: Icons.Tags.delete)
         }
         .tint(AppColors.Money.negative)
     }

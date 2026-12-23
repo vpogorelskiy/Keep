@@ -111,12 +111,12 @@ public struct DesignSystemGalleryView: View {
             PrimaryActionButton("Disabled", isEnabled: false) {}
             PrimaryActionButton("Loading", isLoading: true) {}
             HStack(spacing: Spacing.sm) {
-                GlassIconButton(icon: Icons.DesignSystem.Gallery.settings, accessibilityLabel: "Settings") {}
+                GlassIconButton(systemName: Icons.DesignSystem.Gallery.settings, accessibilityLabel: "Settings") {}
                 CircleIconButton(image: Image(customSymbol: Icons.Transactions.split), accessibilityLabel: "Split across categories") {}
                 GlassTextButton("Edit") {}
                 ToolbarButtonGroup([
-                    .init(icon: Icons.DesignSystem.add, accessibilityLabel: "Add") {},
-                    .init(icon: Icons.DesignSystem.Gallery.reorder, accessibilityLabel: "Reorder") {}
+                    .init(systemName: Icons.DesignSystem.add, accessibilityLabel: "Add") {},
+                    .init(systemName: Icons.DesignSystem.Gallery.reorder, accessibilityLabel: "Reorder") {},
                 ])
                 ConfirmButton(accessibilityLabel: "Done") {}
                 ConfirmButton(accessibilityLabel: "Done", isEnabled: false) {}
@@ -140,7 +140,7 @@ public struct DesignSystemGalleryView: View {
                 HStack {
                     ChipButton("October 2026", isSelected: true) {}
                     ChipButton("Account", showsMenuIndicator: true) {}
-                    ChipButton(icon: Icons.DesignSystem.Gallery.tag, kind: .tag, accessibilityLabel: "Tags") {}
+                    ChipButton(systemImage: Icons.DesignSystem.Gallery.tag, kind: .tag, accessibilityLabel: "Tags") {}
                     ChipButton("groceries", kind: .tag, isSelected: true) {}
                 }
             }
@@ -178,9 +178,9 @@ public struct DesignSystemGalleryView: View {
                 .listRowInsets(EdgeInsets())
             CategoryShareRow(iconId: "cutlery", title: "Food", amount: "$420.00", share: 0.38, percentText: "38%", color: AppColors.Chart.color(at: 0))
                 .listRowInsets(EdgeInsets())
-            FormRow("Categories", value: "14", icon: Icons.DesignSystem.Gallery.categories)
+            FormRow("Categories", value: "14", systemImage: Icons.DesignSystem.Gallery.categories)
                 .listRowInsets(EdgeInsets())
-            FormRow("Shared access", icon: Icons.DesignSystem.Gallery.sharedAccess, accessory: .icon(Icons.DesignSystem.Gallery.locked))
+            FormRow("Shared access", systemImage: Icons.DesignSystem.Gallery.sharedAccess, accessory: .systemImage(Icons.DesignSystem.Gallery.locked))
                 .listRowInsets(EdgeInsets())
             SectionHeader("Today", trailing: "−$22.00")
         }
@@ -217,7 +217,7 @@ public struct DesignSystemGalleryView: View {
         Section("Keypad and toast") {
             KeypadView(decimalSeparator: ".", deleteLabel: "Delete") { _ in }
             Button("Show Undo toast") {
-                toast = Toast(message: "“Housing” deleted", icon: Icons.DesignSystem.Gallery.delete, actionTitle: "Undo")
+                toast = Toast(message: "“Housing” deleted", systemImage: Icons.DesignSystem.Gallery.delete, actionTitle: "Undo")
             }
         }
         .listRowBackground(AppColors.Background.sheet)
@@ -239,8 +239,8 @@ public struct DesignSystemGalleryView: View {
             title: "Delete “Housing”?",
             message: "Its 4 subcategories will be deleted too. 23 transactions use these categories.",
             details: [
-                .init(icon: Icons.DesignSystem.Gallery.move, title: "Move transactions to", value: "Other"),
-                .init(icon: Icons.DesignSystem.Gallery.uncategorized, title: "Leave uncategorized")
+                .init(systemImage: Icons.DesignSystem.Gallery.move, title: "Move transactions to", value: "Other"),
+                .init(systemImage: Icons.DesignSystem.Gallery.uncategorized, title: "Leave uncategorized"),
             ],
             closeLabel: "Close",
             primary: .init("Delete Category", role: .destructive) { showsConfirmation = false },

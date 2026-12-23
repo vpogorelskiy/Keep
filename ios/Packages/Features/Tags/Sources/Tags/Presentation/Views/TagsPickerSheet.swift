@@ -37,7 +37,7 @@ struct TagsPickerSheet: View {
                 }
                 .toolbarWithoutSystemGlass {
                     ToolbarItem(placement: .cancellationAction) {
-                        GlassIconButton(icon: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
+                        GlassIconButton(systemName: Icons.DesignSystem.close, accessibilityLabel: Strings.Common.close) {
                             analytics.track(.closeTapped(screen: .tagsPicker))
                             dismiss()
                         }
@@ -71,11 +71,11 @@ struct TagsPickerSheet: View {
     @ViewBuilder private var content: some View {
         if viewModel.isEmpty, !viewModel.isSearching {
             // No tags yet: typing a name in the search field offers to add it.
-            ContentUnavailableView {
-                Label(Strings.Tags.emptyTitle, icon: Icons.Tags.empty)
-            } description: {
-                Text(Strings.Tags.emptyMessage)
-            }
+            ContentUnavailableView(
+                Strings.Tags.emptyTitle,
+                systemImage: Icons.Tags.empty,
+                description: Text(Strings.Tags.emptyMessage)
+            )
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(UITestIdentifiers.Tags.emptyState)
         } else {

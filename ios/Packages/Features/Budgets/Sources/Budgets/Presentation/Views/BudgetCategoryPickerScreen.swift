@@ -71,7 +71,7 @@ struct BudgetCategoryPickerScreen: View {
                             .font(AppFonts.body)
                             .foregroundStyle(AppColors.Text.primary)
                         Spacer(minLength: Spacing.xs)
-                        Image(icon: isSelected ? Icons.Budgets.selected : Icons.Budgets.unselected)
+                        Image(systemName: isSelected ? Icons.Budgets.selected : Icons.Budgets.unselected)
                             .font(AppFonts.title3)
                             .foregroundStyle(isSelected ? AppColors.accent : AppColors.Text.tertiary)
                             .accessibilityHidden(true)

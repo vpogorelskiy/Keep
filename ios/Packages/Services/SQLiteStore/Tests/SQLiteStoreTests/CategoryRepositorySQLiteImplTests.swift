@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 import Foundation
 @testable import SQLiteStore
@@ -37,20 +38,19 @@ final class CategoryRepositorySQLiteImplTests: XCTestCase {
         XCTAssertNil(missing)
     }
 
-    func testStream_alreadyHoldsTheValueWhenTheWriteReturns() async throws {
-        var categories = sut.categoriesUpdates().makeAsyncIterator()
+    func testPublisher_alreadyHoldsTheValueWhenTheWriteReturns() async throws {
+        var latest: [SpendingCategory] = []
+        let subscription = sut.categoriesPublisher.sink { latest = $0 }
+        defer { subscription.cancel() }
 
         try await sut.createCategory(SpendingCategory(id: "c1", name: "Food"))
-        let afterCreate = await categories.next()
-        XCTAssertEqual(afterCreate?.map(\.id), ["c1"])
+        XCTAssertEqual(latest.map(\.id), ["c1"])
 
         try await sut.updateCategory(SpendingCategory(id: "c1", name: "Groceries"))
-        let afterUpdate = await categories.next()
-        XCTAssertEqual(afterUpdate?.map(\.name), ["Groceries"])
+        XCTAssertEqual(latest.map(\.name), ["Groceries"])
 
         try await sut.deleteCategory(id: "c1")
-        let afterDelete = await categories.next()
-        XCTAssertEqual(afterDelete?.isEmpty, true)
+        XCTAssertTrue(latest.isEmpty)
     }
 
     func testUpdate_replacesTheRowAndWritesTheDocument() async throws {
@@ -143,15 +143,15 @@ final class CategoryRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(children, ["child"])
     }
 
-    @MainActor
-    func testGetCategories_alsoUpdatesTheStream() async throws {
+    func testGetCategories_alsoPublishes() async throws {
         try await sut.createCategory(SpendingCategory(id: "c1", name: "Food"))
-        let latest = StreamRecorder(sut.categoriesUpdates())
-        defer { latest.stop() }
+        var latest: [SpendingCategory] = []
+        let subscription = sut.categoriesPublisher.sink { latest = $0 }
+        defer { subscription.cancel() }
 
         _ = try await sut.getCategories()
 
-        await waitUntil { latest.values.last?.map(\.id) == ["c1"] }
+        await waitUntil { latest.map(\.id) == ["c1"] }
     }
 
     func testFailedDocumentWrite_keepsTheStoreWrite_andThrows() async throws {

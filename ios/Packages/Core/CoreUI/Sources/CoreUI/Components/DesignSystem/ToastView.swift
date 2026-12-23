@@ -1,11 +1,10 @@
-import Assets
 import SwiftUI
 
 /// A short message shown above the tab bar or home indicator, with an optional action (Undo).
 public struct Toast: Identifiable, Equatable {
     public let id = UUID()
     public let message: String
-    let icon: String?
+    let systemImage: String?
     public let actionTitle: String?
     let actionAccessibilityIdentifier: String?
     public let action: (() -> Void)?
@@ -13,14 +12,14 @@ public struct Toast: Identifiable, Equatable {
 
     public init(
         message: String,
-        icon: String? = nil,
+        systemImage: String? = nil,
         actionTitle: String? = nil,
         actionAccessibilityIdentifier: String? = nil,
         duration: TimeInterval = 4,
         action: (() -> Void)? = nil
     ) {
         self.message = message
-        self.icon = icon
+        self.systemImage = systemImage
         self.actionTitle = actionTitle
         self.actionAccessibilityIdentifier = actionAccessibilityIdentifier
         self.duration = duration
@@ -44,8 +43,8 @@ public struct ToastView: View {
 
     public var body: some View {
         HStack(spacing: Spacing.sm) {
-            if let icon = toast.icon {
-                Image(icon: icon)
+            if let systemImage = toast.systemImage {
+                Image(systemName: systemImage)
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
             }
@@ -111,7 +110,7 @@ private struct ToastModifier: ViewModifier {
 }
 
 #Preview {
-    ToastView(Toast(message: "“Housing” deleted", icon: "glyph.trash", actionTitle: "Undo")) {}
+    ToastView(Toast(message: "“Housing” deleted", systemImage: "trash", actionTitle: "Undo")) {}
         .padding()
         .background(AppColors.Background.grouped)
 }

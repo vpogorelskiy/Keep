@@ -208,7 +208,7 @@ public struct AddFavoriteScreen: View {
         HStack(spacing: Spacing.sm) {
             if viewModel.isEditing {
                 CircleIconButton(
-                    icon: Icons.Favorites.delete,
+                    systemName: Icons.Favorites.delete,
                     accessibilityLabel: Strings.Favorites.deleteAction,
                     on: .raised,
                     tint: AppColors.Money.negative

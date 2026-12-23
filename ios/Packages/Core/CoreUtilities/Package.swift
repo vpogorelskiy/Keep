@@ -12,8 +12,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
-        .package(path: "../../Support/TestSupport")
+        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
         .target(
@@ -27,7 +26,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CoreUtilitiesTests",
-            dependencies: ["CoreUtilities", "TestSupport"]
+            dependencies: ["CoreUtilities"]
         )
     ],
     swiftLanguageModes: [.v5]

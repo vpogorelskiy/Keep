@@ -4,14 +4,13 @@ import UIKit
 
 /// Renders the icon of a category, account, transaction or favorite.
 ///
-/// A catalogue icon (`"salad"`), otherwise an SF Symbol (`"gearshape"`, read-only fallback for ids that older
-/// files may hold), otherwise a custom symbol from the Assets bundle (a Phosphor glyph such as
-/// `Icons.Transactions.income`, or `Icons.Transactions.split`), otherwise the catalogue's placeholder,
+/// A catalogue icon (`"salad"`), otherwise an SF Symbol (`"gearshape"`), otherwise a custom symbol from the
+/// Assets bundle (`Icons.Transactions.split` for split transactions), otherwise the catalogue's placeholder,
 /// so an unknown id never leaves an empty space. Symbols take the foreground style; catalogue images keep
 /// their colours.
 ///
 /// The catalogue wins when an id is both a catalogue icon and an SF Symbol (`folder`, `wallet`, `car`…).
-/// For app chrome (tab bar, toolbars, settings, menus, empty states) use `Image(icon:)` with
+/// For app chrome (tab bar, toolbars, settings, menus, empty states) use `Image(systemName:)` with
 /// `Icons.*` instead of this view.
 public struct CatalogOrSystemIcon: View {
     // MARK: - Constructors

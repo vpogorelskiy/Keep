@@ -22,7 +22,7 @@ struct HoldToSpeakTip: Tip {
     }
 
     var image: Image? {
-        Image(icon: Icons.VoiceInput.microphone)
+        Image(systemName: Icons.VoiceInput.microphone)
     }
 
     /// A preview has no rules: it shows at its next trigger.

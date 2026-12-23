@@ -39,7 +39,7 @@ struct AnalyticsConsentScreen: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            Image(icon: Icons.IntroGuide.analyticsConsent)
+            Image(systemName: Icons.IntroGuide.analyticsConsent)
                 // swiftlint:disable:next fixed_font_size - the glyph fills the fixed-size hero circle
                 .font(.system(size: Constants.heroIconSize))
                 .foregroundStyle(AppColors.accent)
@@ -66,19 +66,19 @@ struct AnalyticsConsentScreen: View {
         VStack(spacing: 0) {
             item(
                 Strings.IntroGuide.analyticsConsentItemUsage,
-                icon: Icons.IntroGuide.analyticsConsentIncluded,
+                systemImage: Icons.IntroGuide.analyticsConsentIncluded,
                 tint: AppColors.accent,
                 showsSeparator: true
             )
             item(
                 Strings.IntroGuide.analyticsConsentItemCrashes,
-                icon: Icons.IntroGuide.analyticsConsentIncluded,
+                systemImage: Icons.IntroGuide.analyticsConsentIncluded,
                 tint: AppColors.accent,
                 showsSeparator: true
             )
             item(
                 Strings.IntroGuide.analyticsConsentItemNever,
-                icon: Icons.IntroGuide.analyticsConsentExcluded,
+                systemImage: Icons.IntroGuide.analyticsConsentExcluded,
                 tint: AppColors.Text.secondary,
                 showsSeparator: false
             )
@@ -132,12 +132,12 @@ private extension AnalyticsConsentScreen {
     /// A row of the card: what is shared (✓) or never shared (✕). Not tappable.
     func item(
         _ title: String,
-        icon: String,
+        systemImage: String,
         tint: Color,
         showsSeparator: Bool
     ) -> some View {
         HStack(spacing: Spacing.md) {
-            Image(icon: icon)
+            Image(systemName: systemImage)
                 .font(AppFonts.body)
                 .foregroundStyle(tint)
                 .frame(width: Constants.itemIconWidth)

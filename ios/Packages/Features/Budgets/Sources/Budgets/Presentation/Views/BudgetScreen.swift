@@ -75,7 +75,7 @@ struct BudgetScreen: View {
         Button {
             actionHandler.handle(BudgetsActions.editPlan)
         } label: {
-            Image(icon: Icons.Budgets.editPlan)
+            Image(systemName: Icons.Budgets.editPlan)
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.Text.primary)
         }
@@ -86,7 +86,7 @@ struct BudgetScreen: View {
     private var planCard: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .top, spacing: Spacing.sm) {
-                Image(icon: Icons.Budgets.planHero)
+                Image(systemName: Icons.Budgets.planHero)
                     .font(AppFonts.title2)
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Size.touchTarget, height: Size.touchTarget)

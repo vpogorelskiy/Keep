@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -12,6 +13,12 @@ import StorageApi
 /// Analytics: `entityCreated` when a save adds a mapping the store didn't have, `entityUpdated` when it
 /// replaces one, `entityDeleted` for a delete.
 public final class MerchantCategoryRepositorySQLiteImpl: MerchantCategoryRepository {
+    // MARK: - Public Variables
+
+    public var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> {
+        mappings.publisher
+    }
+
     // MARK: - Constructors
 
     public init(
@@ -33,10 +40,6 @@ public final class MerchantCategoryRepositorySQLiteImpl: MerchantCategoryReposit
     }
 
     // MARK: - Public Methods
-
-    public func merchantCategoriesUpdates() -> AsyncStream<[MerchantCategory]> {
-        mappings.updates()
-    }
 
     public func getMerchantCategories() async throws -> [MerchantCategory] {
         try await store.writer.read(MerchantCategoryRecord.fetchMappings)

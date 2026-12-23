@@ -144,7 +144,7 @@ private extension TagRepositorySQLiteImpl {
     ///
     /// Split parts and private and shared rules are included. `unusedTag` is applied to the local tag table
     /// in the same store write. The changed transactions and shared rules are then saved to the document,
-    /// one batch each. Favorites, drafts and private rules are local-only, and their streams follow the
+    /// one batch each. Favorites, drafts and private rules are local-only, and their publishers follow the
     /// write through table observation.
     func rewrite(
         tag: String,

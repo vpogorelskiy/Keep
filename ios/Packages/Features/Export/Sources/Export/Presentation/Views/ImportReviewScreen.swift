@@ -64,7 +64,7 @@ struct ImportReviewScreen: View {
 
     private var fileCard: some View {
         HStack(spacing: Spacing.sm) {
-            ImportIconBadge(icon: Icons.Export.file, style: .accent)
+            ImportIconBadge(systemImage: Icons.Export.file, style: .accent)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(viewModel.preview?.fileName ?? "")
                     .font(AppFonts.body)
@@ -90,7 +90,7 @@ struct ImportReviewScreen: View {
                     newItemCard(
                         title: Strings.Export.newAccounts(count: preview.newAccounts.count),
                         names: preview.newAccounts,
-                        icon: Icons.Export.newAccounts,
+                        systemImage: Icons.Export.newAccounts,
                         isOn: $viewModel.options.createAccounts,
                         skippedRows: preview.rowsUsingNewAccounts,
                         identifier: UITestIdentifiers.Import.newAccountsToggle
@@ -100,7 +100,7 @@ struct ImportReviewScreen: View {
                     newItemCard(
                         title: Strings.Export.newCategories(count: preview.newCategories.count),
                         names: preview.newCategories,
-                        icon: Icons.Export.newCategories,
+                        systemImage: Icons.Export.newCategories,
                         isOn: $viewModel.options.createCategories,
                         skippedRows: preview.rowsUsingNewCategories,
                         identifier: UITestIdentifiers.Import.newCategoriesToggle
@@ -166,14 +166,14 @@ private extension ImportReviewScreen {
     func newItemCard(
         title: String,
         names: [String],
-        icon: String,
+        systemImage: String,
         isOn: Binding<Bool>,
         skippedRows: Int,
         identifier: String
     ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                ImportIconBadge(icon: icon, style: .accent)
+                ImportIconBadge(systemImage: systemImage, style: .accent)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(title)
                         .font(AppFonts.body)
@@ -246,12 +246,12 @@ struct ImportWarningRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
-            ImportIconBadge(icon: Icons.Export.warning, style: .warning)
+            ImportIconBadge(systemImage: Icons.Export.warning, style: .warning)
             Text(title)
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.Text.primary)
             Spacer(minLength: Spacing.xs)
-            Image(icon: Icons.Export.chevron, weight: .bold)
+            Image(systemName: Icons.Export.chevron)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppColors.Text.tertiary)
                 .accessibilityHidden(true)
@@ -323,7 +323,7 @@ private struct ImportResultContent: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xs) {
-                Image(icon: Icons.Export.success)
+                Image(systemName: Icons.Export.success)
                     .font(AppFonts.title)
                     .foregroundStyle(AppColors.accent)
                     .frame(width: Constants.badgeSize, height: Constants.badgeSize)

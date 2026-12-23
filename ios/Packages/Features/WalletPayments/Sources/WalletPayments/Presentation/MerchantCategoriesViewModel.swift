@@ -60,10 +60,8 @@ public final class MerchantCategoriesViewModel: ObservableObject {
     /// Starts observing the mappings and the categories. Later calls do nothing.
     public func start() {
         guard cancellable == nil else { return }
-        let repository = deps.merchantCategoryRepository
-        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
         cancellable = Publishers.CombineLatest(
-            AnyPublisher.following { repository.merchantCategoriesUpdates() },
+            deps.merchantCategoryRepository.merchantCategoriesPublisher,
             deps.observeCategoriesUseCase.execute()
         )
         .receive(on: DispatchQueue.main)
@@ -154,6 +152,6 @@ private extension MerchantCategoriesViewModel {
     }
 
     func showFailure(_ message: String) {
-        toast = Toast(message: message, icon: Icons.WalletPayments.failed)
+        toast = Toast(message: message, systemImage: Icons.WalletPayments.failed)
     }
 }

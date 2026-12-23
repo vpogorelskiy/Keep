@@ -2,15 +2,15 @@ import Analytics
 @testable import Budgets
 import BudgetsApi
 import CategoriesApi
+import Combine
 import CoreDomain
-import CoreUtilities
 import CurrenciesApi
 import Foundation
 
 final class MockBudgetLineRepository: BudgetLineRepository {
     // MARK: - Public Variables
 
-    func budgetLinesUpdates() -> AsyncStream<[BudgetLine]> { subject.updates() }
+    var budgetLinesPublisher: AnyPublisher<[BudgetLine], Never> { subject.eraseToAnyPublisher() }
     var lines: [BudgetLine] {
         get { subject.value }
         set { subject.send(newValue) }
@@ -44,7 +44,7 @@ final class MockBudgetLineRepository: BudgetLineRepository {
 
     // MARK: - Private Variables
 
-    private let subject = ValueBroadcast<[BudgetLine]>([])
+    private let subject = CurrentValueSubject<[BudgetLine], Never>([])
 }
 
 struct StubGetCategoriesUseCase: GetCategoriesUseCase {

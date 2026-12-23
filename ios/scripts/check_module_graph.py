@@ -7,8 +7,6 @@ Runs on the whole codebase, as part of `fastlane lint`:
   3. SwiftUI, UIKit or CoreUI imported by a file under a `Sources/…/Domain/` folder.
   4. The storage-provider seam (ADR 0073): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
      Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
-  5. An Apple-only framework (APPLE_ONLY_MODULES) imported by shared code, which also builds for Android
-     (ADR 0081): see is_shared_source for what counts as shared. Combine joins the list once the view models and use cases no longer use it.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -49,18 +47,6 @@ STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage"}
 STORAGE_APIS = {"StorageApi", "AutomergeStoreApi"}
 SUPPORT_KINDS = {"TestSupport": "test-support", "PreviewMocks": "previews", "DevTools": "dev-tools"}
 UI_MODULES = {"SwiftUI", "UIKit", "CoreUI"}
-# Frameworks that exist on Apple platforms only. Shared code reaches them through a protocol whose
-# implementation lives in Integration (ADR 0081).
-APPLE_ONLY_MODULES = {
-    "UIKit", "CryptoKit", "NaturalLanguage", "Network", "os", "UserNotifications", "StoreKit",
-    "LocalAuthentication", "Speech", "AVFoundation", "OSLog", "UniformTypeIdentifiers",
-}
-# Apple-only too, but the view models and use cases still use it. Once they use AsyncStream, Combine moves to
-# APPLE_ONLY_MODULES and this set goes away.
-PENDING_APPLE_ONLY_MODULES = {"Combine"}
-# Shared packages by name; every *Api package and every Core package except the UI one are shared too.
-SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore"}
-NOT_SHARED_CORE = {"CoreUI"}
 # Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
 FORBIDDEN_IMPORTS = {
@@ -131,22 +117,6 @@ def is_allowed(source: Package, target: Package, module: str | None = None) -> b
     return target.kind in ALLOWED[source.kind]
 
 
-def is_shared_source(package: Package, parts: tuple[str, ...]) -> bool:
-    """Whether a file (its path parts relative to the package) is built for Android too.
-
-    Shared: Sources/ of the storage and sync-document packages, of every `*Api` package and of Core except
-    CoreUI, and every `Domain/` folder of a feature. A `Presentation/` folder is UI and stays Apple's.
-    Not shared: tests, the app shell, platform services, AppleFileStorage, support packages.
-    """
-    if parts[0] != "Sources":
-        return False
-    if "Domain" in parts[1:-1] and package.kind == "feature":
-        return True
-    if package.kind == "api" or package.name in SHARED_SERVICES:
-        return True
-    return package.kind == "core" and package.name not in NOT_SHARED_CORE and "Presentation" not in parts[1:-1]
-
-
 def discover(root: Path) -> dict[Path, Package]:
     packages = {}
     for manifest in sorted((root / "Packages").glob("*/*/Package.swift")):
@@ -179,19 +149,13 @@ def check_manifest(package: Package, packages: dict[Path, Package], root: Path) 
     return findings
 
 
-def check_sources(
-    package: Package,
-    modules: dict[str, Package],
-    root: Path,
-    apple_only: frozenset[str],
-) -> list[str]:
+def check_sources(package: Package, modules: dict[str, Package], root: Path) -> list[str]:
     findings = []
     for path in swift_files(package.directory):
         parts = path.relative_to(package.directory).parts
         if parts[0] not in {"Sources", "Tests"}:
             continue
         in_domain = parts[0] == "Sources" and "Domain" in parts[1:-1]
-        shared = is_shared_source(package, parts)
         api_pattern = FORBIDDEN_APIS.get(package.name) if parts[0] == "Sources" else None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if api_pattern is not None:
@@ -209,11 +173,6 @@ def check_sources(
             banned, folders = FORBIDDEN_IMPORTS.get(package.name, (set(), set()))
             if module in banned and parts[0] in folders:
                 findings.append(f"{place}: {package.name} may not import {module} (ADR 0073)")
-            elif shared and module in apple_only and not (in_domain and module in UI_MODULES):
-                findings.append(
-                    f"{place}: shared code may not import {module} (Apple-only); put it behind a protocol "
-                    "that Integration implements, or move the code out of the shared packages (ADR 0081)"
-                )
             if in_domain and module in UI_MODULES:
                 findings.append(f"{place}: a Domain/ folder may not import {module}")
             target = modules.get(module)
@@ -224,7 +183,7 @@ def check_sources(
     return findings
 
 
-def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)) -> list[str]:
+def check(root: Path) -> list[str]:
     packages = discover(root)
     modules = {
         source.name: package
@@ -239,7 +198,7 @@ def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)
                 f"Packages/Support/{package.name}: no rule for this package; add it to SUPPORT_KINDS in check_module_graph.py"
             )
         findings += check_manifest(package, packages, root)
-        findings += check_sources(package, modules, root, apple_only)
+        findings += check_sources(package, modules, root)
     return findings
 
 

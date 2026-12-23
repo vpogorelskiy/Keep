@@ -25,7 +25,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - A `start()` that must run once guards on its own flag, not on `cancellables.isEmpty`: a lazy property read
   earlier (by `body`) may already have stored a subscription there.
 - A ViewModel that derives figures from other data (categories, currencies, accounts) reloads when that data
-  changes, not only on its own entity's stream.
+  changes, not only on its own entity's publisher.
 - A form that awaits more work after its save succeeded (a lookup, a follow-up question, another write) keeps
   Save disabled until it closes or shows the next alert: the save state is over by then, and a second tap
   saves again (KEEP-104).
@@ -54,7 +54,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 ## Accessibility
 
 - Text uses `AppFonts` / Dynamic Type text styles, not `.font(.system(size:))` **(checked)**. Size an
-  icon (`Image(icon:)`) with a text style or `@ScaledMetric` (`AppFonts.custom` only in CoreUI/DesignSystem).
+  SF Symbol with a text style or `@ScaledMetric` (`AppFonts.custom` only in CoreUI/DesignSystem).
 - Icon-only controls get an `accessibilityLabel`. Tap targets are at least 44×44 pt (`contentShape` + frame);
   toolbar items get theirs from the system, so don't enlarge their frame (it stretches the glass background).
 - A name and a value: `accessibilityLabel(name)` + `accessibilityValue(value)`, not one interpolated
@@ -76,7 +76,7 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - An amount never truncates or wraps: next to a `Spacer`, give it `.fixedSize()` and let the neighboring text
   wrap (a scalable text there shrinks even with room); in a fixed-width column, `.lineLimit(1)` +
   `.minimumScaleFactor`.
-- Strings and icons via `Strings.*` / `Icons.*` (icons through `Image(icon:)`, never `Image(systemName:)`); no concatenated sentences (use a format key); plurals
+- Strings and SF Symbols via `Strings.*` / `Icons.*`; no concatenated sentences (use a format key); plurals
   in the string catalog; dates, numbers and money through locale-aware formatters.
 - Text stored in the shared document that Android must reproduce exactly (tag names: use `TagName`) is
   lowercased with `lowercased(with: nil)` (root locale, like Kotlin `Locale.ROOT`), never `lowercased()`

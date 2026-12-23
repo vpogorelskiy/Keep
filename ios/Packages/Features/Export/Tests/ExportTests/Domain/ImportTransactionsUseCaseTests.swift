@@ -1,11 +1,12 @@
-import Assets
+import Combine
 import CoreDomain
-@testable import Export
+import Assets
 import ExportApi
 import Foundation
-import TestSupport
 import TransactionsApi
 import XCTest
+
+@testable import Export
 
 // MARK: - Tests
 
@@ -802,7 +803,7 @@ private final class SpyTransactionRepository: TransactionRepository, @unchecked 
     var failsAfterWriting = false
     var deleteError: Error?
 
-    func transactionsUpdates() -> AsyncStream<[Transaction]> { .just([]) }
+    var transactionsPublisher: AnyPublisher<[Transaction], Never> { Just([]).eraseToAnyPublisher() }
 
     func getTransactions() async throws -> [Transaction] { existing }
     func getTransactions(from: Date, to: Date) async throws -> [Transaction] { [] }
@@ -845,7 +846,7 @@ private final class StubAccountRepository: AccountRepository, @unchecked Sendabl
     var failsAfterWriting = false
     var deleteError: Error?
 
-    func accountsUpdates() -> AsyncStream<[Account]> { .just([checking, savings]) }
+    var accountsPublisher: AnyPublisher<[Account], Never> { Just([checking, savings]).eraseToAnyPublisher() }
 
     func getAccounts() async throws -> [Account] { [checking, savings] }
     func getAccount(id: String) async throws -> Account? { nil }
@@ -867,7 +868,7 @@ private final class SpyCategoryRepository: CategoryRepository, @unchecked Sendab
     var created: [SpendingCategory] = []
     var deletedIds: [String] = []
 
-    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> { .just([]) }
+    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> { Just([]).eraseToAnyPublisher() }
 
     func getCategories() async throws -> [SpendingCategory] { existing }
     func getTopLevelCategories() async throws -> [SpendingCategory] { [] }
