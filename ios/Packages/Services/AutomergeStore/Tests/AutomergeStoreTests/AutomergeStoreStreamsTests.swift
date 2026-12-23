@@ -90,7 +90,7 @@ private extension AutomergeStoreStreamsTests {
     }
 
     func makeStore(file: ConditionalSpaceFile? = nil) -> AutomergeStoreImpl {
-        AutomergeStoreImpl(
+        AutomergeStoreImpl.makeForTesting(
             analytics: SpyAnalyticsService(),
             fileProvider: SingleFileProvider(file: file ?? makeFile())
         )
