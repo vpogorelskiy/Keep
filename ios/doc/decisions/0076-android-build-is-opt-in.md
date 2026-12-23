@@ -7,7 +7,7 @@ Status: Accepted (KEEP-129). Temporary: ends with a no-go in KEEP-113; since KEE
   packages, the `skipstone` plugin and the Android-only dependencies when the environment has
   `KEEP_ANDROID=1`. Only the scripts in `android/scripts/` set it.
 - Where Combine is missing, the packages import OpenCombine, so the protocols are the same on both platforms.
-  CryptoKit's place is taken by swift-crypto.
+  CryptoKit's place was taken by swift-crypto until KEEP-137's shared hashes replaced both (ADR 0081).
 
 **Why:** the iOS app, its Fastlane lanes and Xcode Cloud resolve and build exactly what they did before,
 without knowing that Android exists.

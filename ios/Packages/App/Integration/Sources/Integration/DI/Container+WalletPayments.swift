@@ -62,7 +62,10 @@ extension Container {
                 if CommandLine.arguments.contains(AppLaunchArguments.uiTesting) {
                     return SilentWalletPaymentNotifier()
                 }
-                return UserNotificationWalletPaymentNotifier(authorization: self.notificationAuthorization())
+                return WalletPaymentNotifier(
+                    authorization: self.notificationAuthorization(),
+                    center: UserNotificationPaymentPoster()
+                )
             }
         }
     }

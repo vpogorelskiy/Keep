@@ -62,13 +62,11 @@ if Context.environment["KEEP_ANDROID"] == "1" {
     package.platforms = [.iOS(.v17), .macOS(.v14)]
     package.dependencies += [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
-        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
-        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0")
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0")
     ]
     for target in package.targets where target.name == "SQLiteStore" {
         target.dependencies += [
-            .product(name: "SkipFuse", package: "skip-fuse"),
-            .product(name: "Crypto", package: "swift-crypto")
+            .product(name: "SkipFuse", package: "skip-fuse")
         ]
         target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
     }

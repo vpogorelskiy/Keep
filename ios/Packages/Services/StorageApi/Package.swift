@@ -12,6 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUtilities"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
@@ -19,6 +20,7 @@ let package = Package(
             name: "StorageApi",
             dependencies: [
                 .product(name: "CoreDomain", package: "CoreDomain"),
+                .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "FactoryKit", package: "Factory")
             ],
             swiftSettings: [

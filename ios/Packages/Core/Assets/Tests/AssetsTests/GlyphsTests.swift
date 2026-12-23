@@ -13,7 +13,7 @@ final class GlyphsTests: XCTestCase {
 
         XCTAssertGreaterThan(names.count, 100)
         for name in Set(names) {
-            XCTAssertNotNil(UIImage(icon: name), "No asset for \(name)")
+            XCTAssertNotNil(UIImage(named: name, in: AssetsBundle.bundle, with: nil), "No asset for \(name)")
         }
     }
 
@@ -32,7 +32,7 @@ final class GlyphsTests: XCTestCase {
         XCTAssertEqual(GlyphNames.resolve("glyph.circle-dashed", weight: .bold), "glyph.circle-dashed")
     }
 
-    /// Android picks bold drawings from this list instead of the catalog.
+    /// Bold drawings are picked from this list, not from the catalog.
     func testBoldGlyphListMatchesTheCatalog() throws {
         let catalog = Self.packageDirectory().appendingPathComponent("Sources/Assets/Resources/Glyphs.xcassets")
         let suffix = "\(GlyphNames.boldSuffix).symbolset"
@@ -48,7 +48,7 @@ final class GlyphsTests: XCTestCase {
     }
 
     func testBiometricGlyphsStaySystemSymbols() {
-        XCTAssertNotNil(UIImage(icon: Icons.AppLock.faceID))
+        XCTAssertNotNil(UIImage(systemName: Icons.AppLock.faceID))
         XCTAssertFalse(GlyphNames.isGlyph(Icons.AppLock.faceID))
     }
 }

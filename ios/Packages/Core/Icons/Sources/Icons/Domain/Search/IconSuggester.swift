@@ -27,23 +27,28 @@ public struct IconSuggestionContext: Equatable, Sendable {
 /// Suggests icons for a category or account name, on device and offline.
 ///
 /// The name is split into words; filler words (`IconStopWords.json`) are dropped and each word is also
-/// tried in its base form where `NLTagger` has lemmas for the language. Icons score points for the whole
-/// name and for every word, with the tiers of `IconSearch`; English matches count half. Matching icons
-/// in the parent's section, Finance icons for income, and icons of siblings get a boost. Brand logos
-/// match only by their own name.
+/// tried in its base form where its ``WordLemmatizing`` has lemmas for the language. Icons score
+/// points for the whole name and for every word, with the tiers of `IconSearch`; English matches count half.
+/// Matching icons in the parent's section, Finance icons for income, and icons of siblings get a boost.
+/// Brand logos match only by their own name.
 public final class IconSuggester: @unchecked Sendable {
     // MARK: - Public Variables
-
-    /// Suggestions over the catalogue bundled with this module.
-    public static let shared = IconSuggester(search: .shared)
 
     /// How many suggestions `suggestions(for:context:language:limit:)` returns by default.
     public static let defaultLimit = 10
 
+    /// Finds the base forms of the name's words.
+    let lemmatizer: any WordLemmatizing
+
     // MARK: - Constructors
 
-    public init(search: IconSearch) {
+    /// `lemmatizer` finds base forms; without one, words are matched as typed.
+    public init(
+        search: IconSearch,
+        lemmatizer: (any WordLemmatizing)? = nil
+    ) {
         self.search = search
+        self.lemmatizer = lemmatizer ?? NoWordLemmatizer()
     }
 
     // MARK: - Public Methods
@@ -115,13 +120,29 @@ private extension IconSuggester {
         language: String
     ) -> [WordCandidate] {
         let stopWords = search.catalog.stopWords(language: language)
-        let lemmas = IconText.lemmas(in: name, language: language)
+        let lemmas = lemmas(in: name, language: language)
         return IconText.words(name)
             .filter { !stopWords.contains($0) }
             .map { word in
                 let lemma = lemmas[word].flatMap { stopWords.contains($0) ? nil : $0 }
                 return WordCandidate(forms: [word] + (lemma.map { [$0] } ?? []))
             }
+    }
+
+    /// The base forms of the name's words, normalized like the words, where they differ.
+    func lemmas(
+        in name: String,
+        language: String
+    ) -> [String: String] {
+        var lemmas: [String: String] = [:]
+        for (word, lemma) in lemmatizer.lemmas(in: name, languageCode: IconCatalog.baseLanguage(of: language)) {
+            let normalizedWord = IconText.normalized(word)
+            let normalizedLemma = IconText.normalized(lemma)
+            if !normalizedLemma.isEmpty, normalizedLemma != normalizedWord {
+                lemmas[normalizedWord] = normalizedLemma
+            }
+        }
+        return lemmas
     }
 
     func scores(

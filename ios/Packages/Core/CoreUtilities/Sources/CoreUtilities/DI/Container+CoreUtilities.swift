@@ -29,9 +29,4 @@ extension Container {
         self { AppCalendar(storage: self.userDefaultsStorage()) }
             .singleton
     }
-
-    /// Background time after an intent answers (Siri entries, Apple Pay payments).
-    public var backgroundTaskExtender: Factory<any BackgroundTaskExtending> {
-        self { MainActor.assumeIsolated { UIApplicationBackgroundTasks() } }
-    }
 }

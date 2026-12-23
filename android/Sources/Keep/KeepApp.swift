@@ -30,6 +30,7 @@ let logger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "Keep"
     }
 
     /* SKIP @bridge */public func onInit() {
+        AndroidLogBackend.install()
         logger.debug("onInit")
     }
 

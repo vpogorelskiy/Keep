@@ -128,7 +128,7 @@ custom_rules:
   sf_symbol_literal:
     name: "SF Symbol call"
     regex: '\b(?:UIImage|Image)\(systemName:|\b(?:Label|Button|ContentUnavailableView)\([^\n]*\bsystemImage:'
-    excluded: ".*/(Image\\+Glyph|CatalogOrSystemIcon)\\.swift|.*/Tests/.*|.*UITests/.*"
+    excluded: ".*/((UI)?Image\\+Glyph|CatalogOrSystemIcon)\\.swift|.*/Tests/.*|.*UITests/.*"
     excluded_match_kinds: [comment, doccomment]
     message: "Draw app chrome with Image(icon: Icons.*) / Label(_, icon:) (Phosphor glyphs, ADR 0051); SF Symbols are only for Face ID, Touch ID and Optic ID."
     severity: error
@@ -149,7 +149,7 @@ custom_rules:
     name: "print"
     regex: '(?<![\w.])(print|debugPrint)\('
     excluded_match_kinds: [comment, doccomment, string]
-    message: "Use os.Logger instead of print (swift-correctness.md)."
+    message: "Use Logger.shared instead of print (swift-correctness.md)."
     severity: warning
   try_optional_save_decode:
     name: "try? on save or decode"

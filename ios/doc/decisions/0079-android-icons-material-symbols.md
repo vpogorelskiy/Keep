@@ -25,5 +25,6 @@ KEEP-126 (ADR 0051) moved `Icons.*` from SF Symbol names to Phosphor glyphs. Pho
 
 - Material Symbols stay only for the two names a transaction row can show that aren't glyphs: `custom.arrow.split` and
   `square.2.layers.3d.fill`. The other sixteen sets are gone.
-- SkipUI can't tell whether an asset exists, so on Android the glyphs with a `.bold` drawing are the list
-  `GlyphNames.boldGlyphs`; `GlyphsTests` compares it with the catalogue.
+- SkipUI can't tell whether an asset exists, so both platforms pick bold drawings from the list `GlyphNames.boldGlyphs`
+  instead of asking the catalogue; `GlyphsTests` compares the two. That also keeps UIKit and `os` out of Assets (ADR 0081);
+  `UIImage(icon:)` is in CoreUI.

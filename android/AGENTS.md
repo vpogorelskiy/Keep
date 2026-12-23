@@ -5,8 +5,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
-- Shared code stays in `../ios/Packages`. Guard Apple-only code so the Apple branch doesn't change
-  (`#if canImport(…)`, `#if os(Android)`), then run `fastlane test_all` in `../ios`.
+- Shared code stays in `../ios/Packages` and imports no Apple-only framework: the platform's part sits behind a protocol
+  that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`). In UI code guard
+  it (`#if canImport(…)`, `#if os(Android)`) so the Apple branch doesn't change. Then run `fastlane test_all` in `../ios`.
 - A package the app uses gets the gated block at the end of its `Package.swift` and
   `Sources/<Target>/Skip/skip.yml`. It needs `SkipFuse` among its dependencies (skiptools/skip#154).
 - AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into

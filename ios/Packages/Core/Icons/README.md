@@ -71,7 +71,7 @@ Runtime
     IconCatalog.metadata(for: id, language: "pt-BR")
         └── IconMetadata-pt-BR → IconMetadata-pt → IconMetadata-en   (loaded lazily, cached per locale)
     IconSearch.results(for: "car", language:)       ranked ids (tiers below), index cached per language
-    IconSuggester.suggestions(for: "Groceries", …)  same tiers + NLTagger lemmas, stop words, context boosts
+    IconSuggester.suggestions(for: "Groceries", …)  same tiers + lemmas from its `WordLemmatizing`, stop words, context boosts
 ```
 
 ### Search and suggestions (ADR 0030)
@@ -134,8 +134,8 @@ default's localized name appears in its icon's keywords.
   `card-teal` (the brand accent) is the credit card default.
 - **Keyword order matters:** suggestions break ties by the position of the matching keyword, so put the
   most typical words first.
-- **`NLTagger` in unit tests** logs `UAFAssetProvider` sandbox warnings (linguistic assets can't download
-  there). Harmless: lemmas are optional and matching works on the plain words.
+- **`NLWordLemmatizer` in unit tests** (Integration) logs `UAFAssetProvider` sandbox warnings (linguistic assets
+  can't download there). Harmless: lemmas are optional and matching works on the plain words.
 - **Licence:** the external catalogue files are not in git (their licence allows use inside the built
   app with attribution, not redistributing stand-alone files — KEEP-160 task notes, AC #3). icons8
   attribution belongs on the About screen (task KEEP-019, B15 About screen).

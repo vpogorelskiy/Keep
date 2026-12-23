@@ -1,5 +1,4 @@
 import StorageApi
-import UniformTypeIdentifiers
 import XCTest
 
 /// The identifiers StorageApi takes from the build: the iCloud container and the `.keep` file type.
@@ -11,8 +10,8 @@ final class AutomergeICloudConfigurationTests: XCTestCase {
     func testDocumentTypeComesFromTheBundle() throws {
         let bundle = try bundle(container: "com.example.document", key: "KeepDocumentType")
 
-        XCTAssertEqual(UTType.keepDocumentIdentifier(in: bundle), "com.example.document")
-        XCTAssertNil(UTType.keepDocumentIdentifier(in: try self.bundle(container: nil)))
+        XCTAssertEqual(AutomergeDocumentFileNaming.typeIdentifier(in: bundle), "com.example.document")
+        XCTAssertNil(AutomergeDocumentFileNaming.typeIdentifier(in: try self.bundle(container: nil)))
     }
 
     func testContainerMissingEmptyOrUnexpanded_IsNil() throws {

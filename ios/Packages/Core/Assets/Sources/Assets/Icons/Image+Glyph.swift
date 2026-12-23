@@ -1,8 +1,4 @@
 import SwiftUI
-#if canImport(UIKit)
-import os
-import UIKit
-#endif
 
 /// How heavy a glyph is drawn. Custom symbols don't follow the font weight, so call sites that draw an
 /// SF Symbol semibold or heavier ask for `.bold`, which uses the glyph's `.bold` drawing when it has one.
@@ -30,22 +26,6 @@ public extension Image {
         }
     }
 }
-
-#if canImport(UIKit)
-public extension UIImage {
-    /// The UIKit twin of `Image(icon:)`, for `UIImage` APIs (tab bar items, menus, `NSTextAttachment`).
-    convenience init?(
-        icon name: String,
-        weight: IconWeight = .regular
-    ) {
-        if GlyphNames.isGlyph(name) {
-            self.init(named: GlyphNames.resolve(name, weight: weight), in: AssetsBundle.bundle, with: nil)
-        } else {
-            self.init(systemName: name)
-        }
-    }
-}
-#endif
 
 public extension Label where Title == Text, Icon == Image {
     init<S: StringProtocol>(
@@ -76,13 +56,13 @@ public extension Label where Title == Text, Icon == Image {
 }
 
 /// Name rules of the generated catalog: `glyph.<id>`, `glyph.<id>.bold`, `glyph.<id>.fill`.
-enum GlyphNames {
-    static let prefix = "glyph."
-    static let boldSuffix = ".bold"
-    static let fillSuffix = ".fill"
+public enum GlyphNames {
+    // MARK: - Public Variables
 
-    /// The glyphs with a `.bold` drawing. Android can't ask the asset catalog, so it reads this list;
-    /// `GlyphsTests` checks it against the catalog.
+    static let boldSuffix = ".bold"
+
+    /// The glyphs with a `.bold` drawing. A list instead of a catalog lookup, because Android can't ask the asset
+    /// catalog; `GlyphsTests` checks it against the catalog.
     static let boldGlyphs: Set<String> = [
         "glyph.arrow-right",
         "glyph.arrow-up-right",
@@ -100,27 +80,24 @@ enum GlyphNames {
         "glyph.x"
     ]
 
-    #if canImport(UIKit)
-    /// Resolved names by requested name, so the catalog is asked once per bold glyph, not on every render.
-    private static let boldNames = OSAllocatedUnfairLock(initialState: [String: String]())
-    #endif
+    // MARK: - Public Methods
 
-    static func isGlyph(_ name: String) -> Bool {
-        name.hasPrefix(prefix)
+    /// Whether `name` is a Phosphor glyph in the Assets bundle; any other name is an SF Symbol.
+    public static func isGlyph(_ name: String) -> Bool {
+        name.hasPrefix(Constants.prefix)
     }
 
-    static func resolve(_ name: String, weight: IconWeight) -> String {
-        guard weight == .bold, !name.hasSuffix(fillSuffix) else { return name }
-        #if canImport(UIKit)
-        if let cached = boldNames.withLock({ $0[name] }) {
-            return cached
-        }
-        let boldName = name + boldSuffix
-        let resolved = UIImage(named: boldName, in: AssetsBundle.bundle, with: nil) == nil ? name : boldName
-        boldNames.withLock { $0[name] = resolved }
-        return resolved
-        #else
-        return boldGlyphs.contains(name) ? name + boldSuffix : name
-        #endif
+    /// The asset that draws `name` at `weight`: its bold drawing when it has one, otherwise `name` itself.
+    public static func resolve(
+        _ name: String,
+        weight: IconWeight
+    ) -> String {
+        weight == .bold && boldGlyphs.contains(name) ? name + boldSuffix : name
+    }
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static let prefix = "glyph."
     }
 }
