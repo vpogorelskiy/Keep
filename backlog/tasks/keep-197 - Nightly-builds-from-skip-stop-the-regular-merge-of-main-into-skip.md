@@ -1,9 +1,11 @@
 ---
 id: KEEP-197
 title: Nightly builds from skip; stop the regular merge of main into skip
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-23T10:32:00Z'
+updated_date: '2026-12-23T10:52:00Z'
 labels:
   - tech
   - android
