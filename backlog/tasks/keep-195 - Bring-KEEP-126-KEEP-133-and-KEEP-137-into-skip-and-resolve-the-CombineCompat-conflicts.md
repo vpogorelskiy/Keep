@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-23T07:45:00Z'
+updated_date: '2026-12-23T08:22:00Z'
 labels:
   - tech
   - android
@@ -42,7 +42,7 @@ KEEP-138 (in progress) and KEEP-134 to 136 now target `skip` too; start them aft
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 skip contains the changes of KEEP-126, KEEP-133 and KEEP-137, and KEEP-194's reverts are themselves reverted on skip
+- [x] #1 skip contains the changes of KEEP-126, KEEP-133 and KEEP-137, and KEEP-194's reverts are themselves reverted on skip
 - [x] #2 The plan records the CombineCompat vs AsyncStream decision made with the user; the notes list how each conflicted area was resolved
 - [ ] #3 fastlane build, test_all and lint are green on skip
 - [ ] #4 skip android build for the shared packages, skip android test for CoreDomain, AutomergeStore and SQLiteStore, and the shell's assembleDebug pass
@@ -106,4 +106,13 @@ Phase 1 done 2026-12-23: KEEP-194's three reverts are reverted, one commit each 
 - Found on the way: KEEP-126 and KEEP-137 clashed on main too (Assets imported os and UIKit, which KEEP-137's module-graph check rejects; same imports at 232b04a9). Bold glyphs now come from a list that a test compares with the catalogue; UIImage(icon:) moved to CoreUI.
 - ADRs: 0081 added to the index after 0080; 0074, 0076 and 0079 updated.
 Checked: `fastlane build` after each of the three; after KEEP-126 test_package Assets, CoreUI, Icons (88 passed); after KEEP-133 test_all (2921 passed); after KEEP-137 test_package of 14 packages (1339 passed); lint clean.
+
+Phase 3, Android (2026-12-23):
+- Shell: `android/scripts/build.sh` (assembleDebug) passes. On the emulator the Transactions list shows glyphs from Glyphs.xcassets, both Material stand-ins and the demo data; shared log lines reach logcat.
+- `skip android test`: CoreDomain 135 passed, SQLiteStore 376 (1 skipped), AutomergeStore passed after its stream tests stopped using UserDefaults.standard, which crashes there.
+- `skip android build`, 18 packages: 17 pass. IconPickerApi fails on its own (`no such module 'SwiftUI'` while compiling Icons, which builds alone); untouched origin/skip (8f09aa17) fails the same way, and the shell build compiles the package. Not fixed here.
+- AutomergeStore and SQLiteStore first failed in this worktree (Factory: `missing required module 'CJNI'`), also on retries; both build from a clean checkout of this branch. So a leftover .build folder is the likely cause: build from a clean one when this error shows up. Icons, CategoriesApi and RecurringApi passed on a retry.
+- Fixed for the shell: UTType+Document guarded, android/Package.swift in Swift 5 mode, demo repositories on ValueBroadcast.
+
+Phase 3, iOS: lint clean; test_all 2956 passed, 4 skipped, 0 failed.
 <!-- SECTION:NOTES:END -->
