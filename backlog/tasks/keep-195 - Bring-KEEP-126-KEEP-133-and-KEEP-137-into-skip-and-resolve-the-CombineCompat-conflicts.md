@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-23T07:22:00Z'
+updated_date: '2026-12-23T07:45:00Z'
 labels:
   - tech
   - android
@@ -43,7 +43,7 @@ KEEP-138 (in progress) and KEEP-134 to 136 now target `skip` too; start them aft
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 skip contains the changes of KEEP-126, KEEP-133 and KEEP-137, and KEEP-194's reverts are themselves reverted on skip
-- [ ] #2 The plan records the CombineCompat vs AsyncStream decision made with the user; the notes list how each conflicted area was resolved
+- [x] #2 The plan records the CombineCompat vs AsyncStream decision made with the user; the notes list how each conflicted area was resolved
 - [ ] #3 fastlane build, test_all and lint are green on skip
 - [ ] #4 skip android build for the shared packages, skip android test for CoreDomain, AutomergeStore and SQLiteStore, and the shell's assembleDebug pass
 - [ ] #5 A sync of main into skip after this (scripts/sync_skip.py) merges without conflicts and builds
@@ -95,4 +95,15 @@ n/a for new behaviour (this restores existing, reviewed code). Risk: a bad confl
 Plan approved by the user on 2026-12-23, including the CombineCompat decision (AsyncStream is the target; CombineCompat stays for the remaining Combine consumers and is the only home of AnyPublisher.following; the CoreUtilities copy and its test go). Amendments:
 - Phase 3, iOS (user's request): `fastlane beta` with all tests instead of only `build` + `test_all`. The beta lane runs only the UI tests before it uploads to TestFlight, so `test_all` runs first, then `fastlane beta` without skip_ui_tests.
 - Phase 1 order is KEEP-126, KEEP-133, KEEP-137 (the order they were written in; same conflict counts: 10, 48, 9).
+
+Phase 1 done 2026-12-23: KEEP-194's three reverts are reverted, one commit each (KEEP-126 d24373c0, KEEP-133 25be2c4b, then KEEP-137). How each conflicted area was resolved:
+- Workspace, UnitTests/CI test plans: both entries stay (CombineCompat from KEEP-192, Assets from KEEP-126).
+- CoreUI (6 files): glyphs from KEEP-126; the previews KEEP-132 removed stay removed; ToastView keeps its Android guard.
+- Android icons: `Icons.*` now holds glyph names, which the Material stand-ins (ADR 0079) don't cover. Android draws the shared Glyphs.xcassets from the Assets bundle; 16 of 18 Material sets deleted, two stay (split, Apple Pay draft). The ContentUnavailableView stand-in takes a label, as TransactionsScreen now calls it.
+- CoreDomain, StorageApi, AutomergeStore, SQLiteStore: KEEP-133's streams win; the CombineCompat dependency and SQLiteStore's OpenCombine stand-ins (`ValueObservation+OpenCombine.swift`, the hydration wait's Android branch) are gone. Skip's Android test changes (Foundation.UserDefaults, async setUp) and AutomergeStoreImpl's injected user defaults stay.
+- `AnyPublisher.following`: only in CombineCompat; the copy KEEP-133 put into CoreUtilities and its test (identical to CombineCompat's) deleted; its callers in Integration and 8 features import CombineCompat.
+- CoreUtilities (Logger, badge), Icons lemmas, StorageApi, hashing: KEEP-137's seams win over skip's `#if canImport` guards; swift-crypto dropped. The Android shell got AndroidLogBackend (logcat) and stream-based demo repositories.
+- Found on the way: KEEP-126 and KEEP-137 clashed on main too (Assets imported os and UIKit, which KEEP-137's module-graph check rejects; same imports at 232b04a9). Bold glyphs now come from a list that a test compares with the catalogue; UIImage(icon:) moved to CoreUI.
+- ADRs: 0081 added to the index after 0080; 0074, 0076 and 0079 updated.
+Checked: `fastlane build` after each of the three; after KEEP-126 test_package Assets, CoreUI, Icons (88 passed); after KEEP-133 test_all (2921 passed); after KEEP-137 test_package of 14 packages (1339 passed); lint clean.
 <!-- SECTION:NOTES:END -->
