@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T21:36:00Z'
+updated_date: '2026-12-23T12:14:00Z'
 labels:
   - tech
   - android
@@ -110,4 +110,10 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 - `DocumentOpenPicker` lost `directoryURL`: every caller passed nil.
 - No unit test for the default presenters: it's a private SwiftUI view that needs a host to run. It logs a fault and resets the binding. Covered instead by `ContainerRegistrationsTests` (key resolves, and is `ApplePlatformPresenters` on iOS).
 - Module graph: new kind `platform-ui` (`AppleSystemUI`, Core only, imported by Integration only), with 3 tests in `scripts/tests/test_check_module_graph.py`.
+
+**2026-12-23, rebased onto skip** (user's request, once KEEP-196 merged into skip as PR #20): the branch now sits on origin/skip f40ad029 and its PR targets skip (label skip-branch, set on main by 98f6013b). Conflicts resolved:
+- ADR number: skip already has ADR 0081 (Apple-only APIs behind seams, KEEP-137), so this task's ADR is now **0082** and every reference this task added points there. The plan above still says 0081.
+- CoreUI builds for Android on skip (KEEP-132). skip's own `anchoredPopover` (View+PlatformCompat) is folded into the presenter one: on Android the default presenters show the popover as a sheet at medium/large height, as skip did. The document-picker methods and modifiers sit under `#if canImport(UniformTypeIdentifiers)` (AppUI and SharedAccess don't build for Android yet), the fault log under `#if canImport(os)`. The presenter modifier and the missing-presenter view are internal, not private: Skip can't bridge private views.
+- The screens use skip's `keepDocumentType` (UTType.document(identifier:fileExtension:)) instead of the removed `UTType.keepDocument`. skip's `#if canImport(UIKit)` on the moved wrappers is dropped: AppleSystemUI is iOS-only.
+- `android/scripts/build.sh` builds the APK with these changes. CI doesn't run on PRs into skip, so `fastlane affected_tests` replaces `cloud_tests`.
 <!-- SECTION:NOTES:END -->
