@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T20:43:00Z'
-updated_date: '2026-12-23T16:35:00Z'
+updated_date: '2026-12-23T16:42:00Z'
 labels:
   - tech
   - android
@@ -69,7 +69,7 @@ Rejected: the value through `AppUIDeps`, set by AppUI (the description): one mor
 1. Before any change: `screen_screenshots screen:FeatureTips` as the baseline, with a new `test_splitReceiptPreview` (show the split tip, close it, Settings > Developer > Preview Tips, reopen Add Transaction, the preview shows).
 2. Add the hook, move the TipKit code and its tests, wire `KeepRootView`, add TipKit to `APPLE_ONLY_MODULES`. Build, `test_package packages:Help,Integration`, lint, commit.
 3. Docs: ADR 0062 (and its title in decisions/README), ADR 0081 (drop the known gap), ARCHITECTURE, UI_STRUCTURE, Integration README, stale comments.
-4. Screenshots again, compare with the baseline; draft PR with `--base skip`. "PR Tests" doesn't run on PRs into `skip`, so tests run locally (`fastlane affected_tests`).
+4. Screenshots again, compare with the baseline; draft PR with `--base skip`. Validation is unit tests, lint and screenshots only: no `cloud_tests`, `affected_tests` or UI test suites (user, 2026-12-23).
 
 ### Failure paths
 - Root doesn't set the hook: no tips, nothing else breaks. No log, because that is Android's normal state. Guarded by the FeatureTips screenshot tests, which fail without the popover.
@@ -83,3 +83,9 @@ Rejected: the value through `AppUIDeps`, set by AppUI (the description): one mor
 - AC3: `FeatureTipsScreenshotTests` (Hold to Speak, split tip in the sheet, Developer preview), light and dark, against the baseline; HelpTests (`FeatureTipID`, previews, controller); an Integration registration test that `featureTipAnchoring` resolves to `TipKitFeatureTipAnchoring`. The Hold to Speak preview uses the same previews observation as the split one and is covered by the controller tests, not by a screenshot.
 - AC4: read through ADR 0062 and 0081.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+User, 2026-12-23: don't run cloud tests or UI tests to validate this task; unit tests and screenshots are fine.
+<!-- SECTION:NOTES:END -->
