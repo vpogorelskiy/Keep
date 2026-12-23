@@ -1,8 +1,7 @@
-import CombineCompat
 import Foundation
 
-/// Use case that provides a stream of currencies from the store, emitting whenever the store updates.
+/// Streams the store's currencies with the custom rates applied (ADR 0074).
 public protocol ObserveCurrenciesUseCase {
-    /// Returns a publisher that emits the current currencies and any future updates.
-    func execute() -> AnyPublisher<[Currency], Never>
+    /// Returns the current currencies first (an empty list until the store has loaded), then every change.
+    func execute() -> AsyncStream<[Currency]>
 }

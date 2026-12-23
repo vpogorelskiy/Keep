@@ -18,6 +18,11 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
   (ADR 0074).
 - A `for await` loop over a repository stream runs in the view's `.task`, not in an unstored `Task` (it would keep the
   ViewModel alive). `.task` runs again when the view comes back, so the loop must cope with a second first value.
+- `.task` also runs again after a pushed picker closes: a form's one-time load goes in its own stored task, started once,
+  or it overwrites what the user entered (`AddFavoriteViewModel.observe()`).
+- `.task` doesn't run again when a sheet over the screen closes: a screen that must show the sheet's changes follows
+  their streams.
+- A factory that returns a view and its router context is called once, in a host view's `@State` (`AccountFormHost`).
 - A view owns an `ObservableObject` ViewModel through `@StateObject`, created once. Don't build it inside `body` or a sheet's
   content closure: each redraw makes a new one and drops its state and subscriptions.
 - `@Published` emits in `willSet`: in a `sink`, use the closure's value, not the property (still the old one).

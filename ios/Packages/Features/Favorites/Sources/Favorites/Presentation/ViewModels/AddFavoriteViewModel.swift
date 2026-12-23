@@ -1,19 +1,23 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import FavoritesApi
 import Foundation
+import Observation
 import TagsApi
 import TransactionsApi
 
-/// Cross-module use cases the favorite form reads. Integration supplies them through
-/// `FavoritesViewsFactoryImplDeps`.
+/// What the favorite form reads and saves.
 public protocol AddFavoriteViewModelDeps {
+    var createFavoriteUseCase: CreateFavoriteUseCase { get }
+    var updateFavoriteUseCase: UpdateFavoriteUseCase { get }
+    var deleteFavoriteUseCase: DeleteFavoriteUseCase { get }
+    var getFavoritesUseCase: GetFavoritesUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
     var getTransactionsUseCase: GetTransactionsUseCase { get }
@@ -24,7 +28,8 @@ public protocol AddFavoriteViewModelDeps {
 /// Add / Edit Favorite. Laid out like Add Transaction: type, name, amount card with a keypad
 /// (empty = "Any amount"), category or a transfer's destination account, tags.
 @MainActor
-public final class AddFavoriteViewModel: ObservableObject {
+@Observable
+public final class AddFavoriteViewModel {
     public typealias Deps = AddFavoriteViewModelDeps
 
     /// What the form was opened for.
@@ -36,34 +41,34 @@ public final class AddFavoriteViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published public var type: TransactionType = .expense {
+    public var type: TransactionType = .expense {
         didSet {
             guard type != oldValue else { return }
             setCategory(categoryId: nil)
         }
     }
     /// Keypad input ("12.5"); empty means "Any amount".
-    @Published public private(set) var amount: String = ""
-    @Published public var description: String = ""
-    @Published public var tags: [String] = []
-    @Published public private(set) var error: String?
-    @Published public private(set) var isLoading = true
+    public private(set) var amount: String = ""
+    public var description: String = ""
+    public var tags: [String] = []
+    public private(set) var error: String?
+    public private(set) var isLoading = true
 
-    public lazy var categoryRowViewModel: SelectionRowViewModel = {
+    @ObservationIgnored public lazy var categoryRowViewModel: SelectionRowViewModel = {
         SelectionRowViewModel(
             state: .empty(placeholder: Strings.Common.category),
             showClearButton: false
         )
     }()
 
-    public lazy var fromAccountRowViewModel: SelectionRowViewModel = {
+    @ObservationIgnored public lazy var fromAccountRowViewModel: SelectionRowViewModel = {
         SelectionRowViewModel(
             state: .empty(placeholder: Strings.Favorites.formAccount),
             showClearButton: false
         )
     }()
 
-    public lazy var toAccountRowViewModel: SelectionRowViewModel = {
+    @ObservationIgnored public lazy var toAccountRowViewModel: SelectionRowViewModel = {
         SelectionRowViewModel(
             state: .empty(placeholder: Strings.Common.favoriteToAccount),
             showClearButton: false
@@ -103,7 +108,7 @@ public final class AddFavoriteViewModel: ObservableObject {
 
     // MARK: - Constructors
 
-    nonisolated public init(
+    public init(
         deps: Deps,
         mode: Mode
     ) {
@@ -113,14 +118,18 @@ public final class AddFavoriteViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Loads the favorite or prefill and starts observing accounts and categories. Safe to call
-    /// more than once.
-    public func start() {
-        guard !hasStarted else { return }
-        hasStarted = true
-        Task {
-            await loadData()
+    /// Loads the favorite or prefill once, and follows accounts and categories until the calling task is
+    /// cancelled.
+    ///
+    /// The screen calls it from `.task`, which runs again after a pushed picker closes. The load has its own
+    /// task: a cancelled or repeated one would lose or overwrite what the user entered.
+    public func observe() async {
+        if loadTask == nil {
+            loadTask = Task { await loadData() }
         }
+        async let categories: Void = observeCategories()
+        await observeAccounts()
+        await categories
     }
 
     public func setCategory(categoryId: String?) {
@@ -182,7 +191,7 @@ public final class AddFavoriteViewModel: ObservableObject {
                 updated.description = name.isEmpty ? nil : name
                 updated.tags = TagName.normalized(tags)
                 updated.updatedAt = Date()
-                try await updateFavoriteUseCase.execute(favorite: updated)
+                try await deps.updateFavoriteUseCase.execute(favorite: updated)
             } else {
                 let favorite = Favorite(
                     type: type,
@@ -194,7 +203,7 @@ public final class AddFavoriteViewModel: ObservableObject {
                     tags: TagName.normalized(tags),
                     order: nextOrder
                 )
-                try await createFavoriteUseCase.execute(favorite: favorite)
+                try await deps.createFavoriteUseCase.execute(favorite: favorite)
             }
             return true
         } catch {
@@ -207,7 +216,7 @@ public final class AddFavoriteViewModel: ObservableObject {
     public func deleteFavorite() async -> Bool {
         guard case .edit(let favoriteId) = mode else { return false }
         do {
-            try await deleteFavoriteUseCase.execute(id: favoriteId)
+            try await deps.deleteFavoriteUseCase.execute(id: favoriteId)
             return true
         } catch {
             self.error = error.localizedDescription
@@ -220,32 +229,21 @@ public final class AddFavoriteViewModel: ObservableObject {
     private let deps: Deps
     private let mode: Mode
 
-    @Injected(\.createFavoriteUseCase)
-    private var createFavoriteUseCase: CreateFavoriteUseCase
-    @Injected(\.updateFavoriteUseCase)
-    private var updateFavoriteUseCase: UpdateFavoriteUseCase
-    @Injected(\.deleteFavoriteUseCase)
-    private var deleteFavoriteUseCase: DeleteFavoriteUseCase
-    @Injected(\.getFavoritesUseCase)
-    private var getFavoritesUseCase: GetFavoritesUseCase
-    @Injected(\.userDefaultsStorage)
-    private var userDefaultsStorage: UserDefaultsStorageProtocol
-
-    private var editingOriginal: Favorite?
+    @ObservationIgnored private var editingOriginal: Favorite?
     private var categoryId: String?
     private var fromAccountId: String?
     private var toAccountId: String?
-    private var nextOrder: Int = 0
+    @ObservationIgnored private var nextOrder: Int = 0
     private var accounts: [Account] = []
     private var categories: [SpendingCategory] = []
     private var recentTags: [String] = []
-    @Published private var allTags: [String] = []
+    private var allTags: [String] = []
 
-    private var cancellables = Set<AnyCancellable>()
-    private var hasStarted = false
-    private var prefetchFinished = false
-    private var didReceiveCategoriesSnapshot = false
-    private var didReceiveAccountsSnapshot = false
+    /// The one-time load; set when it starts.
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var prefetchFinished = false
+    @ObservationIgnored private var didReceiveCategoriesSnapshot = false
+    @ObservationIgnored private var didReceiveAccountsSnapshot = false
 }
 
 // MARK: - FavoriteFormContext
@@ -261,31 +259,26 @@ extension AddFavoriteViewModel: FavoriteFormContext {
 // MARK: - Private Methods
 
 private extension AddFavoriteViewModel {
-    func startObservingAccountsAndCategories() {
-        deps.observeCategoriesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] categories in
-                guard let self else { return }
-                self.categories = categories
-                self.didReceiveCategoriesSnapshot = true
-                self.updateCategoryRowViewModel()
-                self.finishLoadingIfReady()
-            }
-            .store(in: &cancellables)
+    func observeCategories() async {
+        // TODO(KEEP-136): read the stream itself once the use case returns one.
+        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+            self.categories = categories
+            didReceiveCategoriesSnapshot = true
+            updateCategoryRowViewModel()
+            finishLoadingIfReady()
+        }
+    }
 
-        deps.observeAccountsUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] accounts in
-                guard let self else { return }
-                self.accounts = accounts
-                self.didReceiveAccountsSnapshot = true
-                if self.fromAccountId == nil {
-                    self.fromAccountId = self.preferredAccountId(in: accounts)
-                }
-                self.updateAccountRowViewModels()
-                self.finishLoadingIfReady()
+    func observeAccounts() async {
+        for await accounts in deps.observeAccountsUseCase.execute() {
+            self.accounts = accounts
+            didReceiveAccountsSnapshot = true
+            if fromAccountId == nil {
+                fromAccountId = preferredAccountId(in: accounts)
             }
-            .store(in: &cancellables)
+            updateAccountRowViewModels()
+            finishLoadingIfReady()
+        }
     }
 
     func finishLoadingIfReady() {
@@ -295,7 +288,7 @@ private extension AddFavoriteViewModel {
 
     /// The account a new favorite starts with: the default one, then the last used, then the first.
     func preferredAccountId(in accounts: [Account]) -> String? {
-        let candidates = [userDefaultsStorage.defaultAccountId, userDefaultsStorage.lastUsedAccountId]
+        let candidates = [deps.userDefaultsStorage.defaultAccountId, deps.userDefaultsStorage.lastUsedAccountId]
         let preferred = candidates.compactMap { $0 }.first { id in accounts.contains { $0.id == id } }
         return preferred ?? accounts.first?.id
     }
@@ -310,12 +303,11 @@ private extension AddFavoriteViewModel {
     }
 
     func loadData() async {
-        startObservingAccountsAndCategories()
         await loadTagSuggestions()
         do {
             switch mode {
             case .edit(let favoriteId):
-                let existingFavorites = try await getFavoritesUseCase.execute()
+                let existingFavorites = try await deps.getFavoritesUseCase.execute()
                 guard let favorite = existingFavorites.first(where: { $0.id == favoriteId }) else {
                     error = Strings.Favorites.errorFavoriteNotFound
                     isLoading = false
@@ -399,7 +391,7 @@ private extension AddFavoriteViewModel {
     }
 
     func nextFavoriteOrder() async throws -> Int {
-        let existingFavorites = try await getFavoritesUseCase.execute()
+        let existingFavorites = try await deps.getFavoritesUseCase.execute()
         return (existingFavorites.map(\.order).max() ?? -1) + 1
     }
 
@@ -413,13 +405,11 @@ private extension AddFavoriteViewModel {
         } else {
             categoryRowViewModel.state = .empty(placeholder: Strings.Common.category)
         }
-        objectWillChange.send()
     }
 
     func updateAccountRowViewModels() {
         fromAccountRowViewModel.state = rowState(accountId: fromAccountId, placeholder: Strings.Favorites.formAccount)
         toAccountRowViewModel.state = rowState(accountId: toAccountId, placeholder: Strings.Common.favoriteToAccount)
-        objectWillChange.send()
     }
 
     func rowState(accountId: String?, placeholder: String) -> SelectionRowViewModel.State {

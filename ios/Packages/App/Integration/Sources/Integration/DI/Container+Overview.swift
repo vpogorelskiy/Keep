@@ -3,6 +3,7 @@ import AccountsApi
 import Categories
 import CategoriesApi
 import CoreUI
+import CoreUtilities
 import Currencies
 import CurrenciesApi
 import FactoryKit
@@ -22,6 +23,13 @@ private struct ContainerOverviewViewsFactoryDeps: OverviewViewsFactoryImplDeps {
     var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }
     var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase { Container.shared.getTransactionDateBoundsUseCase() }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { Container.shared.observeTransactionsUseCase() }
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { Container.shared.observeCurrenciesUseCase() }
+    var observeAccountsUseCase: ObserveAccountsUseCase { Container.shared.observeAccountsUseCase() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appCalendar: AppCalendar { Container.shared.appCalendar() }
 
     /// The one-time support card (Monetization, which Overview can't import).
     @MainActor

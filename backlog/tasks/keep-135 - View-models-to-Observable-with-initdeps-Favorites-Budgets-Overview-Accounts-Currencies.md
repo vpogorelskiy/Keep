@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T16:50:00Z'
+updated_date: '2026-12-23T17:29:00Z'
 labels:
   - tech
   - android
@@ -96,4 +96,10 @@ Behaviour change: screen view models read streams only while their screen is vis
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-119's module are in. KEEP-134 and KEEP-136 are in progress in parallel workspaces. Plan waits for the user's approval.
 
 2026-12-23: plan approved by the user, with KEEP-134 merging first and the seven UI suites run locally. The user allowed opencode subagents (GLM-5.3) for parallel work.
+
+2026-12-23, deviations from the plan:
+- Streams and view models go into one commit (phases 2-7): the use cases' new return types don't compile with the old view models.
+- Overview follows its data (transactions, categories, currencies, accounts, default currency, calendar) instead of only refreshing from `.task`. Before, it was refreshed after a sheet closed only because each MainTabView redraw built a new view model that loaded in its init; `@State` ends that. ADR 0074 has the reasoning.
+- New in CoreUtilities: `Debouncer` and `AsyncStream.forEachChange`, shared by the Budget month and Overview.
+- `NotificationCenter.events(named:)` and its tests are copied unchanged from KEEP-134, which hasn't merged yet (plan, decision 3).
 <!-- SECTION:NOTES:END -->

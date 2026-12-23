@@ -2,12 +2,12 @@ import Analytics
 import Assets
 import BudgetsApi
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
 import Foundation
+import Observation
 
 /// What the plan editor reads and writes.
 @MainActor
@@ -26,7 +26,8 @@ public protocol BudgetPlanEditorViewModelDeps {
 /// Amounts are edited in the default currency; lines saved in another currency are shown converted
 /// and keep their currency unless the user changes them.
 @MainActor
-final class BudgetPlanEditorViewModel: ObservableObject, BudgetPlanEditorContext {
+@Observable
+final class BudgetPlanEditorViewModel: BudgetPlanEditorContext {
     typealias Deps = BudgetPlanEditorViewModelDeps
 
     /// One editable line.
@@ -61,16 +62,16 @@ final class BudgetPlanEditorViewModel: ObservableObject, BudgetPlanEditorContext
 
     // MARK: - Public Variables
 
-    @Published private(set) var isLoaded = false
-    @Published private(set) var income: Line
-    @Published private(set) var categoryLines: [Line] = []
-    @Published private(set) var other: Line
-    @Published var amountInput: AmountInput?
-    @Published private(set) var isSaving = false
-    @Published var errorMessage: String?
-    @Published var isDeleteConfirmationPresented = false
+    private(set) var isLoaded = false
+    private(set) var income: Line
+    private(set) var categoryLines: [Line] = []
+    private(set) var other: Line
+    var amountInput: AmountInput?
+    private(set) var isSaving = false
+    var errorMessage: String?
+    var isDeleteConfirmationPresented = false
     /// Set when the editor should close (saved or deleted).
-    @Published private(set) var isFinished = false
+    private(set) var isFinished = false
 
     let currencyCode: String
     private(set) var hasExistingPlan = false
@@ -199,8 +200,8 @@ final class BudgetPlanEditorViewModel: ObservableObject, BudgetPlanEditorContext
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var loadedLines: [BudgetLine] = []
-    private var categoriesById: [String: SpendingCategory] = [:]
+    @ObservationIgnored private var loadedLines: [BudgetLine] = []
+    @ObservationIgnored private var categoriesById: [String: SpendingCategory] = [:]
 }
 
 // MARK: - Private Methods

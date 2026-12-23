@@ -3,15 +3,17 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 
 /// Multi-select of expense top-level categories that aren't in the plan yet.
 @MainActor
-final class BudgetCategoryPickerViewModel: ObservableObject {
+@Observable
+final class BudgetCategoryPickerViewModel {
     // MARK: - Public Variables
 
-    @Published private(set) var categories: [SpendingCategory] = []
-    @Published private(set) var selectedIds: [String] = []
-    @Published private(set) var isLoaded = false
+    private(set) var categories: [SpendingCategory] = []
+    private(set) var selectedIds: [String] = []
+    private(set) var isLoaded = false
 
     // MARK: - Constructors
 

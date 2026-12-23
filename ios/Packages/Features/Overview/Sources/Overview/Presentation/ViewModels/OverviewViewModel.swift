@@ -1,13 +1,13 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import Foundation
+import Observation
 import SwiftUI
 import TransactionsApi
 
@@ -26,34 +26,42 @@ public protocol OverviewViewModelDeps {
     var getCurrenciesUseCase: GetCurrenciesUseCase { get }
     var getAccountsUseCase: GetAccountsUseCase { get }
     var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase { get }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { get }
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { get }
+    var observeAccountsUseCase: ObserveAccountsUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
+    var appDateFormatter: AppDateFormatter { get }
+    var appCalendar: AppCalendar { get }
 }
 
 @MainActor
-public final class OverviewViewModel: ObservableObject {
+@Observable
+public final class OverviewViewModel {
     public typealias Deps = OverviewViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var breakdown: CategoryBreakdown = .empty
-    @Published public private(set) var trends: TrendsData = .empty
-    @Published public private(set) var isLoading = false
+    public private(set) var breakdown: CategoryBreakdown = .empty
+    public private(set) var trends: TrendsData = .empty
+    public private(set) var isLoading = false
     /// `true` once a load for the current chart mode has completed (even an empty one), so later
     /// refreshes don't flash a spinner. Reset when the chart mode changes.
-    @Published public private(set) var hasLoaded = false
-    @Published public private(set) var error: String?
-    @Published public var selectedPeriod: SelectedPeriod
-    @Published public private(set) var selectedType: CategoryType = .expense
-    @Published public private(set) var chartMode: OverviewChartMode = .donut
-    @Published public private(set) var hiddenTrendLines: Set<TrendLine> = []
+    public private(set) var hasLoaded = false
+    public private(set) var error: String?
+    public var selectedPeriod: SelectedPeriod
+    public private(set) var selectedType: CategoryType = .expense
+    public private(set) var chartMode: OverviewChartMode = .donut
+    public private(set) var hiddenTrendLines: Set<TrendLine> = []
     /// Rows whose subcategories have spending in the period: tapping them drills down. Other rows
     /// open their transactions directly.
-    @Published public private(set) var drillDownCategoryIds: Set<String> = []
+    public private(set) var drillDownCategoryIds: Set<String> = []
     /// On a drill-down: the parent and all its subcategories, for "Show all transactions".
-    @Published public private(set) var parentSubtreeCategoryIds: Set<String> = []
+    public private(set) var parentSubtreeCategoryIds: Set<String> = []
     /// The donut slice the user tapped (`CategoryBreakdown.Slice.id`); `nil` shows the period total.
     ///
     /// Every load clears it (period, type, chart mode, returning to the screen).
-    @Published public private(set) var selectedSliceId: String?
+    public private(set) var selectedSliceId: String?
 
     /// `true` when showing the root overview (top-level categories). Drill-down screens hide the
     /// Expenses / Income switch and the chart mode toggle, and always show the donut.
@@ -84,14 +92,16 @@ public final class OverviewViewModel: ObservableObject {
         TrendLine.allCases.filter { !hiddenTrendLines.contains($0) }
     }
 
-    public var defaultCurrencyCode: String {
-        userDefaultsStorage.defaultCurrencyId
-    }
+    /// The currency the shown figures are in: the default currency at the last load.
+    public private(set) var defaultCurrencyCode: String
 
     /// The previous period of the same length, e.g. "September", "2025" or "20.10.2026 – 26.10.2026";
     /// `nil` for All time, which has nothing to compare with.
     public var previousPeriodTitle: String? {
-        let calendar = appCalendar.calendar
+        // The formatter and the calendar aren't observable: reading this redraws the title when they change.
+        _ = formatRevision
+        let appDateFormatter = deps.appDateFormatter
+        let calendar = deps.appCalendar.calendar
         let previous = selectedPeriod.shifted(by: -1, calendar: calendar)
         switch previous {
         case let .day(date):
@@ -108,8 +118,8 @@ public final class OverviewViewModel: ObservableObject {
         }
     }
 
-    public lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
-        let appCalendar = appCalendar
+    @ObservationIgnored public lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
+        let appCalendar = deps.appCalendar
         let vm = DateSwitcherViewModel(
             selectedPeriod: selectedPeriod,
             periodFormatter: periodFormatter,
@@ -133,17 +143,36 @@ public final class OverviewViewModel: ObservableObject {
         self.parentCategoryId = parentCategoryId
         self.selectedPeriod = initialSelectedPeriod ?? .containing(now(), kind: .month)
         self.now = now
-        let storedMode: String? = userDefaultsStorage.value(forKey: Constants.chartModeKey)
+        self.defaultCurrencyCode = deps.userDefaultsStorage.defaultCurrencyId
+        let storedMode: String? = deps.userDefaultsStorage.value(forKey: Constants.chartModeKey)
         self.chartMode = storedMode.flatMap(OverviewChartMode.init(rawValue:)) ?? .donut
-        Task {
-            await loadData()
-        }
     }
 
     // MARK: - Public Methods
 
-    /// Call when the screen appears to refresh data (e.g. after returning from Transactions).
-    public func refresh() async {
+    /// Loads the period, then reloads it when the data, the default currency or the calendar changes, until the
+    /// calling task is cancelled.
+    ///
+    /// The screen calls it from `.task`, so returning from Transactions loads again. A sheet over the screen (a new
+    /// transaction, Settings) doesn't restart `.task`; the streams bring its changes.
+    public func observe() async {
+        let debouncer = Debouncer(delay: Constants.reloadDebounce) { [weak self] in
+            guard let self else { return }
+            Task { await self.refresh() }
+        }
+        // Registered before the load reads the currency, so a change in between isn't missed.
+        let defaultsChanges = NotificationCenter.default.events(named: UserDefaults.didChangeNotification)
+        async let data: Void = observeDataChanges(debouncer)
+        async let currency: Void = observeDefaultCurrency(defaultsChanges, debouncer)
+        async let calendar: Void = observeCalendar(debouncer)
+        async let dateFormat: Void = observeDateFormat()
+        await refresh()
+        _ = await (data, currency, calendar, dateFormat)
+        debouncer.cancel()
+    }
+
+    /// Loads the period again.
+    func refresh() async {
         await loadData()
     }
 
@@ -156,7 +185,7 @@ public final class OverviewViewModel: ObservableObject {
     /// Switches between the donut and the line chart and remembers the choice.
     public func toggleChartMode() async {
         chartMode = chartMode == .donut ? .line : .donut
-        userDefaultsStorage.set(chartMode.rawValue, forKey: Constants.chartModeKey)
+        deps.userDefaultsStorage.set(chartMode.rawValue, forKey: Constants.chartModeKey)
         hasLoaded = false
         await loadData()
     }
@@ -193,30 +222,25 @@ public final class OverviewViewModel: ObservableObject {
 
     // MARK: - Private Variables
 
-    @Injected(\.userDefaultsStorage)
-    private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.appDateFormatter)
-    private var appDateFormatter: AppDateFormatter
-    @Injected(\.appCalendar)
-    private var appCalendar: AppCalendar
-
     private let deps: Deps
     private let parentCategoryId: String?
     private let now: () -> Date
-    private var cancellables = Set<AnyCancellable>()
+    /// Counts changes of the date format and the calendar.
+    private var formatRevision = 0
     /// The latest load. A new load cancels it, so an older, slower load can't overwrite newer data.
-    private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
 
     private var selectedYear: Int? {
         switch selectedPeriod {
         case let .month(_, year), let .year(year): year
-        case let .day(date), let .week(date), let .custom(date, _): appCalendar.calendar.component(.year, from: date)
+        case let .day(date), let .week(date), let .custom(date, _): deps.appCalendar.calendar.component(.year, from: date)
         case .allTime: nil
         }
     }
 
     private var periodFormatter: DatePeriodFormatter {
-        DatePeriodFormatter(
+        let appDateFormatter = deps.appDateFormatter
+        return DatePeriodFormatter(
             day: appDateFormatter.string(fromDay:),
             month: appDateFormatter.string(fromMonth:year:),
             changes: appDateFormatter.formatDidChange
@@ -226,6 +250,7 @@ public final class OverviewViewModel: ObservableObject {
     // MARK: - Constants
 
     private enum Constants {
+        static let reloadDebounce: Duration = .milliseconds(300)
         static let chartModeKey = "overview.chartMode"
         /// Penpot "Overview" period menu: no Day, a divider before Custom.
         static let availablePeriods: [DatePeriod] = [.week, .month, .year, .custom, .allTime]
@@ -237,6 +262,44 @@ public final class OverviewViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension OverviewViewModel {
+    /// Transactions, categories, currencies and rates, accounts. A load reads the categories, which sends them
+    /// again unchanged; `forEachChange` drops equal repeats, so a load doesn't start the next one.
+    func observeDataChanges(_ debouncer: Debouncer) async {
+        // TODO(KEEP-134), TODO(KEEP-136): read the streams themselves once these use cases return them.
+        let transactions = deps.observeTransactionsUseCase.execute().updates()
+        let categories = deps.observeCategoriesUseCase.execute().updates()
+        let currencies = deps.observeCurrenciesUseCase.execute()
+        let accounts = deps.observeAccountsUseCase.execute()
+        async let transactionChanges: Void = transactions.forEachChange { debouncer.trigger() }
+        async let categoryChanges: Void = categories.forEachChange { debouncer.trigger() }
+        async let currencyChanges: Void = currencies.forEachChange { debouncer.trigger() }
+        async let accountChanges: Void = accounts.forEachChange { debouncer.trigger() }
+        _ = await (transactionChanges, categoryChanges, currencyChanges, accountChanges)
+    }
+
+    func observeDefaultCurrency(_ defaultsChanges: AsyncStream<Void>, _ debouncer: Debouncer) async {
+        for await _ in defaultsChanges where deps.userDefaultsStorage.defaultCurrencyId != defaultCurrencyCode {
+            debouncer.trigger()
+        }
+    }
+
+    /// The first day of the week moves the line chart's week buckets and the previous week's title.
+    func observeCalendar(_ debouncer: Debouncer) async {
+        // TODO(KEEP-136): read the stream itself once the calendar has one.
+        for await _ in deps.appCalendar.calendarDidChange.updates() {
+            formatRevision += 1
+            debouncer.trigger()
+        }
+    }
+
+    /// The date format only changes titles, so nothing reloads.
+    func observeDateFormat() async {
+        // TODO(KEEP-136): read the stream itself once the formatter has one.
+        for await _ in deps.appDateFormatter.formatDidChange.updates() {
+            formatRevision += 1
+        }
+    }
+
     func setupDateSwitcherSubscription(_ vm: DateSwitcherViewModel) {
         vm.onPeriodChange = { [weak self] newPeriod in
             guard let self, self.selectedPeriod != newPeriod else { return }
@@ -261,11 +324,12 @@ private extension OverviewViewModel {
         isLoading = true
         error = nil
         selectedSliceId = nil
+        let currencyCode = deps.userDefaultsStorage.defaultCurrencyId
 
         do {
             let accounts = try await deps.getAccountsUseCase.execute()
             let converter = CurrencyConverter(
-                defaultCurrencyCode: defaultCurrencyCode,
+                defaultCurrencyCode: currencyCode,
                 currencies: try await deps.getCurrenciesUseCase.execute(),
                 accounts: accounts
             )
@@ -279,10 +343,12 @@ private extension OverviewViewModel {
             if showsLineChart {
                 let loaded = try await loadTrends(converter: converter, accounts: accounts, allTimeBounds: allTimeBounds)
                 try Task.checkCancellation()
+                defaultCurrencyCode = currencyCode
                 trends = loaded
             } else {
                 let loaded = try await loadBreakdown(converter: converter)
                 try Task.checkCancellation()
+                defaultCurrencyCode = currencyCode
                 breakdown = loaded.breakdown
                 drillDownCategoryIds = loaded.drillDownCategoryIds
                 parentSubtreeCategoryIds = loaded.parentSubtreeCategoryIds
@@ -296,6 +362,7 @@ private extension OverviewViewModel {
             }
             Logger.shared.error("[OverviewViewModel] Can't load the overview: \(error)")
             self.error = error.localizedDescription
+            defaultCurrencyCode = currencyCode
             breakdown = .empty
             trends = .empty
             if selectedPeriod == .allTime {
@@ -318,7 +385,7 @@ private extension OverviewViewModel {
         let categories = try await displayedCategories()
         let allCategories = try await deps.getCategoriesUseCase.execute()
         // All time spans distantPast…distantFuture, so the filter keeps every transaction.
-        let (startDate, endDate) = selectedPeriod.dateRange(calendar: appCalendar.calendar)
+        let (startDate, endDate) = selectedPeriod.dateRange(calendar: deps.appCalendar.calendar)
         // A split's parts count on their own, each under its category.
         let totals = try await deps.getCategoryTotalsUseCase.execute(predicates: [
             .dateInRange(from: startDate, to: endDate),
@@ -385,7 +452,7 @@ private extension OverviewViewModel {
             period: selectedPeriod,
             now: now(),
             allTimeBounds: allTimeBounds,
-            calendar: appCalendar.calendar
+            calendar: deps.appCalendar.calendar
         ) else { return .empty }
         let includedAccounts = accounts.filter(\.isIncludedInTotal)
         var bucketFlows: [FlowTotals] = []

@@ -4,9 +4,9 @@ import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import FavoritesApi
 import TagsApi
+import TestSupport
 import TransactionsApi
 import XCTest
 @testable import Favorites
@@ -32,21 +32,11 @@ final class AddFavoriteViewModelTests: XCTestCase {
         mockObserveCategories.send([
             SpendingCategory(id: "cat-1", name: "Food", icon: "cart")
         ])
-
-        let createUC = mockCreateFavorite!
-        let updateUC = mockUpdateFavorite!
-        let deleteUC = mockDeleteFavorite!
-        let getUC = mockGetFavorites!
-        let userDef = mockUserDefaults!
-        Container.shared.createFavoriteUseCase.register { createUC }
-        Container.shared.updateFavoriteUseCase.register { updateUC }
-        Container.shared.deleteFavoriteUseCase.register { deleteUC }
-        Container.shared.getFavoritesUseCase.register { getUC }
-        Container.shared.userDefaultsStorage.register { userDef }
     }
 
     override func tearDown() {
-        Container.shared.reset()
+        observation?.cancel()
+        observation = nil
         sut = nil
         mockObserveAccounts = nil
         mockObserveCategories = nil
@@ -111,6 +101,26 @@ final class AddFavoriteViewModelTests: XCTestCase {
         await makeStartedSut(.edit(favoriteId: "fav-1"))
 
         XCTAssertEqual(sut.fromAccountRowViewModel.state.title, "Cash")
+    }
+
+    // Returning from a picker
+
+    func testObservingAgainKeepsWhatTheUserEntered() async {
+        mockGetFavorites.favoritesToReturn = [Favorite(id: "fav-1", accountId: "acc-1", categoryId: "cat-1", description: "Coffee")]
+        await makeStartedSut(.edit(favoriteId: "fav-1"))
+        XCTAssertEqual(sut.description, "Coffee")
+        sut.description = "Tea"
+
+        observation?.cancel() // A picker covers the form…
+        await waitUntil { self.mockObserveAccounts.stream.activeStreamCount == 0 }
+        sut.setFromAccountId(accountId: "acc-2")
+        appear() // …and closes, so the screen's `.task` runs again.
+        await waitUntil { self.mockObserveAccounts.stream.activeStreamCount == 1 }
+
+        // Nothing to wait for: give a second load time to overwrite the fields if it were going to.
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(sut.description, "Tea")
+        XCTAssertEqual(sut.fromAccountRowViewModel.state.title, "Savings")
     }
 
     // Category
@@ -284,6 +294,8 @@ final class AddFavoriteViewModelTests: XCTestCase {
     private var recentTags: [String] = []
     private var allTags: [String] = []
     private var sut: AddFavoriteViewModel!
+    /// Stands in for the screen's `.task`.
+    private var observation: Task<Void, Never>?
     private var mockObserveAccounts: MockObserveAccountsUseCaseForForm!
     private var mockObserveCategories: MockObserveCategoriesUseCaseForForm!
     private var mockCreateFavorite: MockCreateFavoriteUseCase!
@@ -300,6 +312,11 @@ private extension AddFavoriteViewModelTests {
     func makeStartedSut(_ mode: AddFavoriteViewModel.Mode) async {
         sut = AddFavoriteViewModel(
             deps: AddFavoriteTestDeps(
+                createFavoriteUseCase: mockCreateFavorite,
+                updateFavoriteUseCase: mockUpdateFavorite,
+                deleteFavoriteUseCase: mockDeleteFavorite,
+                getFavoritesUseCase: mockGetFavorites,
+                userDefaultsStorage: mockUserDefaults,
                 observeAccountsUseCase: mockObserveAccounts,
                 observeCategoriesUseCase: mockObserveCategories,
                 getTransactionsUseCase: StubGetTransactionsUseCase(),
@@ -308,14 +325,25 @@ private extension AddFavoriteViewModelTests {
             ),
             mode: mode
         )
-        sut.start()
+        appear()
         await waitUntil { !self.sut.isLoading }
+    }
+
+    /// Follows the data as the screen does while it's shown.
+    func appear() {
+        observation?.cancel()
+        observation = Task { [sut] in await sut?.observe() }
     }
 }
 
 // MARK: - Helper Mocks
 
 private struct AddFavoriteTestDeps: AddFavoriteViewModelDeps {
+    let createFavoriteUseCase: CreateFavoriteUseCase
+    let updateFavoriteUseCase: UpdateFavoriteUseCase
+    let deleteFavoriteUseCase: DeleteFavoriteUseCase
+    let getFavoritesUseCase: GetFavoritesUseCase
+    let userDefaultsStorage: UserDefaultsStorageProtocol
     let observeAccountsUseCase: ObserveAccountsUseCase
     let observeCategoriesUseCase: ObserveCategoriesUseCase
     let getTransactionsUseCase: GetTransactionsUseCase
@@ -343,16 +371,16 @@ private final class StubGetTransactionsUseCase: GetTransactionsUseCase {
 final class MockObserveAccountsUseCaseForForm: ObserveAccountsUseCase, @unchecked Sendable {
     // MARK: - Public Variables
 
-    let subject = CurrentValueSubject<[Account], Never>([])
+    let stream = AsyncStreamStub<[Account]>([])
 
     // MARK: - Public Methods
 
-    func execute() -> AnyPublisher<[Account], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Account]> {
+        stream.makeStream()
     }
 
     func send(_ accounts: [Account]) {
-        subject.send(accounts)
+        stream.send(accounts)
     }
 }
 

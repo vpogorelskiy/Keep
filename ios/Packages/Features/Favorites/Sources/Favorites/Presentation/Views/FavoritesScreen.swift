@@ -11,12 +11,12 @@ import SwiftUI
 public struct FavoritesScreen: View {
     // MARK: - Constructors
 
-    /// The screen owns its view model (`@StateObject`).
+    /// The screen owns its view model (`@State`).
     ///
     /// It is pushed from Home, and a destination closure that runs again must not replace it (edit mode and
     /// the loaded list would reset).
     public init(viewModel: FavoritesViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -48,7 +48,7 @@ public struct FavoritesScreen: View {
             }
         }
         .task {
-            viewModel.start()
+            await viewModel.observe()
         }
         .trackScreen(.favoritesList)
     }
@@ -151,7 +151,7 @@ public struct FavoritesScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: FavoritesViewModel
+    @State private var viewModel: FavoritesViewModel
     @State private var dropTargetFavoriteId: String?
     @AppStorage(UserDefaultsKey.favoritesLayout.rawValue)
     private var layout: FavoritesLayout = .grid

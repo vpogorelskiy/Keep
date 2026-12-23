@@ -1,9 +1,9 @@
 import AccountsApi
-import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
 import Foundation
+import TestSupport
 @testable import Currencies
 
 final class MockRefreshCurrencyRatesUseCase: RefreshCurrencyRatesUseCase, @unchecked Sendable {
@@ -36,13 +36,13 @@ final class MockGetAccountsUseCase: GetAccountsUseCase {
     }
 }
 
-final class MockObserveAccountsUseCase: ObserveAccountsUseCase {
-    let subject = PassthroughSubject<[Account], Never>()
+final class MockObserveAccountsUseCase: ObserveAccountsUseCase, @unchecked Sendable {
+    let stream = AsyncStreamStub<[Account]>()
     private(set) var executeCount = 0
 
-    func execute() -> AnyPublisher<[Account], Never> {
+    func execute() -> AsyncStream<[Account]> {
         executeCount += 1
-        return subject.eraseToAnyPublisher()
+        return stream.makeStream()
     }
 }
 

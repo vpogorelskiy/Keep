@@ -3,8 +3,8 @@ import CategoriesApi
 import Combine
 import CoreDomain
 import CoreUtilities
-import FactoryKit
 import FavoritesApi
+import TestSupport
 import XCTest
 @testable import Favorites
 
@@ -27,25 +27,13 @@ final class FavoritesViewModelTests: XCTestCase {
             SpendingCategory(id: "cat-1", name: "Food", icon: "cart")
         ])
 
-        let observeFav = mockObserveFavorites!
-        let deleteUC = mockDeleteFavorite!
-        let updateOrderUC = mockUpdateOrder!
-
-        Container.shared.observeFavoritesUseCase.register { observeFav }
-        Container.shared.deleteFavoriteUseCase.register { deleteUC }
-        Container.shared.updateFavoritesOrderUseCase.register { updateOrderUC }
-
-        sut = FavoritesViewModel(
-            deps: FavoritesViewModelTestDeps(
-                observeAccountsUseCase: mockObserveAccounts,
-                observeCategoriesUseCase: mockObserveCategories
-            )
-        )
-        sut.start()
+        sut = makeSUT()
+        appear()
     }
 
     override func tearDown() {
-        Container.shared.reset()
+        observation?.cancel()
+        observation = nil
         sut = nil
         mockObserveFavorites = nil
         mockDeleteFavorite = nil
@@ -57,32 +45,32 @@ final class FavoritesViewModelTests: XCTestCase {
 
     // Start
 
-    func testInitDoesNotSubscribeUntilStart() async {
-        let idle = FavoritesViewModel(
-            deps: FavoritesViewModelTestDeps(
-                observeAccountsUseCase: mockObserveAccounts,
-                observeCategoriesUseCase: mockObserveCategories
-            )
-        )
-        mockObserveFavorites.subject.send([Favorite(id: "fav-1", accountId: "acc-1")])
+    func testInitDoesNotFollowTheData() async {
+        let idle = makeSUT()
+        mockObserveFavorites.send([Favorite(id: "fav-1", accountId: "acc-1")])
         await waitUntil { !self.sut.favorites.isEmpty }
 
         XCTAssertTrue(idle.isLoading)
         XCTAssertTrue(idle.favorites.isEmpty)
     }
 
-    func testStartTwiceSubscribesOnce() async {
-        sut.start()
-        mockObserveFavorites.subject.send([Favorite(id: "fav-1", accountId: "acc-1")])
-        await waitUntil { self.sut.favorites.count == 1 }
+    func testLeavingTheScreenEndsTheStreamsAndReturningCatchesUp() async {
+        await waitUntil { self.mockObserveFavorites.stream.activeStreamCount == 1 }
 
-        XCTAssertEqual(sut.favorites.map(\.id), ["fav-1"])
+        observation?.cancel()
+        await waitUntil {
+            self.mockObserveFavorites.stream.activeStreamCount == 0 && self.mockObserveAccounts.stream.activeStreamCount == 0
+        }
+        mockObserveFavorites.send([Favorite(id: "fav-1", accountId: "acc-1")])
+
+        appear()
+        await waitUntil { self.sut.favorites.map(\.id) == ["fav-1"] }
     }
 
     // Observation
 
     func testFavoritesUpdateOnPublish() async {
-        mockObserveFavorites.subject.send([
+        mockObserveFavorites.send([
             Favorite(id: "fav-1", accountId: "acc-1", categoryId: "cat-1", order: 1),
             Favorite(id: "fav-2", accountId: "acc-2", categoryId: "cat-2", order: 0)
         ])
@@ -192,6 +180,8 @@ final class FavoritesViewModelTests: XCTestCase {
     // MARK: - Private Variables
 
     private var sut: FavoritesViewModel!
+    /// Stands in for the screen's `.task`.
+    private var observation: Task<Void, Never>?
     private var mockObserveFavorites: MockObserveFavoritesUseCase!
     private var mockDeleteFavorite: MockDeleteFavoriteUseCase!
     private var mockUpdateOrder: MockUpdateFavoritesOrderUseCase!
@@ -202,9 +192,27 @@ final class FavoritesViewModelTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension FavoritesViewModelTests {
+    func makeSUT() -> FavoritesViewModel {
+        FavoritesViewModel(
+            deps: FavoritesViewModelTestDeps(
+                observeFavoritesUseCase: mockObserveFavorites,
+                deleteFavoriteUseCase: mockDeleteFavorite,
+                updateFavoritesOrderUseCase: mockUpdateOrder,
+                observeAccountsUseCase: mockObserveAccounts,
+                observeCategoriesUseCase: mockObserveCategories
+            )
+        )
+    }
+
+    /// Follows the data as the screen does while it's shown.
+    func appear() {
+        observation?.cancel()
+        observation = Task { [sut] in await sut?.observe() }
+    }
+
     /// Publishes favorites "a", "b", "c" in that order and waits for the view model to show them.
     func publishThreeFavorites() async {
-        mockObserveFavorites.subject.send([
+        mockObserveFavorites.send([
             Favorite(id: "a", accountId: "acc-1", order: 0),
             Favorite(id: "b", accountId: "acc-1", order: 1),
             Favorite(id: "c", accountId: "acc-1", order: 2)
@@ -218,16 +226,16 @@ private extension FavoritesViewModelTests {
 final class MockObserveAccountsUseCaseForVM: ObserveAccountsUseCase, @unchecked Sendable {
     // MARK: - Public Variables
 
-    let subject = CurrentValueSubject<[Account], Never>([])
+    let stream = AsyncStreamStub<[Account]>([])
 
     // MARK: - Public Methods
 
-    func execute() -> AnyPublisher<[Account], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Account]> {
+        stream.makeStream()
     }
 
     func send(_ accounts: [Account]) {
-        subject.send(accounts)
+        stream.send(accounts)
     }
 }
 

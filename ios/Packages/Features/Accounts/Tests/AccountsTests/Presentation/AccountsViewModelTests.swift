@@ -3,7 +3,6 @@ import Assets
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import TestSupport
 import XCTest
 @testable import Accounts
@@ -19,6 +18,8 @@ final class AccountsViewModelTests: XCTestCase {
     var mockObserveCurrencies: MockObserveCurrenciesUseCase!
     var mockGetCurrencies: MockGetCurrenciesUseCase!
     var mockAnalytics: MockAnalyticsService!
+    /// Stands in for the screen's `.task(id: observationId)`.
+    var observation: Task<Void, Never>?
 
     override func setUp() {
         super.setUp()
@@ -28,17 +29,11 @@ final class AccountsViewModelTests: XCTestCase {
         mockObserveCurrencies = MockObserveCurrenciesUseCase()
         mockGetCurrencies = MockGetCurrenciesUseCase()
         mockAnalytics = MockAnalyticsService()
-
-        let observeUseCase = mockObserveAccounts!
-        let userDefaults = mockUserDefaults!
-        let deleteUseCase = mockDeleteAccount!
-        Container.shared.observeAccountsUseCase.register { observeUseCase }
-        Container.shared.userDefaultsStorage.register { userDefaults }
-        Container.shared.deleteAccountUseCase.register { deleteUseCase }
     }
 
     override func tearDown() {
-        Container.shared.reset()
+        observation?.cancel()
+        observation = nil
         sut = nil
         mockObserveAccounts = nil
         mockUserDefaults = nil
@@ -49,23 +44,11 @@ final class AccountsViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeSUT() async {
-        sut = AccountsViewModel(
-            deps: MockAccountsViewModelDeps(
-                observeCurrenciesUseCase: mockObserveCurrencies,
-                getCurrenciesUseCase: mockGetCurrencies,
-                analytics: mockAnalytics
-            )
-        )
-        // Allow the async init task to complete
-        await Task.yield()
-    }
-
     // MARK: - Initial State
 
     func testInitialState_IsIdle() async {
         await makeSUT()
-        // Before the combine subscription delivers, state starts as idle
+        // Before the first accounts arrive, state starts as idle
         XCTAssertNotNil(sut)
     }
 
@@ -183,11 +166,37 @@ final class AccountsViewModelTests: XCTestCase {
     func testRefresh_FetchesCurrenciesAgain() async throws {
         await makeSUT()
         await waitUntil { self.mockGetCurrencies.executeCount == 1 }
+        let observationId = sut.observationId
 
         sut.refresh()
+        XCTAssertNotEqual(sut.observationId, observationId, "the screen restarts its task when the id changes")
+        appear()
         await waitUntil { self.mockGetCurrencies.executeCount == 2 }
 
         XCTAssertEqual(mockGetCurrencies.executeCount, 2)
+    }
+
+    func testLeavingTheScreen_EndsTheStreamsAndReturningCatchesUp() async throws {
+        await makeSUT()
+        await waitUntil { self.mockObserveAccounts.stream.activeStreamCount == 1 }
+
+        observation?.cancel()
+        await waitUntil {
+            self.mockObserveAccounts.stream.activeStreamCount == 0 && self.mockObserveCurrencies.stream.activeStreamCount == 0
+        }
+        mockObserveAccounts.send([Account(id: "1", name: "Cash", type: .cash, currencyCode: "USD")])
+
+        appear()
+        await waitUntil { self.sut.state.accounts.map(\.id) == ["1"] }
+    }
+
+    func testCancelledCurrencyLoad_IsNotReported() async throws {
+        mockGetCurrencies.error = CancellationError()
+        await makeSUT()
+        await waitUntil { self.mockGetCurrencies.executeCount == 1 }
+        await waitUntil { self.sut.state == .loaded([]) }
+
+        XCTAssertTrue(mockAnalytics.recordedErrors.isEmpty)
     }
 
     func testCurrencyLoadFailure_IsReportedToAnalytics() async throws {
@@ -358,4 +367,30 @@ final class AccountsViewModelTests: XCTestCase {
         Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1),
         Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 0.5)
     ]
+}
+
+// MARK: - Private Methods
+
+private extension AccountsViewModelTests {
+    func makeSUT() async {
+        sut = AccountsViewModel(
+            deps: MockAccountsViewModelDeps(
+                observeAccountsUseCase: mockObserveAccounts,
+                deleteAccountUseCase: mockDeleteAccount,
+                userDefaultsStorage: mockUserDefaults,
+                observeCurrenciesUseCase: mockObserveCurrencies,
+                getCurrenciesUseCase: mockGetCurrencies,
+                analytics: mockAnalytics
+            )
+        )
+        appear()
+        // Lets the observation start.
+        await Task.yield()
+    }
+
+    /// Follows the data as the screen does while it's shown.
+    func appear() {
+        observation?.cancel()
+        observation = Task { [sut] in await sut?.observe() }
+    }
 }

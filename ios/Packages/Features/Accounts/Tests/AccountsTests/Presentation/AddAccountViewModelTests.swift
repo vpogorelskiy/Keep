@@ -1,7 +1,6 @@
 import AccountsApi
 import CoreDomain
 import CoreUtilities
-import FactoryKit
 import Icons
 import TestSupport
 import XCTest
@@ -27,23 +26,9 @@ final class AddAccountViewModelTests: XCTestCase {
         mockDeleteAccount = MockDeleteAccountUseCase()
         mockAnalytics = MockAnalyticsService()
         mockRecordIconUsage = MockRecordIconUsageUseCase()
-
-        let create = mockCreateAccount!
-        let getOne = mockGetAccount!
-        let getAll = mockGetAccounts!
-        let userDefaults = mockUserDefaults!
-        let recordIconUsage = mockRecordIconUsage!
-        let delete = mockDeleteAccount!
-        Container.shared.createAccountUseCase.register { create }
-        Container.shared.getAccountUseCase.register { getOne }
-        Container.shared.getAccountsUseCase.register { getAll }
-        Container.shared.userDefaultsStorage.register { userDefaults }
-        Container.shared.deleteAccountUseCase.register { delete }
-        Container.shared.recordIconUsageUseCase.register { recordIconUsage }
     }
 
     override func tearDown() {
-        Container.shared.reset()
         mockCreateAccount = nil
         mockGetAccount = nil
         mockGetAccounts = nil
@@ -57,7 +42,7 @@ final class AddAccountViewModelTests: XCTestCase {
     // MARK: - Create Mode
 
     func testCreateMode_InitialState_IsEditing_IsDefaultFalse() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
 
         XCTAssertEqual(sut.state, .editing)
         XCTAssertFalse(sut.isDefault)
@@ -66,7 +51,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testCreateMode_IsDefaultLocked_WhenNoExistingAccounts() async throws {
         mockGetAccounts.accountsToReturn = []
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
 
         try await Task.sleep(nanoseconds: 100_000_000)
 
@@ -78,12 +63,30 @@ final class AddAccountViewModelTests: XCTestCase {
         mockGetAccounts.accountsToReturn = [
             Account(id: "existing", name: "Existing", type: .cash, currencyCode: "USD")
         ]
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
 
         try await Task.sleep(nanoseconds: 100_000_000)
 
         XCTAssertFalse(sut.isDefault)
         XCTAssertFalse(sut.isDefaultLocked)
+    }
+
+    // MARK: - One-time load
+
+    func testStartAgainKeepsWhatTheUserEntered() async {
+        let account = Account(id: "acc-1", name: "My Bank", type: .bankAccount, currencyCode: "EUR")
+        mockGetAccount.accountToReturn = account
+        let sut = makeStartedSUT(accountId: "acc-1")
+        await waitUntil { sut.loadedAccount != nil }
+        sut.name = "Renamed"
+        sut.setCurrencyCode("CHF")
+
+        sut.start() // The currency picker closed, so the screen's `.task` runs again.
+
+        // Nothing to wait for: give a second load time to overwrite the fields if it were going to.
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(sut.name, "Renamed")
+        XCTAssertEqual(sut.currencyCode, "CHF")
     }
 
     // MARK: - Edit Mode
@@ -100,7 +103,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockGetAccount.accountToReturn = account
         mockGetAccounts.accountsToReturn = [account]
 
-        let sut = AddAccountViewModel(accountId: "acc-1", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-1")
         try await Task.sleep(nanoseconds: 100_000_000)
 
         XCTAssertEqual(sut.name, "My Bank")
@@ -116,7 +119,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockGetAccounts.accountsToReturn = [account]
         mockUserDefaults.defaultAccountId = "acc-default"
 
-        let sut = AddAccountViewModel(accountId: "acc-default", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-default")
         try await Task.sleep(nanoseconds: 100_000_000)
 
         XCTAssertTrue(sut.isDefault)
@@ -129,7 +132,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockGetAccounts.accountsToReturn = [account]
         mockUserDefaults.defaultAccountId = "some-other-id"
 
-        let sut = AddAccountViewModel(accountId: "acc-other", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-other")
         try await Task.sleep(nanoseconds: 100_000_000)
 
         XCTAssertFalse(sut.isDefault)
@@ -139,7 +142,7 @@ final class AddAccountViewModelTests: XCTestCase {
     func testEditMode_TransitionsToError_WhenAccountNotFound() async throws {
         mockGetAccount.accountToReturn = nil
 
-        let sut = AddAccountViewModel(accountId: "missing-id", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "missing-id")
         try await Task.sleep(nanoseconds: 100_000_000)
 
         if case .error = sut.state {
@@ -152,7 +155,7 @@ final class AddAccountViewModelTests: XCTestCase {
     // MARK: - Save
 
     func testSave_Succeeds_TransitionsToSaved() async throws {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "New Wallet"
         sut.initialBalance = "100"
 
@@ -165,7 +168,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSave_SetsDefaultAccountId_WhenIsDefaultIsTrue() async throws {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Primary"
         sut.initialBalance = "0"
         sut.isDefault = true
@@ -184,7 +187,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockGetAccounts.accountsToReturn = [account]
         mockUserDefaults.defaultAccountId = "acc-was-default"
 
-        let sut = AddAccountViewModel(accountId: "acc-was-default", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-was-default")
         try await Task.sleep(nanoseconds: 100_000_000)
 
         // Manually disable isDefault even though it's locked in this scenario.
@@ -205,7 +208,7 @@ final class AddAccountViewModelTests: XCTestCase {
         ]
         mockUserDefaults.defaultAccountId = "some-other-account"
 
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         // Let checkIfFirstAccount async task complete before proceeding
         try await Task.sleep(nanoseconds: 100_000_000)
 
@@ -222,7 +225,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSave_RecordsTheSavedIcon() async {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Wallet"
         sut.setSelectedIcon("piggy-bank")
 
@@ -234,7 +237,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testSave_DoesNotRecordTheIcon_WhenUseCaseThrows() async {
         mockCreateAccount.error = TestError.generic
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Wallet"
 
         sut.save()
@@ -247,7 +250,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testIconPickerRequest_UsesTheNameAndType() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Rainy Day"
         sut.setAccountType(.savings)
 
@@ -263,7 +266,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testIconPickerRequest_SuggestsFromTheTypeWhileTheNameIsEmpty() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.setAccountType(.creditCard)
 
         XCTAssertEqual(sut.iconPickerRequest(recentIconIds: []).suggestionName, AccountType.creditCard.displayName)
@@ -271,7 +274,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testSave_TransitionsToError_WhenUseCaseThrows() async throws {
         mockCreateAccount.error = TestError.generic
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Wallet"
         sut.initialBalance = "0"
 
@@ -292,7 +295,7 @@ final class AddAccountViewModelTests: XCTestCase {
     // MARK: - Validation
 
     func testSave_TransitionsToError_WhenNameIsEmpty() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "   "
         sut.initialBalance = "100"
 
@@ -306,7 +309,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSave_TransitionsToError_WhenBalanceIsInvalid() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Wallet"
         sut.initialBalance = "not-a-number"
 
@@ -322,7 +325,7 @@ final class AddAccountViewModelTests: XCTestCase {
     // MARK: - resetForm
 
     func testResetForm_ClearsAllFields() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Some name"
         sut.isDefault = true
 
@@ -337,7 +340,7 @@ final class AddAccountViewModelTests: XCTestCase {
     // MARK: - Account type and icon
 
     func testSetAccountType_UpdatesTypeAndItsIcon_WhenIconWasNotPicked() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
 
         sut.setAccountType(.savings)
 
@@ -347,7 +350,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSetAccountType_KeepsAPickedIcon() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.setSelectedIcon("coffee")
 
         sut.setAccountType(.loan)
@@ -364,7 +367,7 @@ final class AddAccountViewModelTests: XCTestCase {
             currencyCode: "USD",
             icon: AccountType.cash.iconId
         )
-        let sut = AddAccountViewModel(accountId: "acc-1", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-1")
         await waitUntil { sut.state == .editing }
 
         sut.setAccountType(.eWallet)
@@ -376,7 +379,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testDeleteAccount_DeletesTheEditedAccount_AndTransitionsToDeleted() async throws {
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-9", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-9")
         await waitUntil { sut.state == .editing }
 
         sut.deleteAccount()
@@ -386,7 +389,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testDeleteAccount_DoesNothing_WhenCreatingANewAccount() async throws {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
 
         sut.deleteAccount()
 
@@ -402,7 +405,7 @@ final class AddAccountViewModelTests: XCTestCase {
             currencyCode: "USD",
             icon: "coffee"
         )
-        let sut = AddAccountViewModel(accountId: "acc-1", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-1")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
 
         sut.setAccountType(.eWallet)
@@ -412,7 +415,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testEditMode_WithoutIcon_ShowsTypeIconAndFollowsTypeChanges() async throws {
         mockGetAccount.accountToReturn = Account(id: "acc-1", name: "Rainy day", type: .savings, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-1", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-1")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
         XCTAssertEqual(sut.selectedIcon, AccountType.savings.iconId)
 
@@ -422,7 +425,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testResetForm_ForgetsAPickedIcon() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.setSelectedIcon("coffee")
 
         sut.resetForm()
@@ -432,7 +435,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSetSelectedIcon_ToTheTypeIcon_KeepsFollowingTheType() {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.setSelectedIcon(AccountType.cash.iconId)
 
         sut.setAccountType(.savings)
@@ -445,7 +448,7 @@ final class AddAccountViewModelTests: XCTestCase {
     func testDismissError_AfterFailedDelete_KeepsTheEditedAccount() async throws {
         mockDeleteAccount.error = TestError.generic
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-9", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-9")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
         sut.deleteAccount()
         await waitUntil { if case .error = sut.state { true } else { false } }
@@ -462,7 +465,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testDeleteAccount_IsIgnored_WhileSaving() async throws {
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-9", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-9")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
 
         sut.save()
@@ -474,7 +477,7 @@ final class AddAccountViewModelTests: XCTestCase {
 
     func testDeletionAccountName_IsTheSavedName_WhileTheNameIsBeingEdited() async throws {
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-9", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-9")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
 
         sut.name = ""
@@ -483,7 +486,7 @@ final class AddAccountViewModelTests: XCTestCase {
     }
 
     func testSave_PersistsPickedTypeAndItsIcon() async throws {
-        let sut = AddAccountViewModel(analytics: mockAnalytics)
+        let sut = makeStartedSUT()
         sut.name = "Rainy day"
         sut.setAccountType(.savings)
 
@@ -497,7 +500,7 @@ final class AddAccountViewModelTests: XCTestCase {
     func testDeleteFailure_IsReportedToAnalytics() async throws {
         mockDeleteAccount.error = TestError.generic
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")
-        let sut = AddAccountViewModel(accountId: "acc-9", analytics: mockAnalytics)
+        let sut = makeStartedSUT(accountId: "acc-9")
         await waitUntil { sut.state == .editing && sut.loadedAccount != nil }
 
         sut.deleteAccount()
@@ -505,5 +508,27 @@ final class AddAccountViewModelTests: XCTestCase {
 
         XCTAssertEqual(mockAnalytics.events.first?.parameters["operation"], "delete")
         XCTAssertEqual(mockAnalytics.events.first?.parameters["entity_type"], "account")
+    }
+}
+
+// MARK: - Private Methods
+
+private extension AddAccountViewModelTests {
+    /// Builds the form's view model and starts it, as the screen's `.task` does.
+    func makeStartedSUT(accountId: String? = nil) -> AddAccountViewModel {
+        let sut = AddAccountViewModel(
+            deps: MockAddAccountViewModelDeps(
+                createAccountUseCase: mockCreateAccount,
+                getAccountUseCase: mockGetAccount,
+                getAccountsUseCase: mockGetAccounts,
+                deleteAccountUseCase: mockDeleteAccount,
+                recordIconUsageUseCase: mockRecordIconUsage,
+                userDefaultsStorage: mockUserDefaults,
+                analytics: mockAnalytics
+            ),
+            accountId: accountId
+        )
+        sut.start()
+        return sut
     }
 }

@@ -1,4 +1,3 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
@@ -10,11 +9,12 @@ public protocol CurrencyPreferencesStoreProtocol: AnyObject, Sendable {
     /// Pinned codes: the default currency first, then the rest in pin order.
     var pinnedCurrencyIds: [String] { get }
 
-    /// Emits `pinnedCurrencyIds` now and after every change (including a new default currency).
-    var pinnedCurrencyIdsPublisher: AnyPublisher<[String], Never> { get }
+    /// Streams `pinnedCurrencyIds`: the current ones first, then after every change (including a new
+    /// default currency).
+    func pinnedCurrencyIdsUpdates() -> AsyncStream<[String]>
 
-    /// Emits whenever custom rates change.
-    var customRatesPublisher: AnyPublisher<Void, Never> { get }
+    /// Streams an event each time the custom rates that apply change.
+    func customRatesChanges() -> AsyncStream<Void>
 
     /// Pins or unpins `currencyId`. The default currency can't be unpinned.
     func setPinned(_ isPinned: Bool, currencyId: String)
@@ -25,7 +25,7 @@ public protocol CurrencyPreferencesStoreProtocol: AnyObject, Sendable {
     /// Pins the currencies of account/currency pairs not seen before.
     func pinAccountCurrencies(_ accounts: [Account])
 
-    /// Re-emits the pins, e.g. after the default currency changed.
+    /// Sends the pins again, e.g. after the default currency changed.
     func notifyDefaultCurrencyChanged()
 
     /// Custom rate for `currencyId` against `baseCode`, as units of base per 1 currency.
@@ -49,23 +49,23 @@ public final class CurrencyPreferencesStore: CurrencyPreferencesStoreProtocol, @
         lock.withLock { orderedPins() }
     }
 
-    public var pinnedCurrencyIdsPublisher: AnyPublisher<[String], Never> {
-        pinsSubject.eraseToAnyPublisher()
-    }
-
-    public var customRatesPublisher: AnyPublisher<Void, Never> {
-        customRatesSubject.eraseToAnyPublisher()
-    }
-
     // MARK: - Constructors
 
     public init(userDefaults: UserDefaultsStorageProtocol) {
         self.userDefaults = userDefaults
-        self.pinsSubject = CurrentValueSubject([])
-        pinsSubject.send(pinnedCurrencyIds)
+        self.pins = ValueBroadcast([])
+        publishPins()
     }
 
     // MARK: - Public Methods
+
+    public func pinnedCurrencyIdsUpdates() -> AsyncStream<[String]> {
+        pins.updates()
+    }
+
+    public func customRatesChanges() -> AsyncStream<Void> {
+        customRatesEvents.events()
+    }
 
     public func setPinned(_ isPinned: Bool, currencyId: String) {
         let code = currencyId.uppercased()
@@ -116,7 +116,7 @@ public final class CurrencyPreferencesStore: CurrencyPreferencesStoreProtocol, @
 
     public func notifyDefaultCurrencyChanged() {
         publishPins()
-        customRatesSubject.send()
+        customRatesEvents.send(())
     }
 
     public func customRate(currencyId: String, baseCode: String) -> Double? {
@@ -133,7 +133,7 @@ public final class CurrencyPreferencesStore: CurrencyPreferencesStoreProtocol, @
             rates[Self.rateKey(currencyId: currencyId, baseCode: baseCode)] = rate.flatMap { $0 > 0 ? $0 : nil }
             userDefaults.customExchangeRates = rates
         }
-        customRatesSubject.send()
+        customRatesEvents.send(())
     }
 
     public func applyingCustomRates(to currencies: [Currency]) -> [Currency] {
@@ -159,8 +159,8 @@ public final class CurrencyPreferencesStore: CurrencyPreferencesStoreProtocol, @
     // MARK: - Private Variables
 
     private let userDefaults: UserDefaultsStorageProtocol
-    private let pinsSubject: CurrentValueSubject<[String], Never>
-    private let customRatesSubject = PassthroughSubject<Void, Never>()
+    private let pins: ValueBroadcast<[String]>
+    private let customRatesEvents = EventBroadcast<Void>()
     private let lock = NSLock()
 
     // MARK: - Constants
@@ -182,7 +182,7 @@ private extension CurrencyPreferencesStore {
     }
 
     func publishPins() {
-        pinsSubject.send(pinnedCurrencyIds)
+        pins.send(pinnedCurrencyIds)
     }
 
     static func unique(_ codes: [String]) -> [String] {

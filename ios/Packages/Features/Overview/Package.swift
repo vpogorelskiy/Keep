@@ -12,6 +12,7 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -22,13 +23,13 @@ let package = Package(
         .package(path: "../OverviewApi"),
         .package(path: "../TransactionsApi"),
         .package(path: "../../Core/Analytics"),
-        .package(path: "../../Support/TestSupport"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
+        .package(path: "../../Support/TestSupport")
     ],
     targets: [
         .target(
             name: "Overview",
             dependencies: [
+                "CombineCompat",
                 .product(name: "OverviewApi", package: "OverviewApi"),
                 "CoreDomain",
                 "CoreUI",
@@ -38,8 +39,7 @@ let package = Package(
                 .product(name: "CategoriesApi", package: "CategoriesApi"),
                 .product(name: "TransactionsApi", package: "TransactionsApi"),
                 .product(name: "CurrenciesApi", package: "CurrenciesApi"),
-                "Analytics",
-                .product(name: "FactoryKit", package: "Factory")
+                "Analytics"
             ],
             resources: [.process("Resources")]
         ),
@@ -55,7 +55,6 @@ let package = Package(
                 .product(name: "CategoriesApi", package: "CategoriesApi"),
                 .product(name: "CurrenciesApi", package: "CurrenciesApi"),
                 .product(name: "TransactionsApi", package: "TransactionsApi"),
-                .product(name: "FactoryKit", package: "Factory"),
                 "TestSupport"
             ]
         )

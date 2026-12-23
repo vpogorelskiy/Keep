@@ -10,7 +10,7 @@ struct BudgetPlanEditorScreen: View {
     // MARK: - Constructors
 
     init(viewModel: BudgetPlanEditorViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -216,7 +216,7 @@ struct BudgetPlanEditorScreen: View {
 
     @ScaledMetric(relativeTo: .body)
     private var deleteGlyphWidth = Constants.deleteGlyphWidth
-    @StateObject private var viewModel: BudgetPlanEditorViewModel
+    @State private var viewModel: BudgetPlanEditorViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     @Environment(\.analyticsService)

@@ -1,22 +1,23 @@
 import Analytics
 import BudgetsApi
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 
 /// Home's This month card: the current month against the plan, or the month's results
 /// without one. It reads the same data as the Budget tab (`BudgetViewModelDeps`) and reloads on the
 /// same changes.
 @MainActor
-final class BudgetMonthCardViewModel: ObservableObject {
+@Observable
+final class BudgetMonthCardViewModel {
     typealias Deps = BudgetViewModelDeps
 
     // MARK: - Public Variables
 
     /// Nil until the first load finishes: Home hides the section until then. A failed reload keeps
     /// the last loaded month.
-    @Published private(set) var state: HomeMonthCardState?
+    private(set) var state: HomeMonthCardState?
 
     // MARK: - Constructors
 
@@ -30,25 +31,13 @@ final class BudgetMonthCardViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Subscribes to the plan and to the data the month is computed from; each change reloads. Called
-    /// again when Home reappears, it reloads, which also picks up a new month or default currency.
-    func start() {
-        guard !isStarted else {
-            reload()
-            return
-        }
-        isStarted = true
-        deps.observeBudgetPlanUseCase.execute()
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] lines in
-                self?.plan = lines
-                self?.reload()
-            }
-            .store(in: &cancellables)
-        deps.monthDataChanges()
-            .sink { [weak self] in self?.reload() }
-            .store(in: &cancellables)
+    /// Follows the plan and the data the month is computed from until the calling task is cancelled; each
+    /// change reloads. When Home reappears, the section calls it again and the month
+    /// reloads, which also picks up a new month or default currency.
+    func observe() async {
+        async let dataChanges: Void = deps.observeMonthDataChanges { [weak self] in self?.reload() }
+        await observePlan()
+        await dataChanges
     }
 
     /// Reloads the current month; a newer call cancels an older one.
@@ -69,15 +58,24 @@ final class BudgetMonthCardViewModel: ObservableObject {
 
     private let deps: Deps
     private let now: () -> Date
-    private var plan: [BudgetLine] = []
-    private var isStarted = false
-    private var loadTask: Task<Void, Never>?
-    private var cancellables: Set<AnyCancellable> = []
+    @ObservationIgnored private var plan: [BudgetLine] = []
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
 }
 
 // MARK: - Private Methods
 
 private extension BudgetMonthCardViewModel {
+    /// The first plan always loads the month; later ones only when they differ.
+    func observePlan() async {
+        var hasLoadedPlan = false
+        for await lines in deps.observeBudgetPlanUseCase.execute() {
+            guard !hasLoadedPlan || lines != plan else { continue }
+            hasLoadedPlan = true
+            plan = lines
+            reload()
+        }
+    }
+
     func load(plan: [BudgetLine]) async {
         let month = now()
         do {

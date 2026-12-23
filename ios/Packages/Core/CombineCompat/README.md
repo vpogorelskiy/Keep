@@ -15,6 +15,6 @@ Use it in any package built for Android. Packages that only run on iOS can keep 
 
 The domain and storage packages don't use it: since KEEP-133 their streams are `AsyncStream`s. What is left are the use cases
 and view models that still expose publishers, which read those streams through `AnyPublisher.following`. That bridge lives
-only here (KEEP-195). KEEP-134 to 136 move them off publishers; once nothing imports CombineCompat, delete the package.
+only here (KEEP-195). KEEP-134 and KEEP-136 move the rest off publishers; once nothing imports CombineCompat, delete the package.
 
 CombineCompat depends on nothing in the repo.

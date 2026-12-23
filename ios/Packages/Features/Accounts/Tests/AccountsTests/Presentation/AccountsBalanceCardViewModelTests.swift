@@ -1,10 +1,8 @@
 import AccountsApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import TestSupport
 import XCTest
 @testable import Accounts
@@ -20,6 +18,8 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
     var mockObserveCurrencies: MockObserveCurrenciesUseCase!
     var mockGetCurrencies: MockGetCurrenciesUseCase!
     var mockAnalytics: MockAnalyticsService!
+    /// Stands in for the section's `.task`.
+    var observation: Task<Void, Never>?
 
     override func setUp() {
         super.setUp()
@@ -29,14 +29,11 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         mockObserveCurrencies = MockObserveCurrenciesUseCase()
         mockGetCurrencies = MockGetCurrenciesUseCase()
         mockAnalytics = MockAnalyticsService()
-        let observeAccounts = mockObserveAccounts!
-        let userDefaults = mockUserDefaults!
-        Container.shared.observeAccountsUseCase.register { observeAccounts }
-        Container.shared.userDefaultsStorage.register { userDefaults }
     }
 
     override func tearDown() {
-        Container.shared.reset()
+        observation?.cancel()
+        observation = nil
         mockObserveAccounts = nil
         mockUserDefaults = nil
         mockObserveCurrencies = nil
@@ -55,7 +52,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
 
     func testShowsNetWorthAssetsAndLiabilities() async {
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         mockObserveAccounts.send(Self.accounts)
         let expected = state(Self.accounts, currencyCode: "USD", rates: [:])
         await waitUntil { sut.state == expected }
@@ -65,7 +62,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
 
     func testNegativeNetWorthUsesTheNegativeKind() async {
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         mockObserveAccounts.send([Account(id: "card", name: "Card", type: .creditCard, currencyCode: "USD", initialBalance: -200)])
         await waitUntil { sut.state?.netWorthKind == .balance(isNegative: true) }
     }
@@ -74,7 +71,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         // The one-off load and the observer read the same store in the app; keep the mocks consistent.
         mockGetCurrencies.currencies = Self.usdEurRates
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         let accounts = [Account(id: "eur", name: "Euro", type: .bankAccount, currencyCode: "EUR", initialBalance: 50)]
         mockObserveAccounts.send(accounts)
         mockObserveCurrencies.send(Self.usdEurRates)
@@ -83,26 +80,29 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
     }
 
     func testFirstStateAlreadyUsesTheLoadedRates() async {
+        let (gate, openGate) = AsyncStream.makeStream(of: Void.self)
         mockGetCurrencies.currencies = Self.usdEurRates
+        mockGetCurrencies.gate = gate
         let sut = makeSUT()
-        var published: [HomeBalanceCardState] = []
-        let recording = sut.$state.compactMap { $0 }.sink { published.append($0) }
-        defer { recording.cancel() }
         let accounts = [Account(id: "eur", name: "Euro", type: .bankAccount, currencyCode: "EUR", initialBalance: 50)]
-
-        sut.start()
         mockObserveAccounts.send(accounts)
 
+        appear(sut)
+        await waitUntil { self.mockGetCurrencies.executeCount == 1 && self.mockObserveAccounts.stream.activeStreamCount == 1 }
+        // Nothing to wait for: give the accounts time to arrive before the rates.
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertNil(sut.state, "the card never shows EUR converted 1:1 before the rates load")
+
+        openGate.yield()
         let converted = state(accounts, currencyCode: "USD", rates: ["USD": 1, "EUR": 0.5])
         await waitUntil { sut.state == converted }
-        XCTAssertEqual(published.first, converted, "the card never shows EUR converted 1:1 before the rates load")
     }
 
     func testDefaultCurrencyChangeRebuilds() async {
         // The one-off load and the observer read the same store in the app; keep the mocks consistent.
         mockGetCurrencies.currencies = Self.usdEurRates
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         let accounts = [Account(id: "usd", name: "Dollars", type: .bankAccount, currencyCode: "USD", initialBalance: 100)]
         mockObserveCurrencies.send(Self.usdEurRates)
         mockObserveAccounts.send(accounts)
@@ -118,7 +118,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
     func testCurrenciesLoadFailureIsTrackedAndKeepsTheCard() async {
         mockGetCurrencies.error = NSError(domain: "test", code: 1)
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         mockObserveAccounts.send(Self.accounts)
         await waitUntil { self.mockAnalytics.recordedErrors.count == 1 }
         await waitUntil { sut.state != nil }
@@ -126,12 +126,29 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
 
     func testStartingAgainRefreshesTheRates() async {
         let sut = makeSUT()
-        sut.start()
+        appear(sut)
         await waitUntil { self.mockGetCurrencies.executeCount == 1 }
 
-        sut.start() // Home reappears.
+        appear(sut) // Home reappears.
 
         await waitUntil { self.mockGetCurrencies.executeCount == 2 }
+    }
+
+    func testLeavingTheScreenEndsTheStreamsAndReturningCatchesUp() async {
+        let sut = makeSUT()
+        appear(sut)
+        await waitUntil { self.mockObserveAccounts.stream.activeStreamCount == 1 }
+
+        observation?.cancel()
+        await waitUntil {
+            self.mockObserveAccounts.stream.activeStreamCount == 0 && self.mockObserveCurrencies.stream.activeStreamCount == 0
+        }
+        mockObserveAccounts.send(Self.accounts)
+        mockUserDefaults.defaultCurrencyId = "EUR"
+
+        appear(sut)
+        let expected = state(Self.accounts, currencyCode: "EUR", rates: [:])
+        await waitUntil { sut.state == expected }
     }
 }
 
@@ -148,9 +165,18 @@ private extension AccountsBalanceCardViewModelTests {
         Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 0.5)
     ]
 
+    /// Follows the data as the section does while it's on screen.
+    func appear(_ sut: AccountsBalanceCardViewModel) {
+        observation?.cancel()
+        observation = Task { await sut.observe() }
+    }
+
     func makeSUT() -> AccountsBalanceCardViewModel {
         AccountsBalanceCardViewModel(
             deps: MockAccountsViewModelDeps(
+                observeAccountsUseCase: mockObserveAccounts,
+                deleteAccountUseCase: MockDeleteAccountUseCase(),
+                userDefaultsStorage: mockUserDefaults,
                 observeCurrenciesUseCase: mockObserveCurrencies,
                 getCurrenciesUseCase: mockGetCurrencies,
                 analytics: mockAnalytics

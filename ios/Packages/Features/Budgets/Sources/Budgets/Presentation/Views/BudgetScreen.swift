@@ -10,7 +10,7 @@ struct BudgetScreen: View {
     // MARK: - Constructors
 
     init(viewModel: BudgetViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -35,7 +35,7 @@ struct BudgetScreen: View {
             }
         }
         .task {
-            viewModel.start()
+            await viewModel.observe()
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(UITestIdentifiers.Budget.screen)
@@ -116,7 +116,7 @@ struct BudgetScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: BudgetViewModel
+    @State private var viewModel: BudgetViewModel
     @Environment(\.actionHandler)
     private var actionHandler
 }

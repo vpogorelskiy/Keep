@@ -3,7 +3,6 @@ import Analytics
 @testable import Budgets
 import BudgetsApi
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CurrenciesApi
@@ -13,11 +12,20 @@ import XCTest
 
 @MainActor
 final class BudgetViewModelTests: XCTestCase {
+    /// Stands in for the screen's `.task`.
+    private var observation: Task<Void, Never>?
+
+    override func tearDown() {
+        observation?.cancel()
+        observation = nil
+        super.tearDown()
+    }
+
     func testStartLoadsTheMonthEvenAfterTheSwitcherWasRead() async {
         let summary = StubSummaryUseCase()
         let sut = BudgetViewModel(deps: TestBudgetDeps(summary: summary))
-        _ = sut.dateSwitcherViewModel // The body reads it before `.task` calls start().
-        sut.start()
+        _ = sut.dateSwitcherViewModel // The body reads it before `.task` calls observe().
+        appear(sut)
         await waitUntil { sut.state != nil }
         XCTAssertFalse(sut.state?.hasPlan ?? true)
     }
@@ -26,7 +34,7 @@ final class BudgetViewModelTests: XCTestCase {
         let summary = StubSummaryUseCase()
         let deps = TestBudgetDeps(summary: summary)
         let sut = BudgetViewModel(deps: deps)
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state != nil }
         deps.repository.lines = [BudgetLine.other(amount: 100, currencyCode: "USD")]
         await waitUntil { sut.state?.hasPlan == true }
@@ -36,7 +44,7 @@ final class BudgetViewModelTests: XCTestCase {
     func testWithoutPlanThePreviousMonthIsLoadedToo() async {
         let summary = StubSummaryUseCase()
         let sut = BudgetViewModel(deps: TestBudgetDeps(summary: summary), now: { self.november19 })
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state != nil }
         XCTAssertEqual(summary.months, [monthStart(of: november19), monthStart(of: october15)])
     }
@@ -46,7 +54,7 @@ final class BudgetViewModelTests: XCTestCase {
         let deps = TestBudgetDeps(summary: summary)
         deps.repository.lines = [BudgetLine.other(amount: 100, currencyCode: "USD")]
         let sut = BudgetViewModel(deps: deps, now: { self.november19 })
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state?.hasPlan == true }
         XCTAssertEqual(summary.months.last, monthStart(of: november19))
         XCTAssertFalse(summary.months.contains(monthStart(of: october15)))
@@ -57,7 +65,7 @@ final class BudgetViewModelTests: XCTestCase {
         let deps = TestBudgetDeps(summary: summary)
         deps.repository.lines = [BudgetLine.other(amount: 100, currencyCode: "USD")]
         let sut = BudgetViewModel(deps: deps, now: { self.november19 })
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state?.hasPlan == true }
 
         sut.dateSwitcherViewModel.navigateDate(direction: -1)
@@ -71,7 +79,7 @@ final class BudgetViewModelTests: XCTestCase {
         let summary = StubSummaryUseCase()
         let deps = TestBudgetDeps(summary: summary)
         let sut = BudgetViewModel(deps: deps)
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state != nil }
         let callsAfterStart = summary.months.count
 
@@ -86,11 +94,11 @@ final class BudgetViewModelTests: XCTestCase {
     func testStartingAgainReloads() async {
         let summary = StubSummaryUseCase()
         let sut = BudgetViewModel(deps: TestBudgetDeps(summary: summary))
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state != nil }
         let callsAfterStart = summary.months.count
 
-        sut.start() // The tab reappears.
+        appear(sut) // The tab reappears.
 
         await waitUntil { summary.months.count > callsAfterStart }
     }
@@ -100,7 +108,7 @@ final class BudgetViewModelTests: XCTestCase {
         let analytics = SpyAnalyticsService()
         let deps = TestBudgetDeps(summary: summary, analytics: analytics)
         let sut = BudgetViewModel(deps: deps)
-        sut.start()
+        appear(sut)
         await waitUntil { sut.state != nil }
         summary.error = NSError(domain: "test", code: 1)
         sut.reload()
@@ -113,6 +121,12 @@ final class BudgetViewModelTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension BudgetViewModelTests {
+    /// Follows the data as the view does while it's on screen.
+    func appear(_ sut: BudgetViewModel) {
+        observation?.cancel()
+        observation = Task { await sut.observe() }
+    }
+
     var november19: Date { DateComponents(calendar: .current, year: 2026, month: 11, day: 19, hour: 12).date ?? Date() }
     var october15: Date { DateComponents(calendar: .current, year: 2026, month: 10, day: 15, hour: 12).date ?? Date() }
 

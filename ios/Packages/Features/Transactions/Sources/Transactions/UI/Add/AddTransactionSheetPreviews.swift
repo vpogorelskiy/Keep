@@ -87,8 +87,8 @@ private struct SheetPreview: View {
 private final class PreviewObserveAccountsUseCase: ObserveAccountsUseCase {
     private let accounts: [Account]
     init(_ accounts: [Account]) { self.accounts = accounts }
-    func execute() -> AnyPublisher<[Account], Never> {
-        Just(accounts).eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Account]> {
+        AsyncStream { $0.yield(accounts) }
     }
 }
 
@@ -103,8 +103,8 @@ private final class PreviewObserveCategoriesUseCase: ObserveCategoriesUseCase {
 private final class PreviewObserveFavoritesUseCase: ObserveFavoritesUseCase {
     private let favorites: [Favorite]
     init(_ favorites: [Favorite]) { self.favorites = favorites }
-    func execute() -> AnyPublisher<[Favorite], Never> {
-        Just(favorites).eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Favorite]> {
+        AsyncStream { $0.yield(favorites) }
     }
 }
 

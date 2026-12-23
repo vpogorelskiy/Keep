@@ -1,8 +1,7 @@
-import Combine
 import CoreDomain
 import Foundation
 
-/// Publishes the favorites, again whenever they change.
+/// Streams the favorites: the current list first, then every change (ADR 0074).
 public protocol ObserveFavoritesUseCase {
-    func execute() -> AnyPublisher<[Favorite], Never>
+    func execute() -> AsyncStream<[Favorite]>
 }

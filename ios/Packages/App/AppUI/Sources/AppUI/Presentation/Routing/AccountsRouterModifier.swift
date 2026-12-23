@@ -1,5 +1,4 @@
 import AccountsApi
-import Assets
 import CoreUI
 import FactoryKit
 import SwiftUI
@@ -45,15 +44,9 @@ private extension AccountsRouterModifier {
     func destination(_ action: AccountsActions) -> some View {
         switch action {
         case .addAccount:
-            let result = deps.accountsViewsFactory.buildAddAccountView()
-            result.view
-                .navigationTitle(Strings.Common.addAccount)
-                .accountFormRouter(path: $path, context: result.context)
+            accountForm(.add)
         case .editAccount(let id):
-            let result = deps.accountsViewsFactory.buildEditAccountView(accountId: id)
-            result.view
-                .navigationTitle(Strings.Common.editAccount)
-                .accountFormRouter(path: $path, context: result.context)
+            accountForm(.edit(id: id))
         case .selectAccount:
             // Never pushed here: the management list opens the edit form on a row tap,
             // and the account pickers intercept the selection and pop before it reaches a stack.
@@ -63,6 +56,14 @@ private extension AccountsRouterModifier {
             deps.accountsViewsFactory.buildAccountsListView(mode: .management)
                 .actionHandler(handle)
         }
+    }
+
+    func accountForm(_ destination: AccountFormDestination) -> some View {
+        AccountFormHost(
+            destination: destination,
+            path: $path,
+            accountsViewsFactory: deps.accountsViewsFactory
+        )
     }
 
     func handle(_ action: any ViewAction) {

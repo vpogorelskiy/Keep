@@ -14,7 +14,7 @@ struct HomeFavoritesSection: View {
     // MARK: - Constructors
 
     init(viewModel: FavoritesViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -23,7 +23,7 @@ struct HomeFavoritesSection: View {
         content
             // Runs while the section is still empty: the zero-height placeholder keeps it on screen.
             .task {
-                viewModel.start()
+                await viewModel.observe()
             }
     }
 
@@ -54,7 +54,7 @@ struct HomeFavoritesSection: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: FavoritesViewModel
+    @State private var viewModel: FavoritesViewModel
     @Environment(\.actionHandler)
     private var actionHandler
 }

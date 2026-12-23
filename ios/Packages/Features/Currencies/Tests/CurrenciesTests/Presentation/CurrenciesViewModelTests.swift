@@ -9,6 +9,8 @@ import CurrenciesApi
 final class CurrenciesViewModelTests: XCTestCase {
     private var domain: TestCurrenciesDeps!
     private var deps: TestCurrenciesViewModelDeps!
+    /// Stands in for the screen's `.task`.
+    private var observation: Task<Void, Never>?
 
     override func setUp() {
         super.setUp()
@@ -18,6 +20,8 @@ final class CurrenciesViewModelTests: XCTestCase {
     }
 
     override func tearDown() {
+        observation?.cancel()
+        observation = nil
         deps = nil
         domain = nil
         super.tearDown()
@@ -106,6 +110,33 @@ final class CurrenciesViewModelTests: XCTestCase {
         XCTAssertEqual(sut.accountCounts, ["EUR": 1])
     }
 
+    func testCancelledFirstLoadShowsNoErrorAndRunsAgain() async {
+        domain.store.getCurrenciesError = CancellationError()
+        domain.store.storedCurrencies = []
+        let sut = await loadedViewModel(mode: .manage)
+        XCTAssertEqual(sut.state, .loading, "Leaving the screen isn't a failed load")
+        let loads = domain.store.getCurrenciesCallCount
+
+        domain.store.getCurrenciesError = nil
+        appear(sut) // The list reappears.
+        await settle()
+
+        XCTAssertEqual(domain.store.getCurrenciesCallCount, loads + 1)
+        XCTAssertEqual(sut.state, .loaded([]))
+    }
+
+    func testPinsChangedWhileTheListWasCoveredArriveOnReturn() async {
+        let sut = await loadedViewModel(mode: .manage)
+        observation?.cancel()
+        await settle()
+
+        domain.preferences.setPinned(true, currencyId: "CHF")
+        appear(sut)
+        await settle()
+
+        XCTAssertEqual(sut.pinnedCurrencies.map(\.id), ["EUR", "USD", "CHF"])
+    }
+
     func testManageSubtitleShowsReadableRate() async {
         let sut = await loadedViewModel(mode: .manage)
         let missing = Currency(id: "XYZ", name: "X", symbol: "X", country: "X", exchangeRate: 0)
@@ -120,12 +151,18 @@ final class CurrenciesViewModelTests: XCTestCase {
 private extension CurrenciesViewModelTests {
     func loadedViewModel(mode: CurrenciesListMode) async -> CurrenciesViewModel {
         let sut = CurrenciesViewModel(deps: deps, mode: mode)
-        sut.load()
+        appear(sut)
         await settle()
         return sut
     }
 
-    /// Lets the load task and main-queue publishers deliver.
+    /// Follows the data as the screen does while it's shown.
+    func appear(_ sut: CurrenciesViewModel) {
+        observation?.cancel()
+        observation = Task { await sut.observe() }
+    }
+
+    /// Lets the load task and the streams deliver.
     func settle() async {
         for _ in 0..<5 {
             await Task.yield()

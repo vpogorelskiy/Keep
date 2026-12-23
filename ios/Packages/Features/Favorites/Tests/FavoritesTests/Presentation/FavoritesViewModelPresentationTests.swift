@@ -3,9 +3,9 @@ import Assets
 import CategoriesApi
 import CoreDomain
 import CoreUI
-import FactoryKit
 import FavoritesApi
 import Icons
+import TestSupport
 import XCTest
 @testable import Favorites
 
@@ -27,25 +27,23 @@ final class FavoritesViewModelPresentationTests: XCTestCase {
             SpendingCategory(id: "cat-1", name: "Food", icon: "cart")
         ])
 
-        let observeFavorites = MockObserveFavoritesUseCase()
-        let deleteFavorite = MockDeleteFavoriteUseCase()
-        let updateOrder = MockUpdateFavoritesOrderUseCase()
-        Container.shared.observeFavoritesUseCase.register { observeFavorites }
-        Container.shared.deleteFavoriteUseCase.register { deleteFavorite }
-        Container.shared.updateFavoritesOrderUseCase.register { updateOrder }
-
-        sut = FavoritesViewModel(
+        let sut = FavoritesViewModel(
             deps: FavoritesViewModelTestDeps(
+                observeFavoritesUseCase: MockObserveFavoritesUseCase(),
+                deleteFavoriteUseCase: MockDeleteFavoriteUseCase(),
+                updateFavoritesOrderUseCase: MockUpdateFavoritesOrderUseCase(),
                 observeAccountsUseCase: mockObserveAccounts,
                 observeCategoriesUseCase: mockObserveCategories
             )
         )
-        sut.start()
+        self.sut = sut
+        observation = Task { await sut.observe() }
         await waitUntil { self.sut.accountName(for: "acc-eur") == "Euro" && self.sut.categoryName(for: "cat-1") == "Food" }
     }
 
     override func tearDown() {
-        Container.shared.reset()
+        observation?.cancel()
+        observation = nil
         sut = nil
         mockObserveAccounts = nil
         mockObserveCategories = nil
@@ -162,6 +160,8 @@ final class FavoritesViewModelPresentationTests: XCTestCase {
     // MARK: - Private Variables
 
     private var sut: FavoritesViewModel!
+    /// Stands in for the screen's `.task`.
+    private var observation: Task<Void, Never>?
     private var mockObserveAccounts: MockObserveAccountsUseCaseForVM!
     private var mockObserveCategories: MockObserveCategoriesUseCaseForVM!
 }

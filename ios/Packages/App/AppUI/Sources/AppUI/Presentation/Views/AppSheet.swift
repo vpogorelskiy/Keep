@@ -1,5 +1,4 @@
 import AccountsApi
-import Assets
 import BudgetsApi
 import CoreDomain
 import CoreUI
@@ -39,21 +38,23 @@ struct AppSheet: View {
             }
         case .favorite(let destination):
             BaseNavigationScreen(leadingButtonStyle: .close) { path in
-                favoriteFormContent(
+                FavoriteFormHost(
                     destination: destination,
                     path: path,
                     favoritesViewsFactory: deps.favoritesViewsFactory
                 )
+                .id(destination)
                 .categoriesRouter(path: path)
                 .accountsRouter(path: path)
             }
         case .account(let destination):
             BaseNavigationScreen(leadingButtonStyle: .close) { path in
-                accountFormContent(
+                AccountFormHost(
                     destination: destination,
                     path: path,
                     accountsViewsFactory: deps.accountsViewsFactory
                 )
+                .id(destination)
             }
         case .budgetEditor:
             BudgetEditorSheetHost()
@@ -140,53 +141,6 @@ final class TransactionFormHolder: ObservableObject {
         case .copy(let id):
             factory.buildCopyTransactionView(copyFromTransactionId: id)
         }
-    }
-}
-
-@ViewBuilder
-private func favoriteFormContent(
-    destination: FavoritesDestination,
-    path: Binding<NavigationPath>,
-    favoritesViewsFactory: FavoritesViewsFactory
-) -> some View {
-    switch destination {
-    case .add(let prefill):
-        let result = favoritesViewsFactory.buildAddFavoriteView(
-            prefill: prefill ?? AddFavoritePrefill()
-        )
-        result.view
-            .navigationTitle(Strings.Common.newFavorite)
-            .favoriteFormRouter(path: path, context: result.context)
-    case .addFromTransaction(let id):
-        let result = favoritesViewsFactory.buildAddFavoriteView(transactionId: id)
-        result.view
-            .navigationTitle(Strings.Common.newFavorite)
-            .favoriteFormRouter(path: path, context: result.context)
-    case .edit(let id):
-        let result = favoritesViewsFactory.buildEditFavoriteView(favoriteId: id)
-        result.view
-            .navigationTitle(Strings.AppUI.editFavorite)
-            .favoriteFormRouter(path: path, context: result.context)
-    }
-}
-
-@ViewBuilder
-private func accountFormContent(
-    destination: AccountFormDestination,
-    path: Binding<NavigationPath>,
-    accountsViewsFactory: AccountsViewsFactory
-) -> some View {
-    switch destination {
-    case .add:
-        let result = accountsViewsFactory.buildAddAccountView()
-        result.view
-            .navigationTitle(Strings.Common.addAccount)
-            .accountFormRouter(path: path, context: result.context)
-    case .edit(let id):
-        let result = accountsViewsFactory.buildEditAccountView(accountId: id)
-        result.view
-            .navigationTitle(Strings.Common.editAccount)
-            .accountFormRouter(path: path, context: result.context)
     }
 }
 

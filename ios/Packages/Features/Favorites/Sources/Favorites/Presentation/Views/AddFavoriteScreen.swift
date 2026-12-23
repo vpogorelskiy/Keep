@@ -17,7 +17,7 @@ public struct AddFavoriteScreen: View {
         viewModel: AddFavoriteViewModel,
         tagsViewsFactory: any TagsViewsFactory
     ) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
         self.tagsViewsFactory = tagsViewsFactory
     }
 
@@ -47,7 +47,7 @@ public struct AddFavoriteScreen: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            viewModel.start()
+            await viewModel.observe()
         }
         .sheet(isPresented: $showTagsPicker) {
             tagsViewsFactory.buildTagsPickerSheet(selectedTags: $viewModel.tags)
@@ -233,7 +233,7 @@ public struct AddFavoriteScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: AddFavoriteViewModel
+    @State private var viewModel: AddFavoriteViewModel
     @State private var showTagsPicker = false
     @State private var showDeleteConfirmation = false
 
