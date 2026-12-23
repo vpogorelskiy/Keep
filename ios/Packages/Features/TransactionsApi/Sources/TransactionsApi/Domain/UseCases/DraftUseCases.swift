@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
@@ -44,11 +43,13 @@ public protocol DeleteDraftUseCase {
     func execute(confirmedDraftId id: String) async throws
 }
 
-/// Observes the drafts.
+/// Follows the drafts.
 public protocol ObserveDraftsUseCase {
-    /// Returns a publisher of every draft: the stored ones first, with no empty placeholder before the
-    /// first read, then again after each change.
-    func execute() -> AnyPublisher<[TransactionDraft], Never>
+    /// Streams every draft: the stored ones first, then all of them again after each change.
+    ///
+    /// Nothing arrives before the first read, so the first value may take a moment. Each call starts its own
+    /// stream, which ends when the task reading it is cancelled.
+    func execute() -> AsyncStream<[TransactionDraft]>
 }
 
 /// Turns drafts into transactions.

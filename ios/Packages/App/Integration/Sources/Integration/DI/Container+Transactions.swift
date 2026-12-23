@@ -3,7 +3,6 @@ import AccountsApi
 import AppUI
 import Categories
 import CategoriesApi
-import Combine
 import CoreUI
 import CoreUtilities
 import Currencies
@@ -51,7 +50,8 @@ private struct ContainerTransactionsViewsFactoryDeps: TransactionsViewsFactoryIm
 private struct ContainerDraftBadgeUpdaterDeps: DraftBadgeUpdaterDeps {
     var observeDraftsUseCase: ObserveDraftsUseCase { Container.shared.observeDraftsUseCase() }
     var badgeSetter: any AppBadgeSetting { Container.shared.appBadgeSetter() }
-    var appBecameActivePublisher: AnyPublisher<Void, Never> { AppLifecycleNotifications().didBecomeActive }
+
+    func appBecameActive() -> AsyncStream<Void> { AppLifecycleNotifications().didBecomeActive() }
 }
 
 extension Container {

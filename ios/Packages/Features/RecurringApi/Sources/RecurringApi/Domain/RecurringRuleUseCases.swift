@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
@@ -72,10 +71,14 @@ public protocol GetRecurringRulesUseCase {
     func execute(id: String) async throws -> RecurringRule?
 }
 
-/// The rules list after every change, including changes from other devices. Next dates are computed
-/// when the rules change; a screen open across midnight reads `GetRecurringRulesUseCase` again.
+/// Follows the recurring rules.
 public protocol ObserveRecurringRulesUseCase {
-    func execute() -> AnyPublisher<RecurringRuleList, Never>
+    /// Streams the current list first, then the new one after every change, including changes from other devices.
+    ///
+    /// Next dates are computed when the rules change; a screen open across midnight reads
+    /// ``GetRecurringRulesUseCase`` again. Each call starts its own stream, which ends when the task reading it is
+    /// cancelled.
+    func execute() -> AsyncStream<RecurringRuleList>
 }
 
 /// Creates or edits a rule from the Recurring form; never adds a transaction directly.

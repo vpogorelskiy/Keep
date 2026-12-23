@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreUtilities
 import Foundation
 import TransactionsApi
@@ -7,7 +6,8 @@ import TransactionsApi
 public protocol DraftBadgeUpdaterDeps {
     var observeDraftsUseCase: ObserveDraftsUseCase { get }
     var badgeSetter: any AppBadgeSetting { get }
-    var appBecameActivePublisher: AnyPublisher<Void, Never> { get }
+    /// A value each time the app becomes active, from the call on.
+    func appBecameActive() -> AsyncStream<Void>
 }
 
 @MainActor
@@ -20,29 +20,38 @@ public final class DraftBadgeUpdater: DraftBadgeUpdating {
         self.deps = deps
     }
 
+    deinit {
+        readers.forEach { $0.cancel() }
+    }
+
     // MARK: - Public Methods
 
     public func start() {
         guard !isStarted else { return }
         isStarted = true
-        deps.observeDraftsUseCase.execute()
-            .map(\.count)
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] count in self?.requestBadge(count) }
-            .store(in: &cancellables)
-        // iOS doesn't keep a count set while badges weren't allowed, so it's set again each time the
-        // app becomes active.
-        deps.appBecameActivePublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.requestBadgeAgain() }
-            .store(in: &cancellables)
+        // Both streams exist before their tasks run, so nothing sent after `start()` is missed.
+        let drafts = deps.observeDraftsUseCase.execute()
+        let activations = deps.appBecameActive()
+        readers = [
+            Task { [weak self] in
+                for await drafts in drafts {
+                    self?.draftsChanged(count: drafts.count)
+                }
+            },
+            // iOS doesn't keep a count set while badges weren't allowed, so it's set again each time the
+            // app becomes active.
+            Task { [weak self] in
+                for await _ in activations {
+                    self?.requestBadgeAgain()
+                }
+            }
+        ]
     }
 
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables: Set<AnyCancellable> = []
+    private var readers: [Task<Void, Never>] = []
     private var isStarted = false
     private var latestCount: Int?
     /// A count arrived that the running (or next) write hasn't set yet.
@@ -59,7 +68,9 @@ public final class DraftBadgeUpdater: DraftBadgeUpdating {
 // MARK: - Private Methods
 
 private extension DraftBadgeUpdater {
-    func requestBadge(_ count: Int) {
+    func draftsChanged(count: Int) {
+        // A draft edited or filled in doesn't change the count.
+        guard count != latestCount else { return }
         latestCount = count
         needsWrite = true
         startWriteLoopIfNeeded()

@@ -1,6 +1,5 @@
 import Analytics
 import Assets
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -204,7 +203,7 @@ final class RecurringReminderSchedulerTests: XCTestCase {
         await waitUntil { self.firstDays() == ["rule-1": .day(2026, 12, 16)] }
 
         deps.recurring.rules.rules = [.rent(startDate: .day(2026, 1, 20))]
-        deps.runCompleted.send(())
+        deps.runCompleted.send(RecurringOccurrencesReport())
         await waitUntil { self.firstDays() == ["rule-1": .day(2026, 11, 20)] }
     }
 
@@ -360,9 +359,9 @@ private final class ReminderSchedulerTestDeps: RecurringReminderSchedulerDeps {
     let recurring: RecurringTestDeps
     let center = FakeReminderCenter()
     let authorization = FakeNotificationAuthorization()
-    let runCompleted = PassthroughSubject<Void, Never>()
-    let foreground = PassthroughSubject<Void, Never>()
-    let timeChange = PassthroughSubject<Void, Never>()
+    let runCompleted = EventBroadcast<RecurringOccurrencesReport>()
+    let foreground = EventBroadcast<Void>()
+    let timeChange = EventBroadcast<Void>()
     let notifications = NotificationCenter()
     var clockValue: FixedRecurringClock
 
@@ -381,10 +380,11 @@ private final class ReminderSchedulerTestDeps: RecurringReminderSchedulerDeps {
     var notificationAuthorization: any NotificationAuthorizing { authorization }
     var clock: RecurringClock { clockValue }
     var analytics: any AnalyticsService { recurring.recorder }
-    var occurrencesRunCompletedPublisher: AnyPublisher<Void, Never> { runCompleted.eraseToAnyPublisher() }
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { foreground.eraseToAnyPublisher() }
-    var significantTimeChangePublisher: AnyPublisher<Void, Never> { timeChange.eraseToAnyPublisher() }
     var notificationCenter: NotificationCenter { notifications }
+
+    func occurrencesRunCompletions() -> AsyncStream<RecurringOccurrencesReport> { runCompleted.events() }
+    func willEnterForeground() -> AsyncStream<Void> { foreground.events() }
+    func significantTimeChanges() -> AsyncStream<Void> { timeChange.events() }
 
     // MARK: - Public Methods
 

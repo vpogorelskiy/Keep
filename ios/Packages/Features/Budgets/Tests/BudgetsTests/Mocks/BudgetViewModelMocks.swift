@@ -28,9 +28,9 @@ final class StubSummaryUseCase: GetBudgetMonthSummaryUseCase, @unchecked Sendabl
     }
 }
 
-struct SubjectObserveTransactions: ObserveTransactionsUseCase {
-    let subject: CurrentValueSubject<[Transaction], Never>
-    func execute() -> AnyPublisher<[Transaction], Never> { subject.eraseToAnyPublisher() }
+struct BroadcastObserveTransactions: ObserveTransactionsUseCase {
+    let broadcast: ValueBroadcast<[Transaction]>
+    func execute() -> AsyncStream<[Transaction]> { broadcast.updates() }
 }
 
 struct SubjectObserveCategories: ObserveCategoriesUseCase {
@@ -53,7 +53,7 @@ struct TestBudgetDeps: BudgetViewModelDeps {
     let summary: StubSummaryUseCase
     var analytics: any AnalyticsService = SilentAnalytics()
     let repository = MockBudgetLineRepository()
-    let transactions = CurrentValueSubject<[Transaction], Never>([])
+    let transactions = ValueBroadcast<[Transaction]>([])
     let categories = CurrentValueSubject<[SpendingCategory], Never>([])
     let currencies = AsyncStreamStub<[Currency]>([])
     let accounts = AsyncStreamStub<[Account]>([])
@@ -61,7 +61,7 @@ struct TestBudgetDeps: BudgetViewModelDeps {
 
     var observeBudgetPlanUseCase: ObserveBudgetPlanUseCase { ObserveBudgetPlanUseCaseImpl(repository: repository) }
     var getBudgetMonthSummaryUseCase: GetBudgetMonthSummaryUseCase { summary }
-    var observeTransactionsUseCase: ObserveTransactionsUseCase { SubjectObserveTransactions(subject: transactions) }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { BroadcastObserveTransactions(broadcast: transactions) }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { SubjectObserveCategories(subject: categories) }
     var observeCurrenciesUseCase: ObserveCurrenciesUseCase { StubObserveCurrencies(stream: currencies) }
     var observeAccountsUseCase: ObserveAccountsUseCase { StubObserveAccounts(stream: accounts) }

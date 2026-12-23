@@ -205,7 +205,7 @@ private final class PreviewRecurringRuleFormContext: RecurringRuleFormContext {
 
 @MainActor
 private final class PreviewRecurringServices: RecurringOccurrencesRunning {
-    var runCompletedPublisher: AnyPublisher<RecurringOccurrencesReport, Never> { Empty().eraseToAnyPublisher() }
+    func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { AsyncStream { $0.finish() } }
     func start() {}
     func runNow() async -> RecurringOccurrencesReport { RecurringOccurrencesReport() }
 }

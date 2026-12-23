@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
@@ -67,8 +66,10 @@ public protocol GenerateRecurringOccurrencesUseCase {
 /// one more run.
 @MainActor
 public protocol RecurringOccurrencesRunning: AnyObject {
-    /// Emits each run's report: the hook for rescheduling reminders after the occurrences changed.
-    var runCompletedPublisher: AnyPublisher<RecurringOccurrencesReport, Never> { get }
+    /// Streams the report of each run that completes from now on.
+    ///
+    /// It is the hook for rescheduling reminders after the occurrences changed.
+    func runCompletions() -> AsyncStream<RecurringOccurrencesReport>
 
     /// Starts listening for the triggers and schedules the first run. Later calls do nothing.
     func start()

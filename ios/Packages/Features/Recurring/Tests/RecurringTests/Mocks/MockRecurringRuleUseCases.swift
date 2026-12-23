@@ -1,8 +1,8 @@
 import AccountsApi
 import Analytics
 import CategoriesApi
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 import RecurringApi
 @testable import Recurring
@@ -10,10 +10,10 @@ import RecurringApi
 // Fakes for the Recurring list and form view models.
 
 final class MockObserveRecurringRulesUseCase: ObserveRecurringRulesUseCase, @unchecked Sendable {
-    let subject = CurrentValueSubject<RecurringRuleList, Never>(.empty)
+    let subject = ValueBroadcast<RecurringRuleList>(.empty)
 
-    func execute() -> AnyPublisher<RecurringRuleList, Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<RecurringRuleList> {
+        subject.updates()
     }
 }
 

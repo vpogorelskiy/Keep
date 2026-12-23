@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities

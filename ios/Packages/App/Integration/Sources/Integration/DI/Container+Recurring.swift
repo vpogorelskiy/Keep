@@ -3,7 +3,6 @@ import AccountsApi
 import Analytics
 import Categories
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import FactoryKit
@@ -60,16 +59,10 @@ private struct ContainerRecurringOccurrencesServiceDeps: RecurringOccurrencesSer
     var generateRecurringOccurrencesUseCase: GenerateRecurringOccurrencesUseCase {
         Container.shared.generateRecurringOccurrencesUseCase()
     }
-    var relevantStoreChangesPublisher: AnyPublisher<Void, Never> {
-        let hydration = Container.shared.localStoreHydrationService()
-        // TODO(KEEP-134): pass the stream once the occurrences service reads it with `for await`.
-        return AnyPublisher.following { hydration.storeChanges() }
-            .filter { $0.touches([.recurringRule, .transaction]) }
-            .map { _ in () }
-            .eraseToAnyPublisher()
-    }
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { AppLifecycleNotifications().willEnterForeground }
     var notificationCenter: NotificationCenter { .default }
+
+    func storeChanges() -> AsyncStream<DocumentChanges> { Container.shared.localStoreHydrationService().storeChanges() }
+    func willEnterForeground() -> AsyncStream<Void> { AppLifecycleNotifications().willEnterForeground() }
 
     func waitUntilStoreIsReady() async {
         await Container.shared.localStoreHydrationService().waitUntilHydratedOrUnavailable()
@@ -85,14 +78,13 @@ private struct ContainerRecurringReminderSchedulerDeps: RecurringReminderSchedul
     var notificationAuthorization: any NotificationAuthorizing { Container.shared.notificationAuthorization() }
     var clock: RecurringClock { SystemRecurringClock() }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
-    var occurrencesRunCompletedPublisher: AnyPublisher<Void, Never> {
-        Container.shared.recurringOccurrencesService().runCompletedPublisher
-            .map { _ in () }
-            .eraseToAnyPublisher()
-    }
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { AppLifecycleNotifications().willEnterForeground }
-    var significantTimeChangePublisher: AnyPublisher<Void, Never> { AppLifecycleNotifications().significantTimeChange }
     var notificationCenter: NotificationCenter { .default }
+
+    func occurrencesRunCompletions() -> AsyncStream<RecurringOccurrencesReport> {
+        Container.shared.recurringOccurrencesService().runCompletions()
+    }
+    func willEnterForeground() -> AsyncStream<Void> { AppLifecycleNotifications().willEnterForeground() }
+    func significantTimeChanges() -> AsyncStream<Void> { AppLifecycleNotifications().significantTimeChanges() }
 
     func isTransactionDeleted(id: String) async throws -> Bool {
         try await Container.shared.syncableStorage().isDeleted(collection: .transaction, id: id)
@@ -130,7 +122,7 @@ extension Container {
 
     /// Runs the occurrence generator on launch, foreground, day change and merges; started from
     /// `AppLaunchTasks.run()`. Registered here: it listens to the hydration service built in Integration.
-    /// Its `runCompletedPublisher` is the hook for rescheduling reminders.
+    /// Its `runCompletions()` is the hook for rescheduling reminders.
     var recurringOccurrencesService: Factory<any RecurringOccurrencesRunning> {
         self {
             MainActor.assumeIsolated {

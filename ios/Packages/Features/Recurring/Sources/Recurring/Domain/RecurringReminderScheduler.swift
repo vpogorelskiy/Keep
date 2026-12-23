@@ -1,6 +1,5 @@
 import Analytics
 import Assets
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -16,12 +15,13 @@ public protocol RecurringReminderSchedulerDeps {
     var notificationAuthorization: any NotificationAuthorizing { get }
     var clock: RecurringClock { get }
     var analytics: any AnalyticsService { get }
-    var occurrencesRunCompletedPublisher: AnyPublisher<Void, Never> { get }
-    /// Emits when the app returns to the foreground.
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { get }
-    /// Emits when the clock or the day changed significantly.
-    var significantTimeChangePublisher: AnyPublisher<Void, Never> { get }
     var notificationCenter: NotificationCenter { get }
+    /// The report of each generator run that completes, from the call on.
+    func occurrencesRunCompletions() -> AsyncStream<RecurringOccurrencesReport>
+    /// A value each time the app returns to the foreground, from the call on.
+    func willEnterForeground() -> AsyncStream<Void>
+    /// A value each time the clock or the day changed significantly, from the call on.
+    func significantTimeChanges() -> AsyncStream<Void>
     /// Whether the transaction with `id` was deleted in the document (tombstoned).
     func isTransactionDeleted(id: String) async throws -> Bool
     func categories() async throws -> [SpendingCategory]
@@ -40,26 +40,23 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
         self.deps = deps
     }
 
+    deinit {
+        readers.forEach { $0.cancel() }
+    }
+
     // MARK: - Public Methods
 
     public func start() {
         guard !isStarted else { return }
         isStarted = true
-        let rules = deps.recurringRuleRepository
-        let reminders = deps.recurringReminderRepository
-        // TODO(KEEP-134): merge the triggers as streams once the scheduler leaves Combine.
-        let triggers: [AnyPublisher<Void, Never>] = [
-            deps.willEnterForegroundPublisher,
-            deps.significantTimeChangePublisher,
-            deps.notificationCenter.publisher(for: .NSSystemTimeZoneDidChange).map { _ in () }.eraseToAnyPublisher(),
-            deps.occurrencesRunCompletedPublisher,
-            AnyPublisher.following { rules.rulesUpdates() }.map { _ in () }.eraseToAnyPublisher(),
-            AnyPublisher.following { reminders.remindersUpdates() }.map { _ in () }.eraseToAnyPublisher()
+        readers = [
+            requestReschedule(after: deps.willEnterForeground()),
+            requestReschedule(after: deps.significantTimeChanges()),
+            requestReschedule(after: deps.notificationCenter.events(named: .NSSystemTimeZoneDidChange)),
+            requestReschedule(after: deps.occurrencesRunCompletions()),
+            requestReschedule(after: deps.recurringRuleRepository.rulesUpdates()),
+            requestReschedule(after: deps.recurringReminderRepository.remindersUpdates())
         ]
-        Publishers.MergeMany(triggers)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.requestReschedule() }
-            .store(in: &cancellables)
         requestReschedule()
     }
 
@@ -86,7 +83,7 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables: Set<AnyCancellable> = []
+    private var readers: [Task<Void, Never>] = []
     private var isStarted = false
     /// A trigger arrived that the current (or next) reschedule hasn't covered yet.
     private var needsRun = false
@@ -110,6 +107,15 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
 // MARK: - Private Methods
 
 private extension RecurringReminderScheduler {
+    /// Reads `triggers` and requests a reschedule for each.
+    func requestReschedule<Trigger: Sendable>(after triggers: AsyncStream<Trigger>) -> Task<Void, Never> {
+        Task { [weak self] in
+            for await _ in triggers {
+                self?.requestReschedule()
+            }
+        }
+    }
+
     /// Coalesces triggers: one loop runs while triggers keep arriving.
     ///
     /// So a burst (a sync touching rules and reminders, a generator run, the foreground) makes one more

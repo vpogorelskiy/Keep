@@ -1,9 +1,10 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
-/// Observes the stored transactions.
+/// Follows the stored transactions.
 public protocol ObserveTransactionsUseCase {
-    /// Returns a publisher of every stored transaction that emits again after each change.
-    func execute() -> AnyPublisher<[Transaction], Never>
+    /// Streams every stored transaction: the current ones first, then all of them again after each change.
+    ///
+    /// Each call starts its own stream, which ends when the task reading it is cancelled.
+    func execute() -> AsyncStream<[Transaction]>
 }

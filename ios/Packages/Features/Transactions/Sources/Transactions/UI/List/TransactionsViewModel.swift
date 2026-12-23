@@ -372,10 +372,15 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
                 selectedPeriod = initialSelectedPeriod
             }
         }
-        // Subscribed before the load, so a change made while it runs isn't missed.
-        let transactionChanges = observeTransactionsUseCase.execute().dropFirst().updates()
-        let draftChanges = observeDraftsUseCase.execute().dropFirst().updates()
+        // Opened before the load, so a change made while it runs isn't missed.
+        let transactionChanges = observeTransactionsUseCase.execute()
+        let draftChanges = observeDraftsUseCase.execute()
+        // TODO(KEEP-136): read the stream itself once AppDateFormatter leaves Combine.
         let formatChanges = appDateFormatter.formatDidChange.updates()
+        // The current transactions are taken before the load reads the store, so every value after them is a
+        // change. Skipping the first value later instead could skip a change that replaced it in the buffer.
+        // The drafts' first value can be slow to come, so it isn't waited for: it reloads the drafts once more.
+        _ = await transactionChanges.first { _ in true }
         async let transactionsFollowed: Void = followDebounced(transactionChanges) { [weak self] in
             await self?.refresh()
         }

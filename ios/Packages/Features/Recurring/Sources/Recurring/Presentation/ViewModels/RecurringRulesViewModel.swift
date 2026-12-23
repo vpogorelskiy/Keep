@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CombineCompat
 import CoreDomain
 import CoreUI
@@ -88,9 +87,10 @@ public final class RecurringRulesViewModel: ObservableObject {
         guard cancellable == nil else { return }
         feedbackCancellable = deps.feedback.messages
             .sink { [weak self] message in self?.showFailure(message) }
+        let observeRules = deps.observeRecurringRulesUseCase
         cancellable = Publishers.CombineLatest3(
-            deps.observeRecurringRulesUseCase.execute(),
-            // TODO(KEEP-134): read the stream with `for await`.
+            AnyPublisher.following { observeRules.execute() },
+            // TODO(KEEP-134): read the streams with `for await`.
             AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() },
             deps.observeCategoriesUseCase.execute()
         )
