@@ -4,7 +4,7 @@ title: Merge the `skip` integration branch into main and retire it
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T10:32:00Z'
+updated_date: '2026-12-23T10:56:00Z'
 labels:
   - tech
   - android
@@ -60,6 +60,7 @@ Part of the Android (Skip) plan, the last task of the milestone. **PR:** `skip` 
 - [ ] #2 The Android build and tests run in CI on main
 - [ ] #3 The shared-package location from the KEEP-113 ADR is applied, or the decision to keep ios/Packages is recorded
 - [ ] #4 AGENTS.md, android/AGENTS.md and the backlog skills no longer describe an active skip branch; the skip branch is deleted
+- [ ] #5 The nightly is back on main: nightly_beta.sh and install_nightly.sh use origin/main, nightly fix tasks drop skip-branch/m-8 and start from origin/main, docs say so (undoes KEEP-197); the job is reinstalled
 <!-- AC:END -->
 
 ## Definition of Done

@@ -241,13 +241,13 @@ TestFlight "What to Test": changelog:"text" or changelog_file:<path relative to 
 
 Nightly TestFlight upload of this worktree's HEAD, only when the app changed since the last nightly/* tag
 
-Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/main; runbook doc/NIGHTLY_BETA.md
+Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/skip (until KEEP-141); runbook doc/NIGHTLY_BETA.md
 
 Changes = non-merge commits touching ios/ except ios/doc/. None: exits successfully before any test or build
 
 Otherwise the full suites locally (test_all, ui_test_all; not the affected selection or Xcode Cloud), then like beta with generated "What to Test"; then tags HEAD nightly/keep-<version>-<build> and pushes the tag
 
-UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main and starts a plan-only Orca workspace
+UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main, to be fixed on skip, and starts a plan-only Orca workspace
 
 Any failure tags nothing, so the next run covers all pending changes. dry_run:true prints the notes and stops before the tests
 

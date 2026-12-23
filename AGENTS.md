@@ -64,7 +64,7 @@ Skip is being tried for the Android app (KEEP-113 decides go or no-go against Fl
 - On the task's own branch, commit, push and open its PR without asking. Commit after each phase once its build
   and unit tests pass; push and open the PR as a draft when every phase is done, then fix what the cloud tests
   report (`backlog-task` skill, step Work). Each push to an open PR can start a CI run, so don't push per
-  commit. A clean sync of `skip` needs no go-ahead either (below). Ask first for anything else:
+  commit. A requested, clean sync of `skip` needs no go-ahead either (below). Ask first for anything else:
   commits on `main` outside `backlog/`, pushes to `main` or another branch, force-pushes, merging
   (`/merge-pr`).
 
@@ -76,14 +76,16 @@ Integration branch for the Android app built with Skip, until the app is ready (
 - **Work done for Android goes there:** Skip-specific changes (skipstone plugin, `skip.yml`, Android builds of
   dependencies, `android/`) and the refactors of the shared code that Android needs (Combine removal, seams,
   view models, icons). Those tasks carry the label `skip-branch`, branch off `skip` and open their PR into it.
-  Only work the iOS app needs on its own goes to `main` and reaches `skip` through a sync.
-- **Sync** before a `skip` task starts and at least weekly: `python3 -I scripts/sync_skip.py` merges `main` into
+  Only work the iOS app needs on its own goes to `main`; it reaches `skip` only through a sync.
+- **Sync** only when the user asks, or in KEEP-141: `python3 -I scripts/sync_skip.py` merges `main` into
   `skip`, builds the iOS app and pushes when it passes. Merge, never rebase: task branches are cut from `skip`.
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
 - **Finished tasks:** `/merge-pr` merges into `skip` and copies the PR's `backlog/` changes to `main`, where the
   planning checkout looks.
 - **CI:** none. "PR Tests" doesn't run on PRs into `skip` (ADR 0054), so test them locally
-  (`fastlane affected_tests`); the sync only builds the app.
+  (`fastlane affected_tests`); a sync only builds the app.
+- **Nightly:** until KEEP-141 the nightly TestFlight build comes from `skip` (`ios/doc/NIGHTLY_BETA.md`), so work
+  merged into `main` isn't in it until a sync.
 - **Lifetime:** KEEP-141, the milestone's last task, merges `skip` into `main`; until then every m-8 task starts
   from `skip` and merges into it. A no-go in KEEP-113 deletes it.
 

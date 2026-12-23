@@ -96,17 +96,15 @@ Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
 What it is, what may go there and when it ends: root `AGENTS.md` → The `skip` branch (ADR
 `ios/doc/decisions/0075`).
 
-**Sync** (`main` into `skip`): at least weekly (`backlog-start` doesn't run it before a task). Nothing
-schedules it: when you work on a `skip` task and the last sync is over a week old
-(`git log -1 --format=%cr --grep='^Merge main into skip' origin/skip`), run it, then `git merge origin/skip`
-into your branch.
+**Sync** (`main` into `skip`): only when the user asks, or in KEEP-141. There's no regular sync, and starting a
+task doesn't run one. After a sync while you're on a `skip` task, `git merge origin/skip` into your branch.
 
 ```bash
 python3 -I scripts/sync_skip.py            # from any checkout; builds the iOS app, so in the background
 ```
 
 It merges `origin/main` into `origin/skip` in its own worktree, builds the app and pushes `skip` only when the
-build passes. Running it is the one push to `skip` that needs no go-ahead. On a conflict or a failed build it
+build passes. Once a sync is asked for, its push to `skip` needs no further go-ahead. On a conflict or a failed build it
 keeps the worktree and names it: tell the user what conflicts or fails, resolve it with them there, commit
 (the merge commit, or a fix on top), then run the script again. `--abort` drops the attempt. Never resolve a
 conflict on your own and push it, and never rebase or force-push `skip`: task branches are cut from it.
@@ -148,6 +146,6 @@ After `ios-review-pr` (or any review) on the task's changes:
 
 Agents may commit changes under `backlog/` without being asked: on the task branch, and on `main` from the
 planning checkout (task creation and refinement only). On the task branch they also commit code, push and
-open the PR without asking (push once the task's local checks pass, not per commit). A clean sync of `skip`
+open the PR without asking (push once the task's local checks pass, not per commit). A requested, clean sync of `skip`
 (`sync_skip.py`) needs no go-ahead either. Commits on `main` outside `backlog/`, any other push to another
 branch, force-pushes and merging still need the user's go-ahead.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Merge `main` into the `skip` integration branch, build the iOS app and push the result (root AGENTS.md,
-ADR 0075). Run it before a `skip` task starts and at least weekly.
+ADR 0075). There is no regular sync: run it when the user asks, and in KEEP-141.
 
 Usage (from any checkout of the repo; the build takes a while and waits for the xcodebuild lock):
   python3 -I scripts/sync_skip.py            # merge, build, push; or finish a sync that stopped

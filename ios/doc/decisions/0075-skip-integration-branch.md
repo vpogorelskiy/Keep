@@ -1,6 +1,6 @@
 # 0075. Skip-specific work goes to a `skip` integration branch until the Android app is ready (2026-12-20)
 
-Status: Accepted (KEEP-124). Temporary: ends with KEEP-141. Amended 2026-12-23 (below).
+Status: Accepted (KEEP-124). Temporary: ends with KEEP-141. Amended twice on 2026-12-23 (below).
 
 **Decision:**
 - A long-lived `skip` branch, cut from `main`, takes the Skip-specific work of the Android plan (milestone m-8).
@@ -47,3 +47,11 @@ task of m-8, and all of them, the screens and platform features too, carry `skip
   branch short-lived and conflicts small, but puts unfinished Android work into `main`.
 - *Cost:* `skip` lives much longer and edits the same shared SwiftUI views as iOS features. The weekly sync is
   what keeps the conflicts small, and `skip` still has no CI.
+
+**Amendment (2026-12-23, KEEP-197):** there is no regular sync any more; `scripts/sync_skip.py` runs when the user
+asks, and for KEEP-141. This replaces "before a `skip` task starts and at least weekly" above. Until KEEP-141 the
+nightly TestFlight build comes from `skip` (ADR 0055), and a nightly failure is fixed there.
+- *Rejected: keeping the weekly sync* (the user's call).
+- *Rejected: the nightly staying on `main`.* `skip` has no CI, so the nightly is its only scheduled full test run.
+- *Cost:* work merged into `main`, a version bump included, isn't in the nightly until a sync; differences pile up,
+  so a later sync and KEEP-141 get more conflicts.

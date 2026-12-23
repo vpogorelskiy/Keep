@@ -106,6 +106,14 @@ class NightlyScriptsTest < Minitest::Test
     end
   end
 
+  def test_wrapper_checks_out_skip_by_default
+    with_wrapper_fixture(bundle_body: "exit 0\n") do |home, scripts, env|
+      out, err, status = Open3.capture3(env, "zsh", File.join(scripts, "nightly_beta.sh"), "--dry-run")
+      assert status.success?, "#{out}\n#{err}"
+      assert_includes File.read(File.join(home, "git-calls")).lines(chomp: true), "checkout --detach --quiet origin/skip"
+    end
+  end
+
   def test_started_fix_task_is_the_only_report
     with_wrapper_fixture(bundle_body: <<~SH) do |home, scripts, env|
       if [[ "$1" == exec ]]; then
@@ -152,6 +160,7 @@ class NightlyScriptsTest < Minitest::Test
       end
       write_executable(File.join(shims, "pmset"), "printf '%s\\n' \"Now drawing from 'AC Power'\"\n")
       write_executable(File.join(shims, "git"), <<~SH)
+        print -r -- "$*" >>"$HOME/git-calls"
         case "$1" in
           status) exit 0 ;;
           log) printf '%s\\n' 'abc123 test commit' ;;
@@ -166,7 +175,7 @@ class NightlyScriptsTest < Minitest::Test
                   .gsub("__HOUR__", "1")
                   .gsub("__MINUTE__", "0")
       File.write(File.join(launch_agents, "com.vpogorelskiy.keep.nightly.plist"), plist)
-      env = { "HOME" => home, "KEEP_NIGHTLY_REPO" => nil }
+      env = { "HOME" => home, "KEEP_NIGHTLY_REPO" => nil, "KEEP_NIGHTLY_REF" => nil }
       yield home, scripts, env
     end
   end

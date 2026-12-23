@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Installs the nightly TestFlight upload: a dedicated worktree on detached origin/main (an existing one is
-# moved to it) and the launchd agent com.vpogorelskiy.keep.nightly that runs nightly_beta.sh from it.
+# Installs the nightly TestFlight upload: a dedicated worktree on detached origin/skip (an existing one is
+# moved to it; `skip` until KEEP-141 points it back at main) and the launchd agent com.vpogorelskiy.keep.nightly that runs nightly_beta.sh from it.
 # Runbook: ios/doc/NIGHTLY_BETA.md.
 #
 #   install_nightly.sh [--path <dir>] [--time HH:MM]   install or update (default ~/Developer/keep-nightly, 03:00)
@@ -103,19 +103,19 @@ elif [[ -d $old_path && $nightly_path != $old_path ]]; then
 fi
 
 if [[ -d $nightly_path ]]; then
-  # Move it to the fresh origin/main too, so the bootstrap step below doesn't run an old Fastfile.
+  # Move it to the fresh origin/skip too, so the bootstrap step below doesn't run an old Fastfile.
   if [[ -n $(git -C $nightly_path status --porcelain) ]]; then
     print -u2 "Nightly worktree $nightly_path has local changes; clean it and run this again."
     exit 1
   fi
   git -C $nightly_path fetch origin --tags --prune --quiet
-  git -C $nightly_path checkout --detach --quiet origin/main
-  print "Nightly worktree: $nightly_path (moved to origin/main: $(git -C $nightly_path log -1 --format='%h %s'))"
+  git -C $nightly_path checkout --detach --quiet origin/skip
+  print "Nightly worktree: $nightly_path (moved to origin/skip: $(git -C $nightly_path log -1 --format='%h %s'))"
 else
   mkdir -p ${nightly_path:h}
   git -C $main_repo fetch origin --tags --quiet
-  git -C $main_repo worktree add --detach $nightly_path origin/main
-  print "Nightly worktree: $nightly_path (created on origin/main)"
+  git -C $main_repo worktree add --detach $nightly_path origin/skip
+  print "Nightly worktree: $nightly_path (created on origin/skip)"
 fi
 
 mkdir -p $HOME/Library/Logs/KeepNightly ${agent_plist:h}
