@@ -3,9 +3,11 @@ id: KEEP-195
 title: >-
   Bring KEEP-126, KEEP-133 and KEEP-137 into skip and resolve the CombineCompat
   conflicts
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T21:36:00Z'
+updated_date: '2026-12-23T07:19:00Z'
 labels:
   - tech
   - android
@@ -54,3 +56,35 @@ KEEP-138 (in progress) and KEEP-134 to 136 now target `skip` too; start them aft
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Finding (2026-12-23)
+`skip` already contains a sync of `main` (8f09aa17): PRs #13, #15, #16 (KEEP-126/133/137) AND KEEP-194's three reverts are both in its history, so their net effect on skip is "reverted". Scope step 1 (merge origin/main) is therefore already done; what remains is reverting the reverts and resolving the clash with KEEP-192. Dry run of `git revert --no-commit` on this branch: 0a2f4f5b (KEEP-137) 9 conflicted files, 8004d293 (KEEP-133) 48 (SQLiteStore 25, CoreDomain 9, AutomergeStore 3, Integration 3, StorageApi 2, CoreUtilities 2, CombineCompat 2, ADR 0074), 57403e60 (KEEP-126) 10 (CoreUI 6, ARCHITECTURE.md, 2 test plans, workspace file).
+
+### Decision for the user: what CombineCompat keeps after KEEP-133
+Today `AnyPublisher.following` exists in CombineCompat (skip, KEEP-192) and in CoreUtilities/Streams (main, KEEP-133, plus its test); `.updates()` exists in CombineCompat and in SQLiteStore's ObservedQuery.
+Proposal (recommended): KEEP-133's AsyncStream API is the target; repositories expose AsyncStream.
+- CombineCompat stays, but shrinks to what remaining Combine consumers (use cases, view models; KEEP-134 to 136) still need: `Exports`, `Publisher+MainQueue`, `Publisher+Updates`, `AnyPublisher+Following`.
+- `following` has exactly one home: CombineCompat. The CoreUtilities copy and its test are deleted; packages that use it import CombineCompat.
+- CoreUtilities, CoreDomain and the other KEEP-133 packages keep their `import CombineCompat` where they still use publishers, and drop it where KEEP-133 removed Combine.
+- CombineCompat is deleted by KEEP-134 to 136 once nothing imports it (README already says so).
+Alternative: keep following in CoreUtilities and make CombineCompat only the platform switch. Rejected: CoreUtilities would need OpenCombine on Android, the thing CombineCompat exists to avoid (ADR 0076).
+
+### Phases
+1. `git revert --no-commit` KEEP-137 (0a2f4f5b), then KEEP-133 (8004d293), then KEEP-126 (57403e60), as three commits, resolving conflicts per the decision above. Order by size: KEEP-137, KEEP-126, KEEP-133. Build the iOS app after each.
+2. ADRs: keep 0074-0080 numbering (main has 0074 for AsyncStream; skip's 0075-0080 stay); fix the ADR index; update ADR 0074 / CombineCompat README for the final split.
+3. Verify: `fastlane build`, `test_all`, `lint`; `skip android build` (shared packages), `skip android test` (CoreDomain, AutomergeStore, SQLiteStore), shell `assembleDebug`.
+4. Run `python3 -I scripts/sync_skip.py` after the merge to prove AC 5 (clean sync). Push and open the draft PR with `--base skip`.
+
+### Failure paths
+n/a for new behaviour (this restores existing, reviewed code). Risk: a bad conflict resolution silently drops a KEEP-192 Android fix (e.g. OpenCombine imports, GRDB bundling). Mitigation: after each revert diff the result against `232b04a9` (main with the work) for iOS files, and against `origin/skip` for Android-only files; any difference must be explained in the notes.
+
+### Tests per AC
+- AC1: `git diff 232b04a9 HEAD -- ios` shows only the Android/skip additions; reverts of the reverts present in `git log`.
+- AC2: this plan plus notes listing each conflicted area and its resolution.
+- AC3: `fastlane build`, `test_all`, `lint` outputs.
+- AC4: skip android build / test / assembleDebug outputs.
+- AC5: `sync_skip.py` run reports no conflicts and a passing build.
+<!-- SECTION:PLAN:END -->
