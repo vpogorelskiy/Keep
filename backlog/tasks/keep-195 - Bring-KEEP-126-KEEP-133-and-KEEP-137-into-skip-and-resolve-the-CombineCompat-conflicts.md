@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-23T07:19:00Z'
+updated_date: '2026-12-23T07:22:00Z'
 labels:
   - tech
   - android
@@ -88,3 +88,11 @@ n/a for new behaviour (this restores existing, reviewed code). Risk: a bad confl
 - AC4: skip android build / test / assembleDebug outputs.
 - AC5: `sync_skip.py` run reports no conflicts and a passing build.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Plan approved by the user on 2026-12-23, including the CombineCompat decision (AsyncStream is the target; CombineCompat stays for the remaining Combine consumers and is the only home of AnyPublisher.following; the CoreUtilities copy and its test go). Amendments:
+- Phase 3, iOS (user's request): `fastlane beta` with all tests instead of only `build` + `test_all`. The beta lane runs only the UI tests before it uploads to TestFlight, so `test_all` runs first, then `fastlane beta` without skip_ui_tests.
+- Phase 1 order is KEEP-126, KEEP-133, KEEP-137 (the order they were written in; same conflict counts: 10, 48, 9).
+<!-- SECTION:NOTES:END -->
