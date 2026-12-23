@@ -120,4 +120,6 @@ Phase 3, iOS: lint clean; test_all 2956 passed, 4 skipped, 0 failed.
 
 Phase 4: draft PR #18 into skip. Sync check before the merge: origin/main (9ee5d184) and origin/skip (8f09aa17) are both already in this branch, and merging origin/main gives the identical tree, so a sync has nothing to conflict on. sync_skip.py itself works on origin/skip and can only run after the PR is merged.
 The first fastlane beta run was cut off by an Orca restart after 145 of 216 UI tests, all passed; nothing uploaded. Started again from the beginning.
+
+UI tests (user's decision, 2026-12-23): the remaining ones are skipped. 145 passed, 0 failed before the restart. Not run on this branch: TransactionsUITests (15 of 16), SettingsUITests (15 of 16), OverviewUITests (3), CurrenciesUITests (1), and all of TagsUITests, SharedAccessUITests, SplitTransactionUITests, VoiceInputUITests, RecurringUITests. The TestFlight build is made with `fastlane beta skip_ui_tests:true`.
 <!-- SECTION:NOTES:END -->
