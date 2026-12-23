@@ -9,7 +9,9 @@ public extension View {
 }
 
 /// Hands the view to the ``FeatureTipAnchoring`` in the environment; without one, leaves it as it is.
-private struct FeatureTipModifier: ViewModifier {
+///
+/// Internal, because Skip can't bridge private views.
+struct FeatureTipModifier: ViewModifier {
     // MARK: - Public Variables
 
     let id: FeatureTipID
