@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the synced document's sync stands.
-public enum SyncStatus: Equatable, Sendable {
+public enum SyncStatus: Equatable {
     case idle
     case syncing
     case synced

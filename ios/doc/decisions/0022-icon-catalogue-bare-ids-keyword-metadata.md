@@ -76,7 +76,3 @@ merge; `curate_icons.py` (fetch/build) is deleted, and no token-API download scr
 names/keywords are unchanged and stay tracked. Store archives (`archive`, `beta`, `release`) run the merge
 with `--require-all`, which fails on a missing folder or any catalogue icon without an image, so a
 build with placeholder icons is never uploaded; Debug, tests and CI keep the warning.
-
-**Update 2026-12-22 (KEEP-126, ADR 0051):** app chrome no longer uses SF Symbols: the `Icons.*` constants name
-Phosphor glyphs (`glyph.<id>`), drawn with `Image(icon:)`. The colorful catalogue is unchanged, and so is the
-rule that stored `icon` fields hold catalogue ids only.

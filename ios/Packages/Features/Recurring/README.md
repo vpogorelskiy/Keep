@@ -55,7 +55,7 @@ the day.
 |------|-------------|
 | `Domain/RecurringOccurrencesRunner.swift`, `RecurringDraftReconciler.swift` | The generator and the reconcile of drafts that are no longer due |
 | `Domain/RecurringOccurrencesService.swift` | When the generator runs |
-| `Domain/RecurringReminderScheduler.swift` | Due-day reminders. The notification center is a protocol in RecurringApi (`RecurringReminderNotificationCentering`); Integration's `UserNotificationReminderCenter` implements it (ADR 0081) |
+| `Domain/RecurringReminderScheduler.swift`, `RecurringReminderNotificationCenter.swift` | Due-day reminders |
 | `Domain/RecurringRuleUseCasesImpl.swift`, `RecurringRuleListBuilder.swift` | Rule list, save (edit semantics, scope moves), delete, reminder settings |
 | `Domain/SaveTransactionWithRepeatUseCaseImpl.swift` | Save with Repeat |
 | `Presentation/Views/RepeatSheet.swift`, `RepeatSettingsSection.swift` + `RepeatSettingsViewModel` | The Repeat sheet; its cards (Create as, schedule, Keep from this transaction (Repeat sheet only), Remind me, each with its footnote) are shared with the rule form; the "Notifications are off" alert (Open Settings) when Remind me is turned on while notifications are off |

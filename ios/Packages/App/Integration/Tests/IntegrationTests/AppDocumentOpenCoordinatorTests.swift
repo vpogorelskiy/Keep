@@ -1,6 +1,6 @@
 import AppUI
 import AutomergeStoreApi
-import CoreUtilities
+import Combine
 import StorageApi
 import TestSupport
 import UIKit
@@ -187,15 +187,15 @@ private final class FakeAutomergeStore: AutomergeStoreApi.AutomergeStore {
 }
 
 private final class FakeCloudSharing: CloudSharingConfigurable {
-    let availability = ValueBroadcast<DocumentAvailability>(.closed, bufferingPolicy: .unbounded)
+    let availability = CurrentValueSubject<DocumentAvailability, Never>(.closed)
     var hasSharedFileLink = false
     private(set) var recheckCount = 0
 
     var sharingFileURL: URL? { nil }
     var documentVersion: Data? { nil }
     var documentAvailability: DocumentAvailability { availability.value }
-    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { availability.updates() }
-    func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
+    var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> { availability.eraseToAnyPublisher() }
+    var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> { Empty().eraseToAnyPublisher() }
 
     func configureSharedFile(folderURL: URL, fileName: String) async throws {}
     func configureSharedFile(destinationURL: URL) async throws {}

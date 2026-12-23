@@ -54,7 +54,7 @@ public struct TransactionsScreen: View {
                             Button {
                                 withAnimation { viewModel.startSearch() }
                             } label: {
-                                Image(icon: Icons.Transactions.search, weight: .bold)
+                                Image(systemName: Icons.Transactions.search)
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(AppColors.Text.primary)
                             }
@@ -165,7 +165,7 @@ public struct TransactionsScreen: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         } else if viewModel.transactions.isEmpty, viewModel.draftSection == nil {
-            ContentUnavailableView { Label(Strings.Transactions.emptyTitle, icon: Icons.Transactions.emptyState) }
+            ContentUnavailableView(Strings.Transactions.emptyTitle, systemImage: Icons.Transactions.emptyState)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         } else {
@@ -204,13 +204,13 @@ public struct TransactionsScreen: View {
                             label: Strings.Transactions.summaryIncome,
                             amount: format(viewModel.incomeAmount),
                             kind: .income,
-                            icon: Icons.Transactions.summaryIncome
+                            systemImage: Icons.Transactions.summaryIncome
                         ),
                         SummaryCard.Detail(
                             label: Strings.Transactions.summaryExpenses,
                             amount: format(viewModel.expensesAmount),
                             kind: .expense,
-                            icon: Icons.Transactions.summaryExpenses
+                            systemImage: Icons.Transactions.summaryExpenses
                         )
                     ]
                 )

@@ -10,7 +10,7 @@ public struct ErrorView: View {
 
     public var body: some View {
         VStack(spacing: Spacing.md) {
-            Image(icon: Icons.Common.error)
+            Image(systemName: Icons.Common.error)
                 .scaledFont(size: 50, relativeTo: .largeTitle)
                 .foregroundColor(AppColors.Money.negative)
 

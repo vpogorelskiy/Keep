@@ -212,8 +212,7 @@ private extension IconPickerViewModelTests {
                 recentIconIds: recentIconIds,
                 sectionOrder: sectionOrder,
                 language: Constants.english
-            ),
-            suggester: IconSuggester(search: .shared)
+            )
         )
     }
 }

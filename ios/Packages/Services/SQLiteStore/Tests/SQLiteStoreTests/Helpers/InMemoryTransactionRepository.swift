@@ -1,6 +1,6 @@
+import Combine
 import CoreDomain
 import Foundation
-import TestSupport
 
 /// A `TransactionRepository` over a fixed list, filtered with `TransactionPredicate.matches`. Its
 /// aggregates are the protocol's in-memory defaults (what test doubles get), so the store's SQL can
@@ -8,8 +8,8 @@ import TestSupport
 final class InMemoryTransactionRepository: TransactionRepository {
     // MARK: - Public Variables
 
-    func transactionsUpdates() -> AsyncStream<[Transaction]> {
-        .just(transactions)
+    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
+        Just(transactions).eraseToAnyPublisher()
     }
 
     // MARK: - Constructors

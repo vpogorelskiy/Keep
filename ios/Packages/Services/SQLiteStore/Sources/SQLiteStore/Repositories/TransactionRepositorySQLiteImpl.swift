@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -9,6 +10,13 @@ import StorageApi
 /// read a page at a time with a matching summary (`TransactionQueries`), and writes go to the store,
 /// then to the document, through `SyncWriteGate`.
 public final class TransactionRepositorySQLiteImpl: TransactionRepository {
+    // MARK: - Public Variables
+
+    /// The newest transactions (at most 500), republished after every transaction change.
+    public var transactionsPublisher: AnyPublisher<[Transaction], Never> {
+        newest.publisher
+    }
+
     // MARK: - Constructors
 
     public init(
@@ -32,11 +40,6 @@ public final class TransactionRepositorySQLiteImpl: TransactionRepository {
     }
 
     // MARK: - Public Methods
-
-    /// The newest transactions (at most 500), again after every transaction change.
-    public func transactionsUpdates() -> AsyncStream<[Transaction]> {
-        newest.updates()
-    }
 
     public func getTransactions() async throws -> [Transaction] {
         try await store.writer.read(Self.fetchNewest)
@@ -105,15 +108,15 @@ public final class TransactionRepositorySQLiteImpl: TransactionRepository {
         try await store.writer.read { db in try TransactionQueries.balances(asOf: date, in: db) }
     }
 
-    /// The query's page, re-read whenever transactions change.
-    public func pageUpdates(_ query: TransactionQuery) -> AsyncStream<TransactionPage> {
+    /// The query's page, re-read whenever transactions change, delivered on the main queue.
+    public func observePage(_ query: TransactionQuery) -> AnyPublisher<TransactionPage, Never> {
         observe { db in try TransactionQueries.page(query, in: db) }
     }
 
-    public func summaryUpdates(
+    public func observeSummary(
         predicates: [TransactionPredicate],
         relativeTo accountId: String?
-    ) -> AsyncStream<TransactionSummary> {
+    ) -> AnyPublisher<TransactionSummary, Never> {
         observe { db in
             try TransactionQueries.summary(predicates, relativeTo: accountId, in: db)
         }
@@ -164,32 +167,6 @@ public final class TransactionRepositorySQLiteImpl: TransactionRepository {
         await newest.reload()
     }
 
-    /// Streams what `fetch` reads, again whenever it changes (GRDB's ValueObservation).
-    ///
-    /// The stream ends when its reader is cancelled, and when the observation fails: that is logged and
-    /// tracked, and the reader keeps what it has. Internal so tests can make an observation fail.
-    func observe<Value: Sendable>(_ fetch: @escaping @Sendable (Database) throws -> Value) -> AsyncStream<Value> {
-        let values = ValueObservation.tracking(fetch).values(in: store.writer)
-        let analytics = analytics
-        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
-            let reading = Task {
-                do {
-                    for try await value in values {
-                        continuation.yield(value)
-                    }
-                } catch is CancellationError {
-                    // The reader went away: nothing failed.
-                    Logger.shared.info("[TransactionRepository] observation cancelled")
-                } catch {
-                    Logger.shared.error("[TransactionRepository] observation failed: \(error)")
-                    analytics.trackError(layer: .localStore, error: error, entityType: .transaction, operation: .read)
-                }
-                continuation.finish()
-            }
-            continuation.onTermination = { _ in reading.cancel() }
-        }
-    }
-
     // MARK: - Private Variables
 
     private let store: LocalStore
@@ -202,7 +179,7 @@ public final class TransactionRepositorySQLiteImpl: TransactionRepository {
     // MARK: - Constants
 
     private enum Constants {
-        static let streamFetchLimit = 500
+        static let publisherFetchLimit = 500
     }
 }
 
@@ -211,7 +188,7 @@ public final class TransactionRepositorySQLiteImpl: TransactionRepository {
 private extension TransactionRepositorySQLiteImpl {
     @Sendable
     static func fetchNewest(_ db: Database) throws -> [Transaction] {
-        try TransactionQueries.page(TransactionQuery(limit: Constants.streamFetchLimit), in: db).transactions
+        try TransactionQueries.page(TransactionQuery(limit: Constants.publisherFetchLimit), in: db).transactions
     }
 
     func fetch(_ predicates: [TransactionPredicate]) async throws -> [Transaction] {
@@ -220,7 +197,7 @@ private extension TransactionRepositorySQLiteImpl {
         }
     }
 
-    /// Reloads the stream, then writes what the store write changed to the document.
+    /// Republishes, then writes what the store write changed to the document.
     func dispatch(_ mutation: TransactionMutation) async throws {
         await newest.reload()
         if mutation.saves.count == 1, let transaction = mutation.saves.first {
@@ -229,5 +206,16 @@ private extension TransactionRepositorySQLiteImpl {
             for try await _ in automergeStorage.saveBatch(mutation.saves.map { ($0, $0.id) }) {}
         }
         try await automergeStorage.deleteBatch(ids: mutation.deletes, type: Transaction.self)
+    }
+
+    /// Tracks exactly what `fetch` reads (GRDB's ValueObservation).
+    func observe<Value: Sendable>(_ fetch: @escaping @Sendable (Database) throws -> Value) -> AnyPublisher<Value, Never> {
+        ValueObservation.tracking(fetch)
+            .publisher(in: store.writer, scheduling: .async(onQueue: .main))
+            .catch { error -> Empty<Value, Never> in
+                Logger.shared.error("[TransactionRepository] observation failed: \(error)")
+                return Empty()
+            }
+            .eraseToAnyPublisher()
     }
 }

@@ -13,31 +13,6 @@ final class IconSuggesterTests: XCTestCase {
         XCTAssertEqual(suggestions("Tankstelle", language: Constants.german).first, "gas-station")
     }
 
-    func testBaseFormsFromTheLemmatizer_MatchWhatTheTypedFormDoesNot() {
-        let lemmatizer = FakeLemmatizer(lemmas: ["Qwerty": "fuel"])
-        let withLemmas = IconSuggester(search: Self.search, lemmatizer: lemmatizer)
-
-        XCTAssertTrue(Self.suggester.suggestions(for: "Qwerty", language: Constants.english).isEmpty)
-        XCTAssertTrue(withLemmas.suggestions(for: "Qwerty", language: Constants.english).contains("gas-station"))
-        XCTAssertEqual(lemmatizer.requests, [FakeLemmatizer.Request(text: "Qwerty", languageCode: "en")])
-    }
-
-    func testLemmatizerIsAskedForTheLanguageWithoutItsRegion() {
-        let lemmatizer = FakeLemmatizer(lemmas: [:])
-        let suggester = IconSuggester(search: Self.search, lemmatizer: lemmatizer)
-
-        _ = suggester.suggestions(for: "Petrol", language: Constants.britishEnglish)
-
-        XCTAssertEqual(lemmatizer.requests.map(\.languageCode), ["en"])
-    }
-
-    func testLemmasAreNormalizedLikeWords() {
-        let lemmatizer = FakeLemmatizer(lemmas: ["QWERTY": "FUEL"])
-        let suggester = IconSuggester(search: Self.search, lemmatizer: lemmatizer)
-
-        XCTAssertTrue(suggester.suggestions(for: "qwerty", language: Constants.english).contains("gas-station"))
-    }
-
     func testFillerWordsAreDropped() {
         XCTAssertEqual(suggestions("Fuel and other"), suggestions("Fuel"))
     }
@@ -132,8 +107,7 @@ final class IconSuggesterTests: XCTestCase {
         let parentCategoryId: String?
     }
 
-    private static let search = IconSearch(catalog: IconsTestSupport.catalog)
-    private static let suggester = IconSuggester(search: search)
+    private static let suggester = IconSuggester(search: IconSearch(catalog: IconsTestSupport.catalog))
 
     /// `Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources`, read from the source tree.
     private static let seedResourcesURL = URL(fileURLWithPath: #filePath)
@@ -177,35 +151,4 @@ private extension IconSuggesterTests {
     func section(of iconId: String?) -> IconSection? {
         IconsTestSupport.catalog.sections.first { $0.iconIds.contains(iconId ?? "") }?.section
     }
-}
-
-private final class FakeLemmatizer: WordLemmatizing, @unchecked Sendable {
-    struct Request: Equatable {
-        let text: String
-        let languageCode: String
-    }
-
-    init(lemmas: [String: String]) {
-        self.lemmas = lemmas
-    }
-
-    var requests: [Request] {
-        lock.lock()
-        defer { lock.unlock() }
-        return recorded
-    }
-
-    func lemmas(
-        in text: String,
-        languageCode: String
-    ) -> [String: String] {
-        lock.lock()
-        defer { lock.unlock() }
-        recorded.append(Request(text: text, languageCode: languageCode))
-        return lemmas
-    }
-
-    private let lemmas: [String: String]
-    private let lock = NSLock()
-    private var recorded: [Request] = []
 }

@@ -1,6 +1,6 @@
 import CategoriesApi
+import Combine
 import CoreDomain
-import TestSupport
 import XCTest
 @testable import Categories
 
@@ -194,7 +194,7 @@ private struct TestDeletionDeps: CategoryDeletionUseCaseImplDeps {
 
 private final class DeletionBudgetLineRepository: BudgetLineRepository {
     var lines: [BudgetLine] = []
-    func budgetLinesUpdates() -> AsyncStream<[BudgetLine]> { .just(lines) }
+    var budgetLinesPublisher: AnyPublisher<[BudgetLine], Never> { Just(lines).eraseToAnyPublisher() }
     func getBudgetLines() async throws -> [BudgetLine] { lines }
     func saveBudgetLines(_ upserts: [BudgetLine], deletingIds deletedIds: [String]) async throws {
         lines.removeAll { line in deletedIds.contains(line.id) || upserts.contains { $0.id == line.id } }
@@ -213,7 +213,7 @@ private final class PartiallyFailingCategoryRepository: MockCategoryRepository {
 private final class DeletionTransactionRepository: TransactionRepository {
     var items: [Transaction] = []
     var beforeBatch: (() -> Void)?
-    func transactionsUpdates() -> AsyncStream<[Transaction]> { .just(items) }
+    var transactionsPublisher: AnyPublisher<[Transaction], Never> { Just(items).eraseToAnyPublisher() }
     func getTransactions() async throws -> [Transaction] { Array(items.prefix(500)) }
     func getTransactions(from: Date, to: Date) async throws -> [Transaction] { items }
     func getTransactions(accountId: String) async throws -> [Transaction] { items }

@@ -3,7 +3,7 @@ id: doc-001
 title: Android app with Skip - plan overview
 type: specification
 created_date: '2026-12-19T16:42:00Z'
-updated_date: '2026-12-20T16:25:00Z'
+updated_date: '2026-12-22T21:37:00Z'
 tags:
   - android
   - skip
@@ -24,19 +24,20 @@ If this doc and a task disagree, the task is right; fix the doc.
   (`docs/contracts/sync-document.md`) on both platforms.
 - **Prove it before paying for it.** A spike answers the risky questions, then KEEP-113 decides go or no-go against
   Flutter (KEEP-046). The large refactors start only after a go.
-- **Keep iOS unaffected.** Platform-neutral refactors land on `main` as ordinary iOS work. Skip-specific changes
-  stay on the `skip` branch until the Android shell runs.
+- **Keep iOS unaffected.** Work done for Android stays on the `skip` branch until the Android shell runs, including
+  the refactors of the shared code (since KEEP-194). Only work the iOS app needs on its own goes to `main`.
 - **The result is a Material app,** not a copy of the iOS design, so it gets its own Penpot pass (KEEP-143).
 
 ## Phases
 
 | Phase | Goal | Tasks | Base branch |
 |---|---|---|---|
-| 0. Groundwork | Changes worth having with or without Skip | KEEP-125, 126, 127 | `main` |
+| 0. Groundwork | Changes worth having with or without Skip | KEEP-125, 127 | `main` |
+| | | KEEP-126 | `skip` |
 | 1. Spike | Answer the risky questions | KEEP-124, 128 | `main` |
 | | | KEEP-129, 130, 131, 132 | `skip` |
 | **Gate** | **Go or no-go, written up as an ADR** | **KEEP-113** (milestone m-6) | – |
-| 2. Refactors | Shared code without Combine, UIKit or other Apple-only APIs | KEEP-133 to 138 | `main` |
+| 2. Refactors | Shared code without Combine, UIKit or other Apple-only APIs | KEEP-133 to 138 | `skip` |
 | 3a. Shell | An Android app that starts and opens a local space | KEEP-139, 140 | `skip` |
 | **Gate** | **`skip` merged into `main` and retired** | **KEEP-141** | `skip` → `main` |
 | 3b. App | Files, design, screens, platform features, release | KEEP-142 to 154 | `main` |
@@ -181,9 +182,11 @@ the `skip` branch is deleted.
 
 The rules are in the root `AGENTS.md` (The `skip` branch); the reasons in ADR `ios/doc/decisions/0075`.
 
-- Only Skip-specific changes go to `skip`; their tasks carry the label `skip-branch`.
-- Anything that builds and helps iOS on its own goes to `main` and reaches `skip` through a sync
-  (`scripts/sync_skip.py`).
+- Work done for Android goes to `skip`: Skip-specific changes and the refactors of the shared code (KEEP-126,
+  133 to 138). Their tasks carry the label `skip-branch`.
+- Only work the iOS app needs on its own goes to `main`; it reaches `skip` through a sync (`scripts/sync_skip.py`).
+- KEEP-126, 133 and 137 were first merged into `main` and reverted there (KEEP-194); KEEP-195 brings them into
+  `skip`.
 - `skip` ends with KEEP-141. After that, Android tasks branch off `main` like any other.
 
 ## Related

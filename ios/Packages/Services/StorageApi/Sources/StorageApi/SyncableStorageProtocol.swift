@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Stores entities in the synced document, by collection type and id.
@@ -31,10 +32,8 @@ public protocol SyncableStorageProtocol {
     /// nothing to ask. Callers that must not act on a deleted id re-check once the document opens.
     func isDeleted(collection: DocumentCollection, id: String) async throws -> Bool
 
-    /// Streams the current sync status, then every change, until the reading task is cancelled.
-    ///
-    /// A reader that is busy gets only the newest status it hasn't read.
-    func syncStatusUpdates() -> AsyncStream<SyncStatus>
+    /// Emits the sync status as it changes.
+    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> { get }
 
     /// Syncs the document now.
     func syncNow() async throws

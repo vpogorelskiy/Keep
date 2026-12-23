@@ -1,6 +1,6 @@
+import Combine
 import CoreDomain
 import Foundation
-import TestSupport
 
 final class FakeMerchantCategoryRepository: MerchantCategoryRepository {
     // MARK: - Public Variables
@@ -9,7 +9,7 @@ final class FakeMerchantCategoryRepository: MerchantCategoryRepository {
     var saveError: Error?
     private(set) var saved: [MerchantCategory] = []
 
-    func merchantCategoriesUpdates() -> AsyncStream<[MerchantCategory]> { .just(stored) }
+    var merchantCategoriesPublisher: AnyPublisher<[MerchantCategory], Never> { Just(stored).eraseToAnyPublisher() }
 
     // MARK: - Public Methods
 

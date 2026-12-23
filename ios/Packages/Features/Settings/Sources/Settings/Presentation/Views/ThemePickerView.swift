@@ -40,7 +40,7 @@ struct ThemePickerView: View {
                 Spacer()
 
                 if theme == currentTheme {
-                    Image(icon: Icons.Common.success, weight: .bold)
+                    Image(systemName: Icons.Common.success)
                         .scaledFont(size: 16, weight: .bold)
                         .foregroundColor(AppColors.Text.secondary)
                 }

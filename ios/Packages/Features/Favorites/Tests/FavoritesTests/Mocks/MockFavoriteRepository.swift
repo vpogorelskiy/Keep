@@ -1,5 +1,5 @@
+import Combine
 import CoreDomain
-import CoreUtilities
 import Foundation
 
 class MockFavoriteRepository: FavoriteRepository {
@@ -11,11 +11,11 @@ class MockFavoriteRepository: FavoriteRepository {
     var deletedIds: [String] = []
     var shouldThrowError = false
 
-    func favoritesUpdates() -> AsyncStream<[Favorite]> {
-        favoritesSubject.updates()
+    var favoritesPublisher: AnyPublisher<[Favorite], Never> {
+        favoritesSubject.eraseToAnyPublisher()
     }
 
-    let favoritesSubject = ValueBroadcast<[Favorite]>([])
+    let favoritesSubject = CurrentValueSubject<[Favorite], Never>([])
 
     // MARK: - FavoriteRepositoryProtocol Methods
 

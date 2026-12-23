@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// Text helpers shared by icon search and suggestions. Text is lowercased and stripped of diacritics, as
 /// in `scripts/validate_icon_metadata.py`. Words are runs of letters and digits, so unlike the validator,
@@ -16,6 +17,40 @@ enum IconText {
         normalized(text)
             .split { !($0.isLetter || $0.isNumber) }
             .map(String.init)
+    }
+
+    /// Base forms (lemmas) of the words in `text`, keyed by the normalized word, where `NLTagger`
+    /// supports lemmas for `language`. Empty otherwise.
+    static func lemmas(
+        in text: String,
+        language: String
+    ) -> [String: String] {
+        let nlLanguage = NLLanguage(rawValue: IconCatalog.baseLanguage(of: language))
+        guard NLTagger.availableTagSchemes(for: .word, language: nlLanguage).contains(.lemma) else {
+            return [:]
+        }
+        let tagger = NLTagger(tagSchemes: [.lemma])
+        tagger.string = text
+        let range = text.startIndex..<text.endIndex
+        tagger.setLanguage(nlLanguage, range: range)
+
+        var lemmas: [String: String] = [:]
+        tagger.enumerateTags(
+            in: range,
+            unit: .word,
+            scheme: .lemma,
+            options: [.omitWhitespace, .omitPunctuation]
+        ) { tag, wordRange in
+            if let tag {
+                let word = normalized(String(text[wordRange]))
+                let lemma = normalized(tag.rawValue)
+                if !lemma.isEmpty, lemma != word {
+                    lemmas[word] = lemma
+                }
+            }
+            return true
+        }
+        return lemmas
     }
 
     /// Whether two words differ by at most one insertion, deletion, substitution or swap of

@@ -6,11 +6,12 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-22T21:37:00Z'
 labels:
   - tech
   - android
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-133
@@ -23,7 +24,7 @@ ordinal: 13000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 2 (batch 2 of 3). **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 2 (batch 2 of 3). **Base branch:** `skip` (label `skip-branch`, since KEEP-194). Wait for KEEP-195, which brings KEEP-133 and KEEP-137 into `skip`.
 
 ### Goal
 The view models in Favorites, Budgets, Overview, Accounts and Currencies follow the KEEP-128 pattern: `@MainActor @Observable`, dependencies through `init(deps:)` instead of `@Injected`, storage streams consumed with `for await` in `.task`, and no `import Combine`.

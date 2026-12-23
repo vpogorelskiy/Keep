@@ -85,9 +85,13 @@ public final class AddCategoryViewModel: ObservableObject {
 
         deps.observeCategoriesUseCase.execute()
             .sink { @Sendable [weak self] categories in
-                // Values arrive off the main thread, the first one too: an edited category fills the
-                // form one main-actor hop after init.
-                Task { @MainActor [weak self] in self?.applyCategories(categories) }
+                // Repositories can emit from their persistence queue. Keep initial/main-thread
+                // delivery synchronous while crossing to the main actor for background updates.
+                if Thread.isMainThread {
+                    MainActor.assumeIsolated { self?.applyCategories(categories) }
+                } else {
+                    Task { @MainActor [weak self] in self?.applyCategories(categories) }
+                }
             }
             .store(in: &cancellables)
     }

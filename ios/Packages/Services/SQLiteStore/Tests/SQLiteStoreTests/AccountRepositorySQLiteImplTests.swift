@@ -1,7 +1,7 @@
 import Analytics
+import Combine
 import CoreDomain
 @testable import SQLiteStore
-import TestSupport
 import XCTest
 
 @MainActor
@@ -19,6 +19,7 @@ final class AccountRepositorySQLiteImplTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        cancellables.removeAll()
         sut = nil
         mockStorage = nil
         try await super.tearDown()
@@ -45,13 +46,17 @@ final class AccountRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(mockStorage.savedIds.last, "acc-2")
     }
 
-    func test_createAccount_streamHoldsTheUpdatedListWhenItReturns() async throws {
-        var accounts = sut.accountsUpdates().makeAsyncIterator()
+    func test_createAccount_publisherEmitsUpdatedList() async throws {
+        var received: [[Account]] = []
+        sut.accountsPublisher
+            .dropFirst() // skip initial empty emission
+            .sink { received.append($0) }
+            .store(in: &cancellables)
 
         try await sut.createAccount(.fixture(id: "acc-3", name: "Cash"))
 
-        let latest = await accounts.next()
-        XCTAssertTrue(latest?.contains(where: { $0.id == "acc-3" }) == true)
+        XCTAssertFalse(received.isEmpty)
+        XCTAssertTrue(received.last?.contains(where: { $0.id == "acc-3" }) == true)
     }
 
     // MARK: - getAccount
@@ -163,29 +168,38 @@ final class AccountRepositorySQLiteImplTests: XCTestCase {
         XCTAssertEqual(total.amount, 0)
     }
 
-    // MARK: - accountsUpdates
+    // MARK: - accountsPublisher
 
-    func test_accountsUpdates_startsWithTheCurrentValue() async {
-        var accounts = sut.accountsUpdates().makeAsyncIterator()
+    func test_accountsPublisher_emitsInitialValueOnSubscription() {
+        var received: [[Account]]? = nil
+        sut.accountsPublisher
+            .first()
+            .sink { received = [$0] }
+            .store(in: &cancellables)
 
-        let first = await accounts.next()
-
-        XCTAssertNotNil(first)
+        // CurrentValueSubject emits synchronously on subscription
+        XCTAssertNotNil(received)
     }
 
-    func test_accountsUpdates_followsLaterSaves() async throws {
-        let accounts = StreamRecorder(sut.accountsUpdates())
-        defer { accounts.stop() }
+    func test_accountsPublisher_emitsAfterSave() async throws {
+        var allEmissions: [[Account]] = []
+        sut.accountsPublisher
+            .sink { allEmissions.append($0) }
+            .store(in: &cancellables)
 
-        try await sut.createAccount(.fixture(id: "pub-acc", name: "Stream Test"))
+        try await sut.createAccount(.fixture(id: "pub-acc", name: "Publisher Test"))
 
-        await waitUntil { accounts.values.last?.contains { $0.id == "pub-acc" } == true }
+        // Should have at least the initial emission + 1 post-save emission
+        XCTAssertGreaterThanOrEqual(allEmissions.count, 2)
+        let lastIds = allEmissions.last?.map(\.id) ?? []
+        XCTAssertTrue(lastIds.contains("pub-acc"))
     }
 
     // MARK: - Private Variables
 
     private var mockStorage: MockSyncableStorage!
     private var sut: AccountRepositorySQLiteImpl!
+    private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Async XCTAssertNoThrow helper

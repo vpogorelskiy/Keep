@@ -8,10 +8,7 @@ change when a layer, package or flow changes.
 
 SwiftUI, iOS 17+, Swift 5.9 tools (Swift 5 language mode). Local SPM packages. MVVM with
 `ObservableObject` ViewModels and Combine, moving to `@Observable` and `AsyncStream` (Tags is done, ADR 0074);
-async/await for operations. Repositories and storage report changes through `AsyncStream`s (`accountsUpdates()`,
-`documentAvailabilityUpdates()`): the current value first, then each change. Feature use cases still hand
-publishers to their ViewModels, bridged from those streams with `AnyPublisher.following` until the ViewModels move.
- DI with Factory 2.5.3.
+async/await for operations. DI with Factory 2.5.3.
 Storage: SQLite through GRDB 7 (local queries) + Automerge 0.7.2 (synced document). StoreKit 2 for the tip jar.
 Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds and tests.
 
@@ -23,7 +20,7 @@ Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds a
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
 | Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
-| Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
+| Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` SF Symbol names; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
 The app target (`ios/Keep/`) is thin: `KeepApp`, Firebase setup, Siri and Apple Pay App
@@ -50,15 +47,9 @@ Keep (app target)
 | Core | Core |
 
 - `fastlane lint` checks the table for every package, its `import` lines included, and that no `Domain/` folder
-  imports SwiftUI, UIKit or CoreUI, and that shared code (Core except CoreUI, the storage and `*Api` packages, every
-  `Domain/` folder) imports no Apple-only framework (`scripts/check_module_graph.py`, ADR 0081). Support packages have a rule each:
+  imports SwiftUI, UIKit or CoreUI (`scripts/check_module_graph.py`). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
-- Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
-  lemmas (`WordLemmatizing`), connectivity (`ConnectivityService`), notifications, the badge and background time.
-  `OSLogBackend.install()` makes the unified log `Logger.shared`'s backend first thing at launch and from every intent
-  entry point; the icon picker gets an `IconSuggester` built with `NLWordLemmatizer` from Integration. The hashes behind `OccurrenceID` and `MerchantKey` are shared pure Swift in
-  CoreDomain, so every platform computes the same ids.
 - Anything that needs types from two modules is registered in Integration (`Container+<Feature>.swift`), and the
   consumer receives it through a Deps protocol.
 - Features depend on `StorageApi`, never on `SQLiteStore`, `AutomergeStore` or `AppleFileStorage`. The repository and document
@@ -141,8 +132,8 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
   keyset pages (`TransactionQuery`), per-currency totals (`TransactionSummary`), per-category totals
   (`CategoryTotals`, Overview) and account balances (also as of a past moment, for the trends chart),
   which are computed on read, never stored. Screens convert those totals to one currency; none sums
-  transactions in memory. Streams re-read when a write touches their tables
-  (`ObservedQuery`); screens can observe a page or summary (`pageUpdates`, `summaryUpdates`).
+  transactions in memory. Publishers re-read when a write touches their tables
+  (`ObservedQuery`); screens can observe a page or summary.
 - **Hydration:** when the document opens, `LocalStoreHydrationService` fills an empty store from it in one
   transaction, or applies what changed since the heads the store last reflected (a full rebuild when
   they're unknown). Merges report the entities they touched, and `LocalStoreChangeApplier` re-reads only
@@ -205,7 +196,7 @@ Integration):
   default account; `WalletAmountParser` reads the amount; a payment in another currency is converted at
   the app's rates, or left empty without a rate. The draft keeps Wallet's merchant and card
   (`TransactionDraft.walletMerchant` / `walletCard`, local store v3). It is saved first, then the setup
-  progress is ticked and `WalletPaymentNotifier` posts "amount · merchant · category · account" plus
+  progress is ticked and `UserNotificationWalletPaymentNotifier` posts "amount · merchant · category · account" plus
   what to finish; tapping it opens the draft (`DraftNotification`, `DraftNotificationRouter`).
 - A draft that can't be stored makes the intent throw, so Shortcuts shows the message. Every run sends
   `wallet_payment`.
@@ -245,7 +236,7 @@ generator and `SaveTransactionWithRepeatUseCase` need both, so they are register
   for automatic rules, under payment-based occurrence ids, then reconciles drafts that are no longer due.
   `RecurringOccurrencesService` runs it at launch after hydration (or once the space turns out to be
   unavailable: `LocalStoreHydrationService.waitUntilHydratedOrUnavailable()`), on foreground, on day
-  change, after merges that touched rules or transactions (`LocalStoreHydrationService.storeChanges()`), and
+  change, after merges that touched rules or transactions (`LocalStoreHydrationService.storeChangesPublisher`), and
   coalesces bursts; forms run it after saving a rule. Nothing runs in the background. Without a document,
   only private rules generate (shared rules are skipped, `RecurringOccurrencesReport.skippedSharedRules`).
   A schedule ends at year 9999 (later days have no `yyyy-MM-dd` form).
@@ -270,7 +261,7 @@ generator and `SaveTransactionWithRepeatUseCase` need both, so they are register
   occurrences of each reminded rule (60 overall, soonest first, identifiers
   `recurring-reminder.<ruleId>.<day>`, text "<Name> is due today", no amount), so a rule keeps
   reminding while the app stays closed. It
-  reschedules after each generator run, any rule or reminder change (its repositories' streams: edits
+  reschedules after each generator run, any rule or reminder change (its repositories' publishers: edits
   here, sync-driven rule changes, Erase all data, another file or a space copy opened), foreground, and
   clock or time-zone change. Without notification permission nothing is scheduled. The permission helper
   (`NotificationAuthorizing`) is in CoreUtilities, shared with Siri drafts.

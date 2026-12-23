@@ -137,7 +137,7 @@ public final class RecurringRulesViewModel: ObservableObject {
 
 private extension RecurringRulesViewModel {
     func showFailure(_ message: String) {
-        toast = Toast(message: message, icon: Icons.Recurring.failure)
+        toast = Toast(message: message, systemImage: Icons.Recurring.failure)
     }
 
     func apply(

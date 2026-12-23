@@ -1,4 +1,5 @@
 import Analytics
+import Combine
 import CoreDomain
 @testable import SQLiteStore
 import StorageApi
@@ -25,6 +26,7 @@ final class TransactionRepositorySQLiteImplTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        cancellables.removeAll()
         sut = nil
         accounts = nil
         mockStorage = nil
@@ -558,24 +560,30 @@ final class TransactionRepositorySQLiteImplTests: XCTestCase {
         await XCTAssertNoThrowAsync(try await sut.deleteTransaction(id: "ghost"))
     }
 
-    // MARK: - transactionsUpdates
+    // MARK: - transactionsPublisher
 
-    func test_transactionsUpdates_startsWithTheCurrentValue() async {
-        var transactions = sut.transactionsUpdates().makeAsyncIterator()
+    func test_transactionsPublisher_emitsInitialValueOnSubscription() {
+        var received: [[Transaction]]? = nil
+        sut.transactionsPublisher
+            .first()
+            .sink { received = [$0] }
+            .store(in: &cancellables)
 
-        let first = await transactions.next()
-
-        XCTAssertNotNil(first)
+        XCTAssertNotNil(received)
     }
 
-    func test_transactionsUpdates_holdsTheCreatedTransactionWhenTheWriteReturns() async throws {
+    func test_transactionsPublisher_emitsAfterCreate() async throws {
         try await insertAccount("acc-1")
-        var transactions = sut.transactionsUpdates().makeAsyncIterator()
+        var allEmissions: [[Transaction]] = []
+        sut.transactionsPublisher
+            .sink { allEmissions.append($0) }
+            .store(in: &cancellables)
 
         try await sut.createTransaction(.expense(id: "pub-tx", amount: 42, accountId: "acc-1"))
 
-        let latest = await transactions.next()
-        XCTAssertTrue(latest?.map(\.id).contains("pub-tx") == true)
+        XCTAssertGreaterThanOrEqual(allEmissions.count, 2)
+        let lastIds = allEmissions.last?.map(\.id) ?? []
+        XCTAssertTrue(lastIds.contains("pub-tx"))
     }
 
     func test_deleteTransaction_doesNotAffectOtherTransactions() async throws {
@@ -679,6 +687,7 @@ final class TransactionRepositorySQLiteImplTests: XCTestCase {
     private var mockStorage: MockSyncableStorage!
     private var sut: TransactionRepositorySQLiteImpl!
     private var accounts: AccountRepositorySQLiteImpl!
+    private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Private Methods

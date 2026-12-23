@@ -1,6 +1,7 @@
 import Analytics
 import Assets
 import CategoriesApi
+import Combine
 import CoreDomain
 import CoreUI
 import FactoryKit
@@ -97,7 +98,7 @@ public struct AddCategoryScreen: View {
                 Button {
                     viewModel.name = ""
                 } label: {
-                    Image(icon: Icons.DesignSystem.clear)
+                    Image(systemName: Icons.DesignSystem.clear)
                         .foregroundStyle(AppColors.Text.tertiary)
                         .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
                 }
@@ -117,7 +118,7 @@ public struct AddCategoryScreen: View {
             .frame(width: Constants.iconContainerSize, height: Constants.iconContainerSize)
             .background(AppColors.Background.sheet, in: Circle())
             .overlay(alignment: .bottomTrailing) {
-                Image(icon: Icons.Categories.editIcon)
+                Image(systemName: Icons.Categories.editIcon)
                     .font(AppFonts.captionEmphasized)
                     .foregroundStyle(AppColors.onAccent)
                     .frame(width: Constants.editBadgeSize, height: Constants.editBadgeSize)
@@ -279,10 +280,7 @@ private class MockCategoryRepository: CategoryRepository {
     func restoreCategories(_ categories: [SpendingCategory]) async throws {}
     func updateCategory(_ category: SpendingCategory) async throws {}
     func deleteCategory(id: String) async throws {}
-    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
-        AsyncStream { continuation in
-            continuation.yield([])
-            continuation.finish()
-        }
+    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
+        Just([]).eraseToAnyPublisher()
     }
 }

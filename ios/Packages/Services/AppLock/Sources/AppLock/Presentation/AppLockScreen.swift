@@ -41,7 +41,7 @@ struct AppLockScreen: View {
             Spacer()
             PrimaryActionButton(
                 unlockTitle,
-                icon: unlockIcon,
+                systemImage: unlockIcon,
                 isEnabled: !isAuthenticating,
                 action: onUnlock
             )

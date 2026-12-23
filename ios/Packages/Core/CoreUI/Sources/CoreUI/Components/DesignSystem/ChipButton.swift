@@ -12,7 +12,7 @@ public struct ChipButton: View {
     }
 
     private let title: String?
-    private let icon: String?
+    private let systemImage: String?
     private let kind: Kind
     private let isSelected: Bool
     private let showsMenuIndicator: Bool
@@ -22,7 +22,7 @@ public struct ChipButton: View {
 
     public init(
         _ title: String? = nil,
-        icon: String? = nil,
+        systemImage: String? = nil,
         kind: Kind = .filter,
         isSelected: Bool = false,
         showsMenuIndicator: Bool = false,
@@ -31,7 +31,7 @@ public struct ChipButton: View {
         action: @escaping () -> Void
     ) {
         self.title = title
-        self.icon = icon
+        self.systemImage = systemImage
         self.kind = kind
         self.isSelected = isSelected
         self.showsMenuIndicator = showsMenuIndicator
@@ -43,8 +43,8 @@ public struct ChipButton: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.xxs) {
-                if let icon {
-                    Image(icon: icon, weight: .bold)
+                if let systemImage {
+                    Image(systemName: systemImage)
                         .font(.footnote.weight(.semibold))
                 }
                 if let title {
@@ -53,7 +53,7 @@ public struct ChipButton: View {
                         .lineLimit(1)
                 }
                 if showsMenuIndicator {
-                    Image(icon: Icons.DesignSystem.chevronDown, weight: .bold)
+                    Image(systemName: Icons.DesignSystem.chevronDown)
                         .font(.caption2.weight(.semibold))
                 }
             }
@@ -89,7 +89,7 @@ public struct ChipButton: View {
     HStack {
         ChipButton("October 2026", isSelected: true) {}
         ChipButton("Account", showsMenuIndicator: true) {}
-        ChipButton(icon: "glyph.tag", kind: .tag, accessibilityLabel: "Tags") {}
+        ChipButton(systemImage: "tag", kind: .tag, accessibilityLabel: "Tags") {}
         ChipButton("groceries", kind: .tag, isSelected: true) {}
     }
     .padding()

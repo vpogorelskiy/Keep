@@ -90,8 +90,8 @@ final class IconPickerViewModel: ObservableObject {
 
     init(
         request: IconPickerRequest,
-        suggester: IconSuggester,
-        search: IconSearch = .shared
+        search: IconSearch = .shared,
+        suggester: IconSuggester = .shared
     ) {
         self.request = request
         self.search = search

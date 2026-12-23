@@ -1,6 +1,7 @@
 import Analytics
 import Automerge
 import AutomergeStoreApi
+import Combine
 import CoreUtilities
 import Foundation
 import StorageApi
@@ -42,6 +43,14 @@ public final class AutomergeStoreImpl {
 
     // MARK: - Public Variables
 
+    public var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
+        syncStatusSubject.eraseToAnyPublisher()
+    }
+
+    public var externalChangesPublisher: AnyPublisher<DocumentChanges, Never> {
+        externalChangesSubject.eraseToAnyPublisher()
+    }
+
     public var sharingFileURL: URL? {
         fileProvider.linkedFileURL
     }
@@ -51,7 +60,11 @@ public final class AutomergeStoreImpl {
     }
 
     public var documentAvailability: DocumentAvailability {
-        availability.value
+        availabilitySubject.value
+    }
+
+    public var documentAvailabilityPublisher: AnyPublisher<DocumentAvailability, Never> {
+        availabilitySubject.removeDuplicates().eraseToAnyPublisher()
     }
 
     public var documentVersion: Data? {
@@ -59,18 +72,6 @@ public final class AutomergeStoreImpl {
     }
 
     // MARK: - Public Methods
-
-    public func syncStatusUpdates() -> AsyncStream<SyncStatus> {
-        syncStatus.updates()
-    }
-
-    public func externalChanges() -> AsyncStream<DocumentChanges> {
-        externalChangesBroadcast.events()
-    }
-
-    public func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> {
-        availability.updates()
-    }
 
     /// Returns whether `data` is a space document this app version can read.
     ///
@@ -103,7 +104,7 @@ public final class AutomergeStoreImpl {
 
     // Lazy so the closure can capture `self` weakly after initialization.
     private lazy var lifecycle = DocumentLifecycle { [weak self] changes in
-        self?.externalChangesBroadcast.send(changes)
+        self?.externalChangesSubject.send(changes)
     }
 
     private var context: DocumentContext?
@@ -114,10 +115,9 @@ public final class AutomergeStoreImpl {
     private var keepsFailingOpensValue = false
     #endif
 
-    private let syncStatus = ValueBroadcast<SyncStatus>(.idle)
-    private let externalChangesBroadcast = EventBroadcast<DocumentChanges>()
-    // Unbounded: hydration reacts to every transition, so a busy reader must not skip one.
-    private let availability = ValueBroadcast<DocumentAvailability>(.closed, bufferingPolicy: .unbounded)
+    private let syncStatusSubject = CurrentValueSubject<SyncStatus, Never>(.idle)
+    private let externalChangesSubject = PassthroughSubject<DocumentChanges, Never>()
+    private let availabilitySubject = CurrentValueSubject<DocumentAvailability, Never>(.closed)
 
     private var cancelCurrentOpen: (() -> Void)?
 
@@ -138,12 +138,12 @@ extension AutomergeStoreImpl: AutomergeStore {
         Logger.shared.info("[AutomergeStore] configure called — already configured: \(isConfigured)")
         guard !isConfigured else { return }
 
-        availability.sendIfChanged(.opening(isDownloading: false))
+        availabilitySubject.send(.opening(isDownloading: false))
         do {
             try await runCancellableOpen(timeLimit: automaticOpenTimeLimit) { try await self.openDocument() }
         } catch {
             let reason = fileProvider.openError(from: error)
-            availability.sendIfChanged(.unavailable(reason))
+            availabilitySubject.send(.unavailable(reason))
             if reason == .cancelled {
                 Logger.shared.info("[AutomergeStore] open cancelled")
             } else {
@@ -155,7 +155,7 @@ extension AutomergeStoreImpl: AutomergeStore {
 
         isConfigured = true
         await prepareOpenedDocument()
-        availability.sendIfChanged(.available)
+        availabilitySubject.send(.available)
         Logger.shared.info("[AutomergeStore] configuration complete — file: \(context?.fileURL.lastPathComponent ?? "unknown")")
     }
 }
@@ -303,7 +303,7 @@ extension AutomergeStoreImpl: SyncableStorageProtocol {
 
     public func syncNow() async throws {
         try await saveDocument()
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 }
 
@@ -320,7 +320,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
         Logger.shared.info("Configured shared file: \(file.url.path)")
         analytics.track(.documentCreated(storage: .shared))
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 
     public func configureSharedFile(destinationURL: URL) async throws {
@@ -329,21 +329,21 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
         Logger.shared.info("Configured shared file: \(destinationURL.path)")
         analytics.track(.documentOpened(storage: .shared))
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 
     public func openExistingSharedFile(url: URL) async throws {
-        let previousAvailability = availability.value
-        availability.sendIfChanged(.opening(isDownloading: false, origin: .userChosen))
+        let previousAvailability = availabilitySubject.value
+        availabilitySubject.send(.opening(isDownloading: false, origin: .userChosen))
         let newContext: DocumentContext
         do {
             newContext = try await runCancellableOpen {
-                try await self.openAndLinkSharedFile(at: url) { [availability = self.availability] in
-                    availability.sendIfChanged(.opening(isDownloading: true, origin: .userChosen))
+                try await self.openAndLinkSharedFile(at: url) { [availabilitySubject = self.availabilitySubject] in
+                    availabilitySubject.send(.opening(isDownloading: true, origin: .userChosen))
                 }
             }
         } catch {
-            availability.sendIfChanged(previousAvailability)
+            availabilitySubject.send(previousAvailability)
             Logger.shared.error("[AutomergeStore] opening shared file \(url.lastPathComponent) failed: \(error)")
             throw fileProvider.openError(from: error)
         }
@@ -361,9 +361,9 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         reflectedHeadsStore.reflectedHeads = nil
         verifiedVersion = nil
         await prepareOpenedDocument()
-        availability.sendIfChanged(.available)
+        availabilitySubject.send(.available)
         analytics.track(.documentOpened(storage: .shared))
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 
     /// Opens a copy of the file at `url` as the local file.
@@ -374,17 +374,17 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
     /// On failure or cancellation the current document and the link stay as they were and the error
     /// is thrown (`DocumentOpenError`). The local file may already have been replaced, with a backup kept.
     public func openCopyLocally(from url: URL) async throws {
-        let previousAvailability = availability.value
-        availability.sendIfChanged(.opening(isDownloading: false, origin: .userChosen))
+        let previousAvailability = availabilitySubject.value
+        availabilitySubject.send(.opening(isDownloading: false, origin: .userChosen))
         let newContext: DocumentContext
         do {
             newContext = try await runCancellableOpen {
-                try await self.migrateToLocal(from: url) { [availability = self.availability] in
-                    availability.sendIfChanged(.opening(isDownloading: true, origin: .userChosen))
+                try await self.migrateToLocal(from: url) { [availabilitySubject = self.availabilitySubject] in
+                    availabilitySubject.send(.opening(isDownloading: true, origin: .userChosen))
                 }
             }
         } catch {
-            availability.sendIfChanged(previousAvailability)
+            availabilitySubject.send(previousAvailability)
             Logger.shared.error("[AutomergeStore] opening a copy of \(url.lastPathComponent) failed: \(error)")
             throw fileProvider.openError(from: error)
         }
@@ -393,9 +393,9 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         reflectedHeadsStore.reflectedHeads = nil
         verifiedVersion = nil
         await prepareOpenedDocument()
-        availability.sendIfChanged(.available)
+        availabilitySubject.send(.available)
         analytics.track(.documentOpened(storage: .local))
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 
     public func moveSharedDocumentToLocal() async throws {
@@ -409,9 +409,9 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
             throw fileProvider.openError(from: error)
         }
         isConfigured = true
-        availability.sendIfChanged(.available)
+        availabilitySubject.send(.available)
         analytics.track(.documentOpened(storage: .local))
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
     }
 
     public func disableSharing() async throws {
@@ -421,7 +421,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         // Always write the current state to the local file so the next open reads fresh data.
         let localFile = try fileProvider.replaceLocalFile(with: ctx.automergeDoc.save(), keepingBackup: false)
         context = try await lifecycle.switch(to: localFile, injecting: ctx.automergeDoc, existing: nil)
-        syncStatus.send(.synced)
+        syncStatusSubject.send(.synced)
         Logger.shared.info("Disabled sharing; reverted to the local file: \(localFile.url.path)")
     }
 
@@ -438,10 +438,10 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         Logger.shared.info("Reset to new empty Automerge document at: \(localFile.url.path)")
         // Erasing data also recovers from a document that couldn't be opened.
         isConfigured = true
-        availability.sendIfChanged(.available)
+        availabilitySubject.send(.available)
         analytics.track(.documentCreated(storage: .local))
-        syncStatus.send(.synced)
-        externalChangesBroadcast.send(.all)
+        syncStatusSubject.send(.synced)
+        externalChangesSubject.send(.all)
     }
 
     public func changesSinceLastReflected() -> DocumentChanges {
@@ -459,7 +459,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
     }
 
     public func recheckOpenSharedFile() async {
-        guard availability.value == .available, fileProvider.hasLink, let ctx = context else { return }
+        guard availabilitySubject.value == .available, fileProvider.hasLink, let ctx = context else { return }
         switch await ctx.file.recheck(knownVersion: verifiedVersion) {
         case .unchanged:
             break
@@ -565,8 +565,8 @@ private extension AutomergeStoreImpl {
         if let heads = context?.automergeDoc.heads() {
             reflectedHeadsStore.reflectedHeads = heads.raw()
         }
-        availability.sendIfChanged(.available)
-        syncStatus.send(.synced)
+        availabilitySubject.send(.available)
+        syncStatusSubject.send(.synced)
     }
 
     /// Configures the store when no open was ever attempted.
@@ -576,14 +576,14 @@ private extension AutomergeStoreImpl {
     /// calls don't each start another open and another wait for iCloud.
     func ensureConfigured() async throws {
         guard !isConfigured else { return }
-        guard availability.value == .closed else {
-            throw DocumentUnavailableError(availability: availability.value)
+        guard availabilitySubject.value == .closed else {
+            throw DocumentUnavailableError(availability: availabilitySubject.value)
         }
         Logger.shared.warning("[AutomergeStore] ensureConfigured: store not yet configured — triggering lazy configure")
         do {
             try await configure()
         } catch {
-            throw DocumentUnavailableError(availability: availability.value)
+            throw DocumentUnavailableError(availability: availabilitySubject.value)
         }
     }
 
@@ -627,7 +627,7 @@ private extension AutomergeStoreImpl {
         #if ALLOW_IAP_BYPASS
         try await applySimulatedFailure()
         #endif
-        let onDownloading = { [availability] in availability.sendIfChanged(.opening(isDownloading: true)) }
+        let onDownloading = { [availabilitySubject] in availabilitySubject.send(.opening(isDownloading: true)) }
         let (file, isShared) = try await fileProvider.currentFile(
             initialContents: DocumentSchema.makeEmptyDocument().save(),
             onDownloading: onDownloading
@@ -668,7 +668,7 @@ private extension AutomergeStoreImpl {
                 }
                 do {
                     if let changes = try ctx.document.applyRemoteContents(contents) {
-                        externalChangesBroadcast.send(changes)
+                        externalChangesSubject.send(changes)
                     }
                 } catch {
                     Logger.shared.error("[AutomergeStore] the newer remote '\(ctx.fileURL.lastPathComponent)' can't be merged: \(error)")
@@ -736,7 +736,7 @@ private extension AutomergeStoreImpl {
         context = nil
         isConfigured = false
         verifiedVersion = nil
-        availability.sendIfChanged(.unavailable(reason))
+        availabilitySubject.send(.unavailable(reason))
         await lifecycle.closeDiscardingChanges(ctx)
     }
 
@@ -762,7 +762,7 @@ private extension AutomergeStoreImpl {
     /// them from the document.
     func rejectWritesToDeletedEntities(collection: String, ids: Set<String>) {
         Logger.shared.info("[AutomergeStore] ignoring writes to deleted entities \(collection)/\(ids.sorted())")
-        externalChangesBroadcast.send(DocumentCollection(rawValue: collection).map { .entities([$0: ids]) } ?? .all)
+        externalChangesSubject.send(DocumentCollection(rawValue: collection).map { .entities([$0: ids]) } ?? .all)
     }
 }
 
@@ -786,7 +786,7 @@ extension AutomergeStoreImpl: DocumentFailureSimulating {
         isConfigured = false
         verifiedVersion = nil
         await lifecycle.closeDiscardingChanges(ctx)
-        availability.sendIfChanged(.unavailable(.readFailed(description: "Simulated")))
+        availabilitySubject.send(.unavailable(.readFailed(description: "Simulated")))
     }
 
     private static var slowNextOpenKey: String { "dev.recovery.slowNextOpen" }
@@ -903,7 +903,7 @@ extension AutomergeStoreImpl {
         let incoming = try Document(data)
         guard let changes = try DocumentChangeExtractor.merge(incoming, into: ctx.automergeDoc) else { return }
         try await saveDocument()
-        externalChangesBroadcast.send(changes)
+        externalChangesSubject.send(changes)
         Logger.shared.info("_test: simulated external change")
     }
 }

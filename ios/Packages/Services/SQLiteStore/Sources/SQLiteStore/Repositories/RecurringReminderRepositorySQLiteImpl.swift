@@ -1,3 +1,4 @@
+import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -7,6 +8,12 @@ import GRDB
 ///
 /// There is no `SyncWriteGate`: they are never in the document and rebuilds keep them.
 public final class RecurringReminderRepositorySQLiteImpl: RecurringReminderRepository {
+    // MARK: - Public Variables
+
+    public var remindersPublisher: AnyPublisher<[RecurringReminder], Never> {
+        reminders.publisher
+    }
+
     // MARK: - Constructors
 
     public init(store: LocalStore) {
@@ -20,10 +27,6 @@ public final class RecurringReminderRepositorySQLiteImpl: RecurringReminderRepos
     }
 
     // MARK: - Public Methods
-
-    public func remindersUpdates() -> AsyncStream<[RecurringReminder]> {
-        reminders.updates()
-    }
 
     public func getReminders() async throws -> [RecurringReminder] {
         try await store.writer.read(Self.fetchReminders)

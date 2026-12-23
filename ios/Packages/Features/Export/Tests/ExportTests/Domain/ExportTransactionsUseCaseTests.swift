@@ -1,8 +1,9 @@
+import Combine
 import CoreDomain
-@testable import Export
 import Foundation
-import TestSupport
 import XCTest
+
+@testable import Export
 
 final class ExportTransactionsUseCaseTests: XCTestCase {
     private var transactionRepo: StubTransactionRepository!
@@ -227,8 +228,8 @@ private final class StubTransactionRepository: TransactionRepository, @unchecked
     var transactionsToReturn: [Transaction] = []
     var error: Error?
 
-    func transactionsUpdates() -> AsyncStream<[Transaction]> {
-        .just([])
+    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
+        Just([]).eraseToAnyPublisher()
     }
 
 
@@ -254,8 +255,8 @@ private final class StubTransactionRepository: TransactionRepository, @unchecked
 }
 
 private final class StubAccountRepository: AccountRepository, @unchecked Sendable {
-    func accountsUpdates() -> AsyncStream<[Account]> {
-        .just([])
+    var accountsPublisher: AnyPublisher<[Account], Never> {
+        Just([]).eraseToAnyPublisher()
     }
 
     var accountsToReturn: [Account] = []
@@ -271,8 +272,8 @@ private final class StubAccountRepository: AccountRepository, @unchecked Sendabl
 }
 
 private final class StubCategoryRepository: CategoryRepository, @unchecked Sendable {
-    func categoriesUpdates() -> AsyncStream<[SpendingCategory]> {
-        .just([])
+    var categoriesPublisher: AnyPublisher<[SpendingCategory], Never> {
+        Just([]).eraseToAnyPublisher()
     }
 
     func getCategories() async throws -> [SpendingCategory] { [] }

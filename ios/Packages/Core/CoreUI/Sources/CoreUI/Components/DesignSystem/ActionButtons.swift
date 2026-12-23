@@ -15,23 +15,23 @@ public struct PrimaryActionButton: View {
     }
 
     private let title: String
-    private let icon: String?
+    private let systemImage: String?
     private let role: Role
     private let isEnabled: Bool
     private let isLoading: Bool
     private let action: () -> Void
 
-    /// - Parameter icon: An optional SF Symbol before the title ("Unlock with Face ID").
+    /// - Parameter systemImage: An optional SF Symbol before the title ("Unlock with Face ID").
     public init(
         _ title: String,
-        icon: String? = nil,
+        systemImage: String? = nil,
         role: Role = .standard,
         isEnabled: Bool = true,
         isLoading: Bool = false,
         action: @escaping () -> Void
     ) {
         self.title = title
-        self.icon = icon
+        self.systemImage = systemImage
         self.role = role
         self.isEnabled = isEnabled
         self.isLoading = isLoading
@@ -43,8 +43,8 @@ public struct PrimaryActionButton: View {
             ZStack {
                 if isLoading {
                     ProgressView().tint(foreground)
-                } else if let icon {
-                    Label(title, icon: icon).font(AppFonts.headline)
+                } else if let systemImage {
+                    Label(title, systemImage: systemImage).font(AppFonts.headline)
                 } else {
                     Text(title).font(AppFonts.headline)
                 }
@@ -85,23 +85,19 @@ public struct PrimaryActionButton: View {
 /// Inside a `.toolbar`, use a plain `Button` instead: the system toolbar already draws the
 /// glass, and this button would add a second outline.
 public struct GlassIconButton: View {
-    private let icon: String
+    private let systemName: String
     private let accessibilityLabel: String
     private let action: () -> Void
 
-    public init(
-        icon: String,
-        accessibilityLabel: String,
-        action: @escaping () -> Void
-    ) {
-        self.icon = icon
+    public init(systemName: String, accessibilityLabel: String, action: @escaping () -> Void) {
+        self.systemName = systemName
         self.accessibilityLabel = accessibilityLabel
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
-            Image(icon: icon, weight: .bold)
+            Image(systemName: systemName)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.Text.primary)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)
@@ -126,13 +122,13 @@ public struct CircleIconButton: View {
 
     /// - Parameter tint: the symbol's color; `AppColors.Money.negative` for a destructive action.
     public init(
-        icon: String,
+        systemName: String,
         accessibilityLabel: String,
         on level: CardLevel = .surface,
         tint: Color = AppColors.Text.primary,
         action: @escaping () -> Void
     ) {
-        self.init(image: Image(icon: icon), accessibilityLabel: accessibilityLabel, on: level, tint: tint, action: action)
+        self.init(image: Image(systemName: systemName), accessibilityLabel: accessibilityLabel, on: level, tint: tint, action: action)
     }
 
     /// For custom symbols: `CircleIconButton(image: Image(customSymbol: Icons.Transactions.split), …)`.
@@ -199,19 +195,19 @@ public struct GlassTextButton: View {
 public struct ToolbarButtonGroup: View {
     public struct Item: Identifiable {
         public let id: String
-        let icon: String
+        let systemName: String
         let accessibilityLabel: String
         let accessibilityIdentifier: String?
         let action: () -> Void
 
         public init(
-            icon: String,
+            systemName: String,
             accessibilityLabel: String,
             accessibilityIdentifier: String? = nil,
             action: @escaping () -> Void
         ) {
-            self.id = icon
-            self.icon = icon
+            self.id = systemName
+            self.systemName = systemName
             self.accessibilityLabel = accessibilityLabel
             self.accessibilityIdentifier = accessibilityIdentifier
             self.action = action
@@ -228,7 +224,7 @@ public struct ToolbarButtonGroup: View {
         HStack(spacing: 0) {
             ForEach(items) { item in
                 Button(action: item.action) {
-                    Image(icon: item.icon, weight: .bold)
+                    Image(systemName: item.systemName)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(AppColors.Text.primary)
                         .frame(width: Size.touchTarget, height: Size.touchTarget)
@@ -262,7 +258,7 @@ public struct ConfirmButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Image(icon: Icons.DesignSystem.confirm, weight: .bold)
+            Image(systemName: Icons.DesignSystem.confirm)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.onAccent)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)
@@ -286,11 +282,11 @@ public struct ConfirmButton: View {
         PrimaryActionButton("Delete Category", role: .destructive) {}
         PrimaryActionButton("Save", isEnabled: false) {}
         HStack {
-            GlassIconButton(icon: "glyph.gear", accessibilityLabel: "Settings") {}
+            GlassIconButton(systemName: "gearshape", accessibilityLabel: "Settings") {}
             GlassTextButton("Edit") {}
             ToolbarButtonGroup([
-                .init(icon: "glyph.plus", accessibilityLabel: "Add") {},
-                .init(icon: "glyph.arrows-down-up", accessibilityLabel: "Reorder") {}
+                .init(systemName: "plus", accessibilityLabel: "Add") {},
+                .init(systemName: "arrow.up.arrow.down", accessibilityLabel: "Reorder") {},
             ])
             ConfirmButton(accessibilityLabel: "Done") {}
         }

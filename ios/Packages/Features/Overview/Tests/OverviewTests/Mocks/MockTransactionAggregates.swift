@@ -1,6 +1,6 @@
+import Combine
 import CoreDomain
 import Foundation
-import TestSupport
 import TransactionsApi
 
 /// The store's aggregates over `transactionsToReturn`, computed in memory by `TransactionRepository`'s
@@ -26,8 +26,8 @@ private struct InMemoryTransactions: TransactionRepository {
 
     let transactions: [Transaction]
 
-    func transactionsUpdates() -> AsyncStream<[Transaction]> {
-        .just(transactions)
+    var transactionsPublisher: AnyPublisher<[Transaction], Never> {
+        Just(transactions).eraseToAnyPublisher()
     }
 
     // MARK: - Public Methods

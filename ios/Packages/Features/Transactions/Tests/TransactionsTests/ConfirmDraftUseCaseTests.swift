@@ -1,7 +1,7 @@
 import Analytics
+import Combine
 import CoreDomain
 import Foundation
-import TestSupport
 @testable import Transactions
 import TransactionsApi
 import XCTest
@@ -240,7 +240,7 @@ private final class RecordingDraftRepository: DraftRepository {
     var stored: [String: TransactionDraft] = [:]
     private(set) var deletedIds: [String] = []
 
-    func draftsUpdates() -> AsyncStream<[TransactionDraft]> { .just([]) }
+    var draftsPublisher: AnyPublisher<[TransactionDraft], Never> { Just([]).eraseToAnyPublisher() }
     func getDrafts() async throws -> [TransactionDraft] { Array(stored.values) }
     func getDraft(id: String) async throws -> TransactionDraft? { stored[id] }
     func saveDraft(_ draft: TransactionDraft) async throws {}

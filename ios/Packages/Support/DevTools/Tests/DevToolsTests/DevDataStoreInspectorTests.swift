@@ -1,4 +1,5 @@
 #if ALLOW_IAP_BYPASS
+import Combine
 import CoreDomain
 import StorageApi
 import XCTest
@@ -186,7 +187,7 @@ private final class MockSyncableStorage: SyncableStorageProtocol {
         false
     }
 
-    func syncStatusUpdates() -> AsyncStream<SyncStatus> {
+    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
         fatalError("the inspector does not observe sync status")
     }
 

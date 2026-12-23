@@ -143,7 +143,7 @@ Run before deleting the worktree. dry_run:true only lists what would be removed
 [bundle exec] fastlane ios lint
 ```
 
-Check the module graph, raw colors and glyph catalog, then Swift changed since the merge-base with the branch's base
+Check the module graph and raw colors, then Swift changed since the merge-base with the branch's base
 
 (layout rules + SwiftLint, changed lines only). base:<ref> as for affected_tests
 

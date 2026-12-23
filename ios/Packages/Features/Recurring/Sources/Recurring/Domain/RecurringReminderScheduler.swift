@@ -45,16 +45,13 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
     public func start() {
         guard !isStarted else { return }
         isStarted = true
-        let rules = deps.recurringRuleRepository
-        let reminders = deps.recurringReminderRepository
-        // TODO(KEEP-134): merge the triggers as streams once the scheduler leaves Combine.
         let triggers: [AnyPublisher<Void, Never>] = [
             deps.willEnterForegroundPublisher,
             deps.significantTimeChangePublisher,
             deps.notificationCenter.publisher(for: .NSSystemTimeZoneDidChange).map { _ in () }.eraseToAnyPublisher(),
             deps.occurrencesRunCompletedPublisher,
-            AnyPublisher.following { rules.rulesUpdates() }.map { _ in () }.eraseToAnyPublisher(),
-            AnyPublisher.following { reminders.remindersUpdates() }.map { _ in () }.eraseToAnyPublisher()
+            deps.recurringRuleRepository.rulesPublisher.map { _ in () }.eraseToAnyPublisher(),
+            deps.recurringReminderRepository.remindersPublisher.map { _ in () }.eraseToAnyPublisher()
         ]
         Publishers.MergeMany(triggers)
             .receive(on: DispatchQueue.main)
