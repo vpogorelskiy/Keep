@@ -1,5 +1,6 @@
-import XCTest
 import CurrenciesApi
+import TestSupport
+import XCTest
 @testable import Currencies
 
 final class CurrenciesStoreTests: XCTestCase {
@@ -48,42 +49,26 @@ final class CurrenciesStoreTests: XCTestCase {
         XCTAssertEqual(result[0].name, "US Dollar")
     }
 
-    func testUpdateCurrenciesPublishesNewValue() throws {
-        let expectation = expectation(description: "Publisher emits")
-        let updated = [
+    @MainActor
+    func testUpdatesStartWithTheCurrentListThenSendChanges() async throws {
+        let recorder = StreamRecorder(sut.currenciesUpdates())
+        defer { recorder.stop() }
+        await waitUntil { recorder.values == [[]] }
+
+        try sut.updateCurrencies([
             Currency(id: "GBP", name: "Pound", symbol: "£", country: "UK", exchangeRate: 0.79)
-        ]
-        var received: [Currency]?
+        ])
 
-        let cancellable = sut.currenciesPublisher
-            .dropFirst()
-            .sink { value in
-                received = value
-                expectation.fulfill()
-            }
-
-        try sut.updateCurrencies(updated)
-
-        wait(for: [expectation], timeout: 1.0)
-        XCTAssertEqual(received?.count, 1)
-        XCTAssertEqual(received?.first?.id, "GBP")
-        cancellable.cancel()
+        await waitUntil { recorder.values.last?.map(\.id) == ["GBP"] }
     }
 
-    func testPublisherEmitsCurrentValueOnSubscribe() {
-        let expectation = expectation(description: "Publisher emits current")
-        var received: [Currency]?
+    @MainActor
+    func testFirstLoadReachesTheUpdates() async throws {
+        let recorder = StreamRecorder(sut.currenciesUpdates())
+        defer { recorder.stop() }
 
-        let cancellable = sut.currenciesPublisher
-            .first()
-            .sink { value in
-                received = value
-                expectation.fulfill()
-            }
+        let currencies = try await sut.getCurrencies()
 
-        wait(for: [expectation], timeout: 1.0)
-        XCTAssertNotNil(received)
-        XCTAssertTrue(received?.isEmpty == true)
-        cancellable.cancel()
+        await waitUntil { recorder.values.last?.count == currencies.count }
     }
 }

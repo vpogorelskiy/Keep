@@ -1,12 +1,16 @@
-import Combine
 import CoreDomain
 import FavoritesApi
-import Foundation
+import TestSupport
 
-class MockObserveFavoritesUseCase: ObserveFavoritesUseCase {
-    let subject = CurrentValueSubject<[Favorite], Never>([])
+/// Starts with an empty list, as the repositories do.
+final class MockObserveFavoritesUseCase: ObserveFavoritesUseCase, @unchecked Sendable {
+    let stream = AsyncStreamStub<[Favorite]>([])
 
-    func execute() -> AnyPublisher<[Favorite], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Favorite]> {
+        stream.makeStream()
+    }
+
+    func send(_ values: [Favorite]) {
+        stream.send(values)
     }
 }

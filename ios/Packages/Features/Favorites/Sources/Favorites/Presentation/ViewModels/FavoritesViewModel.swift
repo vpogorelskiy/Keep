@@ -1,35 +1,40 @@
 import AccountsApi
+import Analytics
 import Assets
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import FavoritesApi
 import Foundation
 import Icons
+import Observation
 import SwiftUI
 
-/// Cross-module use cases the view model observes. Integration supplies them through
-/// `FavoritesViewsFactoryImplDeps`.
+/// What the favorites list and grid read and change.
 public protocol FavoritesViewModelDeps {
+    var observeFavoritesUseCase: ObserveFavoritesUseCase { get }
+    var deleteFavoriteUseCase: DeleteFavoriteUseCase { get }
+    var updateFavoritesOrderUseCase: UpdateFavoritesOrderUseCase { get }
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
+    var analytics: any AnalyticsService { get }
 }
 
 @MainActor
-public final class FavoritesViewModel: ObservableObject {
+@Observable
+public final class FavoritesViewModel {
     public typealias Deps = FavoritesViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var favorites: [Favorite] = []
-    @Published public private(set) var accounts: [Account] = []
-    @Published public private(set) var categories: [SpendingCategory] = []
-    @Published public private(set) var isLoading = true
-    @Published public private(set) var error: String?
-    @Published public var isEditMode = false
+    public private(set) var favorites: [Favorite] = []
+    public private(set) var accounts: [Account] = []
+    public private(set) var categories: [SpendingCategory] = []
+    public private(set) var isLoading = true
+    public private(set) var error: String?
+    public var isEditMode = false
 
     public static let gridColumns = 3
 
@@ -44,39 +49,49 @@ public final class FavoritesViewModel: ObservableObject {
 
     // MARK: - Constructors
 
-    nonisolated public init(deps: Deps) {
+    public init(deps: Deps) {
         self.deps = deps
     }
 
     // MARK: - Public Methods
 
-    /// Subscribes to favorites, accounts and categories. Safe to call more than once (the screen
-    /// calls it from `.task`, which runs again after the view reappears).
-    public func start() {
-        guard !hasStarted else { return }
-        hasStarted = true
-        setupSubscriptions()
+    /// Follows favorites, accounts and categories until the calling task is cancelled. The screen calls it
+    /// from `.task`; when it runs again, each list starts with its current value.
+    public func observe() async {
+        async let categories: Void = observeCategories()
+        async let accounts: Void = observeAccounts()
+        await observeFavorites()
+        _ = await (categories, accounts)
     }
 
     public func deleteFavorite(id: String) {
         Task {
             do {
-                try await deleteFavoriteUseCase.execute(id: id)
+                try await deps.deleteFavoriteUseCase.execute(id: id)
             } catch {
+                Logger.shared.error("[Favorites] Failed to delete favorite \(id): \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .delete)
                 self.error = error.localizedDescription
             }
         }
     }
 
     public func moveFavorites(from source: IndexSet, to destination: Int) {
+        let previous = favorites
         var reordered = favorites
         reordered.move(fromOffsets: source, toOffset: destination)
         favorites = reordered
         Task {
             do {
-                try await updateFavoritesOrderUseCase.execute(favorites: reordered)
+                try await deps.updateFavoritesOrderUseCase.execute(favorites: reordered)
             } catch {
+                Logger.shared.error("[Favorites] Failed to save the new order: \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .write)
                 self.error = error.localizedDescription
+                // The store still holds the old order; a newer list from the stream is left alone.
+                if favorites == reordered {
+                    favorites = previous
+                }
             }
         }
     }
@@ -124,18 +139,9 @@ public final class FavoritesViewModel: ObservableObject {
 
     // MARK: - Private Variables
 
-    private var cancellables = Set<AnyCancellable>()
-    private var hasStarted = false
     /// Rebuilt when accounts or categories change, not on every lookup: each tile does several.
     private var accountsById: [String: Account] = [:]
     private var categoriesById: [String: SpendingCategory] = [:]
-
-    @Injected(\.observeFavoritesUseCase)
-    private var observeFavoritesUseCase: ObserveFavoritesUseCase
-    @Injected(\.deleteFavoriteUseCase)
-    private var deleteFavoriteUseCase: DeleteFavoriteUseCase
-    @Injected(\.updateFavoritesOrderUseCase)
-    private var updateFavoritesOrderUseCase: UpdateFavoritesOrderUseCase
 
     private let deps: Deps
 }
@@ -143,31 +149,27 @@ public final class FavoritesViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension FavoritesViewModel {
-    func setupSubscriptions() {
-        deps.observeCategoriesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] categories in
-                self?.categories = categories
-                // Synced data could hold a duplicate id; keep the first instead of trapping.
-                self?.categoriesById = Dictionary(categories.map { ($0.id, $0) }) { first, _ in first }
-            }
-            .store(in: &cancellables)
+    func observeCategories() async {
+        // TODO(KEEP-136): read the stream itself once the use case returns one.
+        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+            self.categories = categories
+            // Synced data could hold a duplicate id; keep the first instead of trapping.
+            categoriesById = Dictionary(categories.map { ($0.id, $0) }) { first, _ in first }
+        }
+    }
 
-        deps.observeAccountsUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] accounts in
-                self?.accounts = accounts
-                self?.accountsById = Dictionary(accounts.map { ($0.id, $0) }) { first, _ in first }
-            }
-            .store(in: &cancellables)
+    func observeAccounts() async {
+        for await accounts in deps.observeAccountsUseCase.execute() {
+            self.accounts = accounts
+            accountsById = Dictionary(accounts.map { ($0.id, $0) }) { first, _ in first }
+        }
+    }
 
-        observeFavoritesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] favorites in
-                self?.favorites = favorites.sorted { $0.order < $1.order }
-                self?.isLoading = false
-            }
-            .store(in: &cancellables)
+    func observeFavorites() async {
+        for await favorites in deps.observeFavoritesUseCase.execute() {
+            self.favorites = favorites.sorted { $0.order < $1.order }
+            isLoading = false
+        }
     }
 
     /// The description, or `nil` when it is missing or blank.

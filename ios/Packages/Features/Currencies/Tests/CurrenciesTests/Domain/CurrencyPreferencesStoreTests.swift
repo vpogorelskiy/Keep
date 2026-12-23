@@ -1,8 +1,8 @@
 import CoreDomain
-import XCTest
-import Combine
 import CoreUtilities
 import CurrenciesApi
+import TestSupport
+import XCTest
 @testable import Currencies
 
 final class CurrencyPreferencesStoreTests: XCTestCase {
@@ -71,14 +71,30 @@ final class CurrencyPreferencesStoreTests: XCTestCase {
         XCTAssertEqual(sut.pinnedCurrencyIds, ["RSD", "EUR"])
     }
 
-    func testPublisherEmitsAfterChanges() {
-        var received: [[String]] = []
-        let cancellable = sut.pinnedCurrencyIdsPublisher.sink { received.append($0) }
+    @MainActor
+    func testPinsStreamStartsWithTheCurrentPinsThenSendsChanges() async {
+        let recorder = StreamRecorder(sut.pinnedCurrencyIdsUpdates())
+        defer { recorder.stop() }
+        await waitUntil { recorder.values == [["RSD"]] }
 
         sut.setPinned(true, currencyId: "EUR")
 
-        XCTAssertEqual(received.last, ["RSD", "EUR"])
-        cancellable.cancel()
+        await waitUntil { recorder.values.last == ["RSD", "EUR"] }
+    }
+
+    @MainActor
+    func testDefaultCurrencyChangeSendsThePinsAndACustomRatesEvent() async {
+        let pins = StreamRecorder(sut.pinnedCurrencyIdsUpdates())
+        let rates = StreamRecorder(sut.customRatesChanges())
+        defer {
+            pins.stop()
+            rates.stop()
+        }
+        defaults.set("USD", forKey: UserDefaultsKey.defaultCurrencyId.rawValue)
+
+        sut.notifyDefaultCurrencyChanged()
+
+        await waitUntil { pins.values.last == ["USD"] && rates.values.count == 1 }
     }
 
     // MARK: - Auto-pin

@@ -2,6 +2,7 @@ import Analytics
 import AppReview
 import Assets
 import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -79,7 +80,8 @@ final class PlainFormViewModel: ObservableObject {
         details.changes
             .sink { [weak self] change in self?.detailsChanged(change) }
             .store(in: &cancellables)
-        deps.observeFavoritesUseCase.execute()
+        // TODO(KEEP-134): read the stream with `for await`.
+        AnyPublisher.following { [deps] in deps.observeFavoritesUseCase.execute() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] favorites in
                 self?.favorites = favorites.sorted { $0.order < $1.order }

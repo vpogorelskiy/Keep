@@ -1,5 +1,6 @@
 import AccountsApi
 import CoreDomain
+import TestSupport
 import XCTest
 @testable import Currencies
 
@@ -22,27 +23,27 @@ final class PinAccountCurrenciesUseCaseTests: XCTestCase {
     }
 
     func testDoesNothingBeforeStart() {
-        deps.observe.subject.send([.test(id: "a1", currencyCode: "EUR")])
+        deps.observe.stream.send([.test(id: "a1", currencyCode: "EUR")])
 
         XCTAssertFalse(deps.pinnedIds.contains("EUR"))
     }
 
-    func testPinsTheCurrenciesOfAllAccounts() {
+    func testPinsTheCurrenciesOfAllAccounts() async {
         sut.start()
 
-        deps.observe.subject.send([.test(id: "a1", currencyCode: "EUR"), .test(id: "a2", currencyCode: "CHF")])
+        deps.observe.stream.send([.test(id: "a1", currencyCode: "EUR"), .test(id: "a2", currencyCode: "CHF")])
 
-        XCTAssertTrue(deps.pinnedIds.contains("EUR"))
-        XCTAssertTrue(deps.pinnedIds.contains("CHF"))
+        await waitUntil { self.deps.pinnedIds.contains("EUR") && self.deps.pinnedIds.contains("CHF") }
     }
 
-    func testPinsAccountsThatArriveLater() {
+    func testPinsAccountsThatArriveLater() async {
         sut.start()
-        deps.observe.subject.send([.test(id: "a1", currencyCode: "EUR")])
+        deps.observe.stream.send([.test(id: "a1", currencyCode: "EUR")])
+        await waitUntil { self.deps.pinnedIds.contains("EUR") }
 
-        deps.observe.subject.send([.test(id: "a1", currencyCode: "EUR"), .test(id: "a2", currencyCode: "RSD")])
+        deps.observe.stream.send([.test(id: "a1", currencyCode: "EUR"), .test(id: "a2", currencyCode: "RSD")])
 
-        XCTAssertTrue(deps.pinnedIds.contains("RSD"))
+        await waitUntil { self.deps.pinnedIds.contains("RSD") }
     }
 
     func testStartingTwiceSubscribesOnce() {

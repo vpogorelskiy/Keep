@@ -20,13 +20,13 @@ public struct AccountsScreen: View {
     /// - Parameters:
     ///   - mode: `.management` (the default) for Settings › Manage › Accounts and Home's Balance
     ///     card; `.selection` for the account picker inside the transaction/favorite forms.
-    ///   - viewModel: built once per screen identity and kept across re-renders.
+    ///   - viewModel: the first one is kept across re-renders.
     public init(
         mode: AccountsListMode = .management,
-        viewModel: @autoclosure @escaping () -> AccountsViewModel
+        viewModel: AccountsViewModel
     ) {
         self.mode = mode
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -74,6 +74,9 @@ public struct AccountsScreen: View {
                 }
             } message: {
                 Text(viewModel.accountDeletionError ?? "")
+            }
+            .task(id: viewModel.observationId) {
+                await viewModel.observe()
             }
             .trackScreen(.accountsList)
     }
@@ -131,7 +134,7 @@ public struct AccountsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: AccountsViewModel
+    @State private var viewModel: AccountsViewModel
     @State private var accountPendingDeletion: Account?
     private let mode: AccountsListMode
     @Environment(\.actionHandler)

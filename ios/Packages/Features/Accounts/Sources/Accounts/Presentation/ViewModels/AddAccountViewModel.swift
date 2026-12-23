@@ -1,33 +1,46 @@
 import AccountsApi
 import Analytics
 import Assets
-import Combine
 import CoreDomain
 import CoreUtilities
-import FactoryKit
 import Foundation
 import IconPickerApi
 import Icons
+import Observation
+
+/// What the account form reads and saves.
+public protocol AddAccountViewModelDeps {
+    var createAccountUseCase: CreateAccountUseCase { get }
+    var getAccountUseCase: GetAccountUseCase { get }
+    var getAccountsUseCase: GetAccountsUseCase { get }
+    var deleteAccountUseCase: DeleteAccountUseCase { get }
+    var recordIconUsageUseCase: RecordIconUsageUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
+    var analytics: any AnalyticsService { get }
+}
 
 /// State and actions of the account form, for creating and editing.
 @MainActor
-public final class AddAccountViewModel: ObservableObject {
+@Observable
+public final class AddAccountViewModel {
+    public typealias Deps = AddAccountViewModelDeps
+
     // MARK: - Public Variables
 
-    @Published public var name: String = ""
-    @Published public var selectedType: AccountType = .cash
-    @Published public var currencyCode: String = ""
-    @Published public var initialBalance: String = ""
-    @Published public var selectedIcon: String = ""
-    @Published public var selectedColor: String = ""
-    @Published public var isIncludedInTotal: Bool = true
-    @Published public var isDefault: Bool = false
+    public var name: String = ""
+    public var selectedType: AccountType = .cash
+    public var currencyCode: String = ""
+    public var initialBalance: String = ""
+    public var selectedIcon: String = ""
+    public var selectedColor: String = ""
+    public var isIncludedInTotal: Bool = true
+    public var isDefault: Bool = false
     /// True when the toggle must stay on and cannot be turned off.
     ///
     /// Either this account is already the default, or it will become the very first account.
-    @Published public private(set) var isDefaultLocked: Bool = false
-    @Published public private(set) var state: AccountFormViewState = .editing
-    @Published public private(set) var loadedAccount: Account?
+    public private(set) var isDefaultLocked: Bool = false
+    public private(set) var state: AccountFormViewState = .editing
+    public private(set) var loadedAccount: Account?
 
     /// Saving or deleting; the form takes no other action until it finishes.
     public var isBusy: Bool {
@@ -53,36 +66,37 @@ public final class AddAccountViewModel: ObservableObject {
 
     // MARK: - Constructors
 
+    /// - Parameter accountId: the account to edit; `nil` creates one.
     public init(
-        accountId: String? = nil,
-        analytics: any AnalyticsService
+        deps: Deps,
+        accountId: String? = nil
     ) {
-        self.analytics = analytics
-        if let id = accountId {
-            state = .loadingAccount
-            Task {
-                do {
-                    if let account = try await getAccountUseCase.execute(id: id) {
-                        loadAccount(account)
-                        loadedAccount = account
-                        state = .editing
-                    } else {
-                        state = .error(Strings.Accounts.errorAccountNotFound)
-                        Logger.shared.error("Account not found: \(id)")
-                    }
-                } catch {
-                    state = .error(error.localizedDescription)
-                    Logger.shared.error("Failed to load account: \(error)")
-                    analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .read)
-                }
-            }
-        } else {
+        self.deps = deps
+        self.userDefaultsStorage = deps.userDefaultsStorage
+        self.accountId = accountId
+        if accountId == nil {
             resetForm()
-            Task { await checkIfFirstAccount() }
+        } else {
+            state = .loadingAccount
         }
     }
 
     // MARK: - Public Methods
+
+    /// Loads the account being edited, or checks whether the new one is the first. Runs once.
+    ///
+    /// The screen calls it from `.task`, which runs again after a pushed picker closes. The load has its own
+    /// task: a cancelled or repeated one would lose or overwrite what the user entered.
+    public func start() {
+        guard loadTask == nil else { return }
+        loadTask = Task {
+            if let accountId {
+                await loadStoredAccount(id: accountId)
+            } else {
+                await checkIfFirstAccount()
+            }
+        }
+    }
 
     public func loadAccount(_ account: Account) {
         editingAccountId = account.id
@@ -121,7 +135,7 @@ public final class AddAccountViewModel: ObservableObject {
                     updatedAt: Date()
                 )
 
-                try await createAccountUseCase.execute(account: account)
+                try await deps.createAccountUseCase.execute(account: account)
 
                 if isDefault {
                     userDefaultsStorage.defaultAccountId = accountId
@@ -129,13 +143,13 @@ public final class AddAccountViewModel: ObservableObject {
                     userDefaultsStorage.defaultAccountId = nil
                 }
 
-                recordIconUsageUseCase.execute(iconId: selectedIcon)
+                deps.recordIconUsageUseCase.execute(iconId: selectedIcon)
                 state = .saved
                 Logger.shared.info("Account saved: \(account.name)")
             } catch {
                 state = .error(error.localizedDescription)
                 Logger.shared.error("Failed to save account: \(error)")
-                analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .save)
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .save)
             }
         }
     }
@@ -146,13 +160,13 @@ public final class AddAccountViewModel: ObservableObject {
         state = .deleting
         Task {
             do {
-                try await deleteAccountUseCase.execute(accountId: accountId)
+                try await deps.deleteAccountUseCase.execute(accountId: accountId)
                 state = .deleted
                 Logger.shared.info("Account deleted: \(accountId)")
             } catch {
                 state = .error(error.localizedDescription)
                 Logger.shared.error("Failed to delete account \(accountId): \(error)")
-                analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .delete)
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .delete)
             }
         }
     }
@@ -181,38 +195,50 @@ public final class AddAccountViewModel: ObservableObject {
     }
 
     // MARK: - Private Variables
-    
-    @Injected(\.createAccountUseCase) private var createAccountUseCase: CreateAccountUseCase
-    @Injected(\.getAccountUseCase) private var getAccountUseCase: GetAccountUseCase
-    @Injected(\.deleteAccountUseCase)
-    private var deleteAccountUseCase: DeleteAccountUseCase
-    @Injected(\.getAccountsUseCase) private var getAccountsUseCase: GetAccountsUseCase
-    @Injected(\.userDefaultsStorage) private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.recordIconUsageUseCase)
-    private var recordIconUsageUseCase: RecordIconUsageUseCase
-    
-    private var cancellables = Set<AnyCancellable>()
-    private let analytics: any AnalyticsService
-    private var editingAccountId: String?
+
+    private let deps: Deps
+    /// Stored, because its setters need a mutable value and `deps` is read-only.
+    @ObservationIgnored private var userDefaultsStorage: UserDefaultsStorageProtocol
+    private let accountId: String?
+    /// The one-time load; set when it starts.
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var editingAccountId: String?
     /// Whether the user picked the icon; until then it follows the account type.
-    private var isIconCustom = false
+    @ObservationIgnored private var isIconCustom = false
 }
 
 // MARK: - Private Methods
 
 private extension AddAccountViewModel {
+    func loadStoredAccount(id: String) async {
+        do {
+            if let account = try await deps.getAccountUseCase.execute(id: id) {
+                loadAccount(account)
+                loadedAccount = account
+                state = .editing
+            } else {
+                state = .error(Strings.Accounts.errorAccountNotFound)
+                Logger.shared.error("Account not found: \(id)")
+            }
+        } catch {
+            state = .error(error.localizedDescription)
+            Logger.shared.error("Failed to load account: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .read)
+        }
+    }
+
     /// Locks the 'Make Default' toggle on when there are no existing accounts yet,
     /// so the very first account is always saved as the default.
-    @MainActor
     func checkIfFirstAccount() async {
         do {
-            let existing = try await getAccountsUseCase.execute()
+            let existing = try await deps.getAccountsUseCase.execute()
             if existing.isEmpty {
                 isDefault = true
                 isDefaultLocked = true
             }
         } catch {
             Logger.shared.error("Failed to check existing accounts: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .read)
         }
     }
 

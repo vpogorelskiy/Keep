@@ -39,7 +39,7 @@ logs to the unified log too. A new Apple-only capability gets a protocol in the 
 | Registration | What it wires |
 |---|---|
 | `platformPresenters` | `ApplePlatformPresenters` (`Services/AppleSystemUI`): the UIKit share sheet, document pickers, document browser and Custom period popover behind CoreUI's `PlatformPresenters` (ADR 0082). `KeepRootView` puts it into the environment as `\.platformPresenters`; only Integration imports AppleSystemUI |
-| `accountsViewsFactory` | `AccountsViewsFactoryImpl(deps: ContainerAccountsViewModelDeps())`: exchange rates from Currencies and analytics, passed on to `AccountsViewModel` (net worth) |
+| `accountsViewsFactory` | `AccountsViewsFactoryImpl(deps: ContainerAccountsViewsFactoryDeps())`: exchange rates from Currencies and analytics, passed on to `AccountsViewModel` (net worth) |
 | `favoritesViewsFactory` | `FavoritesViewsFactoryImpl(deps: ContainerFavoritesViewsFactoryDeps())` |
 | `transactionsViewsFactory` | `TransactionsViewsFactoryImpl(deps: ContainerTransactionsViewsFactoryDeps())`: also the Recurring parts the form and list use (Repeat sheet, Save with Repeat, the rules of recurring drafts) |
 | `recurringViewsFactory` | `RecurringViewsFactoryImpl(deps: ContainerRecurringViewsFactoryDeps())`: Manage › Recurring, the rule form and the Repeat sheet, with accounts, categories and tags (ADR 0049) |

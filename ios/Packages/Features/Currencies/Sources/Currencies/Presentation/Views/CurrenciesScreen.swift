@@ -9,7 +9,7 @@ public struct CurrenciesScreen: View {
     // MARK: - Constructors
 
     public init(viewModel: CurrenciesViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -50,10 +50,7 @@ public struct CurrenciesScreen: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: Strings.Currencies.searchPlaceholder
         )
-        .onAppear {
-            viewModel.load()
-            Task { await viewModel.reloadAccounts() }
-        }
+        .task { await viewModel.observe() }
     }
 
     @ViewBuilder private var defaultSection: some View {
@@ -95,7 +92,7 @@ public struct CurrenciesScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: CurrenciesViewModel
+    @State private var viewModel: CurrenciesViewModel
     @Environment(\.actionHandler)
     private var actionHandler
 

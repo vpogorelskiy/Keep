@@ -3,6 +3,7 @@ import Analytics
 import Assets
 import CategoriesApi
 import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -321,7 +322,8 @@ private extension RecurringRuleFormViewModel {
     }
 
     func observeAccountsAndCategories() {
-        deps.observeAccountsUseCase.execute()
+        // TODO(KEEP-134): read the stream with `for await`.
+        AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] accounts in
                 self?.accountsChanged(accounts)

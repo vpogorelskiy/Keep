@@ -3,10 +3,12 @@ import Analytics
 @testable import Budgets
 import BudgetsApi
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
+import CoreUtilities
 import CurrenciesApi
 import Foundation
+import TestSupport
 import TransactionsApi
 
 // Doubles for `BudgetViewModelDeps`, shared by the Budget tab's and Home's This month card's tests.
@@ -26,8 +28,9 @@ final class StubSummaryUseCase: GetBudgetMonthSummaryUseCase, @unchecked Sendabl
     }
 }
 
-struct StubObserveTransactions: ObserveTransactionsUseCase {
-    func execute() -> AnyPublisher<[Transaction], Never> { Just([]).eraseToAnyPublisher() }
+struct SubjectObserveTransactions: ObserveTransactionsUseCase {
+    let subject: CurrentValueSubject<[Transaction], Never>
+    func execute() -> AnyPublisher<[Transaction], Never> { subject.eraseToAnyPublisher() }
 }
 
 struct SubjectObserveCategories: ObserveCategoriesUseCase {
@@ -35,13 +38,14 @@ struct SubjectObserveCategories: ObserveCategoriesUseCase {
     func execute() -> AnyPublisher<[SpendingCategory], Never> { subject.eraseToAnyPublisher() }
 }
 
-struct SubjectObserveCurrencies: ObserveCurrenciesUseCase {
-    let subject: CurrentValueSubject<[Currency], Never>
-    func execute() -> AnyPublisher<[Currency], Never> { subject.eraseToAnyPublisher() }
+struct StubObserveCurrencies: ObserveCurrenciesUseCase {
+    let stream: AsyncStreamStub<[Currency]>
+    func execute() -> AsyncStream<[Currency]> { stream.makeStream() }
 }
 
 struct StubObserveAccounts: ObserveAccountsUseCase {
-    func execute() -> AnyPublisher<[Account], Never> { Just([]).eraseToAnyPublisher() }
+    let stream: AsyncStreamStub<[Account]>
+    func execute() -> AsyncStream<[Account]> { stream.makeStream() }
 }
 
 @MainActor
@@ -49,13 +53,28 @@ struct TestBudgetDeps: BudgetViewModelDeps {
     let summary: StubSummaryUseCase
     var analytics: any AnalyticsService = SilentAnalytics()
     let repository = MockBudgetLineRepository()
+    let transactions = CurrentValueSubject<[Transaction], Never>([])
     let categories = CurrentValueSubject<[SpendingCategory], Never>([])
-    let currencies = CurrentValueSubject<[Currency], Never>([])
+    let currencies = AsyncStreamStub<[Currency]>([])
+    let accounts = AsyncStreamStub<[Account]>([])
+    let appDateFormatter = AppDateFormatter(storage: InMemoryDefaults())
 
     var observeBudgetPlanUseCase: ObserveBudgetPlanUseCase { ObserveBudgetPlanUseCaseImpl(repository: repository) }
     var getBudgetMonthSummaryUseCase: GetBudgetMonthSummaryUseCase { summary }
-    var observeTransactionsUseCase: ObserveTransactionsUseCase { StubObserveTransactions() }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { SubjectObserveTransactions(subject: transactions) }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { SubjectObserveCategories(subject: categories) }
-    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { SubjectObserveCurrencies(subject: currencies) }
-    var observeAccountsUseCase: ObserveAccountsUseCase { StubObserveAccounts() }
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { StubObserveCurrencies(stream: currencies) }
+    var observeAccountsUseCase: ObserveAccountsUseCase { StubObserveAccounts(stream: accounts) }
+}
+
+final class InMemoryDefaults: UserDefaultsStorageProtocol, @unchecked Sendable {
+    // MARK: - Public Methods
+
+    func value<T>(forKey key: String) -> T? { storage[key] as? T }
+    func set<T>(_ value: T?, forKey key: String) { storage[key] = value }
+    func remove(forKey key: String) { storage[key] = nil }
+
+    // MARK: - Private Variables
+
+    private var storage: [String: Any] = [:]
 }

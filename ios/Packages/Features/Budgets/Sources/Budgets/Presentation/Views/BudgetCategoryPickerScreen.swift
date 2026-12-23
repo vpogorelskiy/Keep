@@ -11,7 +11,7 @@ struct BudgetCategoryPickerScreen: View {
         viewModel: BudgetCategoryPickerViewModel,
         onDone: @escaping ([String]) -> Void
     ) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
         self.onDone = onDone
     }
 
@@ -92,7 +92,7 @@ struct BudgetCategoryPickerScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: BudgetCategoryPickerViewModel
+    @State private var viewModel: BudgetCategoryPickerViewModel
 
     private let onDone: ([String]) -> Void
 }

@@ -69,10 +69,11 @@ New ViewModels are `@MainActor @Observable final class`, with services through `
 owns its ViewModel with `@State`.
 
 A stream is a function returning `AsyncStream` (`tagUsageUpdates()`): the current value first, then each change. The
-ViewModel reads it in an `async` method (`observeTags()`) that the view calls from `.task`.
+ViewModel reads it in an `async` method (`observe()`) that the view calls from `.task`. Several streams are `async let`
+child tasks of that one method.
 
 Existing ViewModels stay `ObservableObject` with `@Published` and `@StateObject` until their migration task
-(KEEP-134 to 136). Don't migrate one in passing.
+(KEEP-134, KEEP-136). Don't migrate one in passing.
 
 ## Comments and documentation
 

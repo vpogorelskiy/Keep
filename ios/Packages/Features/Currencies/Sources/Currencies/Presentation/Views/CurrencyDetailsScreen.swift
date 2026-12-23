@@ -10,7 +10,7 @@ public struct CurrencyDetailsScreen: View {
     // MARK: - Constructors
 
     public init(viewModel: CurrencyDetailsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -206,7 +206,7 @@ public struct CurrencyDetailsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: CurrencyDetailsViewModel
+    @State private var viewModel: CurrencyDetailsViewModel
     @Environment(\.dismiss)
     private var dismiss
 

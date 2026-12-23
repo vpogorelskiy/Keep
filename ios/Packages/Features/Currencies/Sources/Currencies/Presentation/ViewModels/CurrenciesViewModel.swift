@@ -1,9 +1,9 @@
 import AccountsApi
 import Assets
-import Combine
 import CoreUtilities
 import CurrenciesApi
 import Foundation
+import Observation
 
 @MainActor
 public protocol CurrenciesViewModelDeps {
@@ -15,18 +15,19 @@ public protocol CurrenciesViewModelDeps {
 }
 
 @MainActor
-public final class CurrenciesViewModel: ObservableObject {
+@Observable
+public final class CurrenciesViewModel {
     public typealias Deps = CurrenciesViewModelDeps
 
     // MARK: - Public Variables
 
     public let mode: CurrenciesListMode
 
-    @Published public private(set) var state: CurrenciesViewState = .idle
-    @Published public var searchQuery: String = ""
-    @Published public private(set) var pinnedIds: [String] = []
-    @Published public private(set) var accountCounts: [String: Int] = [:]
-    @Published public private(set) var defaultCurrencyId: String
+    public private(set) var state: CurrenciesViewState = .idle
+    public var searchQuery: String = ""
+    public private(set) var pinnedIds: [String] = []
+    public private(set) var accountCounts: [String: Int] = [:]
+    public private(set) var defaultCurrencyId: String
 
     public var title: String {
         switch mode {
@@ -101,18 +102,14 @@ public final class CurrenciesViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    public func load() {
-        guard case .idle = state else { return }
-        state = .loading
-        subscribe()
-        Task {
-            do {
-                apply(try await deps.getCurrenciesUseCase.execute())
-            } catch {
-                state = .error(error.localizedDescription)
-            }
-            await reloadAccounts()
-        }
+    /// Loads the list, then follows the currencies, their rates and the pins until the calling task is
+    /// cancelled. The screen calls it from `.task`, which runs again when the list reappears.
+    public func observe() async {
+        async let pins: Void = observePins()
+        async let currencies: Void = observeCurrencies()
+        await loadCurrenciesIfNeeded()
+        await reloadAccounts()
+        _ = await (pins, currencies)
     }
 
     /// Account counts drive the pinned subtitles; reloaded when the list reappears.
@@ -165,7 +162,8 @@ public final class CurrenciesViewModel: ObservableObject {
 
     private let deps: Deps
     private let rateFormatter = CurrencyRateFormatter()
-    private var cancellables = Set<AnyCancellable>()
+    /// The first load finished (loaded, or failed and shown); a cancelled one runs again.
+    @ObservationIgnored private var hasFinishedLoad = false
 
     private var currencies: [Currency] {
         guard case .loaded(let currencies) = state else { return [] }
@@ -198,25 +196,35 @@ public final class CurrenciesViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension CurrenciesViewModel {
-    func subscribe() {
-        deps.currencyPreferencesStore.pinnedCurrencyIdsPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] ids in
-                guard let self else { return }
-                defaultCurrencyId = deps.userDefaultsStorage.defaultCurrencyId
-                pinnedIds = ids
-            }
-            .store(in: &cancellables)
+    func loadCurrenciesIfNeeded() async {
+        guard !hasFinishedLoad else { return }
+        if case .idle = state { state = .loading }
+        do {
+            apply(try await deps.getCurrenciesUseCase.execute())
+        } catch is CancellationError {
+            Logger.shared.info("[Currencies] Loading the currencies was cancelled")
+            return
+        } catch {
+            // Not tracked: this view model has no analytics dependency, and the error is on screen.
+            Logger.shared.error("[Currencies] Loading the currencies failed: \(error)")
+            state = .error(error.localizedDescription)
+        }
+        hasFinishedLoad = true
+    }
 
-        deps.observeCurrenciesUseCase.execute()
-            .filter { !$0.isEmpty }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] currencies in
-                guard let self else { return }
-                defaultCurrencyId = deps.userDefaultsStorage.defaultCurrencyId
-                apply(currencies)
-            }
-            .store(in: &cancellables)
+    func observePins() async {
+        for await ids in deps.currencyPreferencesStore.pinnedCurrencyIdsUpdates() {
+            defaultCurrencyId = deps.userDefaultsStorage.defaultCurrencyId
+            pinnedIds = ids
+        }
+    }
+
+    func observeCurrencies() async {
+        // The store's list is empty until its first load.
+        for await currencies in deps.observeCurrenciesUseCase.execute() where !currencies.isEmpty {
+            defaultCurrencyId = deps.userDefaultsStorage.defaultCurrencyId
+            apply(currencies)
+        }
     }
 
     func apply(_ currencies: [Currency]) {

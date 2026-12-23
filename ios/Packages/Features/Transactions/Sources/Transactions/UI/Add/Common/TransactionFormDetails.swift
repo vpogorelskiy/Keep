@@ -2,6 +2,7 @@ import AccountsApi
 import Assets
 import CategoriesApi
 import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -171,7 +172,8 @@ private extension TransactionFormDetails {
             }
             .store(in: &cancellables)
 
-        deps.observeAccountsUseCase.execute()
+        // TODO(KEEP-134): read the stream with `for await`.
+        AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] accounts in
                 guard let self else { return }

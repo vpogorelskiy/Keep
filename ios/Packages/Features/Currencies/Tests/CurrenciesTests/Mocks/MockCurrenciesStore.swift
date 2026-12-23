@@ -1,27 +1,29 @@
-import Combine
-import Foundation
+import CoreUtilities
 import CurrenciesApi
+import Foundation
 
-final class MockCurrenciesStore: CurrenciesStoreProtocol {
+final class MockCurrenciesStore: CurrenciesStoreProtocol, @unchecked Sendable {
     var storedCurrencies: [Currency] = [] {
-        didSet { subject.send(storedCurrencies) }
+        didSet { broadcast.send(storedCurrencies) }
     }
 
     var getCurrenciesError: Error?
+    private(set) var getCurrenciesCallCount = 0
     var updateCurrenciesError: Error?
 
-    var currenciesPublisher: AnyPublisher<[Currency], Never> {
-        subject.eraseToAnyPublisher()
-    }
-
-    private let subject: CurrentValueSubject<[Currency], Never>
+    private let broadcast: ValueBroadcast<[Currency]>
 
     init(initialCurrencies: [Currency] = []) {
         storedCurrencies = initialCurrencies
-        subject = CurrentValueSubject<[Currency], Never>(initialCurrencies)
+        broadcast = ValueBroadcast(initialCurrencies)
+    }
+
+    func currenciesUpdates() -> AsyncStream<[Currency]> {
+        broadcast.updates()
     }
 
     func getCurrencies() async throws -> [Currency] {
+        getCurrenciesCallCount += 1
         if let error = getCurrenciesError { throw error }
         return storedCurrencies
     }

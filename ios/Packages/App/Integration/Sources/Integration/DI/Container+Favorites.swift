@@ -1,5 +1,6 @@
 import Accounts
 import AccountsApi
+import Analytics
 import Categories
 import CategoriesApi
 import FactoryKit
@@ -19,6 +20,7 @@ private struct ContainerFavoritesViewsFactoryDeps: FavoritesViewsFactoryImplDeps
     var getRecentTagsUseCase: GetRecentTagsUseCase { Container.shared.getRecentTagsUseCase() }
     var getTagsUseCase: GetTagsUseCase { Container.shared.getTagsUseCase() }
     var tagsViewsFactory: TagsViewsFactory { Container.shared.tagsViewsFactory() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
 
 extension Container {

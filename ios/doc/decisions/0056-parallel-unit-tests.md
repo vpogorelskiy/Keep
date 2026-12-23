@@ -43,8 +43,8 @@ another, while the build check uses all cores and the test phase about one. Meas
   Small next to the ~90 min of UI tests, but free, so `CI.xctestplan` keeps it.
 - Parallel UI suites in Xcode Cloud cut a full run from 107 min (run #13) to 43 and 50 min (runs #14, #15), and
   its test step from 93 to 30 min. Each UI test runs slower on the shared machine (+19% summed over the suites in
-  run #14). Run #14 had one failure, an app bug that load made visible (KEEP-121); its test is skipped until that
-  is fixed, and run #15 passed.
+  run #14). Run #14 had one failure, an app bug that load made visible (KEEP-121); its test was skipped until
+  KEEP-135 stopped the account form from losing the picked currency (KEEP-121 stays open), and run #15 passed.
 - `test_package` with a few packages gains little (Transactions + SQLiteStore + AutomergeStore: 82–112 s serial,
   82–88 s parallel). One class runs in one process, and `AddTransactionRedesignedViewModelTests` (145 tests)
   sets the floor. Parallel stays on there too: it costs nothing.

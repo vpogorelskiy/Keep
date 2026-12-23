@@ -10,7 +10,7 @@ struct HomeBalanceSection: View {
     // MARK: - Constructors
 
     init(viewModel: AccountsBalanceCardViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -19,7 +19,7 @@ struct HomeBalanceSection: View {
         content
             // Runs while the section is still empty: the zero-height placeholder keeps it on screen.
             .task {
-                viewModel.start()
+                await viewModel.observe()
             }
     }
 
@@ -40,7 +40,7 @@ struct HomeBalanceSection: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: AccountsBalanceCardViewModel
+    @State private var viewModel: AccountsBalanceCardViewModel
     @Environment(\.actionHandler)
     private var actionHandler
 }

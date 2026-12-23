@@ -4,6 +4,7 @@ import CoreDomain
 import CoreUtilities
 import CurrenciesApi
 import Foundation
+import Observation
 
 @MainActor
 public protocol CurrencyDetailsViewModelDeps {
@@ -18,7 +19,8 @@ public protocol CurrencyDetailsViewModelDeps {
 ///
 /// Edits are a draft: nothing is stored until `save()`, which the screen's ✓ calls.
 @MainActor
-public final class CurrencyDetailsViewModel: ObservableObject {
+@Observable
+public final class CurrencyDetailsViewModel {
     public typealias Deps = CurrencyDetailsViewModelDeps
 
     // MARK: - Public Variables
@@ -26,13 +28,13 @@ public final class CurrencyDetailsViewModel: ObservableObject {
     public let currency: Currency
     public let defaultCurrencyId: String
 
-    @Published public private(set) var marketBasePerUnit: Double?
-    @Published public private(set) var accounts: [Account] = []
-    @Published public private(set) var isCustomRateEnabled: Bool
-    @Published public var customRateText: String
-    @Published public var isPinned: Bool
+    public private(set) var marketBasePerUnit: Double?
+    public private(set) var accounts: [Account] = []
+    public private(set) var isCustomRateEnabled: Bool
+    public var customRateText: String
+    public var isPinned: Bool
     /// Draft of the "Default Currency" switch; applied by `save()`.
-    @Published public var makesDefault = false
+    public var makesDefault = false
 
     /// Whether this currency is the default already. Such a currency has nothing to edit.
     public var isDefault: Bool {

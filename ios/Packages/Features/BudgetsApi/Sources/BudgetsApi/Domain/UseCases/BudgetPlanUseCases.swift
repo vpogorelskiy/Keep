@@ -1,13 +1,12 @@
-import Combine
 import CoreDomain
 import Foundation
 
-/// The Space's budget plan (all its lines), re-emitted whenever it changes.
+/// Streams the Space's budget plan (all its lines): the current one first, then every change (ADR 0074).
 public protocol ObserveBudgetPlanUseCase {
-    func execute() -> AnyPublisher<[BudgetLine], Never>
+    func execute() -> AsyncStream<[BudgetLine]>
 }
 
-/// The plan as stored now (a read, not the publisher's first value, which can still be empty).
+/// The plan as stored now (a read, not the stream's first value, which can still be empty).
 public protocol GetBudgetPlanUseCase {
     func execute() async throws -> [BudgetLine]
 }

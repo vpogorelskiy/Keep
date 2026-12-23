@@ -1,16 +1,16 @@
 import AccountsApi
-import Combine
 import CoreDomain
-import Foundation
+import TestSupport
 
+/// Starts with an empty list, as the repositories do.
 final class MockObserveAccountsUseCase: ObserveAccountsUseCase, @unchecked Sendable {
-    let subject = CurrentValueSubject<[Account], Never>([])
+    let stream = AsyncStreamStub<[Account]>([])
 
-    func execute() -> AnyPublisher<[Account], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[Account]> {
+        stream.makeStream()
     }
 
-    func send(_ accounts: [Account]) {
-        subject.send(accounts)
+    func send(_ values: [Account]) {
+        stream.send(values)
     }
 }

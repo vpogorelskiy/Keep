@@ -2,13 +2,12 @@ import AccountsApi
 import Analytics
 import BudgetsApi
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import Foundation
+import Observation
 import TransactionsApi
 
 /// What the Budget tab reads.
@@ -20,23 +19,26 @@ public protocol BudgetViewModelDeps {
     var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
     var observeCurrenciesUseCase: ObserveCurrenciesUseCase { get }
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
+    var appDateFormatter: AppDateFormatter { get }
     var analytics: any AnalyticsService { get }
 }
 
 /// The Budget tab: one month against the plan (or the month's results without one).
 @MainActor
-final class BudgetViewModel: ObservableObject {
+@Observable
+final class BudgetViewModel {
     typealias Deps = BudgetViewModelDeps
 
     // MARK: - Public Variables
 
     /// Nil until the first load finishes.
-    @Published private(set) var state: BudgetTabViewState?
-    @Published private(set) var selectedPeriod: SelectedPeriod
+    private(set) var state: BudgetTabViewState?
+    private(set) var selectedPeriod: SelectedPeriod
 
     var hasPlan: Bool { !plan.isEmpty }
 
-    lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
+    @ObservationIgnored lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
+        let appDateFormatter = deps.appDateFormatter
         let viewModel = DateSwitcherViewModel(
             selectedPeriod: selectedPeriod,
             periodFormatter: DatePeriodFormatter(
@@ -68,27 +70,13 @@ final class BudgetViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Subscribes to the plan and to the data the month is computed from (transactions, categories,
-    /// currencies and rates, accounts); each change reloads the month. Called again when the tab
-    /// reappears, it reloads (as Overview does), which also picks up a changed default currency.
-    func start() {
-        guard !isStarted else {
-            reload()
-            return
-        }
-        isStarted = true
-        _ = dateSwitcherViewModel
-        deps.observeBudgetPlanUseCase.execute()
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] lines in
-                self?.plan = lines
-                self?.reload()
-            }
-            .store(in: &cancellables)
-        deps.monthDataChanges()
-            .sink { [weak self] in self?.reload() }
-            .store(in: &cancellables)
+    /// Follows the plan and the data the month is computed from until the calling task is cancelled; each
+    /// change reloads. When the tab reappears, the screen calls it again and the month
+    /// reloads, which also picks up a changed default currency.
+    func observe() async {
+        async let dataChanges: Void = deps.observeMonthDataChanges { [weak self] in self?.reload() }
+        await observePlan()
+        await dataChanges
     }
 
     /// Reloads the selected month; a newer call cancels an older one.
@@ -108,20 +96,26 @@ final class BudgetViewModel: ObservableObject {
 
     // MARK: - Private Variables
 
-    @Injected(\.appDateFormatter)
-    private var appDateFormatter: AppDateFormatter
-
     private let deps: Deps
     private let calendar: Calendar
     private var plan: [BudgetLine] = []
-    private var isStarted = false
-    private var loadTask: Task<Void, Never>?
-    private var cancellables: Set<AnyCancellable> = []
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
 }
 
 // MARK: - Private Methods
 
 private extension BudgetViewModel {
+    /// The first plan always loads the month; later ones only when they differ.
+    func observePlan() async {
+        var hasLoadedPlan = false
+        for await lines in deps.observeBudgetPlanUseCase.execute() {
+            guard !hasLoadedPlan || lines != plan else { continue }
+            hasLoadedPlan = true
+            plan = lines
+            reload()
+        }
+    }
+
     func load(
         period: SelectedPeriod,
         plan: [BudgetLine]

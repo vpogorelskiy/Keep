@@ -20,7 +20,7 @@ Favorites tab. It shows three sections in a fixed order: Favorites, This month, 
   attached explicitly. Their destinations are registered once on the stack root (`favoritesPushRouter`,
   `accountsRouter`), not on the sections inside the scroll view.
 - **Reload only on real changes.** The This month card reloads when transactions, categories,
-  currencies or accounts change, through the same `monthDataChanges()` as the Budget tab. It drops equal
+  currencies or accounts change, through the same `observeMonthDataChanges()` as the Budget tab. It drops equal
   re-emissions: reading the categories republishes them, and without that each load started the next
   every 300 ms, re-rendering every categories observer (a "…" menu on the pushed Favorites screen froze).
 - **No second Budget screen.** Tapping This month switches to the Budget tab (`BudgetsActions.openBudget`);

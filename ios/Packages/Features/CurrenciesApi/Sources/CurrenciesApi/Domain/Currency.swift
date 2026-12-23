@@ -1,7 +1,7 @@
 import Foundation
 
 /// A currency, with its exchange rate against the default currency.
-public struct Currency: Identifiable, Codable, Hashable {
+public struct Currency: Identifiable, Codable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let symbol: String

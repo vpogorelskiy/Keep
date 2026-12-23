@@ -1,8 +1,7 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
-/// Publishes the accounts, again whenever they change.
+/// Streams the accounts: the current list first, then every change (ADR 0074).
 public protocol ObserveAccountsUseCase {
-    func execute() -> AnyPublisher<[Account], Never>
+    func execute() -> AsyncStream<[Account]>
 }

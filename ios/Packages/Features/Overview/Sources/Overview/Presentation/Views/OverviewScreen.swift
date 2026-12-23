@@ -18,7 +18,7 @@ public struct OverviewScreen: View {
         screenTitle: String?,
         topCard: AnyView? = nil
     ) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
         self.screenTitle = screenTitle
         self.topCard = topCard
     }
@@ -54,7 +54,7 @@ public struct OverviewScreen: View {
             }
         }
         .task {
-            await viewModel.refresh()
+            await viewModel.observe()
         }
         .trackScreen(.overview)
     }
@@ -208,7 +208,7 @@ public struct OverviewScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: OverviewViewModel
+    @State private var viewModel: OverviewViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     @Environment(\.accessibilityReduceMotion)

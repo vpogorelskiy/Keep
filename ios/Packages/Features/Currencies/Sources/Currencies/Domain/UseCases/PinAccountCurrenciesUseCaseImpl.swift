@@ -1,5 +1,5 @@
 import AccountsApi
-import Combine
+import CoreDomain
 import CurrenciesApi
 import Foundation
 
@@ -22,14 +22,19 @@ public final class PinAccountCurrenciesUseCaseImpl: PinAccountCurrenciesUseCase 
     // MARK: - Public Methods
 
     public func start() {
-        guard cancellable == nil else { return }
+        guard observation == nil else { return }
         let preferencesStore = deps.currencyPreferencesStore
-        cancellable = deps.observeAccountsUseCase.execute()
-            .sink { preferencesStore.pinAccountCurrencies($0) }
+        let accountsUpdates = deps.observeAccountsUseCase.execute()
+        observation = Task {
+            for await accounts in accountsUpdates {
+                preferencesStore.pinAccountCurrencies(accounts)
+            }
+        }
     }
 
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellable: AnyCancellable?
+    /// Runs for the life of the app: the use case is a singleton started at launch.
+    private var observation: Task<Void, Never>?
 }

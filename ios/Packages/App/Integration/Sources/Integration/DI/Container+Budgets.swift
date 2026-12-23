@@ -30,6 +30,7 @@ private struct ContainerBudgetsViewsFactoryDeps: BudgetsViewsFactoryImplDeps {
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase { Container.shared.getTopLevelCategoriesUseCase() }
     var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
     var defaultCurrencyCode: String { Container.shared.userDefaultsStorage().defaultCurrencyId }
 }

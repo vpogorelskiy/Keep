@@ -44,6 +44,26 @@ final class BudgetCategoryPickerViewModelTests: XCTestCase {
         XCTAssertTrue(sut.categories.isEmpty)
         XCTAssertEqual(analytics.errorEvents.count, 1)
     }
+
+    func testCancelledLoadTracksNothingAndTheNextOneLoads() async {
+        let analytics = SpyAnalyticsService()
+        let sut = BudgetCategoryPickerViewModel(
+            getTopLevelCategoriesUseCase: StubTopLevelCategories(categories: [], error: CancellationError()),
+            analytics: analytics,
+            excludedCategoryIds: []
+        )
+        await sut.load()
+        XCTAssertFalse(sut.isLoaded, "Leaving the picker isn't a failed load")
+        XCTAssertTrue(analytics.events.isEmpty)
+
+        let again = BudgetCategoryPickerViewModel(
+            getTopLevelCategoriesUseCase: StubTopLevelCategories(categories: [SpendingCategory(id: "food", name: "Food", type: .expense)]),
+            analytics: analytics,
+            excludedCategoryIds: []
+        )
+        await again.load()
+        XCTAssertTrue(again.isLoaded)
+    }
 }
 
 // MARK: - Mocks

@@ -9,7 +9,6 @@ let package = Package(
         .library(name: "AccountsApi", targets: ["AccountsApi"]),
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../IconPickerApi")
@@ -18,7 +17,6 @@ let package = Package(
         .target(
             name: "AccountsApi",
             dependencies: [
-                "CombineCompat",
                 "CoreDomain",
                 "CoreUI",
                 .product(name: "IconPickerApi", package: "IconPickerApi")

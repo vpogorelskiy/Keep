@@ -20,7 +20,7 @@ public struct AddAccountScreen: View {
     // MARK: - Constructors
 
     public init(viewModel: AddAccountViewModel) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -62,6 +62,9 @@ public struct AddAccountScreen: View {
             }
         } message: {
             Text(Strings.Accounts.deleteAccountAlertMessage)
+        }
+        .task {
+            viewModel.start()
         }
         .onChange(of: viewModel.state) { _, newState in
             if newState == .saved || newState == .deleted {
@@ -231,7 +234,7 @@ public struct AddAccountScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: AddAccountViewModel
+    @State private var viewModel: AddAccountViewModel
     @State private var isConfirmingDelete = false
     @FocusState private var isBalanceFocused: Bool
     /// The pencil badge grows with Dynamic Type, like the glyph inside it.
