@@ -737,6 +737,7 @@ final class TransactionsViewModelTests: XCTestCase {
 
         XCTAssertEqual(result, .updateFailed)
         XCTAssertNotNil(sut.error)
+        XCTAssertEqual(deps.recorder.errorMetadata, [["layer": "presentation", "entity_type": "transaction", "operation": "save"]])
     }
 
     // MARK: - Refresh

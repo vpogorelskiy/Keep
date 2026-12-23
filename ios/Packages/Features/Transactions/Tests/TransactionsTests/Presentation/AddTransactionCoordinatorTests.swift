@@ -1,5 +1,7 @@
 import CoreDomain
+import CurrenciesApi
 import Observation
+import TagsApi
 import TestSupport
 import TransactionsApi
 import XCTest
@@ -109,6 +111,59 @@ final class AddTransactionCoordinatorTests: XCTestCase {
         XCTAssertEqual(amount.value, "7")
         XCTAssertEqual(amount.currency, "GBP")
     }
+
+    func testCancelledTagAndRateLoads_RunAgainOnReturn_AndOnlyThen() async {
+        var deps = StubFormDeps()
+        let tags = CancelledOnceGetTagsUseCase()
+        deps.getTagsUseCase = tags
+        deps.currencies.currencies = [
+            Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1),
+            Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 0.5)
+        ]
+        deps.currencies.error = CancellationError()
+        let sut = AddTransactionSheetViewModel(deps: deps)
+        let firstAppearance = start(sut)
+        await waitUntil { !sut.isLoading }
+        sut.setType(.transfer)
+        sut.setFromAccountId(accountId: "cash")
+        sut.setToAccountId(accountId: "card")
+        XCTAssertTrue(sut.details.tagChips.isEmpty)
+        XCTAssertNil(sut.plain.state.exchangeRateText)
+
+        firstAppearance.cancel()
+        await firstAppearance.value
+        deps.currencies.error = nil
+        start(sut)
+        await waitUntil { sut.plain.state.exchangeRateText != nil }
+        XCTAssertEqual(sut.details.tagChips.map(\.value), ["trip"])
+
+        // Both finished: the next appearance reads neither again.
+        deps.currencies.currencies = []
+        await sut.details.loadTags()
+        await sut.plain.loadCurrencyRates()
+        XCTAssertEqual(tags.callCount, 2)
+        XCTAssertNotNil(sut.plain.state.exchangeRateText)
+    }
+
+    func testFavorites_ReachThePickerInTheirOrder_AlsoAfterAReturn() async {
+        var deps = StubFormDeps()
+        let favorites = MockObserveFavoritesUseCase()
+        deps.observeFavoritesUseCase = favorites
+        let lunch = Favorite(id: "lunch", accountId: "cash", order: 0)
+        let taxi = Favorite(id: "taxi", accountId: "cash", order: 1)
+        let rent = Favorite(id: "rent", accountId: "cash", order: 2)
+        favorites.send([taxi, lunch])
+        let sut = AddTransactionSheetViewModel(deps: deps)
+        let firstAppearance = start(sut)
+        await waitUntil { sut.makeFavoriteSelectionSheetViewModel().allFavorites.map(\.id) == ["lunch", "taxi"] }
+
+        firstAppearance.cancel()
+        await firstAppearance.value
+        favorites.send([rent, taxi, lunch])
+        start(sut)
+
+        await waitUntil { sut.makeFavoriteSelectionSheetViewModel().allFavorites.map(\.id) == ["lunch", "taxi", "rent"] }
+    }
 }
 
 // MARK: - Private Methods
@@ -175,5 +230,16 @@ private extension SuspendedOnceGetTransactionsUseCase {
         // Never elapses: the test cancels the read, which is what it waits for.
         try await Task.sleep(for: .seconds(60))
         return []
+    }
+}
+
+/// Its first read is cancelled; later reads return one tag.
+private final class CancelledOnceGetTagsUseCase: GetTagsUseCase {
+    private(set) var callCount = 0
+
+    func execute() async throws -> [TagUsage] {
+        callCount += 1
+        if callCount == 1 { throw CancellationError() }
+        return [TagUsage(name: "trip", count: 1)]
     }
 }

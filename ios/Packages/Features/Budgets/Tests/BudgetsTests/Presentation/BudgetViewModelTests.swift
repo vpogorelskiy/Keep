@@ -91,6 +91,27 @@ final class BudgetViewModelTests: XCTestCase {
         await waitUntil { summary.months.count > callsAfterCategories }
     }
 
+    func testTransactionChangeReloads_TheSameTransactionsDont() async {
+        let summary = StubSummaryUseCase()
+        let deps = TestBudgetDeps(summary: summary)
+        let sut = BudgetViewModel(deps: deps)
+        sut.start()
+        await waitUntil { sut.state != nil && deps.transactions.readerCount == 1 }
+        // Nothing to wait for: outlast the 300 ms debounce, so a reload for the current value would show.
+        try? await Task.sleep(for: .milliseconds(500))
+        let callsAfterStart = summary.months.count
+        let lunch = Transaction(id: "lunch", type: .expense, fromAmount: 12, fromAccountId: "cash")
+
+        deps.transactions.send([lunch])
+        await waitUntil { summary.months.count > callsAfterStart }
+        try? await Task.sleep(for: .milliseconds(500)) // As above: the reload may read two months.
+        let callsAfterChange = summary.months.count
+
+        deps.transactions.send([lunch])
+        try? await Task.sleep(for: .milliseconds(500)) // As above.
+        XCTAssertEqual(summary.months.count, callsAfterChange)
+    }
+
     func testStartingAgainReloads() async {
         let summary = StubSummaryUseCase()
         let sut = BudgetViewModel(deps: TestBudgetDeps(summary: summary))

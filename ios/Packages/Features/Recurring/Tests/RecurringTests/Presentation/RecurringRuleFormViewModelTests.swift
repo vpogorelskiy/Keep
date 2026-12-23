@@ -590,6 +590,23 @@ final class RecurringRuleFormViewModelTests: XCTestCase {
         XCTAssertEqual(deps.save.savedRules.map(\.id), ["rule-1"], "the edited rule, not a duplicate")
     }
 
+    func testEdit_LoadAgainAfterAFinishedLoad_KeepsWhatTheUserEntered() async {
+        let deps = makeDeps()
+        deps.getRules.rules = [makeRule(scope: .private)]
+        let sut = makeSut(deps, ruleId: "rule-1")
+        await sut.load()
+        await waitUntil { sut.isValid }
+        XCTAssertEqual(sut.accountId, "acc-1")
+        sut.name = "Market"
+        sut.setAccount(accountId: "acc-2")
+
+        // The view's `.task` runs again when the account picker closes.
+        await sut.load()
+
+        XCTAssertEqual(sut.name, "Market")
+        XCTAssertEqual(sut.accountId, "acc-2")
+    }
+
     func testEdit_CancelledReminderRead_AppliesNothing_NextStartLoadsIt() async {
         let deps = makeDeps()
         deps.getRules.rules = [makeRule(scope: .private)]

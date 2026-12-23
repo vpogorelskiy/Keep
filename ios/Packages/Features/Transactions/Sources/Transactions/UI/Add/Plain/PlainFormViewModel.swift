@@ -243,7 +243,7 @@ final class PlainFormViewModel {
     private var toAccountId: String?
     private var selectedAmountSection: AmountSection = .from
     /// Whether the transfer's `to` amount was derived from `from` (vs. loaded from storage or typed).
-    private var isToAmountDerived = true
+    @ObservationIgnored private var isToAmountDerived = true
     @ObservationIgnored private var favorites: [Favorite] = []
     /// Exchange rates by currency code, as "units of currency per 1 default-currency unit".
     private var currencyRatesByCode: [String: Double] = [:]

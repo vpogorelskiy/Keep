@@ -12,7 +12,7 @@ import SettingsApi
 import StorageApi
 import Tags
 
-private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
+struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     /// The tips belong to Help, which Settings can't import.
     var featureTipPreviewing: any FeatureTipPreviewing { Container.shared.featureTipPreviewing() }
     var setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase { Container.shared.setDefaultCurrencyUseCase() }

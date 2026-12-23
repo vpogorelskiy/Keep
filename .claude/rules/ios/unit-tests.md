@@ -52,6 +52,10 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
 - **Wait for the exact state you assert**, not just "some value": `ValueBroadcast` and `CurrentValueSubject` mocks and
   repositories emit their initial value (often `[]`) first, so `waitUntil { sut.summary != nil }` can
   return before the data you sent arrives. Wait on the data itself (`sut.state.accounts.count == 2`).
+- **Every stream a type follows gets a test that sends a value through it** and waits for the effect, bridges to a
+  publisher included. A stub that never emits passes with the loop deleted (KEEP-134: favorites, a scheduler's triggers).
+- **A one-time load run from `.task` gets two tests:** a cancelled first call loads on the next one, and a call after a
+  finished load changes nothing the user entered (KEEP-134).
 - **Exactly N events:** `waitUntil { recorder.values == [x] }` returns as soon as the first event matches, while a
   second one may still sit in the stream's buffer. A test that asserts "one change" lets the reader drain (a short
   sleep with a comment, as below) and asserts the list again.

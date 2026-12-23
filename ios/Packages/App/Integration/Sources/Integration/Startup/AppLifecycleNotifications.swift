@@ -4,7 +4,7 @@ import UIKit
 
 /// UIKit's app lifecycle notifications as streams, for services whose Domain code can't import UIKit.
 ///
-/// Each stream has a value for every notification posted from the call on.
+/// A stream follows notifications from the call on. Posts that arrive while its reader is busy count as one.
 struct AppLifecycleNotifications {
     // MARK: - Public Variables
 

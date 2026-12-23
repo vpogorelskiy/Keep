@@ -94,7 +94,8 @@ final class TransactionFormDetails {
 
     /// Keeps the accounts up to date until the calling task is cancelled.
     ///
-    /// - Parameter onChange: Called after each change, once `fields` has an account that exists.
+    /// - Parameter onChange: Called after each change. An account that is gone is already replaced in `fields`,
+    ///   unless there are no accounts at all.
     func observeAccounts(onChange: @MainActor () -> Void) async {
         for await accounts in deps.observeAccountsUseCase.execute() {
             self.accounts = accounts

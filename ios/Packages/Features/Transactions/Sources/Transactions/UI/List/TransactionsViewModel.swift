@@ -436,6 +436,8 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             await reload()
             return .confirmed
         } catch {
+            Logger.shared.error("[TransactionsViewModel] Can't confirm draft \(id): \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .save)
             self.error = error.localizedDescription
             return .updateFailed
         }
