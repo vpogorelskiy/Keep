@@ -4,10 +4,12 @@ title: 'Android voice input: SpeechRecognizer bridge, regex parser, level meter'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-23T09:56:00Z'
 labels:
   - android
   - skip
   - voice
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-144
@@ -21,7 +23,7 @@ ordinal: 24000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 Voice entry on Android: speak a transaction, get a draft filled by the shared regex parser.

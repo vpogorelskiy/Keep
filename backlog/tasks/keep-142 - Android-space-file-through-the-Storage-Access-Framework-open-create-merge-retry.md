@@ -6,15 +6,16 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
+updated_date: '2026-12-23T09:56:00Z'
 labels:
   - android
   - sync
   - skip
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-127
   - KEEP-130
-  - KEEP-141
 references:
   - docs/contracts/sync-document.md
   - ios/doc/decisions/0013-single-file-automerge-sync.md
@@ -27,7 +28,7 @@ ordinal: 20000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 On Android, a space lives in a file the user picks or creates through the Storage Access Framework (SAF): local storage, an SD card, or any cloud app that offers a DocumentsProvider. It syncs through the sync-document core behind the provider seam from KEEP-127.

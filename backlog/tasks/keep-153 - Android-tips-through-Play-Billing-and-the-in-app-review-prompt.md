@@ -4,10 +4,12 @@ title: Android tips through Play Billing and the in-app review prompt
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
   - monetization
+  - skip-branch
 milestone: m-8
 dependencies:
   - KEEP-146
@@ -25,7 +27,7 @@ ordinal: 28000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 The Support Keep sheet sells the same consumable tips on Android through Google Play Billing (ADR 0045: tips unlock nothing), and the review prompt uses the Play In-App Review API.

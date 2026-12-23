@@ -4,13 +4,14 @@ title: 'Android app lock: BiometricPrompt, lock overlay and FLAG_SECURE'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
+updated_date: '2026-12-23T09:57:00Z'
 labels:
   - android
   - skip
   - privacy
+  - skip-branch
 milestone: m-8
 dependencies:
-  - KEEP-141
   - KEEP-136
 references:
   - https://developer.android.com/training/sign-in/biometric-auth
@@ -22,7 +23,7 @@ ordinal: 26000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Part of the Android (Skip) plan, phase 3. **Base branch:** `main`.
+Part of the Android (Skip) plan, phase 3. **Base branch:** `skip` (label `skip-branch`).
 
 ### Goal
 The app lock (ADR 0035) works on Android with the same shared policy (`AppLockPolicy`: delay, when to lock).
