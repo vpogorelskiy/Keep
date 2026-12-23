@@ -87,12 +87,14 @@ The view models of these five modules are `@Observable` with `init(deps:)`. `Obs
 Currencies' two stores send through `ValueBroadcast` and `EventBroadcast`.
 
 - **One `observe()` per view model.** The view calls it from `.task`. Several streams are child tasks
-  (`async let`) of that one method, so they all end together when the view goes away. Nothing is followed while a
-  screen is covered; when it returns, each stream starts with its current value.
+  (`async let`) of that one method, so they all end together when the view goes away. A screen under a pushed
+  screen follows nothing while it is covered, and each stream starts with its current value when it returns. A
+  screen under a sheet keeps following (see the "A screen under a sheet" bullet below).
 - **A form's one-time load has its own stored task.** `.task` runs again after a pushed picker closes. A load
   repeated there would overwrite what the user entered, and one cancelled by the push would lose it.
 - **The view and the router share one view model.** The form factories return the view and its context. AppUI builds
-  that pair once, in a host view's `@State` (`AccountFormHost`, `FavoriteFormHost`). Built inside `body`, the screen
+  pair in a host view's `@State` (`AccountFormHost`, `FavoriteFormHost`): the host keeps the first pair, and the
+  factory and the view model's `init` can run again, so they only store and bind. Built inside `body`, the screen
   keeps its first view model while the router gets a new one, and a picker's choice is lost.
 - **A screen under a sheet has to follow its data.** `.task` doesn't run again when a sheet closes. Overview used to
   be refreshed because every `MainTabView` redraw built a new view model that loaded in its `init`. It now follows

@@ -3,6 +3,7 @@ import XCTest
 import Assets
 import CoreUtilities
 import CurrenciesApi
+import TestSupport
 @testable import Currencies
 
 @MainActor
@@ -115,26 +116,27 @@ final class CurrenciesViewModelTests: XCTestCase {
         domain.store.storedCurrencies = []
         let sut = await loadedViewModel(mode: .manage)
         XCTAssertEqual(sut.state, .loading, "Leaving the screen isn't a failed load")
+        await waitUntil { self.domain.store.getCurrenciesCallCount >= 1 }
         let loads = domain.store.getCurrenciesCallCount
 
         domain.store.getCurrenciesError = nil
         appear(sut) // The list reappears.
-        await settle()
 
+        await waitUntil { sut.state == .loaded([]) }
         XCTAssertEqual(domain.store.getCurrenciesCallCount, loads + 1)
-        XCTAssertEqual(sut.state, .loaded([]))
     }
 
     func testPinsChangedWhileTheListWasCoveredArriveOnReturn() async {
         let sut = await loadedViewModel(mode: .manage)
         observation?.cancel()
-        await settle()
+        await observation?.value // The streams ended with it.
 
         domain.preferences.setPinned(true, currencyId: "CHF")
-        appear(sut)
-        await settle()
+        XCTAssertFalse(sut.pinnedCurrencies.map(\.id).contains("CHF"), "Nothing is followed while the list is covered")
 
-        XCTAssertEqual(sut.pinnedCurrencies.map(\.id), ["EUR", "USD", "CHF"])
+        appear(sut)
+
+        await waitUntil { sut.pinnedCurrencies.map(\.id) == ["EUR", "USD", "CHF"] }
     }
 
     func testManageSubtitleShowsReadableRate() async {

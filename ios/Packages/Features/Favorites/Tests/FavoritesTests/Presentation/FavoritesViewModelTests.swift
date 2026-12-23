@@ -19,6 +19,7 @@ final class FavoritesViewModelTests: XCTestCase {
         mockUpdateOrder = MockUpdateFavoritesOrderUseCase()
         mockObserveAccounts = MockObserveAccountsUseCaseForVM()
         mockObserveCategories = MockObserveCategoriesUseCaseForVM()
+        analytics = SpyAnalyticsService()
 
         mockObserveAccounts.send([
             Account(id: "acc-1", name: "Cash", type: .cash, currencyCode: "USD", icon: "dollarsign.circle", color: "#FF0000")
@@ -40,6 +41,7 @@ final class FavoritesViewModelTests: XCTestCase {
         mockUpdateOrder = nil
         mockObserveAccounts = nil
         mockObserveCategories = nil
+        analytics = nil
         super.tearDown()
     }
 
@@ -132,12 +134,28 @@ final class FavoritesViewModelTests: XCTestCase {
         XCTAssertNil(sut.error)
     }
 
-    func testDeleteFailureSetsError() async {
+    func testDeleteFailureSetsErrorAndIsTracked() async {
         mockDeleteFavorite.shouldThrowError = true
 
         sut.deleteFavorite(id: "fav-1")
 
         await waitUntil { self.sut.error != nil }
+        XCTAssertEqual(analytics.errorEvents.count, 1)
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["entity_type"], "favorite")
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "delete")
+    }
+
+    func testFailedReorderPutsTheStoredOrderBackAndIsTracked() async {
+        await publishThreeFavorites()
+        mockUpdateOrder.shouldThrowError = true
+
+        sut.moveFavorites(from: IndexSet(integer: 0), to: 3)
+        XCTAssertEqual(sut.favorites.map(\.id), ["b", "c", "a"], "Shown at once, before the write")
+
+        await waitUntil { self.sut.error != nil }
+        XCTAssertEqual(sut.favorites.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(analytics.errorEvents.count, 1)
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "write")
     }
 
     func testMoveFavoritesReordersAndPersists() async {
@@ -187,6 +205,7 @@ final class FavoritesViewModelTests: XCTestCase {
     private var mockUpdateOrder: MockUpdateFavoritesOrderUseCase!
     private var mockObserveAccounts: MockObserveAccountsUseCaseForVM!
     private var mockObserveCategories: MockObserveCategoriesUseCaseForVM!
+    private var analytics: SpyAnalyticsService!
 }
 
 // MARK: - Private Methods
@@ -199,7 +218,8 @@ private extension FavoritesViewModelTests {
                 deleteFavoriteUseCase: mockDeleteFavorite,
                 updateFavoritesOrderUseCase: mockUpdateOrder,
                 observeAccountsUseCase: mockObserveAccounts,
-                observeCategoriesUseCase: mockObserveCategories
+                observeCategoriesUseCase: mockObserveCategories,
+                analytics: analytics
             )
         )
     }

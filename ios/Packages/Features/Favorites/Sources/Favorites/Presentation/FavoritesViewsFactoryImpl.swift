@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import CategoriesApi
 import CoreUtilities
 import FactoryKit
@@ -18,6 +19,7 @@ public protocol FavoritesViewsFactoryImplDeps {
     var getAccountsUseCase: GetAccountsUseCase { get }
     var getCategoriesUseCase: GetCategoriesUseCase { get }
     var tagsViewsFactory: TagsViewsFactory { get }
+    var analytics: any AnalyticsService { get }
 }
 
 /// Supplies the view models' deps from this module's container plus the factory's deps.
@@ -36,6 +38,7 @@ private struct ContainerFavoritesViewModelDeps: FavoritesViewModelDeps, AddFavor
     var getTransactionsUseCase: GetTransactionsUseCase { external.getTransactionsUseCase }
     var getRecentTagsUseCase: GetRecentTagsUseCase { external.getRecentTagsUseCase }
     var getTagsUseCase: GetTagsUseCase { external.getTagsUseCase }
+    var analytics: any AnalyticsService { external.analytics }
 }
 
 public final class FavoritesViewsFactoryImpl: FavoritesViewsFactory {

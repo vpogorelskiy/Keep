@@ -124,6 +124,21 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         await waitUntil { sut.state != nil }
     }
 
+    func testCancelledCurrenciesLoadTracksNothingAndTheNextOneShowsTheCard() async {
+        mockGetCurrencies.error = CancellationError()
+        let sut = makeSUT()
+        appear(sut)
+        mockObserveAccounts.send(Self.accounts)
+        await waitUntil { self.mockGetCurrencies.executeCount == 1 }
+        XCTAssertNil(sut.state, "The rates aren't in, so the card stays hidden")
+
+        mockGetCurrencies.error = nil
+        appear(sut) // Home reappears.
+
+        await waitUntil { sut.state != nil }
+        XCTAssertTrue(mockAnalytics.events.isEmpty)
+    }
+
     func testStartingAgainRefreshesTheRates() async {
         let sut = makeSUT()
         appear(sut)

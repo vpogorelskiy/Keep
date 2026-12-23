@@ -238,6 +238,7 @@ private extension AddAccountViewModel {
             }
         } catch {
             Logger.shared.error("Failed to check existing accounts: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .read)
         }
     }
 

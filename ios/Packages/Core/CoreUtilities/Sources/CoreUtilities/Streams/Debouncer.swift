@@ -1,6 +1,8 @@
 import Foundation
 
 /// Runs an action once a burst of triggers has been quiet for a while.
+///
+/// A pending action survives releasing the debouncer, so the owner calls ``cancel()`` when it stops.
 @MainActor
 public final class Debouncer {
     // MARK: - Constructors

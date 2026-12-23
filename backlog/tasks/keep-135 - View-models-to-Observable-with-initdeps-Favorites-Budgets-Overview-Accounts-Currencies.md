@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T19:56:00Z'
+updated_date: '2026-12-23T20:13:00Z'
 labels:
   - tech
   - android
@@ -113,6 +113,8 @@ Behaviour change: screen view models read streams only while their screen is vis
 - DoD #2: the task changes no design, so the screenshots were compared with the previous ones, not with Penpot.
 - KEEP-121: the account form no longer loses the picked currency (the unskipped picker test passed 3 of 3 runs). KEEP-121 stays open for its other parts.
 - The status was still To Do until the PR was opened; the start commit had missed it.
+
+2026-12-23, review fixes (ios-review-pr, full): Favorites: a failed delete or reorder is logged and tracked, and a failed reorder puts the stored order back (the user chose this: no new alert); the favorite form logs and tracks failed save, delete and load; the accounts list tracks a failed delete, the account form tracks a failed first-account check. Tests added for each failure path and for each source Overview and the Budget month follow, and for cancelled loads (budget editor, category picker, Balance card); two Currencies tests wait with waitUntil. Docs: form hosts keep the first pair (the factory can run again), ADR 0074 covered-screen bullet, TODO wording, Debouncer's cancel(). Left as Advisory: Overview keeps clearing the selected donut slice on data changes (documented), stream creation order in Overview.observe(). Review full 2026-12-23: 0 Critical, 9 Important (3 test-gap, 2 comments, 2 silent-failure, 2 project-rule), 14 Advisory; added: none (lint checks only see changed lines; a rule line for the source-by-source reload tests is left to a follow-up).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

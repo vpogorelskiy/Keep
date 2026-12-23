@@ -497,6 +497,16 @@ final class AddAccountViewModelTests: XCTestCase {
         XCTAssertEqual(mockCreateAccount.lastAccount?.icon, AccountType.savings.iconId)
     }
 
+    func testFirstAccountCheckFailure_IsReportedToAnalytics() async {
+        mockGetAccounts.error = TestError.generic
+        _ = makeStartedSUT()
+
+        await waitUntil { self.mockAnalytics.recordedErrors.count == 1 }
+
+        XCTAssertEqual(mockAnalytics.events.first?.parameters["operation"], "read")
+        XCTAssertEqual(mockAnalytics.events.first?.parameters["entity_type"], "account")
+    }
+
     func testDeleteFailure_IsReportedToAnalytics() async throws {
         mockDeleteAccount.error = TestError.generic
         mockGetAccount.accountToReturn = Account(id: "acc-9", name: "Old", type: .cash, currencyCode: "USD")

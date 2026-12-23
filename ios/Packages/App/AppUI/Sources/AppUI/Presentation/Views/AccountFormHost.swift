@@ -2,11 +2,12 @@ import AccountsApi
 import Assets
 import SwiftUI
 
-/// Builds the account form once and keeps it while it's on screen.
+/// Keeps the first account form the factory builds while the form is on screen.
 ///
 /// The factory returns the form's view model twice: inside the view and as the context the router drives.
-/// Building in `body` would make a new pair on every re-render, and a picker's choice could go to a view
-/// model the screen no longer shows.
+/// `State` stores the first pair and ignores the ones built when the host is created again, so the view and the
+/// router keep sharing one view model. The factory and the view model's `init` can therefore run more than once:
+/// they only store and bind.
 struct AccountFormHost: View {
     // MARK: - Constructors
 

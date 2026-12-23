@@ -339,7 +339,7 @@ final class AccountsViewModelTests: XCTestCase {
         XCTAssertNil(sut.accountDeletionError)
     }
 
-    func testDeleteAccount_SetsDeletionError_WhenUseCaseThrows() async {
+    func testDeleteAccount_SetsDeletionErrorAndTracksIt_WhenUseCaseThrows() async {
         struct TestError: Error {}
         mockDeleteAccount.error = TestError()
         await makeSUT()
@@ -347,6 +347,8 @@ final class AccountsViewModelTests: XCTestCase {
         await sut.deleteAccount(id: "acc-2")
 
         XCTAssertNotNil(sut.accountDeletionError)
+        XCTAssertEqual(mockAnalytics.events.map(\.name), ["error_occurred"])
+        XCTAssertEqual(mockAnalytics.events.first?.parameters["operation"], "delete")
     }
 
     func testClearAccountDeletionError_ClearsPublishedError() async {

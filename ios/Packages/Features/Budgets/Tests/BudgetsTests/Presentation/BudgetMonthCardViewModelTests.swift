@@ -53,6 +53,32 @@ final class BudgetMonthCardViewModelTests: XCTestCase {
         await waitUntil { summary.months.count > callsAfterStart }
     }
 
+    func testAccountChangeAloneReloads() async {
+        let summary = StubSummaryUseCase()
+        let deps = TestBudgetDeps(summary: summary)
+        let sut = BudgetMonthCardViewModel(deps: deps)
+        appear(sut)
+        await waitUntil { sut.state != nil }
+        let callsAfterStart = summary.months.count
+
+        deps.accounts.send([Account(id: "cash", name: "Cash", type: .cash, currencyCode: "USD")])
+
+        await waitUntil { summary.months.count > callsAfterStart }
+    }
+
+    func testTransactionChangeAloneReloads() async {
+        let summary = StubSummaryUseCase()
+        let deps = TestBudgetDeps(summary: summary)
+        let sut = BudgetMonthCardViewModel(deps: deps)
+        appear(sut)
+        await waitUntil { sut.state != nil }
+        let callsAfterStart = summary.months.count
+
+        deps.transactions.send([Transaction(id: "t1", type: .expense, fromAmount: 5, toAmount: 0, fromAccountId: "cash", toAccountId: "", categoryId: "food", date: Date())])
+
+        await waitUntil { summary.months.count > callsAfterStart }
+    }
+
     func testEqualReEmissionDoesNotReload() async throws {
         let summary = StubSummaryUseCase()
         let deps = TestBudgetDeps(summary: summary)

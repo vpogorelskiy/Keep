@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import CategoriesApi
 @testable import Favorites
 import FavoritesApi
@@ -12,4 +13,5 @@ struct FavoritesViewModelTestDeps: FavoritesViewModelDeps {
     let updateFavoritesOrderUseCase: UpdateFavoritesOrderUseCase
     let observeAccountsUseCase: ObserveAccountsUseCase
     let observeCategoriesUseCase: ObserveCategoriesUseCase
+    var analytics: any AnalyticsService = SpyAnalyticsService()
 }

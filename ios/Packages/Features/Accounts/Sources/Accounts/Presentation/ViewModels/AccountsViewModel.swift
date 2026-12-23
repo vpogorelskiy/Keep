@@ -6,8 +6,10 @@ import CurrenciesApi
 import Foundation
 import Observation
 
-/// What the accounts list and Home's Balance card read: the accounts, exchange rates for the net worth, the
-/// stored preferences, and analytics for failures.
+/// What the accounts list and Home's Balance card use.
+///
+/// The accounts, exchange rates for the net worth, the stored preferences, deleting an account, and analytics
+/// for failures.
 public protocol AccountsViewModelDeps {
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
     var deleteAccountUseCase: DeleteAccountUseCase { get }
@@ -74,7 +76,7 @@ public final class AccountsViewModel {
     }
 
     /// Reads everything again (Retry): the screen restarts `observe()` when `observationId` changes.
-    public func refresh() {
+    func refresh() {
         state = .loading
         observationId += 1
     }
@@ -105,6 +107,7 @@ public final class AccountsViewModel {
         } catch {
             accountDeletionError = error.localizedDescription
             Logger.shared.error("Failed to delete account \(id): \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .account, operation: .delete)
         }
     }
 

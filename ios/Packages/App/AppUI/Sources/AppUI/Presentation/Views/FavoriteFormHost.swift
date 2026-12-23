@@ -2,9 +2,10 @@ import Assets
 import FavoritesApi
 import SwiftUI
 
-/// Builds the favorite form once and keeps it while its sheet is presented.
+/// Keeps the first favorite form the factory builds while its sheet is presented.
 ///
-/// The view and the router must share one view model (see `AccountFormHost`).
+/// The view and the router must share one view model; the factory can run again, and `State` drops the later
+/// pairs (see `AccountFormHost`).
 struct FavoriteFormHost: View {
     // MARK: - Constructors
 

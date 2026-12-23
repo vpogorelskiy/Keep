@@ -500,6 +500,51 @@ final class OverviewViewModelTests: XCTestCase {
         await waitUntil { self.sut.totalAmount == -120 }
     }
 
+    func testCategoryChangeAloneReloads() async throws {
+        try await givenLoadedFoodAndHome()
+        let loads = mockAggregates.predicatesPassed.count
+
+        categories.send([SpendingCategory(id: "food", name: "Groceries", type: .expense)])
+
+        await waitUntil { self.mockAggregates.predicatesPassed.count > loads }
+    }
+
+    func testCurrencyOrRateChangeAloneReloads() async throws {
+        try await givenLoadedFoodAndHome()
+        let loads = mockAggregates.predicatesPassed.count
+
+        currencies.send([Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 0.9)])
+
+        await waitUntil { self.mockAggregates.predicatesPassed.count > loads }
+    }
+
+    func testAccountChangeAloneReloads() async throws {
+        try await givenLoadedFoodAndHome()
+        let loads = mockAggregates.predicatesPassed.count
+
+        accounts.send([Account(id: "acc1", name: "Cash", type: .cash, currencyCode: "USD")])
+
+        await waitUntil { self.mockAggregates.predicatesPassed.count > loads }
+    }
+
+    func testDateFormatChangeRedrawsThePreviousPeriodTitleWithoutReloading() async throws {
+        try await givenLoadedFoodAndHome()
+        let loads = mockAggregates.predicatesPassed.count
+        let changed = expectation(description: "the title is redrawn")
+        withObservationTracking {
+            _ = sut.previousPeriodTitle
+        } onChange: {
+            changed.fulfill()
+        }
+
+        appDateFormatter.setFormat(appDateFormatter.format == .systemFull ? .systemShort : .systemFull)
+
+        await fulfillment(of: [changed], timeout: 2)
+        // Nothing to wait for: outlast the 300 ms debounce.
+        try await Task.sleep(for: .milliseconds(600))
+        XCTAssertEqual(mockAggregates.predicatesPassed.count, loads)
+    }
+
     func testEqualRepeatsDoNotReload() async throws {
         try await givenLoadedFoodAndHome()
         let loads = mockAggregates.predicatesPassed.count

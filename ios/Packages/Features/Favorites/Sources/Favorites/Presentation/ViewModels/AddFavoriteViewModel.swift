@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import Assets
 import CategoriesApi
 import CombineCompat
@@ -23,6 +24,7 @@ public protocol AddFavoriteViewModelDeps {
     var getTransactionsUseCase: GetTransactionsUseCase { get }
     var getRecentTagsUseCase: GetRecentTagsUseCase { get }
     var getTagsUseCase: GetTagsUseCase { get }
+    var analytics: any AnalyticsService { get }
 }
 
 /// Add / Edit Favorite. Laid out like Add Transaction: type, name, amount card with a keypad
@@ -207,6 +209,8 @@ public final class AddFavoriteViewModel {
             }
             return true
         } catch {
+            Logger.shared.error("[AddFavorite] Failed to save the favorite: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .save)
             self.error = error.localizedDescription
             return false
         }
@@ -219,6 +223,8 @@ public final class AddFavoriteViewModel {
             try await deps.deleteFavoriteUseCase.execute(id: favoriteId)
             return true
         } catch {
+            Logger.shared.error("[AddFavorite] Failed to delete favorite \(favoriteId): \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .delete)
             self.error = error.localizedDescription
             return false
         }
@@ -350,8 +356,8 @@ private extension AddFavoriteViewModel {
             prefetchFinished = true
             finishLoadingIfReady()
         } catch {
-            // Not tracked: this view model has no analytics dependency, and the error is on screen.
             Logger.shared.error("[AddFavorite] Can't load the form: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .read)
             self.error = error.localizedDescription
             isLoading = false
         }

@@ -196,6 +196,23 @@ final class BudgetPlanEditorViewModelTests: XCTestCase {
         XCTAssertTrue(repository.saveCalls.isEmpty)
     }
 
+    func testCancelledLoadTracksNothingAndTheNextLoadFillsTheEditor() async {
+        let repository = MockBudgetLineRepository()
+        repository.lines = [BudgetLine.income(amount: 1000, currencyCode: "USD")]
+        repository.getError = CancellationError()
+        let analytics = SpyAnalyticsService()
+        let sut = BudgetPlanEditorViewModel(deps: TestEditorDeps(repository: repository, analytics: analytics))
+        await sut.load()
+        XCTAssertFalse(sut.isLoaded)
+        XCTAssertTrue(analytics.events.isEmpty)
+
+        repository.getError = nil
+        await sut.load()
+
+        XCTAssertTrue(sut.isLoaded)
+        XCTAssertFalse(sut.income.amount.isZero)
+    }
+
     func testLineOfDeletedCategoryIsHiddenButKeptOnSave() async {
         let repository = MockBudgetLineRepository()
         let orphan = BudgetLine.category("gone", amount: 80, currencyCode: "USD")

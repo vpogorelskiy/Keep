@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import CategoriesApi
 import CombineCompat
 import CoreDomain
@@ -24,6 +25,7 @@ final class AddFavoriteViewModelTests: XCTestCase {
         mockDeleteFavorite = MockDeleteFavoriteUseCase()
         mockGetFavorites = MockGetFavoritesUseCase()
         mockUserDefaults = MockUserDefaultsStorage()
+        analytics = SpyAnalyticsService()
 
         mockObserveAccounts.send([
             Account(id: "acc-1", name: "Cash", type: .cash, currencyCode: "USD", icon: "wallet", color: "#FF0000"),
@@ -224,7 +226,7 @@ final class AddFavoriteViewModelTests: XCTestCase {
         XCTAssertEqual(mockDeleteFavorite.deletedIds, ["fav-1"])
     }
 
-    func testDeleteFailureSetsError() async {
+    func testDeleteFailureSetsErrorAndIsTracked() async {
         mockGetFavorites.favoritesToReturn = [Favorite(id: "fav-1", accountId: "acc-1", categoryId: "cat-1")]
         mockDeleteFavorite.shouldThrowError = true
         await makeStartedSut(.edit(favoriteId: "fav-1"))
@@ -233,6 +235,21 @@ final class AddFavoriteViewModelTests: XCTestCase {
 
         XCTAssertFalse(ok)
         XCTAssertNotNil(sut.error)
+        XCTAssertEqual(analytics.errorEvents.count, 1)
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "delete")
+    }
+
+    func testSaveFailureSetsErrorAndIsTracked() async {
+        mockCreateFavorite.shouldThrowError = true
+        await makeStartedSut(.create(prefill: AddFavoritePrefill(categoryId: "cat-1")))
+        XCTAssertTrue(sut.isFormValid)
+
+        let ok = await sut.saveFavorite()
+
+        XCTAssertFalse(ok)
+        XCTAssertNotNil(sut.error)
+        XCTAssertEqual(analytics.errorEvents.count, 1)
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "save")
     }
 
     func testDeleteDoesNothingForANewFavorite() async {
@@ -303,6 +320,7 @@ final class AddFavoriteViewModelTests: XCTestCase {
     private var mockDeleteFavorite: MockDeleteFavoriteUseCase!
     private var mockGetFavorites: MockGetFavoritesUseCase!
     private var mockUserDefaults: MockUserDefaultsStorage!
+    private var analytics: SpyAnalyticsService!
 }
 
 // MARK: - Private Methods
@@ -321,7 +339,8 @@ private extension AddFavoriteViewModelTests {
                 observeCategoriesUseCase: mockObserveCategories,
                 getTransactionsUseCase: StubGetTransactionsUseCase(),
                 getRecentTagsUseCase: StubGetRecentTagsUseCase(tags: recentTags),
-                getTagsUseCase: StubGetTagsUseCase(tags: allTags)
+                getTagsUseCase: StubGetTagsUseCase(tags: allTags),
+                analytics: analytics
             ),
             mode: mode
         )
@@ -349,6 +368,7 @@ private struct AddFavoriteTestDeps: AddFavoriteViewModelDeps {
     let getTransactionsUseCase: GetTransactionsUseCase
     let getRecentTagsUseCase: GetRecentTagsUseCase
     let getTagsUseCase: GetTagsUseCase
+    let analytics: any AnalyticsService
 }
 
 private struct StubGetRecentTagsUseCase: GetRecentTagsUseCase {

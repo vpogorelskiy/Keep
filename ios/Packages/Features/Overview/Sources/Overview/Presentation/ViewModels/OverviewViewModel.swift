@@ -60,7 +60,8 @@ public final class OverviewViewModel {
     public private(set) var parentSubtreeCategoryIds: Set<String> = []
     /// The donut slice the user tapped (`CategoryBreakdown.Slice.id`); `nil` shows the period total.
     ///
-    /// Every load clears it (period, type, chart mode, returning to the screen).
+    /// Every load clears it: a new period, type or chart mode, returning to the screen, and a change in the
+    /// data the figures come from.
     public private(set) var selectedSliceId: String?
 
     /// `true` when showing the root overview (top-level categories). Drill-down screens hide the
@@ -265,7 +266,8 @@ private extension OverviewViewModel {
     /// Transactions, categories, currencies and rates, accounts. A load reads the categories, which sends them
     /// again unchanged; `forEachChange` drops equal repeats, so a load doesn't start the next one.
     func observeDataChanges(_ debouncer: Debouncer) async {
-        // TODO(KEEP-134), TODO(KEEP-136): read the streams themselves once these use cases return them.
+        // TODO(KEEP-134): read transactions themselves once the use case returns a stream.
+        // TODO(KEEP-136): same for categories.
         let transactions = deps.observeTransactionsUseCase.execute().updates()
         let categories = deps.observeCategoriesUseCase.execute().updates()
         let currencies = deps.observeCurrenciesUseCase.execute()

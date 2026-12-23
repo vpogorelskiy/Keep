@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import Assets
 import CategoriesApi
 import CombineCompat
@@ -18,6 +19,7 @@ public protocol FavoritesViewModelDeps {
     var updateFavoritesOrderUseCase: UpdateFavoritesOrderUseCase { get }
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
+    var analytics: any AnalyticsService { get }
 }
 
 @MainActor
@@ -67,12 +69,15 @@ public final class FavoritesViewModel {
             do {
                 try await deps.deleteFavoriteUseCase.execute(id: id)
             } catch {
+                Logger.shared.error("[Favorites] Failed to delete favorite \(id): \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .delete)
                 self.error = error.localizedDescription
             }
         }
     }
 
     public func moveFavorites(from source: IndexSet, to destination: Int) {
+        let previous = favorites
         var reordered = favorites
         reordered.move(fromOffsets: source, toOffset: destination)
         favorites = reordered
@@ -80,7 +85,13 @@ public final class FavoritesViewModel {
             do {
                 try await deps.updateFavoritesOrderUseCase.execute(favorites: reordered)
             } catch {
+                Logger.shared.error("[Favorites] Failed to save the new order: \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .write)
                 self.error = error.localizedDescription
+                // The store still holds the old order; a newer list from the stream is left alone.
+                if favorites == reordered {
+                    favorites = previous
+                }
             }
         }
     }
