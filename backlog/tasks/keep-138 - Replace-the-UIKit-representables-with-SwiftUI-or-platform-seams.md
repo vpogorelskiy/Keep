@@ -1,11 +1,11 @@
 ---
 id: KEEP-138
 title: Replace the UIKit representables with SwiftUI or platform seams
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-23T16:21:00Z'
+updated_date: '2026-12-23T16:29:00Z'
 labels:
   - tech
   - android
