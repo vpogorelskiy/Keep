@@ -3,10 +3,11 @@ id: KEEP-134
 title: >-
   View models to @Observable with init(deps:): Transactions, VoiceInput,
   Recurring
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-22T21:37:00Z'
+updated_date: '2026-12-23T16:37:00Z'
 labels:
   - tech
   - android
@@ -55,8 +56,67 @@ The view models in Transactions, VoiceInput and Recurring follow the KEEP-128 pa
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Pattern: ADR 0074 (Tags). One PR into `skip`, one commit per phase. Starting state on `skip`: `TransactionsViewModel` is already `@Observable` (KEEP-132) but has 13 injected services; the other view models are `ObservableObject`.
+
+### Decisions (for approval)
+1. **Combined streams: several `for await` loops as child tasks of one `observe()` method, no swift-async-algorithms.** Combine-latest is needed once (the Recurring list): keep the latest rules, accounts and categories, and build the rows once all three have arrived. The transactions list already has its own debounce. Rejected: the package, a new dependency (also on Android) for one operator.
+2. **Accounts, Categories, Favorites and the date format stay publishers here.** Their use cases belong to KEEP-135/136 and have consumers in 5 other features. Transactions and Recurring read them with `.updates()` from CombineCompat, marked `TODO(KEEP-135)` / `TODO(KEEP-136)`. So AC #1 holds as written (no `import Combine`), but `import CombineCompat` stays in about 5 files plus the previews. Rejected: converting those use cases now, which pulls Accounts, Budgets, Currencies, Favorites, Categories and WalletPayments into this PR.
+3. **The other way round, two bridges are added** where unmigrated code reads our new streams: Budgets' `monthDataChanges()` (transactions, `TODO(KEEP-135)`) and Settings' `recurringRuleCount` in Integration (`TODO(KEEP-136)`).
+4. **`@Injected` also goes from the form's helpers** (`TransactionFormDetails`, `TransactionFormLoader`, `WalletPaymentQuestions`), not only the view models. Same-module use cases are supplied by the factory's private Deps structs, as Recurring does.
+5. **Form `state` becomes computed.** `PlainFormState` and `SplitViewState` are derived from observed properties, so `updateState()`, `TransactionFormDetails.changes` and the `objectWillChange` forwarding go.
+6. **The Add Transaction view model keeps filling the prefill and recent tags in `init`**, so the first frame isn't empty. Subscriptions and loads move to `start()`, called from `.task`. AppUI's `TransactionFormHolder` builds the form once per presentation, so this runs once.
+
+### Phase 1: streams and services
+- `ObserveTransactionsUseCase`, `ObserveDraftsUseCase`, `ObserveRecurringRulesUseCase` return `AsyncStream`. `RecurringOccurrencesRunning.runCompletedPublisher` becomes `runCompletions()`, on `EventBroadcast`. TransactionsApi and RecurringApi drop CombineCompat.
+- `DraftBadgeUpdater`, `RecurringOccurrencesService`, `RecurringReminderScheduler`: `start()` makes every stream first, then reads each in a stored task holding `self` weakly. Their coalescing loops stay as they are.
+- New `NotificationCenter.events(named:) -> AsyncStream<Void>` in CoreUtilities. It registers its observer when called, so nothing posted right after `start()` is missed. Integration's `AppLifecycleNotifications` uses it.
+- Integration adapters: the KEEP-133 bridge for store changes goes (`storeChanges()` is passed on, the service filters it), and the two bridges of decision 3 come in.
+- `TransactionsViewModel` reads the new streams. It takes each stream's first value before the load starts instead of `dropFirst()`: with a newest-only buffer, a change merged into the first value would otherwise be skipped.
+
+### Phase 2: transactions list
+- `TransactionsViewModelDeps` and `init(deps:selectedAccountId:selectedCategoryIds:initialSelectedPeriod:)`; the factory and the Android demo (`android/Sources/Keep/Demo/DemoServices.swift`) follow.
+
+### Phase 3: Add Transaction, split, favorite picker
+- `AddTransactionSheetViewModel`, `PlainFormViewModel`, `SplitFormViewModel`, `FavoriteSelectionSheetViewModel` and `TransactionFormDetails` become `@Observable`; these migrate together because the sheet reads its children.
+- Views: `@State` in `AddTransactionSheet`; plain `let` or `@Bindable` in the child forms, which don't own their model.
+- `start()` runs the account, category and favorite loops next to the one-time loads. A pushed picker cancels `.task`; coming back starts the loops again, and a load that was cut off runs again (a flag is set only when it completes).
+
+### Phase 4: Recurring
+- `RecurringRulesViewModel`, `RecurringRuleFormViewModel`, `RepeatSettingsViewModel` become `@Observable`. The form's `start()` keeps its reload-after-cancel behaviour.
+- `RecurringRulesFeedback` holds the message until the list shows it. The list's `.task` is cancelled while Edit Recurring covers it, so a plain event ("Couldn't open…") would be lost.
+
+### Phase 5: VoiceInput
+- `VoiceCaptureViewModel` becomes `@Observable`. The recognizer is made on first use, not in `init`, because `@State` builds a discarded view model on each rebuild.
+
+### Phase 6: docs and verification
+- ADR 0074 "Update (KEEP-134)" with decisions 1, 2 and 5 and the rejected alternatives; ARCHITECTURE, `ios/AGENTS.md`, `swift-style.md`, `ios-review-pr`, and the Transactions, Recurring and CombineCompat READMEs.
+- Out of scope: `NoteInputOverlay`'s `.onReceive` (SwiftUI, no Combine import); building the Add form for Android.
+
+## Failure paths
+- **Store read fails:** unchanged. The repository logs it and the screen keeps what it shows.
+- **`.task` cancelled during the form's load (new path):** today any error in `loadSource()` closes the sheet with "couldn't open". `CancellationError` is now caught first: logged at `.info`, no toast, form stays loading with Save off, and the next `start()` loads again. The same applies to tags and currency rates.
+- **Real load failure, save, delete, favorite, reminder and merchant errors:** existing toasts and alerts, logging and `trackError`, unchanged.
+- **An account or category changed while a picker covers the form:** the loops are paused, and the current value arrives on return.
+- **Edit Recurring can't open its rule:** the toast still shows on the list (Phase 4), once.
+- **Voice sheet closed before recording:** nothing records, as today.
+- No new error UI.
+
+## Tests per AC
+Existing behaviour tests stay; doubles move to `AsyncStreamStub`, and view models are started through one helper that cancels its task in teardown.
+- **#1:** grep of the four packages for `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `import Combine` and `@Injected`: 0 hits; the remaining `import CombineCompat` files are listed in the notes.
+- **#2, unit:** `test_package` of Transactions, Recurring, VoiceInput, CoreUtilities, Budgets, Settings, Integration, AppUI. New tests: `events(named:)` delivers right after the call and removes its observer; each service reacts to each trigger, once per burst; a change during the list's first load causes a reload; the form loads after a cancelled `start()` and shows no failure; loops stop on cancel and restart with the current value; reading the sheet's `canSave` and `dateText` is invalidated by a child's change; a feedback message posted while the list is covered appears once; discarded voice view models make no recognizer.
+- **#2, UI:** `build_ui_tests`, then TransactionsUITests, AddTransactionUITests, SplitTransactionUITests, VoiceInputUITests and RecurringUITests. PRs into `skip` get no cloud run, so these run locally.
+- **#3:** light and dark screenshots from the start commit and from the finished branch, compared: Transactions, AddTransaction, SplitTransaction, FavoritePicker, RepeatSheet, Recurring, VoiceInput.
+- **DoD:** `fastlane build` and `lint`; `android/scripts/build.sh`, since the list and the demo change.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Transactions XL (9 streams, 6 VMs, 17 test files), Recurring L, VoiceInput S. Decide swift-async-algorithms vs several .task for combined streams before starting.
+
+2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-195 are Done. KEEP-119 has no task file in the working copy or in git history found by path, but ADR 0057 (KEEP-119) is accepted and the Integration module exists, so it isn't treated as a blocker. Plan waits for the user's approval.
 <!-- SECTION:NOTES:END -->
