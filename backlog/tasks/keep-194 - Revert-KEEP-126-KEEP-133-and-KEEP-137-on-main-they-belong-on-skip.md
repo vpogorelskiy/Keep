@@ -45,15 +45,15 @@ ADR numbers added by the reverted PRs disappear from `main`'s index but come bac
 - [x] #1 main's tree outside backlog/, AGENTS.md and the plan doc matches 1df983b5 + PR #14 (fce035cb)
 - [x] #2 The three merges are reverted with one git revert -m 1 commit each; backlog/ task files of KEEP-126, 133, 137 are unchanged
 - [x] #3 Root AGENTS.md and doc-001 say Android-driven refactors go to skip with the label skip-branch
-- [ ] #4 fastlane build, test_all and lint are green
+- [x] #4 fastlane build, test_all and lint are green
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
