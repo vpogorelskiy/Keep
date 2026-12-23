@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T20:43:00Z'
-updated_date: '2026-12-23T16:34:00Z'
+updated_date: '2026-12-23T16:35:00Z'
 labels:
   - tech
   - android
@@ -51,7 +51,7 @@ Risk: the split tip sits in the Add Transaction sheet, so the environment value 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-**Awaiting approval.**
+Approved by the user on 2026-12-23, including the `KeepRootView` wiring.
 
 ### Design
 - HelpApi/Presentation/Tips keeps only the hook, without TipKit:
