@@ -1,7 +1,7 @@
 ---
 id: KEEP-194
 title: 'Revert KEEP-126, KEEP-133 and KEEP-137 on main: they belong on skip'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
