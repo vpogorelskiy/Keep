@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T16:37:00Z'
+updated_date: '2026-12-23T16:41:00Z'
 labels:
   - tech
   - android
@@ -119,4 +119,6 @@ Existing behaviour tests stay; doubles move to `AsyncStreamStub`, and view model
 2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: Transactions XL (9 streams, 6 VMs, 17 test files), Recurring L, VoiceInput S. Decide swift-async-algorithms vs several .task for combined streams before starting.
 
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-195 are Done. KEEP-119 has no task file in the working copy or in git history found by path, but ADR 0057 (KEEP-119) is accepted and the Integration module exists, so it isn't treated as a blocker. Plan waits for the user's approval.
+
+2026-12-23: plan approved by the user with its six decisions. User's decision: no UI test runs in this task, unit tests only (AC #2's UI suites are not run). The user allowed delegating parallel work to opencode subagents (GLM-5.3).
 <!-- SECTION:NOTES:END -->
