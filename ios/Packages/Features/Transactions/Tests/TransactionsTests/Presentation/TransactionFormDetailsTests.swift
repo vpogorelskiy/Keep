@@ -1,5 +1,4 @@
 import CoreDomain
-import FactoryKit
 import TestSupport
 import XCTest
 @testable import Transactions
@@ -9,36 +8,17 @@ import XCTest
 final class TransactionFormDetailsTests: XCTestCase {
     // MARK: - Public Methods
 
-    override func setUp() async throws {
-        _ = StubFormDeps.registerContainer()
-    }
-
-    override func tearDown() async throws {
-        Container.shared.reset()
-    }
-
     func testAnAccountPickedInOneFormIsInTheOther() async {
         let deps = StubFormDeps()
         let sut = await loadedDetails(deps)
         let plain = PlainFormViewModel(deps: deps, details: sut, mode: .create())
-        let split = makeSplit(sut)
+        let split = makeSplit(deps, sut)
 
         split.selectAccount(accountId: "card")
 
         XCTAssertEqual(split.state.currency, "EUR")
         guard case .expense(let amount, _) = plain.state.amountType else { return XCTFail("Expected an expense") }
         XCTAssertEqual(amount.currency, "EUR")
-    }
-
-    func testListenersReadTheNewValue() async {
-        let sut = await loadedDetails(StubFormDeps())
-        var heard: [String] = []
-        let subscription = sut.changes.sink { _ in heard.append(sut.fields.notes) }
-
-        sut.update { $0.notes = "Weekly" }
-
-        XCTAssertEqual(heard, ["Weekly"])
-        subscription.cancel()
     }
 
     func testADeletedAccountIsReplaced() async {
@@ -70,12 +50,22 @@ final class TransactionFormDetailsTests: XCTestCase {
 private extension TransactionFormDetailsTests {
     func loadedDetails(_ deps: StubFormDeps) async -> TransactionFormDetails {
         let details = TransactionFormDetails(deps: deps)
+        let following = Task {
+            async let categories: Void = details.observeCategories()
+            async let accounts: Void = details.observeAccounts {}
+            _ = await (categories, accounts)
+        }
+        addTeardownBlock { following.cancel() }
         await waitUntil { details.accounts.count == 2 && details.categories.count == 2 }
         return details
     }
 
-    func makeSplit(_ details: TransactionFormDetails) -> SplitFormViewModel {
+    func makeSplit(
+        _ deps: StubFormDeps,
+        _ details: TransactionFormDetails
+    ) -> SplitFormViewModel {
         SplitFormViewModel(
+            deps: deps,
             session: .editing(SplitBreakdown(total: 10, parts: [])),
             type: .expense,
             details: details,

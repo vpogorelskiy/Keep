@@ -10,6 +10,7 @@ import HelpApi
 import RecurringApi
 import SwiftUI
 import TagsApi
+import TestSupport
 import TransactionsApi
 import WalletPaymentsApi
 import XCTest
@@ -73,9 +74,9 @@ final class TransactionsViewsFactoryImplTests: XCTestCase {
             )
         )
 
-        try await Task.sleep(for: .milliseconds(150))
-
         let context = try XCTUnwrap(result.context as? AddTransactionSheetViewModel)
+        start(context)
+        await waitUntil { !context.isLoading }
         XCTAssertEqual(
             categoryIcon(from: context.state),
             "cart" as String?,
@@ -94,9 +95,9 @@ final class TransactionsViewsFactoryImplTests: XCTestCase {
 
         let result = sut.buildAddTransactionView(prefill: prefill)
 
-        try await Task.sleep(for: .milliseconds(150))
-
         let context = try XCTUnwrap(result.context as? AddTransactionSheetViewModel)
+        start(context)
+        await waitUntil { !context.isLoading }
         XCTAssertEqual(context.currentTransactionType, .income)
         let fromAmount = context.state.amountType
         if case .income(let amount, _) = fromAmount {

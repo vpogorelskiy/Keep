@@ -1,5 +1,4 @@
 import CoreDomain
-import FactoryKit
 import TestSupport
 import XCTest
 @testable import Transactions
@@ -10,18 +9,11 @@ import XCTest
 final class SplitFormViewModelTests: XCTestCase {
     // MARK: - Public Methods
 
-    override func setUp() async throws {
-        _ = StubFormDeps.registerContainer()
-    }
-
-    override func tearDown() async throws {
-        Container.shared.reset()
-    }
-
     func testSaveIsOffWhileSaving() async {
         let gate = SaveGate()
-        Container.shared.saveGroupTransactionUseCase.register { GatedSaveGroupTransactionUseCase(gate: gate) }
-        let sut = await assignedSplit()
+        var deps = StubFormDeps()
+        deps.saveGroupTransactionUseCase = GatedSaveGroupTransactionUseCase(gate: gate)
+        let sut = await assignedSplit(deps)
         XCTAssertTrue(sut.canSave)
 
         let saving = Task { await sut.save() }
@@ -34,15 +26,14 @@ final class SplitFormViewModelTests: XCTestCase {
     }
 
     func testSavesTheDatePickedWhileSplitting() async throws {
-        let saveGroup = MockSaveGroupTransactionUseCase()
-        Container.shared.saveGroupTransactionUseCase.register { saveGroup }
-        let sut = await assignedSplit()
+        let deps = StubFormDeps()
+        let sut = await assignedSplit(deps)
         let date = Date(timeIntervalSince1970: 1_000_000)
 
         sut.setDate(date)
         _ = await sut.save()
 
-        let call = try XCTUnwrap(saveGroup.calls.first)
+        let call = try XCTUnwrap(deps.saveGroup.calls.first)
         XCTAssertEqual(call.parts.map(\.date), [date])
     }
 }
@@ -51,8 +42,9 @@ final class SplitFormViewModelTests: XCTestCase {
 
 private extension SplitFormViewModelTests {
     /// The sheet with a split of 12 that is fully assigned to Food.
-    func assignedSplit() async -> AddTransactionSheetViewModel {
-        let sut = AddTransactionSheetViewModel(deps: StubFormDeps())
+    func assignedSplit(_ deps: StubFormDeps) async -> AddTransactionSheetViewModel {
+        let sut = AddTransactionSheetViewModel(deps: deps)
+        start(sut)
         await waitUntil { !sut.isLoading }
         sut.plain.setFromAmount("12")
         sut.beginSplit()

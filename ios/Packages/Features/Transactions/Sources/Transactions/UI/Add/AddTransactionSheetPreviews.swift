@@ -1,7 +1,9 @@
 #if DEBUG
 import AccountsApi
+import Analytics
+import AppReview
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -42,10 +44,6 @@ private struct SheetPreview: View {
         prefill: AddTransactionPrefill,
         splits: Bool = false
     ) {
-        Container.shared.userDefaultsStorage.register { MockUserDefaultsStorage(defaultCurrencyId: "USD") }
-        Container.shared.getTransactionsUseCase.register { PreviewGetTransactionsUseCase() }
-        Container.shared.createTransactionUseCase.register { PreviewCreateTransactionUseCase() }
-        Container.shared.updateTransactionUseCase.register { PreviewUpdateTransactionUseCase() }
         viewModel = AddTransactionSheetViewModel(
             deps: PreviewAddTransactionSheetDeps(
                 observeAccountsUseCase: PreviewObserveAccountsUseCase(PreviewData.accounts),
@@ -223,6 +221,21 @@ private struct PreviewAddTransactionSheetDeps: AddTransactionSheetViewModelDeps 
     let recurringOccurrences: any RecurringOccurrencesRunning
     let walletCardStore: any WalletCardStoring = PreviewWalletCardStore()
     let featureTipEvents: any FeatureTipEventReporting
+    let getTransactionsUseCase: GetTransactionsUseCase = PreviewGetTransactionsUseCase()
+    let createTransactionUseCase: CreateTransactionUseCase = PreviewCreateTransactionUseCase()
+    let updateTransactionUseCase: UpdateTransactionUseCase = PreviewUpdateTransactionUseCase()
+    let userDefaultsStorage: UserDefaultsStorageProtocol = MockUserDefaultsStorage(defaultCurrencyId: "USD")
+
+    // Drafts and splits aren't saved in a preview, so these are never resolved.
+    var saveGroupTransactionUseCase: SaveGroupTransactionUseCase { Container.shared.saveGroupTransactionUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var confirmDraftUseCase: ConfirmDraftUseCase { Container.shared.confirmDraftUseCase() }
+    var deleteDraftUseCase: DeleteDraftUseCase { Container.shared.deleteDraftUseCase() }
+    var learnMerchantCategoryUseCase: LearnMerchantCategoryUseCase { Container.shared.learnMerchantCategoryUseCase() }
+
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appReviewService: AppReviewService { Container.shared.appReviewService() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
 
 @MainActor

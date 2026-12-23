@@ -1,30 +1,50 @@
 import Analytics
 import AppReview
 import Assets
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import Foundation
+import Observation
 import TransactionsApi
+
+public protocol SplitFormViewModelDeps {
+    var confirmDraftUseCase: ConfirmDraftUseCase { get }
+    var deleteDraftUseCase: DeleteDraftUseCase { get }
+    var saveGroupTransactionUseCase: SaveGroupTransactionUseCase { get }
+    var appReviewService: AppReviewService { get }
+    var analytics: any AnalyticsService { get }
+}
 
 /// The split form: a receipt total divided over categories.
 ///
 /// It exists only while the sheet splits, and is the type the plain form had. See ``SplitSession`` for
 /// how a split starts.
 @MainActor
-final class SplitFormViewModel: ObservableObject {
+@Observable
+final class SplitFormViewModel {
+    typealias Deps = SplitFormViewModelDeps
+
     // MARK: - Public Variables
 
-    @Published private(set) var state: SplitViewState
-    @Published private(set) var error: String?
+    private(set) var error: String?
     let details: TransactionFormDetails
     let type: TransactionType
+
+    /// What the form shows, derived from the split and the shared `details`.
+    var state: SplitViewState {
+        SplitViewStateBuilder(
+            categories: details.categories,
+            account: details.accountRow,
+            currency: details.currency,
+            type: type
+        ).build(from: session)
+    }
 
     // MARK: - Constructors
 
     init(
+        deps: Deps,
         session: SplitSession,
         type: TransactionType,
         details: TransactionFormDetails,
@@ -32,16 +52,13 @@ final class SplitFormViewModel: ObservableObject {
         groupId: String? = nil,
         onAbandon: @escaping () -> Void
     ) {
+        self.deps = deps
         self.session = session
         self.type = type
         self.details = details
         self.mode = mode
         self.groupId = groupId
         self.onAbandon = onAbandon
-        state = Self.makeState(session: session, type: type, details: details)
-        details.changes
-            .sink { [weak self] _ in self?.updateState() }
-            .store(in: &cancellables)
     }
 
     // MARK: - Public Methods
@@ -50,29 +67,24 @@ final class SplitFormViewModel: ObservableObject {
 
     func editTotal() {
         session.editTotal(currencyCode: details.currency)
-        updateState()
     }
 
     func addCategory() {
         session.addPart()
-        updateState()
     }
 
     func editRow(id: String) {
         session.editPart(id: id, currencyCode: details.currency)
-        updateState()
     }
 
     func assignRemaining() {
         session.assignRemaining()
-        updateState()
     }
 
     // MARK: - The open input sheet
 
     func pressKey(_ key: KeypadKey) {
         session.pressKey(key)
-        updateState()
     }
 
     /// Category picked in Add Category, or in the Assign remaining picker.
@@ -82,19 +94,16 @@ final class SplitFormViewModel: ObservableObject {
         } else {
             session.setInputCategory(categoryId)
         }
-        updateState()
     }
 
     /// Done / Add.
     func confirmInput() {
         session.confirmInput(currencyCode: details.currency)
-        updateState()
     }
 
     /// ✕ or swipe-down. On the split's first input it abandons the split.
     func cancelInput() {
         let isAbandoned = session.cancelInput() != nil
-        updateState()
         if isAbandoned { onAbandon() }
     }
 
@@ -102,34 +111,21 @@ final class SplitFormViewModel: ObservableObject {
 
     func deleteRow(id: String) {
         session.deletePart(id: id)
-        updateState()
     }
 
     /// "Set total": the total becomes the assigned sum.
     func setTotalToAssigned() {
         session.setTotalToAssigned()
-        updateState()
     }
 
     // MARK: - Private Variables
 
-    @Published private var isSaving = false
+    private var isSaving = false
     private var session: SplitSession
-    private var cancellables = Set<AnyCancellable>()
+    private let deps: Deps
     private let mode: AddTransactionSheetViewModel.Mode
     private let groupId: String?
     private let onAbandon: () -> Void
-
-    @Injected(\.analyticsService)
-    private var analytics: any AnalyticsService
-    @Injected(\.confirmDraftUseCase)
-    private var confirmDraftUseCase: ConfirmDraftUseCase
-    @Injected(\.deleteDraftUseCase)
-    private var deleteDraftUseCase: DeleteDraftUseCase
-    @Injected(\.saveGroupTransactionUseCase)
-    private var saveGroupTransactionUseCase: SaveGroupTransactionUseCase
-    @Injected(\.appReviewService)
-    private var appReviewService: AppReviewService
 }
 
 // MARK: - TransactionFormViewModel
@@ -159,17 +155,17 @@ extension SplitFormViewModel: TransactionFormViewModel {
             // once the split is saved the day is skipped.
             var confirmedId: String?
             if let draftId = mode.confirmedDraftId {
-                confirmedId = try await confirmDraftUseCase.transactionId(confirmingDraftId: draftId)
+                confirmedId = try await deps.confirmDraftUseCase.transactionId(confirmingDraftId: draftId)
             }
             let (groupId, parts) = makeParts(accountId: accountId, confirmedId: confirmedId)
-            try await saveGroupTransactionUseCase.execute(groupId: groupId, parts: parts, isEditing: mode.isEditing)
+            try await deps.saveGroupTransactionUseCase.execute(groupId: groupId, parts: parts, isEditing: mode.isEditing)
             if let draftId = mode.confirmedDraftId, let confirmedId {
-                await confirmDraftUseCase.recordConfirmation(ofDraftId: draftId, savedAs: confirmedId)
+                await deps.confirmDraftUseCase.recordConfirmation(ofDraftId: draftId, savedAs: confirmedId)
                 await deleteConfirmedDraft(id: draftId)
             }
             if !mode.isEditing {
-                analytics.track(.entityCreated(.transaction, entryMethod: mode.createEntryMethod))
-                appReviewService.handleTransactionAdded()
+                deps.analytics.track(.entityCreated(.transaction, entryMethod: mode.createEntryMethod))
+                deps.appReviewService.handleTransactionAdded()
             }
             details.recordUse()
             return true
@@ -192,29 +188,12 @@ private extension SplitFormViewModel {
         session.breakdown.canSave && details.fields.accountId != nil
     }
 
-    static func makeState(
-        session: SplitSession,
-        type: TransactionType,
-        details: TransactionFormDetails
-    ) -> SplitViewState {
-        SplitViewStateBuilder(
-            categories: details.categories,
-            account: details.accountRow,
-            currency: details.currency,
-            type: type
-        ).build(from: session)
-    }
-
-    func updateState() {
-        state = Self.makeState(session: session, type: type, details: details)
-    }
-
     /// A split draft is saved as new transactions, so the draft itself goes (confirmed, not skipped). The
     /// split is already saved, so a failed delete must not report a failed save (a retry would save the
     /// split again): the leftover draft can be deleted by hand.
     func deleteConfirmedDraft(id: String) async {
         do {
-            try await deleteDraftUseCase.execute(confirmedDraftId: id)
+            try await deps.deleteDraftUseCase.execute(confirmedDraftId: id)
         } catch {
             Logger.shared.error("[SplitForm] Split saved, but can't delete draft \(id): \(error)")
         }

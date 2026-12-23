@@ -1,5 +1,4 @@
 import CoreDomain
-import FactoryKit
 import TagsApi
 import TestSupport
 import XCTest
@@ -9,30 +8,12 @@ import XCTest
 /// a save in progress, lookups that fail and an account deleted meanwhile.
 @MainActor
 final class PlainFormViewModelTests: XCTestCase {
-    // MARK: - Public Variables
-
-    var getTransactions: MockGetTransactionsUseCase!
-    var drafts: MockDraftStore!
-
     // MARK: - Public Methods
 
-    override func setUp() async throws {
-        getTransactions = MockGetTransactionsUseCase()
-        drafts = StubFormDeps.registerContainer(getTransactions: getTransactions)
-    }
-
-    override func tearDown() async throws {
-        Container.shared.reset()
-        getTransactions = nil
-        drafts = nil
-    }
-
     func testFailedEdit_ShowsTheError_AndRecordsNothing() async {
-        let update = MockUpdateTransactionUseCase()
-        update.error = TestError.failed
-        Container.shared.updateTransactionUseCase.register { update }
-        getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let deps = StubFormDeps()
+        deps.updateTransaction.error = TestError.failed
+        deps.getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let sut = await loadedSut(deps, mode: .edit(transactionId: "tx"))
 
         let isSaved = await sut.save()
@@ -41,11 +22,9 @@ final class PlainFormViewModelTests: XCTestCase {
     }
 
     func testFailedDraftConfirmation_ShowsTheError_AndRecordsNothing() async {
-        drafts.drafts = [transaction(id: "draft")]
-        drafts.confirmError = TestError.failed
-        let store = drafts!
-        Container.shared.confirmDraftUseCase.register { MockConfirmDraftUseCase(store: store) }
         let deps = StubFormDeps()
+        deps.drafts.drafts = [transaction(id: "draft")]
+        deps.drafts.confirmError = TestError.failed
         let sut = await loadedSut(deps, mode: .editDraft(draftId: "draft"))
 
         let isSaved = await sut.save()
@@ -55,8 +34,9 @@ final class PlainFormViewModelTests: XCTestCase {
 
     func testSaveIsOffWhileSaving() async {
         let gate = SaveGate()
-        Container.shared.createTransactionUseCase.register { GatedCreateTransactionUseCase(gate: gate) }
-        let sut = await loadedSut(StubFormDeps())
+        var deps = StubFormDeps()
+        deps.createTransactionUseCase = GatedCreateTransactionUseCase(gate: gate)
+        let sut = await loadedSut(deps)
         sut.plain.setFromAmount("5")
         XCTAssertTrue(sut.canSave)
 
@@ -70,23 +50,17 @@ final class PlainFormViewModelTests: XCTestCase {
     }
 
     func testFailedLookups_LeaveTheFormUsable() async {
-        let create = MockCreateTransactionUseCase()
-        Container.shared.createTransactionUseCase.register { create }
-        let currencies = MockGetCurrenciesUseCase()
-        currencies.error = TestError.failed
-        let saveFavorite = MockSaveFavoriteFromTransactionUseCase()
-        saveFavorite.error = TestError.failed
         var deps = StubFormDeps()
-        deps.getCurrenciesUseCase = currencies
+        deps.currencies.error = TestError.failed
+        deps.saveFavorite.error = TestError.failed
         deps.getTagsUseCase = FailingGetTagsUseCase()
-        deps.saveFavoriteFromTransactionUseCase = saveFavorite
 
         let sut = await loadedSut(deps)
         sut.plain.setFromAmount("5")
         let isSaved = await sut.save()
 
         XCTAssertTrue(isSaved)
-        XCTAssertEqual(create.createdTransactions.count, 1)
+        XCTAssertEqual(deps.createTransaction.createdTransactions.count, 1)
         XCTAssertNil(sut.form.error)
     }
 
@@ -114,6 +88,7 @@ private extension PlainFormViewModelTests {
         mode: AddTransactionSheetViewModel.Mode = .create()
     ) async -> AddTransactionSheetViewModel {
         let sut = AddTransactionSheetViewModel(deps: deps, mode: mode)
+        start(sut)
         await waitUntil { !sut.isLoading }
         return sut
     }
@@ -133,7 +108,7 @@ private extension PlainFormViewModelTests {
         XCTAssertEqual(sut.form.error, "Test failure", file: file, line: line)
         XCTAssertTrue(sut.canSave, "The form stays open to try again", file: file, line: line)
         XCTAssertEqual(deps.recordTagUsage.recorded, [], file: file, line: line)
-        XCTAssertNil(Container.shared.userDefaultsStorage().lastUsedAccountId, file: file, line: line)
+        XCTAssertNil(deps.userDefaults.lastUsedAccountId, file: file, line: line)
     }
 }
 

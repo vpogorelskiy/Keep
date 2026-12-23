@@ -1,5 +1,6 @@
 import AccountsApi
 import Analytics
+import AppReview
 import CategoriesApi
 import CoreDomain
 import CoreUI
@@ -184,4 +185,18 @@ private struct AddTransactionSheetViewModelDepsImpl: AddTransactionSheetViewMode
     let recurringOccurrences: any RecurringOccurrencesRunning
     let walletCardStore: any WalletCardStoring
     let featureTipEvents: any FeatureTipEventReporting
+
+    // Registered in this module or in Core.
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var createTransactionUseCase: CreateTransactionUseCase { Container.shared.createTransactionUseCase() }
+    var updateTransactionUseCase: UpdateTransactionUseCase { Container.shared.updateTransactionUseCase() }
+    var saveGroupTransactionUseCase: SaveGroupTransactionUseCase { Container.shared.saveGroupTransactionUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var confirmDraftUseCase: ConfirmDraftUseCase { Container.shared.confirmDraftUseCase() }
+    var deleteDraftUseCase: DeleteDraftUseCase { Container.shared.deleteDraftUseCase() }
+    var learnMerchantCategoryUseCase: LearnMerchantCategoryUseCase { Container.shared.learnMerchantCategoryUseCase() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appReviewService: AppReviewService { Container.shared.appReviewService() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }

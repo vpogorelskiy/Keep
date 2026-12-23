@@ -1,13 +1,13 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import FavoritesApi
 import Foundation
 import Icons
+import Observation
 
 /// What the favorite picker shows as selected. The cases are mutually exclusive by construction.
 enum FavoriteSelection: Equatable {
@@ -32,7 +32,8 @@ struct FavoritePickerRow: Equatable {
 /// The favorite picker opened by the star on Add Transaction: apply a favorite, or name a new one. Either
 /// is saved with the transaction; the name never becomes the transaction's description (ADR 0066).
 @MainActor
-final class FavoriteSelectionSheetViewModel: ObservableObject {
+@Observable
+final class FavoriteSelectionSheetViewModel {
     enum Action: Equatable {
         case applyFavorite(Favorite)
         case useName(String)
@@ -41,8 +42,8 @@ final class FavoriteSelectionSheetViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published var query: String = ""
-    @Published private(set) var selection: FavoriteSelection
+    var query: String = ""
+    private(set) var selection: FavoriteSelection
 
     var pendingFavoriteName: String? {
         if case .newName(let name) = selection { return name }

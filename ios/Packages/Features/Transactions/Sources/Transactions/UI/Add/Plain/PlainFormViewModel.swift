@@ -1,15 +1,13 @@
 import Analytics
 import AppReview
 import Assets
-import Combine
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import FavoritesApi
 import Foundation
+import Observation
 import RecurringApi
 import TransactionsApi
 
@@ -17,20 +15,25 @@ public protocol PlainFormViewModelDeps {
     var observeFavoritesUseCase: ObserveFavoritesUseCase { get }
     var saveFavoriteFromTransactionUseCase: SaveFavoriteFromTransactionUseCase { get }
     var getCurrenciesUseCase: GetCurrenciesUseCase { get }
+    var createTransactionUseCase: CreateTransactionUseCase { get }
+    var updateTransactionUseCase: UpdateTransactionUseCase { get }
+    var confirmDraftUseCase: ConfirmDraftUseCase { get }
     var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase { get }
     var recurringOccurrences: any RecurringOccurrencesRunning { get }
+    var appReviewService: AppReviewService { get }
+    var analytics: any AnalyticsService { get }
 }
 
 /// The plain form: one Expense, Income or Transfer, with favorites and Repeat (`+Repeat`). It lives as
 /// long as the sheet, so an abandoned split comes back to it as it was.
 @MainActor
-final class PlainFormViewModel: ObservableObject {
+@Observable
+final class PlainFormViewModel {
     typealias Deps = PlainFormViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var state: PlainFormState
-    @Published private(set) var error: String?
+    private(set) var error: String?
     private(set) var type: TransactionType = .expense
     private(set) var categoryId: String?
     private(set) var favoriteSelection: FavoriteSelection = .none
@@ -45,6 +48,17 @@ final class PlainFormViewModel: ObservableObject {
     let details: TransactionFormDetails
     let mode: AddTransactionSheetViewModel.Mode
     let deps: Deps
+
+    /// What the form shows, derived from its fields and the shared `details`.
+    var state: PlainFormState {
+        PlainFormState(
+            amountType: makeAmountType(),
+            isSplitAvailable: type != .transfer && !mode.isEditing,
+            exchangeRateText: exchangeRateText,
+            isFavorite: favoriteSelection != .none,
+            repeatButton: makeRepeatButton()
+        )
+    }
 
     static let rateFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
@@ -64,30 +78,9 @@ final class PlainFormViewModel: ObservableObject {
         self.deps = deps
         self.details = details
         self.mode = mode
-        state = PlainFormState(
-            amountType: .expense(
-                amount: AccountAmount(value: "", account: details.accountRow, currency: ""),
-                category: .empty(placeholder: "")
-            ),
-            isSplitAvailable: false,
-            exchangeRateText: nil,
-            isFavorite: false,
-            repeatButton: nil
-        )
         if case .create(let prefill?) = mode {
             apply(prefill)
         }
-        details.changes
-            .sink { [weak self] change in self?.detailsChanged(change) }
-            .store(in: &cancellables)
-        // TODO(KEEP-134): read the stream with `for await`.
-        AnyPublisher.following { [deps] in deps.observeFavoritesUseCase.execute() }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] favorites in
-                self?.favorites = favorites.sorted { $0.order < $1.order }
-            }
-            .store(in: &cancellables)
-        updateState()
     }
 
     // MARK: - Public Methods
@@ -109,14 +102,12 @@ final class PlainFormViewModel: ObservableObject {
     func setFromAmount(_ newValue: String) {
         fromAmount = TransactionValidation.validatedAmountInput(newValue)
         recalculateToAmount()
-        updateState()
     }
 
     /// Sets the `to` amount by hand; it never changes the `from` amount.
     func setToAmount(_ newValue: String) {
         toAmount = TransactionValidation.validatedAmountInput(newValue)
         isToAmountDerived = false
-        updateState()
     }
 
     /// Selects which amount of a transfer the keypad edits.
@@ -128,7 +119,6 @@ final class PlainFormViewModel: ObservableObject {
             toAmount = AmountText.tidied(toAmount, currencyCode: toCurrency)
         }
         selectedAmountSection = section
-        updateState()
     }
 
     // MARK: - Type, category, To account
@@ -136,18 +126,15 @@ final class PlainFormViewModel: ObservableObject {
     func setType(_ newType: TransactionType) {
         updateType(newType)
         recalculateToAmount()
-        updateState()
     }
 
     func setCategory(categoryId: String?) {
         self.categoryId = categoryId
-        updateState()
     }
 
     func selectToAccount(accountId: String?) {
         toAccountId = accountId
         recalculateToAmount()
-        updateState()
     }
 
     // MARK: - Favorites
@@ -181,18 +168,15 @@ final class PlainFormViewModel: ObservableObject {
         // Favorites store a single amount, so a transfer's `to` amount is derived from it.
         recalculateToAmount()
         if !favorite.tags.isEmpty { details.setTags(favorite.tags) }
-        updateState()
     }
 
     func useName(_ query: String) {
         let name = query.trimmingCharacters(in: .whitespaces)
         favoriteSelection = name.isEmpty ? .none : .newName(name)
-        updateState()
     }
 
     func clearName() {
         favoriteSelection = .none
-        updateState()
     }
 
     /// The split this entry starts: its amount becomes the receipt total, its category the first row.
@@ -217,54 +201,53 @@ final class PlainFormViewModel: ObservableObject {
             toAccountId = transaction.toAccountId
         }
         categoryId = transaction.categoryId
-        updateState()
     }
 
+    /// Loads the exchange rates, once. A cancelled load runs again on the next call.
     func loadCurrencyRates() async {
+        guard !hasLoadedRates else { return }
         do {
             let currencies = try await deps.getCurrenciesUseCase.execute()
             currencyRatesByCode = Dictionary(currencies.map { ($0.id, $0.exchangeRate) }) { first, _ in first }
             refreshDerivedToAmount()
-            updateState()
+        } catch is CancellationError {
+            // The form was covered or closed; the next appearance loads them.
+            Logger.shared.info("[PlainForm] Loading currency rates cancelled")
+            return
         } catch {
             Logger.shared.error("Failed to load currency rates: \(error.localizedDescription)")
         }
+        hasLoadedRates = true
     }
 
-    func updateState() {
-        state = PlainFormState(
-            amountType: makeAmountType(),
-            isSplitAvailable: type != .transfer && !mode.isEditing,
-            exchangeRateText: exchangeRateText,
-            isFavorite: favoriteSelection != .none,
-            repeatButton: makeRepeatButton()
-        )
+    /// Keeps the favorites of the picker up to date until the calling task is cancelled.
+    func observeFavorites() async {
+        for await favorites in deps.observeFavoritesUseCase.execute() {
+            self.favorites = favorites.sorted { $0.order < $1.order }
+        }
+    }
+
+    /// Follows changed accounts: replaces a To account that is gone and derives the `to` amount again.
+    func accountsChanged() {
+        if !details.accounts.isEmpty, !details.isExistingAccount(toAccountId) {
+            toAccountId = details.fields.accountId
+        }
+        refreshDerivedToAmount()
     }
 
     // MARK: - Private Variables
 
-    @Published private var isSaving = false
+    private var isSaving = false
     private var fromAmount = ""
     private var toAmount = ""
     private var toAccountId: String?
     private var selectedAmountSection: AmountSection = .from
     /// Whether the transfer's `to` amount was derived from `from` (vs. loaded from storage or typed).
     private var isToAmountDerived = true
-    private var favorites: [Favorite] = []
+    @ObservationIgnored private var favorites: [Favorite] = []
     /// Exchange rates by currency code, as "units of currency per 1 default-currency unit".
     private var currencyRatesByCode: [String: Double] = [:]
-    private var cancellables = Set<AnyCancellable>()
-
-    @Injected(\.analyticsService)
-    private var analytics: any AnalyticsService
-    @Injected(\.createTransactionUseCase)
-    private var createTransactionUseCase: CreateTransactionUseCase
-    @Injected(\.updateTransactionUseCase)
-    private var updateTransactionUseCase: UpdateTransactionUseCase
-    @Injected(\.confirmDraftUseCase)
-    private var confirmDraftUseCase: ConfirmDraftUseCase
-    @Injected(\.appReviewService)
-    private var appReviewService: AppReviewService
+    @ObservationIgnored private var hasLoadedRates = false
 
     // MARK: - Constants
 
@@ -289,7 +272,6 @@ extension PlainFormViewModel: TransactionFormViewModel {
     func selectAccount(accountId: String?) {
         details.update { $0.accountId = accountId }
         recalculateToAmount()
-        updateState()
     }
 
     func save() async -> Bool {
@@ -309,12 +291,12 @@ extension PlainFormViewModel: TransactionFormViewModel {
                 saved = try await saveWithRepeat(saved, settings: repeatSettings)
                 if !mode.isEditing { trackAdded(saved) }
             } else if mode.isEditing {
-                try await updateTransactionUseCase.execute(transaction: saved)
+                try await deps.updateTransactionUseCase.execute(transaction: saved)
             } else {
                 if mode.confirmedDraftId != nil {
-                    try await confirmDraftUseCase.execute(transaction: saved)
+                    try await deps.confirmDraftUseCase.execute(transaction: saved)
                 } else {
-                    try await createTransactionUseCase.execute(transaction: saved)
+                    try await deps.createTransactionUseCase.execute(transaction: saved)
                 }
                 trackAdded(saved)
             }
@@ -364,16 +346,6 @@ private extension PlainFormViewModel {
         let rate = CurrencyConversion.convertExactly(1, from: from, to: to, ratesByCode: currencyRatesByCode)
         let formattedRate = Self.rateFormatter.string(from: NSDecimalNumber(decimal: rate)) ?? "\(rate)"
         return Strings.Transactions.formExchangeRate(from: from, rate: formattedRate, to: to)
-    }
-
-    func detailsChanged(_ change: TransactionFormDetails.Change) {
-        if case .accounts = change {
-            if !details.accounts.isEmpty, !details.isExistingAccount(toAccountId) {
-                toAccountId = details.fields.accountId
-            }
-            refreshDerivedToAmount()
-        }
-        updateState()
     }
 
     func updateType(_ newType: TransactionType) {
@@ -476,8 +448,8 @@ private extension PlainFormViewModel {
 
     /// Analytics and app review for a new transaction (not an edit).
     func trackAdded(_ transaction: CoreDomain.Transaction) {
-        analytics.track(.entityCreated(.transaction, entryMethod: mode.isCopy ? .copy : mode.createEntryMethod))
-        appReviewService.handleTransactionAdded()
+        deps.analytics.track(.entityCreated(.transaction, entryMethod: mode.isCopy ? .copy : mode.createEntryMethod))
+        deps.appReviewService.handleTransactionAdded()
     }
 
     /// Saves the favorite picked or named with the star, once the transaction is saved; nothing without
@@ -499,7 +471,7 @@ private extension PlainFormViewModel {
             case .new: operation = .create
             }
             Logger.shared.error("Failed to save the transaction's favorite: \(error.localizedDescription)")
-            analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: operation)
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: operation)
             if afterSaveFailureMessage == nil {
                 afterSaveFailureMessage = Strings.Transactions.formFavoriteSaveFailed
             }

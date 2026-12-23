@@ -139,7 +139,7 @@ struct AddTransactionPlainForm: View {
     // MARK: - Private Variables
 
     /// Owned by the sheet's view model.
-    @ObservedObject private var viewModel: PlainFormViewModel
+    private let viewModel: PlainFormViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     private let outlinedFields: Set<AddTransactionPrefill.Field>

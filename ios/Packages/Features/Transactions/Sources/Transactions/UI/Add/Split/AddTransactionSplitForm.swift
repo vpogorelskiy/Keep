@@ -92,7 +92,7 @@ struct AddTransactionSplitForm: View {
     // MARK: - Private Variables
 
     /// Owned by the sheet's view model, while it splits.
-    @ObservedObject private var viewModel: SplitFormViewModel
+    private let viewModel: SplitFormViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     private let outlinedFields: Set<AddTransactionPrefill.Field>
