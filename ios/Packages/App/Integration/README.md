@@ -15,9 +15,11 @@ Sources/Integration/
 │   ├── Container+AppUI.swift              # what the shell is built from: root view, launch tasks, notification router
 │   ├── Container+AppUIDeps.swift          # AppUI's view of the features (`AppUIDeps`)
 │   ├── Container+Hydration.swift          # LocalStoreHydrationService
+│   ├── Container+PlatformPresenters.swift # the UIKit presenters (AppleSystemUI) for CoreUI's PlatformPresenters
 │   └── Container+StorageRegistration.swift # storage keys; `autoRegister()` runs before the first resolve
 ├── Intents/IntentEntryPoints.swift        # what the app's Siri and Apple Pay intents call
 ├── Platform/                              # iOS implementations of the protocols shared packages declare (ADR 0081)
+├── Presentation/KeepRootView.swift        # the app's root view: AppUI's root + platform presenters + App lock scene
 └── Startup/                               # AppLaunchTasks, document open, lifecycle notifications, OSLogBackend
 ```
 
@@ -36,6 +38,7 @@ logs to the unified log too. A new Apple-only capability gets a protocol in the 
 
 | Registration | What it wires |
 |---|---|
+| `platformPresenters` | `ApplePlatformPresenters` (`Services/AppleSystemUI`): the UIKit share sheet, document pickers, document browser and Custom period popover behind CoreUI's `PlatformPresenters` (ADR 0082). `KeepRootView` puts it into the environment as `\.platformPresenters`; only Integration imports AppleSystemUI |
 | `accountsViewsFactory` | `AccountsViewsFactoryImpl(deps: ContainerAccountsViewModelDeps())`: exchange rates from Currencies and analytics, passed on to `AccountsViewModel` (net worth) |
 | `favoritesViewsFactory` | `FavoritesViewsFactoryImpl(deps: ContainerFavoritesViewsFactoryDeps())` |
 | `transactionsViewsFactory` | `TransactionsViewsFactoryImpl(deps: ContainerTransactionsViewsFactoryDeps())`: also the Recurring parts the form and list use (Repeat sheet, Save with Repeat, the rules of recurring drafts) |

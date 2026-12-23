@@ -6,7 +6,6 @@ import FactoryKit
 #endif
 import StorageApi
 import SwiftUI
-import UIKit
 import UniformTypeIdentifiers
 
 /// Blocks the app until it has a valid space file: full-screen, with no way to dismiss it.
@@ -42,20 +41,19 @@ struct DocumentRecoveryScreen: View {
         .overlay(alignment: .topTrailing) { stopSimulationButton }
         #endif
         .trackScreen(.documentRecovery)
-        .sheet(isPresented: $viewModel.isPickingFile) {
-            DocumentBrowserSheet(
-                contentTypes: [keepDocumentType],
-                allowsDocumentCreation: false,
-                onOpen: viewModel.openPickedFile,
-                isPresented: $viewModel.isPickingFile
-            )
-        }
-        .sheet(isPresented: isExportingFile) {
-            if let fileURL = viewModel.exportFileURL {
-                DocumentExportPicker(fileURL: fileURL, onExported: viewModel.adoptExportedFile)
-            }
-        }
-        .background(shareSheet)
+        .documentBrowserSheet(
+            isPresented: $viewModel.isPickingFile,
+            contentTypes: [keepDocumentType],
+            confirmation: DocumentOpenConfirmation(
+                title: Strings.AppUI.openFileWarningTitle,
+                message: Strings.AppUI.openFileWarningMessage,
+                cancelTitle: Strings.Common.cancel,
+                confirmTitle: Strings.Common.confirm
+            ),
+            onOpen: viewModel.openPickedFile
+        )
+        .exportFileSheet(item: $viewModel.exportFileURL, onExported: viewModel.adoptExportedFile)
+        .shareFileSheet(fileURL: newFileURL, isPresented: $viewModel.isSharingFile)
         .alert(
             Strings.AppUI.openFileWarningTitle,
             isPresented: isConfirmingIncomingFile
@@ -159,11 +157,9 @@ struct DocumentRecoveryScreen: View {
         .padding(.bottom, Spacing.xxs)
     }
 
-    @ViewBuilder private var shareSheet: some View {
-        if case .newFileSaved(let fileURL) = viewModel.screen {
-            ActivityShareSheet(activityItems: [fileURL], isPresented: $viewModel.isSharingFile)
-                .frame(width: 0, height: 0)
-        }
+    /// The file the user can share after saving a new space; `nil` on the other screens.
+    private var newFileURL: URL? {
+        if case .newFileSaved(let fileURL) = viewModel.screen { fileURL } else { nil }
     }
 
     #if ALLOW_IAP_BYPASS
@@ -182,13 +178,6 @@ struct DocumentRecoveryScreen: View {
     // MARK: - Private Variables
 
     @ObservedObject private var viewModel: DocumentRecoveryViewModel
-
-    private var isExportingFile: Binding<Bool> {
-        Binding(
-            get: { viewModel.exportFileURL != nil },
-            set: { if !$0 { viewModel.exportFileURL = nil } }
-        )
-    }
 
     private var isConfirmingIncomingFile: Binding<Bool> {
         Binding(

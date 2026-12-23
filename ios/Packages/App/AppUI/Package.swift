@@ -37,7 +37,6 @@ let package = Package(
         .package(path: "../../Features/TransactionsApi"),
         .package(path: "../../Features/VoiceInputApi"),
         .package(path: "../../Features/WalletPaymentsApi"),
-        .package(path: "../../Services/AppLock"),
         .package(path: "../../Services/Monetization"),
         .package(path: "../../Services/StorageApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
@@ -49,7 +48,6 @@ let package = Package(
                 "AboutApi",
                 "AccountsApi",
                 "Analytics",
-                "AppLock",
                 "Assets",
                 "BudgetsApi",
                 "CategoriesApi",

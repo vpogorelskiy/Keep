@@ -126,17 +126,5 @@ extension Strings {
                 space
             )
         }
-
-        public static let newFileName = String(
-            localized: "appui.new_file_name",
-            defaultValue: "File name",
-            bundle: .module
-        )
-
-        public static let newFileNamePrompt = String(
-            localized: "appui.new_file_name_prompt",
-            defaultValue: "Enter file name (without extension)",
-            bundle: .module
-        )
     }
 }

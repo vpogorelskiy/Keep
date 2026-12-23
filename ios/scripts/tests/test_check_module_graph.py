@@ -28,6 +28,7 @@ GROUPS = {
     "SQLiteStore": "Services",
     "AutomergeStore": "Services",
     "AppleFileStorage": "Services",
+    "AppleSystemUI": "Services",
     "StorageApi": "Services",
     "DevTools": "Support",
     "PreviewMocks": "Support",
@@ -138,6 +139,21 @@ class SupportRulesTests(GraphTestCase):
     def test_dev_tools_may_not_depend_on_a_feature(self):
         self.package("DevTools", "Accounts")
         self.assertFinding("DevTools (dev-tools)", "Accounts (feature)")
+
+    def test_platform_ui_is_only_for_integration(self):
+        self.package("Integration", "AppleSystemUI", "AppUI")
+        self.package("AppleSystemUI", "CoreUI")
+        self.assertClean()
+        self.package("AppUI", "AppleSystemUI")
+        self.assertFinding("AppUI (shell)", "AppleSystemUI (platform-ui)")
+
+    def test_feature_may_not_import_platform_ui(self):
+        self.source("Accounts", "Sources/Accounts/A.swift", "import AppleSystemUI\n")
+        self.assertFinding("A.swift:1", "AppleSystemUI (platform-ui)")
+
+    def test_platform_ui_may_depend_only_on_core(self):
+        self.package("AppleSystemUI", "AccountsApi")
+        self.assertFinding("AppleSystemUI (platform-ui)", "AccountsApi (api)")
 
     def test_support_package_needs_a_rule(self):
         (self.root / "Packages/Support/Stubs/Sources/Stubs").mkdir(parents=True)

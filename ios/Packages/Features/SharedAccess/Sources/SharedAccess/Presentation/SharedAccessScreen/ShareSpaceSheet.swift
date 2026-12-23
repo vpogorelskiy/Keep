@@ -42,11 +42,7 @@ struct ShareSpaceSheet: View {
             onClose: { viewModel.isShowingShareSpace = false },
             content: { nameField }
         )
-        .sheet(isPresented: isExporting) {
-            if let fileURL = viewModel.exportFileURL {
-                DocumentExportPicker(fileURL: fileURL, onExported: viewModel.adoptExportedFile)
-            }
-        }
+        .exportFileSheet(item: $viewModel.exportFileURL, onExported: viewModel.adoptExportedFile)
         .alert(
             Strings.SharedAccess.replaceConfirmTitle(viewModel.fileToReplace ?? ""),
             isPresented: isConfirmingReplace
@@ -126,13 +122,6 @@ struct ShareSpaceSheet: View {
         Binding(
             get: { viewModel.error != nil },
             set: { if !$0 { viewModel.error = nil } }
-        )
-    }
-
-    private var isExporting: Binding<Bool> {
-        Binding(
-            get: { viewModel.exportFileURL != nil },
-            set: { if !$0 { viewModel.exportFileURL = nil } }
         )
     }
 

@@ -9,7 +9,7 @@ The UI shell: all navigation, the tab structure and the Settings sheet. It sees 
 - Stating what it needs from the features (`AppUIDeps`); the registrations are in the Integration package
 - Settings sheet (`SettingsSheet`; hosts Categories, Currencies, Tags, Recurring and About as pushed screens)
 - App-level concerns: color scheme preference
-- Connecting App lock: `AppLaunchTasks.runBeforeFirstFrame()` (Integration) starts `AppLockController`, and `AppRootView` attaches the lock window with `.appLockScene` (the `AppLock` package draws it; ADR 0035)
+- App lock is connected outside AppUI: `AppLaunchTasks.runBeforeFirstFrame()` (Integration) starts `AppLockController`, and Integration's `KeepRootView` attaches the lock window with `.appLockScene` around `AppRootView` (the `AppLock` package draws it; ADR 0035)
 
 ## Dependencies
 

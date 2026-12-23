@@ -58,6 +58,7 @@ let package = Package(
         .package(path: "../../Features/WalletPayments"),
         .package(path: "../../Features/WalletPaymentsApi"),
         .package(path: "../../Services/AppleFileStorage"),
+        .package(path: "../../Services/AppleSystemUI"),
         .package(path: "../../Services/AppLock"),
         .package(path: "../../Services/AppReview"),
         .package(path: "../../Services/AutomergeStore"),
@@ -79,6 +80,7 @@ let package = Package(
                 "Analytics",
                 "CombineCompat",
                 "AppleFileStorage",
+                "AppleSystemUI",
                 "AppLock",
                 .product(name: "AppLockApi", package: "AppLock"),
                 "AppReview",
@@ -137,6 +139,7 @@ let package = Package(
             name: "IntegrationTests",
             dependencies: [
                 "Integration",
+                "AppleSystemUI",
                 "AccountsApi",
                 "AppleFileStorage",
                 "AppUI",

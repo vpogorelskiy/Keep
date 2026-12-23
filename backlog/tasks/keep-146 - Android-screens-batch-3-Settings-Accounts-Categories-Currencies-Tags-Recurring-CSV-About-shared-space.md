@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:56:00Z'
+updated_date: '2026-12-23T16:27:00Z'
 labels:
   - android
   - skip
@@ -32,10 +32,10 @@ Everything reachable from Settings works on Android, sharing views and view mode
 
 ### Scope
 - **Make these build under Skip:** Settings, Accounts, Categories, Currencies, Tags, IconPicker, Recurring (rules screens), Export, About, SharedAccess. View models are Combine-free after KEEP-135/KEEP-136; UIKit wrappers are replaced after KEEP-138.
-- **CSV export and import:** files through the Storage Access Framework (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) behind the KEEP-138 seams.
+- **CSV export and import:** files through the Storage Access Framework (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`) behind CoreUI's `PlatformPresenters` seam (ADR 0082), with an Android implementation set at the root as `KeepRootView` does on iOS. The seam's `openPicker` and `documentBrowser` take `UTType`, which Android lacks, so they're iOS-only for now. Add Android variants that take a type identifier or a file extension instead.
 - **Sharing a file:** an `ACTION_SEND` intent with a FileProvider URI.
 - **Shared space screens:** KEEP-142's flows, plus the parts of SharedAccess that make sense on Android (invite = share the file through the cloud app; no iCloud participant UI).
-- **Category reorder:** the SwiftUI version from KEEP-138 / KEEP-118.
+- **Categories list and reorder:** iOS keeps its UIKit `CategoriesListView` under `#if os(iOS)`, because SwiftUI can't reorder whole sections (ADR 0082). Android gets its own `CategoriesListView` under `#if !os(iOS)`: a SwiftUI `List` with `onMove` for sections and children, with the same initializer as the iOS one if possible. `CategoriesScreen` then calls `CategoriesListView(...)` without `#if`: remove its `#if os(iOS)` / `#else` and the `TODO(KEEP-146)`. If a parameter can't work on Android, keep the signature and record in the notes what the Android list ignores.
 - **iOS-only rows** are hidden on Android with the reason in a comment: Siri, Apple Pay automation (WalletPayments), iCloud-only actions.
 - **Links:** About's privacy policy, terms and contact open correctly.
 <!-- SECTION:DESCRIPTION:END -->

@@ -133,6 +133,18 @@ custom_rules:
     message: "Draw app chrome with Image(icon: Icons.*) / Label(_, icon:) (Phosphor glyphs, ADR 0051); SF Symbols are only for Face ID, Touch ID and Optic ID."
     severity: error
 
+  # Shared packages present system UI through CoreUI's PlatformPresenters; the UIKit side lives in
+  # Services/AppleSystemUI, which only Integration imports (ADR 0082). The categories list is the one
+  # exception: it is iOS-only behind `#if os(iOS)` until its Android list exists.
+  uikit_representable_in_shared_ui:
+    name: "UIKit representable in a shared package"
+    regex: '\bUI(View|ViewController)Representable\b'
+    included: ".*/Packages/(Core|Features|App/AppUI)/.*\\.swift"
+    excluded: ".*/Features/Categories/Sources/Categories/Presentation/Views/CategoriesListView\\.swift"
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "No UIViewRepresentable or UIViewControllerRepresentable in Core, Features or AppUI: add a method to CoreUI's PlatformPresenters and implement it in Services/AppleSystemUI (ADR 0082)."
+    severity: error
+
   # Correctness checks from .claude/rules/ios/swift-correctness.md (KEEP-092). Silence a deliberate
   # exception with `// swiftlint:disable:next <rule>` plus the reason.
   empty_catch:

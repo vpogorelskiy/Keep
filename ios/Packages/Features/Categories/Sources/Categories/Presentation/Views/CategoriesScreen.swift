@@ -177,7 +177,9 @@ public struct CategoriesScreen: View {
 // MARK: - Private Methods
 
 private extension CategoriesScreen {
+    @ViewBuilder
     func categoriesList(_ sections: [CategorySectionViewModel]) -> some View {
+        #if os(iOS)
         CategoriesListView(
             sections: sections,
             isEditing: viewModel.isReordering,
@@ -197,6 +199,10 @@ private extension CategoriesScreen {
             onMoveChild: { viewModel.moveChild(sectionId: $0, from: $1, to: $2) },
             identifiers: identifiers
         )
+        #else
+        // TODO(KEEP-146): the Android list, a SwiftUI `List` with `onMove`.
+        EmptyView()
+        #endif
     }
 }
 

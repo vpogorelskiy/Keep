@@ -1,3 +1,4 @@
+import AppleSystemUI
 import AppUI
 import CoreUI
 import CoreUtilities
@@ -62,6 +63,7 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.connectivityService()
         _ = container.overviewViewsFactory()
         _ = container.pinAccountCurrenciesUseCase()
+        _ = container.platformPresenters()
         _ = container.recurringOccurrencesRunner()
         _ = container.recurringOccurrencesService()
         _ = container.recurringReminderScheduler()
@@ -83,6 +85,10 @@ final class ContainerRegistrationsTests: XCTestCase {
     }
 
     /// UI tests never touch the simulator's icon.
+    func testPlatformPresenters_onIOS_areTheUIKitOnes() {
+        XCTAssertTrue(Container.shared.platformPresenters() is ApplePlatformPresenters)
+    }
+
     func testAppBadgeSetter_underUITests_isSilent() {
         XCTAssertTrue(Container.shared.appBadgeSetter() is SilentBadgeSetter)
     }

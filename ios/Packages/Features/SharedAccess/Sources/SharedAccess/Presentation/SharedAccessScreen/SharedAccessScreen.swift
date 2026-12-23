@@ -42,18 +42,10 @@ struct SharedAccessScreen: View {
                 LeaveSharedSpaceSheet(status: status, viewModel: viewModel)
             }
         }
-        .sheet(isPresented: $viewModel.isPickingFile) {
-            DocumentOpenPicker(contentTypes: [keepDocumentType], directoryURL: nil) { url in
-                viewModel.openPickedFile(url)
-            }
-            .ignoresSafeArea()
+        .openDocumentSheet(isPresented: $viewModel.isPickingFile, contentTypes: [keepDocumentType]) { url in
+            viewModel.openPickedFile(url)
         }
-        .background {
-            if let fileURL = viewModel.status?.fileURL {
-                ActivityShareSheet(activityItems: [fileURL], isPresented: $viewModel.isSharing)
-                    .frame(width: 0, height: 0)
-            }
-        }
+        .shareFileSheet(fileURL: viewModel.status?.fileURL, isPresented: $viewModel.isSharing)
         .alert(
             Strings.SharedAccess.failedTitle,
             isPresented: isShowingError,

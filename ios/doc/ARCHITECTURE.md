@@ -22,7 +22,7 @@ Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds a
 | App | `Integration` | Composition root: cross-module and storage registrations, Deps conformances, launch (`AppLaunchTasks`), entry points of the App Intents |
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
-| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt. `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
+| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview`, `AppleSystemUI` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
 | Core | `CombineCompat`, `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Combine on iOS and OpenCombine on Android behind one import, with the shared publisher helpers (`updates()`, `following`, `receive(on:)`); entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
@@ -46,6 +46,7 @@ Keep (app target)
 | `App/Integration` | everything |
 | `App/AppUI`, feature implementations | `*Api`, Core, the platform services (`AppLock`, `AppReview`, `Monetization`) |
 | Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. AppleFileStorage never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
+| `AppleSystemUI` (imported by `App/Integration` only) | Core |
 | `*Api` packages | other `*Api`, Core |
 | Core | Core |
 
@@ -329,7 +330,13 @@ appears, since SwiftUI drops a sheet presented that early.
   entity counts incl. tombstones and content checksum, KEEP-176); Release compiles it out.
 - **App lock:** `AppLockController` (state, the delay measured on `CLOCK_MONOTONIC` so it counts through
   sleep, `LAPolicy.deviceOwnerAuthentication`) and `AppLockWindowPresenter`, a `UIWindow` at `.statusBar - 1` that shows the lock screen or the privacy
-  cover above every sheet. `AppRootView` attaches it with `.appLockScene`. The setting is device-only
+  cover above every sheet. Integration's `KeepRootView` attaches it with `.appLockScene`. The setting is device-only
   (UserDefaults). Intents that read data must require authentication (decision 0035).
 - **Design system:** tokens generated from `design/tokens.json` into `Colors.xcassets`; components in
   `CoreUI/DesignSystem` (Calm Native).
+- **System presentations (ADR 0082):** shared screens share files, export them, open documents, browse documents
+  and show the Custom period popover through CoreUI's `PlatformPresenters` and its modifiers (`.shareFileSheet`,
+  `.exportFileSheet`, `.openDocumentSheet`, `.documentBrowserSheet`, `.anchoredPopover`). The UIKit side is
+  `Services/AppleSystemUI` (`ApplePlatformPresenters`), registered by Integration and put into the environment by
+  `KeepRootView`. No UIKit representable lives in Core, Features or AppUI (SwiftLint
+  `uikit_representable_in_shared_ui`), except the categories list under `#if os(iOS)`.
