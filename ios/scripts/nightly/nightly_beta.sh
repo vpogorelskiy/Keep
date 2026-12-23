@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Nightly TestFlight upload, started by launchd (com.vpogorelskiy.keep.nightly, see install_nightly.sh).
-# Moves the nightly worktree to the fresh origin/main (KEEP_NIGHTLY_REF overrides it) and runs
+# Moves the nightly worktree to the fresh origin/skip (KEEP_NIGHTLY_REF overrides it; `skip` until KEEP-141
+# points it back at main) and runs
 # `bundle exec fastlane nightly_beta`, which uploads only when the app changed since the last
 # nightly/* tag. Output goes to a dated log in ~/Library/Logs/KeepNightly/. A failure posts a macOS
 # notification; test failures also create a durable backlog fix task. Runbook: ios/doc/NIGHTLY_BETA.md,
@@ -20,7 +21,7 @@ main() {
 
   local repo=${KEEP_NIGHTLY_REPO:-${SCRIPT_DIR:h:h:h}}
   local script_dir=$SCRIPT_DIR
-  local target=${KEEP_NIGHTLY_REF:-origin/main}
+  local target=${KEEP_NIGHTLY_REF:-origin/skip}
   local config_dir=$HOME/.config/keep
   local log_dir=$HOME/Library/Logs/KeepNightly
   local log_keep=30

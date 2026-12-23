@@ -112,7 +112,9 @@ class NightlyFixTaskTest < Minitest::Test
     assert_includes description, "ios/fastlane/test_output/unit/"
     assert_includes description, "#{BASE_TAG}..#{SHA}"
     assert_includes description, SHA
-    assert_includes create_command, "nightly-fix,tech"
+    assert_includes create_command, "skip-branch,nightly-fix,tech"
+    assert_equal "m-8", create_command[create_command.index("--milestone") + 1]
+    assert_includes description, "The nightly failed on `skip`."
     refute_includes create_command.join(" "), "tests tests"
 
     workspace_command = @runner.commands("orca", "worktree", "create").fetch(0)
@@ -120,7 +122,11 @@ class NightlyFixTaskTest < Minitest::Test
     assert_match(/plan/, prompt)
     assert_match(/approve/, prompt)
     assert_includes workspace_command, "KEEP-172-Nightly-UI-Fix"
-    assert_includes workspace_command, "origin/main"
+    assert_equal "origin/skip", workspace_command[workspace_command.index("--base-branch") + 1]
+    assert_includes prompt, "git checkout origin/main -- 'backlog/tasks/keep-172 - *.md'"
+    assert_includes prompt, "--base skip"
+    # The task itself still lands in main's backlog.
+    assert_equal [["git", "push", "origin", "HEAD:main"]], @runner.commands("git", "push")
   end
 
   def test_stage_error_is_kept_alongside_bundle_failures

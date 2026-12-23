@@ -5,7 +5,8 @@ require "open3"
 require "timeout"
 
 # Creates or updates the durable backlog task for a nightly test failure, pushes it to main, and starts
-# a plan-only Orca workspace. Plain Ruby with an injected command runner, so the failure paths can be
+# a plan-only Orca workspace. The task lives in main's backlog; until KEEP-141 the nightly builds `skip`, so
+# the fix is done there (label `skip-branch`, workspace from origin/skip). Plain Ruby with an injected command runner, so the failure paths can be
 # tested without touching the real backlog or Orca. The Fastfile wires it to `nightly_beta` (ADR 0055).
 module NightlyFixTask
   Result = Struct.new(
@@ -113,11 +114,11 @@ module NightlyFixTask
           "backlog", "task", "create", title,
           "--description", description,
           "--status", "To Do",
-          "--labels", "nightly-fix,tech",
+          "--labels", "skip-branch,nightly-fix,tech",
           "--priority", "High",
           "--type", "bug",
           "--project", "ios",
-          "--milestone", "m-1",
+          "--milestone", "m-8",
           "--plain"
         ]
         failing_lines.each { |line| args.concat(["--ac", "Fix the cause so this passes: #{line}"]) }
@@ -187,6 +188,9 @@ module NightlyFixTask
       branch = "#{task_id}-Nightly-#{stage.include?('UI') && stage.include?('unit') ? 'Test' : (stage.include?('UI') ? 'UI' : 'Unit')}-Fix"
       prompt = "Work on #{task_id} with the backlog-task skill: start it, research the nightly failures, " \
                "record the plan in the task and ask me to approve it before implementing. " \
+               "This is a skip task: the branch starts from origin/skip, and its PR takes `--base skip`. " \
+               "`skip` doesn't have the task file yet: first take it from main " \
+               "(`git checkout origin/main -- 'backlog/tasks/#{task_id.downcase} - *.md'`) and commit it with the start. " \
                "Don't change code before I approve."
       current_step = "orca worktree create"
       log.call("starting #{task_id} in #{branch}")
@@ -197,7 +201,7 @@ module NightlyFixTask
           "--repo", "path:#{main_repo}",
           "--name", branch,
           "--branch", branch,
-          "--base-branch", "origin/main",
+          "--base-branch", "origin/skip",
           "--agent", "claude",
           "--no-parent",
           "--comment", task_id,
@@ -271,7 +275,7 @@ module NightlyFixTask
     end
     error_sections = stage_error_sections(failures, stage_errors)
     <<~MD
-      The nightly failed on `main`. Research the failures and write a plan in this task; wait for the user's approval before changing code.
+      The nightly failed on `skip`. Research the failures and write a plan in this task; wait for the user's approval before changing code.
 
       - Stage: #{stage}
       - Tested commit: `#{tested_sha}`

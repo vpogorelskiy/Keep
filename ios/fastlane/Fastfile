@@ -1627,10 +1627,10 @@ platform :ios do
   end
 
   desc "Nightly TestFlight upload of this worktree's HEAD, only when the app changed since the last nightly/* tag"
-  desc "Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/main; runbook doc/NIGHTLY_BETA.md"
+  desc "Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/skip (until KEEP-141); runbook doc/NIGHTLY_BETA.md"
   desc "Changes = non-merge commits touching ios/ except ios/doc/. None: exits successfully before any test or build"
   desc "Otherwise the full suites locally (test_all, ui_test_all; not the affected selection or Xcode Cloud), then like beta with generated \"What to Test\"; then tags HEAD nightly/keep-<version>-<build> and pushes the tag"
-  desc "UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main and starts a plan-only Orca workspace"
+  desc "UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main, to be fixed on skip, and starts a plan-only Orca workspace"
   desc "Any failure tags nothing, so the next run covers all pending changes. dry_run:true prints the notes and stops before the tests"
   desc "bootstrap:true creates the first tag (latest TestFlight build number) on HEAD, or on commit:<ref>, without building"
   lane :nightly_beta do |options|
