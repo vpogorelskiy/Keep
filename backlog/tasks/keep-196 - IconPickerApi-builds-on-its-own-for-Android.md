@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-23T09:53:00Z'
-updated_date: '2026-12-23T11:00:00Z'
+updated_date: '2026-12-23T11:52:00Z'
 labels:
   - tech
   - android
@@ -44,17 +44,17 @@ From bash: `source android/scripts/env.sh`, then in `ios/Packages`: `skip androi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 skip android build of Features/IconPickerApi passes from a clean checkout and on a repeated build
-- [ ] #2 The cause is written down in the notes; if it's a Skip bug, it's reported upstream or worked around with a comment that says why
-- [ ] #3 The other shared packages and the shell's assembleDebug still build; fastlane build passes
+- [x] #1 skip android build of Features/IconPickerApi passes from a clean checkout and on a repeated build
+- [x] #2 The cause is written down in the notes; if it's a Skip bug, it's reported upstream or worked around with a comment that says why
+- [x] #3 The other shared packages and the shell's assembleDebug still build; fastlane build passes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -88,3 +88,34 @@ Build configuration only, no runtime behaviour: nothing new for the user to see,
 - AC2: notes with the cause (and what is unexplained); manifest comment.
 - AC3: `skip android build` of every other package with a `KEEP_ANDROID` block, each from an empty `.build` (stale builds hid or caused failures in KEEP-195); `android/scripts/build.sh` (assembleDebug); `fastlane build`; `fastlane lint`. A package that fails from clean is checked against origin/skip and reported, not fixed here.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Plan approved by the user on 2026-12-23. Done as planned: IconPickerApi no longer declares SkipFuseUI in its KEEP_ANDROID block (b98a6989), with a comment there and a line in android/AGENTS.md.
+
+Cause: Skip's generated manifest adds the alias SwiftUI -> SkipCompatibilitySwiftUI to the root package's SkipFuseUI dependency. In the failing builds only SkipCompatibilitySwiftUI.swiftmodule is produced and a module in the graph can't `import SwiftUI`. Without the direct dependency IconPickerApi's mirror has no alias. Not explained: why SwiftPM applies the rename in one build and not in another. Not reported upstream (would need the user's go-ahead); the workaround is commented.
+
+Verified 2026-12-23, Android from a fresh clone of b98a6989:
+- IconPickerApi: 5 of 5 clean builds pass (4 in the clone, 1 in the worktree), repeated builds too.
+- shell assembleDebug: passes.
+- 15 of the other 17 packages with a KEEP_ANDROID block pass on their first clean build.
+
+Found, not fixed here (the same without this change): clean builds of Icons and CategoriesApi fail at random with the same `no such module 'SwiftUI'`.
+- CategoriesApi (error in IconPickerApi's sources): 1 of 3 clean builds failed with origin/skip's IconPickerApi manifest and 1 of 3 with the new one; each passed on a retry.
+- Icons (error in CatalogOrSystemIcon.swift, although Icons is the root and gets the alias): alternating the old and new IconPickerApi manifest, 0 of 12 clean builds passed with each. Earlier runs had 1 clean pass and 1 pass on retry with the old one. So KEEP-196's "Icons builds on its own" no longer holds reliably. The app build compiles it.
+
+iOS: `fastlane build` and `lint` pass; unit tests of the targets affected_tests selects (Accounts, AppUI, Categories, IconPicker, Integration): 404 passed, 1 skipped, 0 failed. The listed UI suites (AppLaunchUITests, CategoriesUITests) were not run: the diff is inside the Android-only manifest block and no screen changed.
+
+DoD 2: n/a, no screen changes.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+`skip android build` of Features/IconPickerApi passes. The package no longer declares SkipFuseUI itself (Android-only block): Skip renames the `SwiftUI` module for the root package's SkipFuseUI dependency, which hid it from the package's dependency Icons. `SwiftUI` now comes through Icons. iOS resolves nothing from that block.
+
+Verified: 5 of 5 clean builds of IconPickerApi, shell assembleDebug, `fastlane build`, lint, 404 unit tests of the dependent targets.
+
+Open: clean builds of Icons and CategoriesApi fail at random with the same error, with or without this change (numbers in the notes). Candidate follow-up task. No issue filed with Skip.
+<!-- SECTION:FINAL_SUMMARY:END -->
