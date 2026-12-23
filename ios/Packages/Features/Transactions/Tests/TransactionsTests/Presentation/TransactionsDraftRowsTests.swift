@@ -4,7 +4,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import TestSupport
 import XCTest
 @testable import Transactions
@@ -17,61 +16,30 @@ final class TransactionsDraftRowsTests: XCTestCase {
 
     var sut: TransactionsViewModel!
     var activation: Task<Void, Never>?
-    var drafts: MockDraftStore!
-    var rules: MockGetRecurringRulesUseCase!
+    var deps: StubTransactionsViewModelDeps!
+
+    var drafts: MockDraftStore { deps.drafts }
+    var rules: MockGetRecurringRulesUseCase { deps.rules }
 
     // MARK: - Public Methods
 
-    override func setUp() {
-        super.setUp()
-        StorageKeyStubs.register()
-        drafts = MockDraftStore()
-        rules = MockGetRecurringRulesUseCase()
-        let drafts = drafts!
-        let rules = rules!
-        var userDefaults = MockUserDefaultsStorage()
-        userDefaults.defaultCurrencyId = "USD"
-        let storage = userDefaults
-        let getTransactions = MockGetTransactionsUseCase()
-        let accounts = MockGetAccountsUseCase()
-        accounts.accounts = [
+    override func setUp() async throws {
+        deps = StubTransactionsViewModelDeps()
+        deps.accounts.accounts = [
             Account(id: "account-1", name: "Cash", type: .cash, currencyCode: "USD", icon: "banknote", color: "#FF0000")
         ]
-        let summary = MockGetTransactionSummaryUseCase(transactions: getTransactions, accounts: accounts)
-        Container.shared.userDefaultsStorage.register { storage }
-        let dateFormatter = AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        Container.shared.appDateFormatter.register { dateFormatter }
-        Container.shared.getTransactionsUseCase.register { getTransactions }
-        Container.shared.getTransactionSummaryUseCase.register { summary }
-        Container.shared.getDraftsUseCase.register { MockGetDraftsUseCase(store: drafts) }
-        Container.shared.confirmDraftUseCase.register { MockConfirmDraftUseCase(store: drafts) }
-        Container.shared.deleteDraftUseCase.register { MockDeleteDraftUseCase(store: drafts) }
-        Container.shared.observeDraftsUseCase.register { MockObserveDraftsUseCase(store: drafts) }
-        let deleteTransaction = MockDeleteTransactionUseCase()
-        Container.shared.deleteTransactionUseCase.register { deleteTransaction }
-
-        let categories = MockGetCategoriesUseCase()
-        categories.categories = [SpendingCategory(id: "food", name: "Food & Drink", parentCategoryId: nil, icon: "salad")]
-        let currencies = MockGetCurrenciesUseCase()
-        currencies.currencies = [Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1)]
-        sut = TransactionsViewModel(
-            getCategoriesUseCase: categories,
-            getAccountsUseCase: accounts,
-            getCurrenciesUseCase: currencies,
-            getRecurringRulesUseCase: rules
-        )
-        let model = sut!
+        deps.categories.categories = [SpendingCategory(id: "food", name: "Food & Drink", parentCategoryId: nil, icon: "salad")]
+        deps.currencies.currencies = [Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1)]
+        let model = TransactionsViewModel(deps: deps)
+        sut = model
         activation = Task { await model.activate() }
     }
 
-    override func tearDown() {
-        Container.shared.reset()
+    override func tearDown() async throws {
         activation?.cancel()
         activation = nil
         sut = nil
-        drafts = nil
-        rules = nil
-        super.tearDown()
+        deps = nil
     }
 
     // MARK: - Recurring drafts
@@ -112,8 +80,7 @@ final class TransactionsDraftRowsTests: XCTestCase {
     }
 
     func testRecurringDraft_RulesCantBeRead_ShowsItLikeAGoneRule_AndTracksIt() async throws {
-        let recorder = RecurringAnalyticsRecorder()
-        Container.shared.analyticsService.register { recorder }
+        let recorder = deps.recorder
         rules.error = MockRepeatError.failed
         addDraft(id: "d1", amount: 12, categoryId: "food", recurrence: "rule-1")
 

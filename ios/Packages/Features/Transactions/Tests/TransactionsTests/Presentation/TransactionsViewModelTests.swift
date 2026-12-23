@@ -5,7 +5,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import Combine
 import Observation
 @testable import Transactions
@@ -15,80 +14,33 @@ final class TransactionsViewModelTests: XCTestCase {
     var sut: TransactionsViewModel!
     /// The screen's `.task`: the first load, then the changes.
     var activation: Task<Void, Never>?
-    var mockGetTransactions: MockGetTransactionsUseCase!
-    var mockGetSummary: MockGetTransactionSummaryUseCase!
-    var mockUpdateTransaction: MockUpdateTransactionUseCase!
-    var mockDeleteTransaction: MockDeleteTransactionUseCase!
-    var mockGetAccounts: MockGetAccountsUseCase!
-    var mockGetCategories: MockGetCategoriesUseCase!
-    var mockGetCurrencies: MockGetCurrenciesUseCase!
-    var mockUserDefaults: MockUserDefaultsStorage!
-    var mockDrafts: MockDraftStore!
-    var mockGetDateBounds: MockGetTransactionDateBoundsUseCase!
-    var appCalendar: AppCalendar!
-    var appDateFormatter: AppDateFormatter!
+    var deps: StubTransactionsViewModelDeps!
 
-    override func setUp() {
-        super.setUp()
-        StorageKeyStubs.register()
-        mockGetTransactions = MockGetTransactionsUseCase()
-        mockUpdateTransaction = MockUpdateTransactionUseCase()
-        mockDeleteTransaction = MockDeleteTransactionUseCase()
-        mockGetAccounts = MockGetAccountsUseCase()
-        mockGetCategories = MockGetCategoriesUseCase()
-        mockGetCurrencies = MockGetCurrenciesUseCase()
-        mockUserDefaults = MockUserDefaultsStorage()
-        mockDrafts = MockDraftStore()
-        mockGetDateBounds = MockGetTransactionDateBoundsUseCase()
-        let dateBounds = mockGetDateBounds!
-        Container.shared.getTransactionDateBoundsUseCase.register { dateBounds }
-        mockGetSummary = MockGetTransactionSummaryUseCase(transactions: mockGetTransactions, accounts: mockGetAccounts)
-        let summary = mockGetSummary!
-        Container.shared.getTransactionSummaryUseCase.register { summary }
-        let drafts = mockDrafts!
-        Container.shared.getDraftsUseCase.register { MockGetDraftsUseCase(store: drafts) }
-        Container.shared.confirmDraftUseCase.register { MockConfirmDraftUseCase(store: drafts) }
-        Container.shared.deleteDraftUseCase.register { MockDeleteDraftUseCase(store: drafts) }
-        Container.shared.observeDraftsUseCase.register { MockObserveDraftsUseCase(store: drafts) }
+    var mockGetTransactions: MockGetTransactionsUseCase { deps.getTransactions }
+    var mockGetSummary: MockGetTransactionSummaryUseCase { deps.summary }
+    var mockDeleteTransaction: MockDeleteTransactionUseCase { deps.deleteTransaction }
+    var mockGetAccounts: MockGetAccountsUseCase { deps.accounts }
+    var mockGetCategories: MockGetCategoriesUseCase { deps.categories }
+    var mockGetCurrencies: MockGetCurrenciesUseCase { deps.currencies }
+    var mockDrafts: MockDraftStore { deps.drafts }
+    var mockGetDateBounds: MockGetTransactionDateBoundsUseCase { deps.dateBounds }
+    var appCalendar: AppCalendar { deps.appCalendar }
+    var appDateFormatter: AppDateFormatter { deps.appDateFormatter }
 
-        mockUserDefaults.defaultCurrencyId = "USD"
-
+    override func setUp() async throws {
+        deps = StubTransactionsViewModelDeps()
         mockGetCurrencies.currencies = [
             Currency(id: "USD", name: "US Dollar", symbol: "$", country: "USA", exchangeRate: 1.0),
             Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 1.1),  // 1 USD = 1.1 EUR
             Currency(id: "RUB", name: "Russian Ruble", symbol: "₽", country: "Russia", exchangeRate: 90.0)  // 1 USD = 90 RUB
         ]
-
-        let userDef = mockUserDefaults!
-        Container.shared.userDefaultsStorage.register {
-            userDef
-        }
-        let dateFormatter = AppDateFormatter(storage: userDef, locale: Locale(identifier: "en_US"))
-        appDateFormatter = dateFormatter
-        Container.shared.appDateFormatter.register { dateFormatter }
-        let calendar = AppCalendar(storage: userDef)
-        appCalendar = calendar
-        Container.shared.appCalendar.register { calendar }
     }
 
-    override func tearDown() {
-        Container.shared.reset()
+    override func tearDown() async throws {
         activation?.cancel()
         activation = nil
         sut = nil
-        mockGetTransactions = nil
-        mockGetSummary = nil
-        mockUpdateTransaction = nil
-        mockDeleteTransaction = nil
-        mockGetAccounts = nil
-        mockGetCategories = nil
-        mockGetCurrencies = nil
-        mockUserDefaults = nil
-        mockDrafts = nil
-        mockGetDateBounds = nil
-        appCalendar = nil
-        appDateFormatter = nil
-        super.tearDown()
+        deps = nil
     }
 
     // MARK: - Initial State Tests
@@ -521,7 +473,6 @@ final class TransactionsViewModelTests: XCTestCase {
         let result = await sut.confirmDraft(id: "draft-1")
 
         XCTAssertEqual(result, .confirmed)
-        XCTAssertTrue(mockUpdateTransaction.updatedTransactions.isEmpty, "a draft becomes a new transaction")
         guard let confirmed = mockDrafts.confirmed.first else {
             XCTFail("expected one confirmed draft")
             return
@@ -648,8 +599,7 @@ final class TransactionsViewModelTests: XCTestCase {
     func testDeleteTransaction_WhenItFails_LogsAndTracksIt() async {
         let today = Date()
         seedSplit(today: today)
-        let recorder = RecurringAnalyticsRecorder()
-        Container.shared.analyticsService.register { recorder }
+        let recorder = deps.recorder
         mockDeleteTransaction.error = MockRepeatError.failed
         createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
         await waitUntil { self.sut.listItems.count == 2 }
@@ -680,21 +630,11 @@ final class TransactionsViewModelTests: XCTestCase {
             Transaction(id: "draft-cat2", type: .expense, fromAmount: 5, toAmount: 0, fromAccountId: "account-1", toAccountId: "", categoryId: "cat-2", date: today, isDraft: true),
             Transaction(id: "draft-cat3", type: .expense, fromAmount: 6, toAmount: 0, fromAccountId: "account-1", toAccountId: "", categoryId: "cat-3", date: today, isDraft: true)
         ]
-        let getTrans = mockGetTransactions!
-        let updateUC = mockUpdateTransaction!
-        let deleteUC = mockDeleteTransaction!
-        Container.shared.getTransactionsUseCase.register { getTrans }
-        Container.shared.updateTransactionUseCase.register { updateUC }
-        Container.shared.deleteTransactionUseCase.register { deleteUC }
-
         sut = TransactionsViewModel(
+            deps: deps,
             selectedAccountId: nil,
             selectedCategoryIds: ["cat-1", "cat-2"],
-            initialSelectedPeriod: .day(today),
-            getCategoriesUseCase: mockGetCategories,
-            getAccountsUseCase: mockGetAccounts,
-            getCurrenciesUseCase: mockGetCurrencies,
-            getRecurringRulesUseCase: MockGetRecurringRulesUseCase()
+            initialSelectedPeriod: .day(today)
         )
         activate()
         await waitUntil { !self.sut.isLoading && !self.sut.draftTransactions.isEmpty }
@@ -761,6 +701,26 @@ final class TransactionsViewModelTests: XCTestCase {
         mockDrafts.changes.send(mockDrafts.transactionDrafts)
 
         await waitUntil { self.sut.draftTransactions.map(\.id) == ["siri-1"] }
+    }
+
+    func testChangeDuringTheFirstLoad_IsShownAfterIt() async {
+        let today = Date()
+        mockGetAccounts.accounts = [
+            Account(id: "account-1", name: "USD Account", type: .cash, currencyCode: "USD", icon: "icon", color: "#FF0000")
+        ]
+        let getTransactions = mockGetTransactions
+        getTransactions.holdsCall = { _ in true }
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { getTransactions.heldCallCount == 1 }
+
+        // Saved after the first load read the store.
+        let added = Transaction(id: "new", type: .expense, fromAmount: 5, fromAccountId: "account-1", date: today)
+        getTransactions.holdsCall = { _ in false }
+        getTransactions.transactionsToReturn = [added]
+        deps.observedTransactions.transactions = [added]
+        getTransactions.releaseHeldCalls()
+
+        await waitUntil { self.sut.transactions.map(\.id) == ["new"] }
     }
 
     func testConfirmDraft_UpdateThrows_SetsErrorAndReturnsUpdateFailed() async {
@@ -1374,21 +1334,11 @@ private extension TransactionsViewModelTests {
         selectedCategoryIds: Set<String>? = nil,
         initialSelectedPeriod: SelectedPeriod? = nil
     ) {
-        let getTrans = mockGetTransactions!
-        let updateUC = mockUpdateTransaction!
-        let deleteUC = mockDeleteTransaction!
-        Container.shared.getTransactionsUseCase.register { getTrans }
-        Container.shared.updateTransactionUseCase.register { updateUC }
-        Container.shared.deleteTransactionUseCase.register { deleteUC }
-
         sut = TransactionsViewModel(
+            deps: deps,
             selectedAccountId: selectedAccountId,
             selectedCategoryIds: selectedCategoryIds,
-            initialSelectedPeriod: initialSelectedPeriod,
-            getCategoriesUseCase: mockGetCategories,
-            getAccountsUseCase: mockGetAccounts,
-            getCurrenciesUseCase: mockGetCurrencies,
-            getRecurringRulesUseCase: MockGetRecurringRulesUseCase()
+            initialSelectedPeriod: initialSelectedPeriod
         )
         activate()
     }

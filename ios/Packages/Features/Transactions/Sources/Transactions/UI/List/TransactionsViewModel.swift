@@ -7,7 +7,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import Foundation
 import Observation
 import RecurringApi
@@ -21,10 +20,32 @@ public enum ConfirmDraftResult: Equatable {
     case updateFailed
 }
 
+public protocol TransactionsViewModelDeps {
+    var getTransactionsUseCase: GetTransactionsUseCase { get }
+    var getTransactionSummaryUseCase: GetTransactionSummaryUseCase { get }
+    var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase { get }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { get }
+    var deleteTransactionUseCase: DeleteTransactionUseCase { get }
+    var getDraftsUseCase: GetDraftsUseCase { get }
+    var observeDraftsUseCase: ObserveDraftsUseCase { get }
+    var confirmDraftUseCase: ConfirmDraftUseCase { get }
+    var deleteDraftUseCase: DeleteDraftUseCase { get }
+    var getAccountsUseCase: GetAccountsUseCase { get }
+    var getCategoriesUseCase: GetCategoriesUseCase { get }
+    var getCurrenciesUseCase: GetCurrenciesUseCase { get }
+    /// Read only when there are recurring drafts.
+    var getRecurringRulesUseCase: GetRecurringRulesUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
+    var appDateFormatter: AppDateFormatter { get }
+    var appCalendar: AppCalendar { get }
+    var analytics: any AnalyticsService { get }
+}
+
 // The class was at the limit before it moved to @Observable; splitting it is not part of that move.
 @MainActor
 @Observable
 public final class TransactionsViewModel { // swiftlint:disable:this type_body_length
+    public typealias Deps = TransactionsViewModelDeps
 
     // MARK: - Public Variables
 
@@ -51,18 +72,18 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
     }
 
     public var defaultCurrencyCode: String {
-        userDefaultsStorage.defaultCurrencyId
+        deps.userDefaultsStorage.defaultCurrencyId
     }
 
     @ObservationIgnored public lazy var dateSwitcherViewModel: DateSwitcherViewModel = {
         let period = initialSelectedPeriod ?? selectedPeriod
-        let appCalendar = appCalendar
+        let appCalendar = deps.appCalendar
         let vm = DateSwitcherViewModel(
             selectedPeriod: period,
             periodFormatter: DatePeriodFormatter(
-                day: appDateFormatter.string(fromDay:),
-                month: appDateFormatter.string(fromMonth:year:),
-                changes: appDateFormatter.formatDidChange
+                day: deps.appDateFormatter.string(fromDay:),
+                month: deps.appDateFormatter.string(fromMonth:year:),
+                changes: deps.appDateFormatter.formatDidChange
             ),
             calendar: PeriodCalendar(current: { appCalendar.calendar }, changes: appCalendar.calendarDidChange),
             availablePeriods: Constants.availablePeriods
@@ -222,7 +243,7 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
                     rowViewModels: rowViewModels,
                     totalAmount: Amount(sectionTotal),
                     currencyCode: defaultCurrency,
-                    formatDay: appDateFormatter.string(fromDay:)
+                    formatDay: deps.appDateFormatter.string(fromDay:)
                 )
             }
     }
@@ -342,18 +363,12 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
     // MARK: - Constructors
 
     nonisolated public init(
+        deps: Deps,
         selectedAccountId: String? = nil,
         selectedCategoryIds: Set<String>? = nil,
-        initialSelectedPeriod: SelectedPeriod? = nil,
-        getCategoriesUseCase: GetCategoriesUseCase,
-        getAccountsUseCase: GetAccountsUseCase,
-        getCurrenciesUseCase: GetCurrenciesUseCase,
-        getRecurringRulesUseCase: GetRecurringRulesUseCase
+        initialSelectedPeriod: SelectedPeriod? = nil
     ) {
-        self.getCategoriesUseCase = getCategoriesUseCase
-        self.getAccountsUseCase = getAccountsUseCase
-        self.getCurrenciesUseCase = getCurrenciesUseCase
-        self.getRecurringRulesUseCase = getRecurringRulesUseCase
+        self.deps = deps
         self.selectedAccountId = selectedAccountId
         self.selectedCategoryIds = selectedCategoryIds
         self.initialSelectedPeriod = initialSelectedPeriod
@@ -373,10 +388,10 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             }
         }
         // Opened before the load, so a change made while it runs isn't missed.
-        let transactionChanges = observeTransactionsUseCase.execute()
-        let draftChanges = observeDraftsUseCase.execute()
+        let transactionChanges = deps.observeTransactionsUseCase.execute()
+        let draftChanges = deps.observeDraftsUseCase.execute()
         // TODO(KEEP-136): read the stream itself once AppDateFormatter leaves Combine.
-        let formatChanges = appDateFormatter.formatDidChange.updates()
+        let formatChanges = deps.appDateFormatter.formatDidChange.updates()
         // The current transactions are taken before the load reads the store, so every value after them is a
         // change. Skipping the first value later instead could skip a change that replaced it in the buffer.
         // The drafts' first value can be slow to come, so it isn't waited for: it reloads the drafts once more.
@@ -417,7 +432,7 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
         finalized.updatedAt = Date()
 
         do {
-            try await confirmDraftUseCase.execute(transaction: finalized)
+            try await deps.confirmDraftUseCase.execute(transaction: finalized)
             await reload()
             return .confirmed
         } catch {
@@ -436,15 +451,15 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
         Task { @MainActor in
             do {
                 if isDraft {
-                    try await deleteDraftUseCase.execute(id: id)
+                    try await deps.deleteDraftUseCase.execute(id: id)
                 } else if let splitGroupId {
-                    try await deleteTransactionUseCase.execute(groupId: splitGroupId)
+                    try await deps.deleteTransactionUseCase.execute(groupId: splitGroupId)
                 } else {
-                    try await deleteTransactionUseCase.execute(id: id)
+                    try await deps.deleteTransactionUseCase.execute(id: id)
                 }
             } catch {
                 Logger.shared.error("[TransactionsViewModel] Can't delete \(id): \(error)")
-                analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .delete)
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .delete)
                 self.error = error.localizedDescription
             }
             await reload()
@@ -501,46 +516,14 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
 
     // MARK: - Private Variables
 
-    @Injected(\.userDefaultsStorage)
-    @ObservationIgnored private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.appDateFormatter)
-    @ObservationIgnored private var appDateFormatter: AppDateFormatter
-    @Injected(\.appCalendar)
-    @ObservationIgnored private var appCalendar: AppCalendar
-    @Injected(\.getTransactionDateBoundsUseCase)
-    @ObservationIgnored private var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase
-    @Injected(\.getTransactionsUseCase)
-    @ObservationIgnored private var getTransactionsUseCase: GetTransactionsUseCase
-    @Injected(\.getTransactionSummaryUseCase)
-    @ObservationIgnored private var getTransactionSummaryUseCase: GetTransactionSummaryUseCase
-    @Injected(\.getDraftsUseCase)
-    @ObservationIgnored private var getDraftsUseCase: GetDraftsUseCase
-    @Injected(\.deleteDraftUseCase)
-    @ObservationIgnored private var deleteDraftUseCase: DeleteDraftUseCase
-    @Injected(\.confirmDraftUseCase)
-    @ObservationIgnored private var confirmDraftUseCase: ConfirmDraftUseCase
-    @Injected(\.observeDraftsUseCase)
-    @ObservationIgnored private var observeDraftsUseCase: ObserveDraftsUseCase
-    /// Read only when there are recurring drafts (Recurring, from Integration).
-    private let getRecurringRulesUseCase: GetRecurringRulesUseCase
-    /// Read only when the drafts' rules can't be loaded.
-    @LazyInjected(\.analyticsService)
-    @ObservationIgnored private var analytics: any AnalyticsService
+    private let deps: Deps
     /// The shown drafts by id (spoken text, recurrence, interpretation state) for their rows.
     @ObservationIgnored private var draftDetails: [String: TransactionDraft] = [:]
     @ObservationIgnored private var draftRules: [String: RecurringRule] = [:]
-    @Injected(\.deleteTransactionUseCase)
-    @ObservationIgnored private var deleteTransactionUseCase: DeleteTransactionUseCase
-    @Injected(\.observeTransactionsUseCase)
-    @ObservationIgnored private var observeTransactionsUseCase: ObserveTransactionsUseCase
-
     private let selectedAccountId: String?
     private let selectedCategoryIds: Set<String>?
     private let initialSelectedPeriod: SelectedPeriod?
     @ObservationIgnored private var hasAppliedInitialPeriod = false
-    private let getAccountsUseCase: GetAccountsUseCase
-    private let getCategoriesUseCase: GetCategoriesUseCase
-    private let getCurrenciesUseCase: GetCurrenciesUseCase
     /// The store's summary of `transactions` (same predicates, relative to `selectedAccountId`).
     private var listSummary: TransactionSummary = .empty {
         didSet { invalidateDerivedState() }
@@ -648,7 +631,7 @@ private extension TransactionsViewModel {
 
     /// Returns what the list shows for the period, account and category filters, as predicates the store evaluates.
     func listPredicates() -> [TransactionPredicate] {
-        let (startDate, endDate) = selectedPeriod.dateRange(calendar: appCalendar.calendar)
+        let (startDate, endDate) = selectedPeriod.dateRange(calendar: deps.appCalendar.calendar)
         var predicates: [TransactionPredicate] = [
             .dateInRange(from: startDate, to: endDate),
             .isDraft(false)
@@ -693,8 +676,8 @@ private extension TransactionsViewModel {
     func runSearch(_ request: SearchRequest) async {
         do {
             let predicates = request.predicates + [.text(request.query)]
-            let found = try await getTransactionsUseCase.execute(predicates: predicates)
-            let summary = try await getTransactionSummaryUseCase.execute(predicates: predicates, relativeTo: selectedAccountId)
+            let found = try await deps.getTransactionsUseCase.execute(predicates: predicates)
+            let summary = try await deps.getTransactionSummaryUseCase.execute(predicates: predicates, relativeTo: selectedAccountId)
             guard !Task.isCancelled, request == currentSearchRequest else {
                 Logger.shared.info("[TransactionsViewModel] Dropped the result of a replaced search")
                 return
@@ -746,10 +729,10 @@ private extension TransactionsViewModel {
 
         do {
             let predicates = listPredicates()
-            let fetched = try await getTransactionsUseCase.execute(predicates: predicates)
-            let summary = try await getTransactionSummaryUseCase.execute(predicates: predicates, relativeTo: selectedAccountId)
+            let fetched = try await deps.getTransactionsUseCase.execute(predicates: predicates)
+            let summary = try await deps.getTransactionSummaryUseCase.execute(predicates: predicates, relativeTo: selectedAccountId)
             let allTimeBounds = selectedPeriod == .allTime
-                ? try await getTransactionDateBoundsUseCase.execute(predicates: predicates)
+                ? try await deps.getTransactionDateBoundsUseCase.execute(predicates: predicates)
                 : nil
             try ensureCurrent(generation)
             transactions = fetched
@@ -819,7 +802,7 @@ private extension TransactionsViewModel {
     /// category filters are applied here. Recurring drafts come with their rules, for the row's
     /// frequency ("Weekly · Food & Drink").
     func fetchDrafts() async throws -> DraftsSnapshot {
-        let drafts = try await getDraftsUseCase.execute()
+        let drafts = try await deps.getDraftsUseCase.execute()
             .filter { draft in
                 guard let accountId = selectedAccountId else { return true }
                 return draft.transaction.fromAccountId == accountId || draft.transaction.toAccountId == accountId
@@ -839,14 +822,14 @@ private extension TransactionsViewModel {
     func rulesOfRecurringDrafts(_ drafts: [TransactionDraft]) async throws -> [String: RecurringRule] {
         guard drafts.contains(where: { $0.recurrence != nil }) else { return [:] }
         do {
-            let list = try await getRecurringRulesUseCase.execute()
+            let list = try await deps.getRecurringRulesUseCase.execute()
             return Dictionary((list.active + list.ended).map { ($0.rule.id, $0.rule) }) { first, _ in first }
         } catch is CancellationError {
             Logger.shared.info("[TransactionsViewModel] Loading the drafts' rules cancelled")
             throw CancellationError()
         } catch {
             Logger.shared.error("[TransactionsViewModel] Can't load the recurring drafts' rules: \(error)")
-            analytics.trackError(layer: .presentation, error: error, entityType: .recurringRule, operation: .read)
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .recurringRule, operation: .read)
             return [:]
         }
     }
@@ -875,13 +858,13 @@ private extension TransactionsViewModel {
 
     private func loadAccountsAndCategories() async {
         async let accountsTask = Task {
-            await listOrEmpty("accounts") { try await getAccountsUseCase.execute() }
+            await listOrEmpty("accounts") { try await deps.getAccountsUseCase.execute() }
         }
         async let categoriesTask = Task {
-            await listOrEmpty("categories") { try await getCategoriesUseCase.execute() }
+            await listOrEmpty("categories") { try await deps.getCategoriesUseCase.execute() }
         }
         async let currenciesTask = Task {
-            await listOrEmpty("currencies") { try await getCurrenciesUseCase.execute() }
+            await listOrEmpty("currencies") { try await deps.getCurrenciesUseCase.execute() }
         }
 
         let accountsResult = await accountsTask.value
@@ -928,7 +911,7 @@ private extension TransactionsViewModel {
                 Logger.shared.info("[TransactionsViewModel] Reloading drafts after a change cancelled")
             } catch {
                 Logger.shared.error("[TransactionsViewModel] Can't reload drafts after a change: \(error)")
-                analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .read)
+                deps.analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .read)
             }
         }
     }

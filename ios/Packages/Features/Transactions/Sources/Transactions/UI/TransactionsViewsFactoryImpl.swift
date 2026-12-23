@@ -1,9 +1,11 @@
 import AccountsApi
+import Analytics
 import CategoriesApi
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
+import FactoryKit
 import FavoritesApi
 import HelpApi
 import RecurringApi
@@ -50,27 +52,19 @@ public final class TransactionsViewsFactoryImpl: TransactionsViewsFactory {
         categoryIds: Set<String>?,
         initialSelectedPeriod: SelectedPeriod? = nil
     ) -> AnyView {
-        let deps = deps
-        return AnyView(TransactionsScreen(viewModel: TransactionsViewModel(
+        AnyView(TransactionsScreen(viewModel: TransactionsViewModel(
+            deps: makeListDeps(),
             selectedCategoryIds: categoryIds,
-            initialSelectedPeriod: initialSelectedPeriod,
-            getCategoriesUseCase: deps.getCategoriesUseCase,
-            getAccountsUseCase: deps.getAccountsUseCase,
-            getCurrenciesUseCase: deps.getCurrenciesUseCase,
-            getRecurringRulesUseCase: deps.getRecurringRulesUseCase
+            initialSelectedPeriod: initialSelectedPeriod
         )))
     }
 
     public func buildTransactionsListView(
         accountId: String
     ) -> AnyView {
-        let deps = deps
-        return AnyView(TransactionsScreen(viewModel: TransactionsViewModel(
-            selectedAccountId: accountId,
-            getCategoriesUseCase: deps.getCategoriesUseCase,
-            getAccountsUseCase: deps.getAccountsUseCase,
-            getCurrenciesUseCase: deps.getCurrenciesUseCase,
-            getRecurringRulesUseCase: deps.getRecurringRulesUseCase
+        AnyView(TransactionsScreen(viewModel: TransactionsViewModel(
+            deps: makeListDeps(),
+            selectedAccountId: accountId
         )))
     }
 
@@ -102,11 +96,22 @@ public final class TransactionsViewsFactoryImpl: TransactionsViewsFactory {
     // MARK: - Private Variables
 
     private let deps: TransactionsViewsFactoryImplDeps
+}
 
-    // MARK: - Private Methods
+// MARK: - Private Methods
+
+private extension TransactionsViewsFactoryImpl {
+    func makeListDeps() -> TransactionsViewModelDepsImpl {
+        TransactionsViewModelDepsImpl(
+            getAccountsUseCase: deps.getAccountsUseCase,
+            getCategoriesUseCase: deps.getCategoriesUseCase,
+            getCurrenciesUseCase: deps.getCurrenciesUseCase,
+            getRecurringRulesUseCase: deps.getRecurringRulesUseCase
+        )
+    }
 
     @MainActor
-    private func buildTransactionForm(mode: AddTransactionSheetViewModel.Mode) -> TransactionFormViewResult {
+    func buildTransactionForm(mode: AddTransactionSheetViewModel.Mode) -> TransactionFormViewResult {
         let viewModel = AddTransactionSheetViewModel(
             deps: AddTransactionSheetViewModelDepsImpl(
                 observeAccountsUseCase: deps.observeAccountsUseCase,
@@ -136,6 +141,32 @@ public final class TransactionsViewsFactoryImpl: TransactionsViewsFactory {
             context: viewModel
         )
     }
+}
+
+// MARK: - TransactionsViewModelDeps
+
+private struct TransactionsViewModelDepsImpl: TransactionsViewModelDeps {
+    let getAccountsUseCase: GetAccountsUseCase
+    let getCategoriesUseCase: GetCategoriesUseCase
+    let getCurrenciesUseCase: GetCurrenciesUseCase
+    let getRecurringRulesUseCase: GetRecurringRulesUseCase
+
+    // Registered in this module or in Core.
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var getTransactionSummaryUseCase: GetTransactionSummaryUseCase { Container.shared.getTransactionSummaryUseCase() }
+    var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase {
+        Container.shared.getTransactionDateBoundsUseCase()
+    }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { Container.shared.observeTransactionsUseCase() }
+    var deleteTransactionUseCase: DeleteTransactionUseCase { Container.shared.deleteTransactionUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var observeDraftsUseCase: ObserveDraftsUseCase { Container.shared.observeDraftsUseCase() }
+    var confirmDraftUseCase: ConfirmDraftUseCase { Container.shared.confirmDraftUseCase() }
+    var deleteDraftUseCase: DeleteDraftUseCase { Container.shared.deleteDraftUseCase() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appCalendar: AppCalendar { Container.shared.appCalendar() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
 
 // MARK: - AddTransactionSheetViewModelDeps

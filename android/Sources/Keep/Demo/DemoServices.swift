@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import CategoriesApi
 import CoreDomain
 import CoreUtilities
@@ -37,13 +38,34 @@ enum DemoServices {
     static func makeListViewModel() -> TransactionsViewModel {
         let components = Calendar.current.dateComponents([.month, .year], from: Date())
         return TransactionsViewModel(
-            initialSelectedPeriod: .month(components.month ?? 1, year: components.year ?? 2026),
-            getCategoriesUseCase: DemoGetCategoriesUseCase(),
-            getAccountsUseCase: DemoGetAccountsUseCase(),
-            getCurrenciesUseCase: DemoGetCurrenciesUseCase(),
-            getRecurringRulesUseCase: DemoGetRecurringRulesUseCase()
+            deps: DemoTransactionsViewModelDeps(),
+            initialSelectedPeriod: .month(components.month ?? 1, year: components.year ?? 2026)
         )
     }
+}
+
+/// The list's services: the demo's own, and Transactions' use cases over the repositories `DemoServices` registers.
+struct DemoTransactionsViewModelDeps: TransactionsViewModelDeps {
+    let getAccountsUseCase: GetAccountsUseCase = DemoGetAccountsUseCase()
+    let getCategoriesUseCase: GetCategoriesUseCase = DemoGetCategoriesUseCase()
+    let getCurrenciesUseCase: GetCurrenciesUseCase = DemoGetCurrenciesUseCase()
+    let getRecurringRulesUseCase: GetRecurringRulesUseCase = DemoGetRecurringRulesUseCase()
+
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var getTransactionSummaryUseCase: GetTransactionSummaryUseCase { Container.shared.getTransactionSummaryUseCase() }
+    var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase {
+        Container.shared.getTransactionDateBoundsUseCase()
+    }
+    var observeTransactionsUseCase: ObserveTransactionsUseCase { Container.shared.observeTransactionsUseCase() }
+    var deleteTransactionUseCase: DeleteTransactionUseCase { Container.shared.deleteTransactionUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var observeDraftsUseCase: ObserveDraftsUseCase { Container.shared.observeDraftsUseCase() }
+    var confirmDraftUseCase: ConfirmDraftUseCase { Container.shared.confirmDraftUseCase() }
+    var deleteDraftUseCase: DeleteDraftUseCase { Container.shared.deleteDraftUseCase() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appCalendar: AppCalendar { Container.shared.appCalendar() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
 
 /// Preferences kept in memory, so the demo always starts with euros as the default currency.

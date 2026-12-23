@@ -36,7 +36,7 @@ doesn't need must compile for Android or join `exclude`; one with a `private` Vi
 | `GetTransactionSummaryUseCase` | `execute(predicates:relativeTo:) async throws -> TransactionSummary` (count + per-currency totals, summed in SQL) |
 | `GetCategoryTotalsUseCase` | `execute(predicates:) async throws -> [CategoryTotals]` (per category and account, summed in SQL; Overview) |
 | `GetAccountBalancesUseCase` | `execute(asOf:) async throws -> [String: Amount]` (transactions balance per account at a moment; Overview) |
-| `ObserveTransactionsUseCase` | `execute() -> AnyPublisher<[Transaction], Never>` |
+| `ObserveTransactionsUseCase` | `execute() -> AsyncStream<[Transaction]>`: the current transactions, then each change (ADR 0074) |
 | `CreateTransactionUseCase` | `execute(transaction:) async throws` |
 | `UpdateTransactionUseCase` | `execute(transaction:) async throws` |
 | `DeleteTransactionUseCase` | `execute(id: String) async throws` (one transaction, or one part of a split); `execute(groupId:) async throws` (every part of a split, one batch) |
