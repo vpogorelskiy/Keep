@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T21:36:00Z'
-updated_date: '2026-12-23T09:33:00Z'
+updated_date: '2026-12-23T09:44:00Z'
 labels:
   - tech
   - android
@@ -46,17 +46,17 @@ KEEP-138 (in progress) and KEEP-134 to 136 now target `skip` too; start them aft
 <!-- AC:BEGIN -->
 - [x] #1 skip contains the changes of KEEP-126, KEEP-133 and KEEP-137, and KEEP-194's reverts are themselves reverted on skip
 - [x] #2 The plan records the CombineCompat vs AsyncStream decision made with the user; the notes list how each conflicted area was resolved
-- [ ] #3 fastlane build, test_all and lint are green on skip
+- [x] #3 fastlane build, test_all and lint are green on skip
 - [ ] #4 skip android build for the shared packages, skip android test for CoreDomain, AutomergeStore and SQLiteStore, and the shell's assembleDebug pass
 - [ ] #5 A sync of main into skip after this (scripts/sync_skip.py) merges without conflicts and builds
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -122,4 +122,20 @@ Phase 4: draft PR #18 into skip. Sync check before the merge: origin/main (9ee5d
 The first fastlane beta run was cut off by an Orca restart after 145 of 216 UI tests, all passed; nothing uploaded. Started again from the beginning.
 
 UI tests (user's decision, 2026-12-23): the remaining ones are skipped. 145 passed, 0 failed before the restart. Not run on this branch: TransactionsUITests (15 of 16), SettingsUITests (15 of 16), OverviewUITests (3), CurrenciesUITests (1), and all of TagsUITests, SharedAccessUITests, SplitTransactionUITests, VoiceInputUITests, RecurringUITests. The TestFlight build is made with `fastlane beta skip_ui_tests:true`.
+
+TestFlight: 1.0.0 build 17 uploaded and distributed to the internal testers (2026-12-23), without UI tests in that run.
+IconPickerApi alone (AC 4, still open): Skip builds a package through a generated mirror that maps `import SwiftUI` to SkipCompatibilitySwiftUI only for that package's own targets, and Icons is a dependency there. Declaring the module alias in Icons' manifest didn't fix it; undone. Same failure on origin/skip without this branch.
+AC 5 needs the merge first (sync_skip.py works on origin/skip).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+KEEP-126 (Phosphor glyphs), KEEP-133 (AsyncStream in domain and storage) and KEEP-137 (Apple-only APIs behind seams) are back on skip: KEEP-194's three reverts are reverted, one commit each.
+
+CombineCompat stays for the remaining Combine consumers (KEEP-134 to 136) and is the only home of AnyPublisher.following; repositories expose AsyncStream. Android draws the shared Glyphs.xcassets (16 of 18 Material stand-ins removed), logs shared code to logcat and runs its demo data on streams. Assets no longer imports UIKit or os. swift-crypto and SQLiteStore's OpenCombine stand-ins are gone.
+
+Verified: lint; test_all 2956 passed, 4 skipped; TestFlight build 17; shell assembleDebug and a look on the emulator; skip android test for CoreDomain, SQLiteStore, AutomergeStore; skip android build for 17 of 18 packages. UI tests: 145 of 216 passed, the rest skipped by the user.
+
+Open: IconPickerApi doesn't build on its own for Android (also on skip before this); the sync check runs after the merge.
+<!-- SECTION:FINAL_SUMMARY:END -->
