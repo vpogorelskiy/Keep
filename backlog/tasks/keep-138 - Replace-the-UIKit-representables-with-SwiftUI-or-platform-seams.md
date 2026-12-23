@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-23T12:14:00Z'
+updated_date: '2026-12-23T14:23:00Z'
 labels:
   - tech
   - android
@@ -40,7 +40,7 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 <!-- AC:BEGIN -->
 - [x] #1 No UIViewRepresentable or UIViewControllerRepresentable remains in feature packages or CoreUI, except iOS implementations behind a protocol registered from Integration and the UIKit categories list (CategoriesListView) under #if os(iOS)
 - [ ] #2 File sharing, document picking and category reordering work as before on iOS; the UI suites that cover them pass
-- [ ] #3 Light/dark screenshots of the touched screens are unchanged (the Export and Import share UI becomes the native share sheet, by decision)
+- [x] #3 Light/dark screenshots of the touched screens are unchanged (the Export and Import share UI becomes the native share sheet, by decision)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -116,4 +116,6 @@ The 7 `UIViewRepresentable`/`UIViewControllerRepresentable` wrappers don't exist
 - CoreUI builds for Android on skip (KEEP-132). skip's own `anchoredPopover` (View+PlatformCompat) is folded into the presenter one: on Android the default presenters show the popover as a sheet at medium/large height, as skip did. The document-picker methods and modifiers sit under `#if canImport(UniformTypeIdentifiers)` (AppUI and SharedAccess don't build for Android yet), the fault log under `#if canImport(os)`. The presenter modifier and the missing-presenter view are internal, not private: Skip can't bridge private views.
 - The screens use skip's `keepDocumentType` (UTType.document(identifier:fileExtension:)) instead of the removed `UTType.keepDocument`. skip's `#if canImport(UIKit)` on the moved wrappers is dropped: AppleSystemUI is iOS-only.
 - `android/scripts/build.sh` builds the APK with these changes. CI doesn't run on PRs into skip, so `fastlane affected_tests` replaces `cloud_tests`.
+
+**Screenshots (AC #3), 2026-12-23:** light/dark of Categories, ExportTransactions, ImportTransactions, SharedAccess, DocumentRecovery, Overview, Transactions and AppLock, 138 per side, baseline from origin/skip f40ad029 in a temporary worktree. The content matches. The differences are a run-to-run scroll offset on Settings (AppLock), the fixture's "Last change" time on Shared access, and the home indicator, which the branch's simulator didn't draw. On the baseline's simulator the branch's DocumentRecovery set is pixel-identical to the baseline, home indicator included. The share sheets themselves aren't in any screenshot suite.
 <!-- SECTION:NOTES:END -->
