@@ -9,16 +9,12 @@ let package = Package(
         .library(name: "HelpApi", targets: ["HelpApi"])
     ],
     dependencies: [
-        .package(path: "../../Core/Assets"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
+        .package(path: "../../Core/Assets")
     ],
     targets: [
         .target(
             name: "HelpApi",
-            dependencies: [
-                "Assets",
-                .product(name: "FactoryKit", package: "Factory")
-            ],
+            dependencies: ["Assets"],
             resources: [.process("Resources")]
         )
     ],

@@ -28,7 +28,7 @@ launch opens on it too (KEEP-088).
 
 ---
 
-## Feature tips (TipKit popovers; Help/HelpApi, ADR 0062)
+## Feature tips (TipKit popovers, iOS only; Help/HelpApi, ADR 0062)
 
 One-time popovers pointing at features that are easy to miss (KEEP-084). At most one new tip a day; a
 tip is gone for good once its action happens or its ✕ is tapped. No screen of their own and no

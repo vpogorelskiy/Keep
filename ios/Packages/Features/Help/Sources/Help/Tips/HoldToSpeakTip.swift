@@ -1,4 +1,5 @@
 import Assets
+import HelpApi
 import SwiftUI
 import TipKit
 

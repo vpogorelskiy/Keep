@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
         .package(path: "../HelpApi"),
@@ -24,6 +25,7 @@ let package = Package(
             dependencies: [
                 .product(name: "HelpApi", package: "HelpApi"),
                 "Analytics",
+                "Assets",
                 "CoreUI",
                 "CoreUtilities",
                 .product(name: "FactoryKit", package: "Factory")

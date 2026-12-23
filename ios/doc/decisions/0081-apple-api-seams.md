@@ -10,7 +10,7 @@ with a different hash on each platform would corrupt the synced file.
 - **Shared code imports no Apple-only framework.** Shared means the `Sources/` of: Core except CoreUI (and
   except `Presentation/` folders inside Core), StorageApi, AutomergeStoreApi, SQLiteStore, AutomergeStore, every
   `*Api` package, and every `Domain/` folder of a feature. The list of frameworks (UIKit, CryptoKit, NaturalLanguage,
-  Network, `os`, OSLog, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation,
+  Network, `os`, OSLog, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation, TipKit,
   UniformTypeIdentifiers) and the scope are in `ios/scripts/check_module_graph.py`; `fastlane lint` fails on a hit
   and gives the fix. Combine joins the list
   when KEEP-136 has removed it from view models and use cases.
@@ -51,11 +51,11 @@ file access by design, ADR 0073), the AppLock, AppReview and Monetization servic
 `Presentation`, `Speech` and `Siri` folders. VoiceInput's Speech and AVFoundation code stays where it is until
 the Android voice input (KEEP-147) shows what its seam needs.
 
-**Known gap, not enforced yet:** TipKit, in the tips of `HelpApi/Presentation/Tips`, is an Apple-only framework
-inside a shared package. It is not in `APPLE_ONLY_MODULES` because features anchor tips through HelpApi (ADR 0062),
-so moving it needs a hook of its own: KEEP-193. UniformTypeIdentifiers was the other one: StorageApi now holds only
-the document's type identifier as a string (`AutomergeDocumentFileNaming.typeIdentifier(in:)`), and CoreUI builds the
-`UTType` for the file pickers (`UTType.document(identifier:fileExtension:)`).
+**Closed gaps:** TipKit was in `HelpApi`, because features anchor tips through it. KEEP-193 moved it to `Help`:
+`.featureTip` hands the view to the `FeatureTipAnchoring` in the SwiftUI environment, and Integration sets the TipKit
+one at the app's root (ADR 0062). UniformTypeIdentifiers was in StorageApi, which now holds only the document's type
+identifier as a string (`AutomergeDocumentFileNaming.typeIdentifier(in:)`); CoreUI builds the `UTType` for the file
+pickers (`UTType.document(identifier:fileExtension:)`).
 
 **Rejected alternatives:**
 - *swift-crypto for SHA-1 and SHA-256:* a new external dependency whose build under Skip was unverified, and a

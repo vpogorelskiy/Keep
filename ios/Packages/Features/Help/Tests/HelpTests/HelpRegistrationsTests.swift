@@ -36,4 +36,10 @@ final class HelpRegistrationsTests: XCTestCase {
             "The anchors read the previews the controller starts"
         )
     }
+
+    func testFeatureTipAnchoring_ObservesThePreviewsTheControllerStarts() throws {
+        let anchoring = try XCTUnwrap(Container.shared.featureTipAnchoring() as? TipKitFeatureTipAnchoring)
+
+        XCTAssertTrue(anchoring.previews === Container.shared.featureTipPreviews())
+    }
 }

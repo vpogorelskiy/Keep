@@ -1,5 +1,6 @@
 import HelpApi
 import XCTest
+@testable import Help
 
 /// The previews the anchors show (Settings › Developer, ADR 0062).
 @MainActor

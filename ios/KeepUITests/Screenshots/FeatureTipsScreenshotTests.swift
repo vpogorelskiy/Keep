@@ -16,7 +16,33 @@ final class FeatureTipsScreenshotTests: BaseScreenshotTest {
         tapTab(UITestIdentifiers.TabBar.transactions)
         tapAddTab()
         _ = waitFor(UITestIdentifiers.Transactions.splitButton, timeout: 15)
+        XCTAssertTrue(splitReceiptTip.waitForExistence(timeout: 5))
         capture("Split a Receipt")
+    }
+
+    /// Settings › Developer › Preview Tips shows the tip although its rules don't match yet.
+    func test_splitReceiptPreview() {
+        // No tip is forced on, so they follow their rules: without saved transactions, none shows.
+        launch(fixture: "demo", extraArguments: [AppLaunchArguments.showTips, ""])
+        tapTab(UITestIdentifiers.TabBar.transactions)
+        tapAddTab()
+        _ = waitFor(UITestIdentifiers.Transactions.splitButton, timeout: 15)
+        XCTAssertFalse(splitReceiptTip.waitForExistence(timeout: 2))
+        dismissSheetIfNeeded()
+
+        openSettings()
+        revealElement(Constants.previewTipsTitle, in: UITestIdentifiers.Settings.list)
+        app.buttons[Constants.previewTipsTitle].firstMatch.tap()
+        dismissSheetIfNeeded()
+        tapAddTab()
+        XCTAssertTrue(splitReceiptTip.waitForExistence(timeout: 5))
+        capture("Split a Receipt Preview")
+    }
+
+    // MARK: - Helpers
+
+    private var splitReceiptTip: XCUIElement {
+        app.staticTexts[Constants.splitReceiptTitle]
     }
 }
 
@@ -26,6 +52,9 @@ private enum Constants {
     /// `FeatureTipID` raw values (HelpApi, which the UI tests don't import).
     static let holdToSpeakID = "hold-to-speak"
     static let splitReceiptID = "split-receipt"
-    /// The tip's English title; the screenshot plan runs in `en`.
+    /// The tips' English titles; the screenshot plan runs in `en`.
     static let holdToSpeakTitle = "Hold + to speak"
+    static let splitReceiptTitle = "Split a receipt"
+    /// The Settings › Developer row (developer builds only, not localized).
+    static let previewTipsTitle = "Preview Tips"
 }

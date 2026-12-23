@@ -4,6 +4,7 @@ import CoreUI
 import CoreUtilities
 import DevTools
 import FactoryKit
+import Help
 @testable import Icons
 import SQLiteStore
 import XCTest
@@ -49,6 +50,7 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.draftNotificationRouter()
         _ = container.exportViewsFactory()
         _ = container.favoritesViewsFactory()
+        _ = container.featureTipAnchoring()
         _ = container.fixtureLoader()
         _ = container.generateRecurringOccurrencesUseCase()
         _ = container.getBudgetMonthSummaryUseCase()

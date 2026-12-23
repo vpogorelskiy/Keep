@@ -2,7 +2,7 @@ import HelpApi
 import TipKit
 
 /// The TipKit calls `FeatureTipsController` makes. A protocol so its tests can check them without TipKit's
-/// app-wide datastore. It passes calls through; which tip type an id means is `FeatureTipID.tip` (HelpApi).
+/// app-wide datastore. It passes calls through; which tip type an id means is `FeatureTipID.tip`.
 protocol TipKitClient {
     func resetDatastore() throws
     func hideAllTipsForTesting()
