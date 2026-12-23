@@ -4,6 +4,7 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import TagsApi
 import TransactionsApi
 import VoiceInputApi
@@ -39,7 +40,8 @@ public protocol VoiceCaptureViewModelDeps {
 
 /// One voice capture, from the sheet opening to the filled-in Add Transaction sheet.
 @MainActor
-public final class VoiceCaptureViewModel: ObservableObject {
+@Observable
+public final class VoiceCaptureViewModel {
     public typealias Deps = VoiceCaptureViewModelDeps
 
     /// How long a recording may run: `maximumTicks` of `tick` each.
@@ -64,13 +66,13 @@ public final class VoiceCaptureViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published public private(set) var phase: Phase = .idle
-    @Published public private(set) var transcript = ""
-    @Published public private(set) var elapsedSeconds = 0
+    public private(set) var phase: Phase = .idle
+    public private(set) var transcript = ""
+    public private(set) var elapsedSeconds = 0
     /// Recent microphone levels (0...1), newest last.
-    @Published public private(set) var levels: [Float] = Array(repeating: 0, count: Constants.levelCount)
+    public private(set) var levels: [Float] = Array(repeating: 0, count: Constants.levelCount)
     /// The action for the view to send; cleared with `consumeAction()`.
-    @Published public private(set) var action: VoiceInputActions?
+    public private(set) var action: VoiceInputActions?
 
     // MARK: - Constructors
 
@@ -80,7 +82,6 @@ public final class VoiceCaptureViewModel: ObservableObject {
     ) {
         self.deps = deps
         self.limits = limits
-        speechRecognizer = deps.speechRecognizer
     }
 
     // MARK: - Public Methods
@@ -132,21 +133,23 @@ public final class VoiceCaptureViewModel: ObservableObject {
 
     private let deps: Deps
     private let limits: RecordingLimits
-    /// Held for the whole life of the view model.
+    /// The capture's recognizer, built when recording is first prepared and held for the rest of
+    /// the view model's life.
     ///
-    /// `deps` may build a new one on every read, and the recognizer that started recording must stay alive
-    /// and be the one that finishes it.
-    private let speechRecognizer: any SpeechRecognizing
-    private var hasStarted = false
+    /// `deps` may build a new one on every read, and the recognizer that started recording must
+    /// stay alive and be the one that finishes it. `nil` while nothing has started, so closing a
+    /// sheet that never recorded builds no recognizer just to cancel it.
+    @ObservationIgnored private var recognizer: (any SpeechRecognizing)?
+    @ObservationIgnored private var hasStarted = false
     /// The capture is over and the sheet is leaving. Its content stays as it was, so it doesn't
     /// change on screen during the closing animation.
-    private var isFinished = false
-    private var permissionTask: Task<Void, Never>?
-    private var startTask: Task<Void, Never>?
-    private var eventsTask: Task<Void, Never>?
-    private var timerTask: Task<Void, Never>?
-    private var finishTask: Task<Void, Never>?
-    private var understandingRevealTask: Task<Void, Never>?
+    @ObservationIgnored private var isFinished = false
+    @ObservationIgnored private var permissionTask: Task<Void, Never>?
+    @ObservationIgnored private var startTask: Task<Void, Never>?
+    @ObservationIgnored private var eventsTask: Task<Void, Never>?
+    @ObservationIgnored private var timerTask: Task<Void, Never>?
+    @ObservationIgnored private var finishTask: Task<Void, Never>?
+    @ObservationIgnored private var understandingRevealTask: Task<Void, Never>?
 
     // MARK: - Constants
 
@@ -161,6 +164,14 @@ public final class VoiceCaptureViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension VoiceCaptureViewModel {
+    /// The capture's recognizer, building it on the first read and keeping that one after.
+    var speechRecognizer: any SpeechRecognizing {
+        if let recognizer { return recognizer }
+        let built = deps.speechRecognizer
+        recognizer = built
+        return built
+    }
+
     var isShowingFailure: Bool {
         switch phase {
         case .noSpeech, .unavailable:
@@ -180,7 +191,7 @@ private extension VoiceCaptureViewModel {
         case .idle, .noSpeech, .unavailable:
             break
         }
-        speechRecognizer.cancel()
+        recognizer?.cancel()
         stopTasks()
         finishTask?.cancel()
         finishTask = nil
