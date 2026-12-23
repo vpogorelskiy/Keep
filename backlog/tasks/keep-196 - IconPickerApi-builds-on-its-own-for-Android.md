@@ -1,11 +1,11 @@
 ---
 id: KEEP-196
 title: IconPickerApi builds on its own for Android
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-23T09:53:00Z'
-updated_date: '2026-12-23T11:52:00Z'
+updated_date: '2026-12-23T11:58:00Z'
 labels:
   - tech
   - android
