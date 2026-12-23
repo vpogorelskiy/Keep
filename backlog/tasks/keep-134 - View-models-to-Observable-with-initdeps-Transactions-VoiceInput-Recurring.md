@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T16:41:00Z'
+updated_date: '2026-12-23T18:45:00Z'
 labels:
   - tech
   - android
@@ -43,17 +43,17 @@ The view models in Transactions, VoiceInput and Recurring follow the KEEP-128 pa
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Transactions, TransactionsApi, VoiceInput and Recurring contain no ObservableObject, @Published, @Injected in view models, or import Combine
+- [x] #1 Transactions, TransactionsApi, VoiceInput and Recurring contain no ObservableObject, @Published, @Injected in view models, or import Combine
 - [ ] #2 Their unit tests pass, and the Transactions, Add Transaction, voice and recurring UI suites pass
 - [ ] #3 Light/dark screenshots of the touched screens are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -121,4 +121,18 @@ Existing behaviour tests stay; doubles move to `AsyncStreamStub`, and view model
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's. KEEP-133 and KEEP-195 are Done. KEEP-119 has no task file in the working copy or in git history found by path, but ADR 0057 (KEEP-119) is accepted and the Integration module exists, so it isn't treated as a blocker. Plan waits for the user's approval.
 
 2026-12-23: plan approved by the user with its six decisions. User's decision: no UI test runs in this task, unit tests only (AC #2's UI suites are not run). The user allowed delegating parallel work to opencode subagents (GLM-5.3).
+
+2026-12-23, implementation: all six phases are done, one commit per phase, following the approved plan.
+
+AC #1: grep of the sources and tests of Transactions, TransactionsApi, VoiceInput and Recurring for `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `objectWillChange`, `@Injected` and `import Combine`: 0 hits. `import CombineCompat` stays in six source files, because the accounts, categories and favorites use cases and the date format are still publishers (`TODO(KEEP-135)`, `TODO(KEEP-136)`): TransactionFormDetails, PlainFormViewModel, TransactionsViewModel and AddTransactionSheetPreviews in Transactions; RecurringRulesViewModel and RecurringRuleFormViewModel in Recurring. The test mocks of those use cases import it too.
+
+Temporary bridges to remove: Budgets' `monthDataChanges()` (KEEP-135), Settings' `recurringRuleCount` in Integration (KEEP-136).
+
+Behavior: a load of the Add Transaction sheet or the rule form that is cancelled because a pushed screen covers it runs again on return, and shows no error. A finished load doesn't repeat. `RecurringRulesFeedback` keeps a message until the Recurring list has read it.
+
+Android: the list's view model takes its services through `TransactionsViewModelDeps`, so the demo has its own `DemoTransactionsViewModelDeps`, and `android/Package.swift` now depends on Analytics.
+
+Not verified, by the user's decision (unit tests only): the UI suites of AC #2, the light/dark screenshots of AC #3, and DoD #2. They stay unchecked, and the UI tests weren't compiled either. PRs into `skip` get no Xcode Cloud run, so nothing else has run them.
+
+2026-12-23, checks: `fastlane build` and `lint` pass; unit tests of CoreUtilities, Transactions, Recurring, VoiceInput, Budgets, Settings, Integration and AppUI: 1,124 passed, 1 skipped (an existing XCTSkipUnless in Integration); Transactions and Recurring again after the last change to their test files: 641 passed. `android/scripts/build.sh` passes; its first Swift build attempt failed with "No Android NDK is installed", and the script's own retry succeeded.
 <!-- SECTION:NOTES:END -->
