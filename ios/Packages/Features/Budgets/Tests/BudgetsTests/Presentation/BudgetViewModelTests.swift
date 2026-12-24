@@ -95,8 +95,8 @@ final class BudgetViewModelTests: XCTestCase {
         let summary = StubSummaryUseCase()
         let deps = TestBudgetDeps(summary: summary)
         let sut = BudgetViewModel(deps: deps)
-        sut.start()
-        await waitUntil { sut.state != nil && deps.transactions.readerCount == 1 }
+        appear(sut)
+        await waitUntil { sut.state != nil }
         // Nothing to wait for: outlast the 300 ms debounce, so a reload for the current value would show.
         try? await Task.sleep(for: .milliseconds(500))
         let callsAfterStart = summary.months.count
