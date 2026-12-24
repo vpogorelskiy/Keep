@@ -10,16 +10,20 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core/Assets"),
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
+        .package(path: "../../Core/CoreUtilities")
     ],
     targets: [
         .target(
             name: "HelpApi",
             dependencies: [
                 "Assets",
-                .product(name: "FactoryKit", package: "Factory")
+                "CoreUtilities"
             ],
             resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "HelpApiTests",
+            dependencies: ["HelpApi"]
         )
     ],
     swiftLanguageModes: [.v5]

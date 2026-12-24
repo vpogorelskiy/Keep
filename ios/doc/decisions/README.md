@@ -82,7 +82,7 @@ Status: Accepted (YYYY-MM-DD)
 | [0059](0059-rename-to-keep.md) | The app is named Keep: one name constant, `{appName}` token in strings, `com.vpogorelskiy.keep` identifiers, `.keep` files |
 | [0060](0060-app-identifiers-in-xcconfig.md) | App identifiers are build settings in per-configuration `.xcconfig` files (`ios/Config/`) and reach code through Info.plist (2026-12-07, KEEP-106) | Accepted |
 | [0061](0061-app-store-listing-from-the-repo.md) | The App Store listing and tips are tracked in `fastlane/` and uploaded from there; never submits; review contact from the environment (2026-12-08, KEEP-165) | Accepted |
-| [0062](0062-tipkit-contextual-tips.md) | Contextual tips use TipKit; tip types live in HelpApi, features report actions through `FeatureTipEventReporting` (2026-12-08, KEEP-084) | Accepted |
+| [0062](0062-tipkit-contextual-tips.md) | Contextual tips use TipKit behind a SwiftUI hook; features report actions through `FeatureTipEventReporting` (2026-12-08, KEEP-084) | Accepted |
 | [0063](0063-tasks-run-only-the-edited-features-ui-tests.md) | Tasks run only the edited feature's UI tests; the nightly runs them all (2026-12-11, KEEP-171) | Accepted |
 | [0064](0064-app-store-screenshots-composed-from-captures.md) | App Store screenshots: per-language simulator captures with generated data, composed into the Penpot layout by a script at 6.9" and 6.3"; the lane never uploads (2026-12-10, KEEP-037) | Accepted, amended by 0065 |
 | [0065](0065-app-store-screenshots-from-penpot-and-simulator.md) | The listing's App Store screenshots are exported from Penpot (en-US template row, texts swapped per language by `store_rows.js`, fit rules like the app); the simulator pipeline stays for checking against the app (2026-12-11, KEEP-037) | Accepted |

@@ -1,37 +1,38 @@
-import FactoryKit
+import HelpApi
 import SwiftUI
 import TipKit
 
-public extension FeatureTipID {
-    /// The TipKit tip behind the id: the one place that maps ids to tip types (ADR 0062). Help invalidates
-    /// and shows tips for testing through it; features anchor them with `featureTip(_:arrowEdge:)`.
-    var tip: any Tip {
-        tip(previewID: nil)
+/// Anchors the tips as TipKit popovers (ADR 0062).
+final class TipKitFeatureTipAnchoring: FeatureTipAnchoring {
+    // MARK: - Public Variables
+
+    /// The previews `FeatureTipsController` starts.
+    let previews: FeatureTipPreviews
+
+    // MARK: - Constructors
+
+    init(previews: FeatureTipPreviews) {
+        self.previews = previews
     }
 
-    /// The tip, or its preview under `previewID` (`FeatureTipPreviews`).
-    func tip(previewID: String?) -> any Tip {
-        switch self {
-        case .holdToSpeak: HoldToSpeakTip(previewID: previewID)
-        case .splitReceipt: SplitReceiptTip(previewID: previewID)
-        }
-    }
-}
+    // MARK: - Public Methods
 
-public extension View {
-    /// Anchors the tip's popover on this view (ADR 0062), or its preview while one runs. Features anchor
-    /// tips only through this, so they don't import TipKit or the tip types.
-    func featureTip(_ id: FeatureTipID, arrowEdge: Edge) -> some View {
-        modifier(FeatureTipAnchor(id: id, arrowEdge: arrowEdge))
+    func anchor(
+        _ content: AnyView,
+        tip id: FeatureTipID,
+        arrowEdge: Edge
+    ) -> AnyView {
+        AnyView(content.modifier(TipKitPopoverAnchor(id: id, arrowEdge: arrowEdge, previews: previews)))
     }
 }
 
 /// Observes the previews, so starting one replaces the anchored tip.
-private struct FeatureTipAnchor: ViewModifier {
+private struct TipKitPopoverAnchor: ViewModifier {
     // MARK: - Public Variables
 
     let id: FeatureTipID
     let arrowEdge: Edge
+    @ObservedObject var previews: FeatureTipPreviews
 
     // MARK: - UI Structure
 
@@ -41,10 +42,6 @@ private struct FeatureTipAnchor: ViewModifier {
         return content.anchoring(tip, arrowEdge: arrowEdge)
             .id(tip.id)
     }
-
-    // MARK: - Private Variables
-
-    @ObservedObject private var previews = Container.shared.featureTipPreviews()
 }
 
 // MARK: - Private Methods

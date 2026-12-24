@@ -151,6 +151,7 @@ let package = Package(
                 "CoreUI",
                 "CoreUtilities",
                 "DevTools",
+                "Help",
                 "CurrenciesApi",
                 "Icons",
                 "Recurring",

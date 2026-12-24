@@ -1,6 +1,7 @@
 import HelpApi
 import TipKit
 import XCTest
+@testable import Help
 
 /// `FeatureTipID.tip`, the one map from ids to tip types that invalidation, testing overrides and the
 /// anchors use (ADR 0062).

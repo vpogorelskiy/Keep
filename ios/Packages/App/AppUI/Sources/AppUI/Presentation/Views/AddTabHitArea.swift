@@ -15,7 +15,7 @@ import SwiftUI
 /// - **Tap:** triggers `action` (opens Add Transaction) with a light haptic.
 /// - **Hold (about 0.2s):** triggers `voiceAction` (voice input) with a firm haptic, played before the
 ///   microphone starts.
-/// - **Tip:** the middle column anchors the "Hold + to speak" popover (`HoldToSpeakTip`, ADR 0062), so it
+/// - **Tip:** the middle column anchors the "Hold + to speak" popover (`FeatureTipID.holdToSpeak`, ADR 0062), so it
 ///   points at the + icon of the tab bar underneath.
 struct AddTabHitArea: View {
     // MARK: - Public Variables

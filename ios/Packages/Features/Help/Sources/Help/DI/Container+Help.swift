@@ -25,6 +25,18 @@ public extension Container {
         .singleton
     }
 
+    /// One per app: the anchors and `featureTipsController` share the previews.
+    internal var featureTipPreviews: Factory<FeatureTipPreviews> {
+        self { MainActor.assumeIsolated { FeatureTipPreviews() } }
+            .singleton
+    }
+
+    /// The TipKit popovers behind `featureTip(_:arrowEdge:)`; the app's root puts them into the environment.
+    var featureTipAnchoring: Factory<any FeatureTipAnchoring> {
+        self { MainActor.assumeIsolated { TipKitFeatureTipAnchoring(previews: self.featureTipPreviews()) } }
+            .singleton
+    }
+
     /// `featureTipsController` as the protocol Settings › Developer gets through its Deps.
     var featureTipPreviewing: Factory<any FeatureTipPreviewing> {
         self { MainActor.assumeIsolated { self.featureTipsController() } }

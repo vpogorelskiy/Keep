@@ -39,11 +39,14 @@ public enum AppLaunchArguments {
     /// recorded and two cards, one assigned to the `apple-pay` fixture's "Everyday Card".
     public static let applePay = "--ui-apple-pay"
     /// Shows TipKit tips regardless of their rules, for screenshots. The next argument is
-    /// `showTipsAll` or comma-separated `FeatureTipID` raw values (`hold-to-speak,split-receipt`). Without it,
-    /// UI-test launches hide every tip, and `resetStorage` also resets the tips' datastore.
+    /// `showTipsAll`, `showTipsNone` or comma-separated `FeatureTipID` raw values
+    /// (`hold-to-speak,split-receipt`). Without it, UI-test launches hide every tip, and
+    /// `resetStorage` also resets the tips' datastore.
     public static let showTips = "--ui-show-tips"
     /// The `showTips` value that shows every tip.
     public static let showTipsAll = "all"
+    /// The `showTips` value that forces no tip on: the tips follow their rules.
+    public static let showTipsNone = "none"
     /// Launch-environment key: path of a file the app mirrors its `Logger` output to. `BaseUITest`
     /// sets it per test and attaches the file to the result, so a failing test carries the app's log.
     public static let appLogFileEnvironmentKey = "ET_APP_LOG_FILE"

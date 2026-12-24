@@ -518,6 +518,7 @@ public struct SettingsScreen: View {
                 )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier(UITestIdentifiers.Settings.previewTipsRow)
             .accessibilityHint(Constants.previewTipsHint)
 
             #if DEBUG
