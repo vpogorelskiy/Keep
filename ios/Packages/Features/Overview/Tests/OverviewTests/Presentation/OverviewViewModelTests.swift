@@ -1,7 +1,6 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -24,7 +23,7 @@ final class OverviewViewModelTests: XCTestCase {
     var mockGetDateBounds: MockGetTransactionDateBoundsUseCase!
     var mockUserDefaults: MockUserDefaultsStorage!
     var transactions: ValueBroadcast<[Transaction]>!
-    var categories: CurrentValueSubject<[SpendingCategory], Never>!
+    var categories: ValueBroadcast<[SpendingCategory]>!
     var currencies: AsyncStreamStub<[Currency]>!
     var accounts: AsyncStreamStub<[Account]>!
     var appCalendar: AppCalendar!
@@ -44,7 +43,7 @@ final class OverviewViewModelTests: XCTestCase {
         mockUserDefaults = MockUserDefaultsStorage()
         mockUserDefaults.defaultCurrencyId = "USD"
         transactions = ValueBroadcast([])
-        categories = CurrentValueSubject([])
+        categories = ValueBroadcast([])
         currencies = AsyncStreamStub([])
         accounts = AsyncStreamStub([])
         appCalendar = AppCalendar(storage: mockUserDefaults)
@@ -528,7 +527,9 @@ final class OverviewViewModelTests: XCTestCase {
     }
 
     func testDateFormatChangeRedrawsThePreviousPeriodTitleWithoutReloading() async throws {
-        try await givenLoadedFoodAndHome()
+        // A week's title names days, so it reads the date format; a month's names only the month,
+        // which no format setting changes.
+        try await givenLoadedFoodAndHome(weekPeriod: true)
         let loads = mockAggregates.predicatesPassed.count
         let changed = expectation(description: "the title is redrawn")
         withObservationTracking {
@@ -798,13 +799,17 @@ private extension OverviewViewModelTests {
     }
 
     /// Food 60 and Home 20 this month, loaded.
-    func givenLoadedFoodAndHome() async throws {
+    func givenLoadedFoodAndHome(weekPeriod: Bool = false) async throws {
         givenFoodAndHomeTree()
         mockAggregates.transactionsToReturn = [
             expense("t1", 60, category: "food"),
             expense("t2", 20, category: "home")
         ]
-        createSUT()
+        createSUT(
+            initialSelectedPeriod: weekPeriod
+                ? .containing(Date(), kind: .week, calendar: appCalendar.calendar)
+                : nil
+        )
         await waitUntil { self.sut.hasLoaded }
         XCTAssertEqual(sut.breakdown.rows.map(\.id), ["food", "home"])
     }
@@ -844,8 +849,8 @@ private extension OverviewViewModelTests {
     }
 
     struct StubObserveCategories: ObserveCategoriesUseCase {
-        let subject: CurrentValueSubject<[SpendingCategory], Never>
-        func execute() -> AnyPublisher<[SpendingCategory], Never> { subject.eraseToAnyPublisher() }
+        let broadcast: ValueBroadcast<[SpendingCategory]>
+        func execute() -> AsyncStream<[SpendingCategory]> { broadcast.updates() }
     }
 
     struct StubObserveCurrencies: ObserveCurrenciesUseCase {
@@ -880,7 +885,7 @@ private extension OverviewViewModelTests {
                 getAccountsUseCase: mockGetAccounts,
                 getTransactionDateBoundsUseCase: mockGetDateBounds,
                 observeTransactionsUseCase: BroadcastObserveTransactions(broadcast: transactions),
-                observeCategoriesUseCase: StubObserveCategories(subject: categories),
+                observeCategoriesUseCase: StubObserveCategories(broadcast: categories),
                 observeCurrenciesUseCase: StubObserveCurrencies(stream: currencies),
                 observeAccountsUseCase: StubObserveAccounts(stream: accounts),
                 userDefaultsStorage: mockUserDefaults,

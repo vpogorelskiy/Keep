@@ -1,7 +1,6 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -99,8 +98,6 @@ public final class OverviewViewModel {
     /// The previous period of the same length, e.g. "September", "2025" or "20.10.2026 – 26.10.2026";
     /// `nil` for All time, which has nothing to compare with.
     public var previousPeriodTitle: String? {
-        // The formatter and the calendar aren't observable: reading this redraws the title when they change.
-        _ = formatRevision
         let appDateFormatter = deps.appDateFormatter
         let calendar = deps.appCalendar.calendar
         let previous = selectedPeriod.shifted(by: -1, calendar: calendar)
@@ -124,7 +121,7 @@ public final class OverviewViewModel {
         let vm = DateSwitcherViewModel(
             selectedPeriod: selectedPeriod,
             periodFormatter: periodFormatter,
-            calendar: PeriodCalendar(current: { appCalendar.calendar }, changes: appCalendar.calendarDidChange),
+            calendar: PeriodCalendar { appCalendar.calendar },
             availablePeriods: Constants.availablePeriods,
             now: now
         )
@@ -166,9 +163,8 @@ public final class OverviewViewModel {
         async let data: Void = observeDataChanges(debouncer)
         async let currency: Void = observeDefaultCurrency(defaultsChanges, debouncer)
         async let calendar: Void = observeCalendar(debouncer)
-        async let dateFormat: Void = observeDateFormat()
         await refresh()
-        _ = await (data, currency, calendar, dateFormat)
+        _ = await (data, currency, calendar)
         debouncer.cancel()
     }
 
@@ -226,8 +222,6 @@ public final class OverviewViewModel {
     private let deps: Deps
     private let parentCategoryId: String?
     private let now: () -> Date
-    /// Counts changes of the date format and the calendar.
-    private var formatRevision = 0
     /// The latest load. A new load cancels it, so an older, slower load can't overwrite newer data.
     @ObservationIgnored private var loadTask: Task<Void, Never>?
 
@@ -243,8 +237,7 @@ public final class OverviewViewModel {
         let appDateFormatter = deps.appDateFormatter
         return DatePeriodFormatter(
             day: appDateFormatter.string(fromDay:),
-            month: appDateFormatter.string(fromMonth:year:),
-            changes: appDateFormatter.formatDidChange
+            month: appDateFormatter.string(fromMonth:year:)
         )
     }
 
@@ -266,9 +259,8 @@ private extension OverviewViewModel {
     /// Transactions, categories, currencies and rates, accounts. A load reads the categories, which sends them
     /// again unchanged; `forEachChange` drops equal repeats, so a load doesn't start the next one.
     func observeDataChanges(_ debouncer: Debouncer) async {
-        // TODO(KEEP-136): same for categories.
         let transactions = deps.observeTransactionsUseCase.execute()
-        let categories = deps.observeCategoriesUseCase.execute().updates()
+        let categories = deps.observeCategoriesUseCase.execute()
         let currencies = deps.observeCurrenciesUseCase.execute()
         let accounts = deps.observeAccountsUseCase.execute()
         async let transactionChanges: Void = transactions.forEachChange { debouncer.trigger() }
@@ -284,20 +276,22 @@ private extension OverviewViewModel {
         }
     }
 
-    /// The first day of the week moves the line chart's week buckets and the previous week's title.
+    /// Reloads and rebases the selected week when the first weekday changes.
+    ///
+    /// The first day of the week moves the line chart's week buckets, the previous week's title and
+    /// the selected week, which the switcher rebases onto it. The current calendar, which the stream
+    /// starts with, only rebases the switcher (a no-op unless a change happened while the screen was
+    /// covered): the load at each appearance already computes with it, so it triggers no reload.
+    /// The titles follow the setting through observation.
     func observeCalendar(_ debouncer: Debouncer) async {
-        // TODO(KEEP-136): read the stream itself once the calendar has one.
-        for await _ in deps.appCalendar.calendarDidChange.updates() {
-            formatRevision += 1
-            debouncer.trigger()
-        }
-    }
-
-    /// The date format only changes titles, so nothing reloads.
-    func observeDateFormat() async {
-        // TODO(KEEP-136): read the stream itself once the formatter has one.
-        for await _ in deps.appDateFormatter.formatDidChange.updates() {
-            formatRevision += 1
+        var isFirstValue = true
+        for await _ in deps.appCalendar.calendarUpdates() {
+            dateSwitcherViewModel.calendarDidChange()
+            if isFirstValue {
+                isFirstValue = false
+            } else {
+                debouncer.trigger()
+            }
         }
     }
 

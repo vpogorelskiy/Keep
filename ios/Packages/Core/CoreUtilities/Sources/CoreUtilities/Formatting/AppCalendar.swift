@@ -1,34 +1,25 @@
-import CombineCompat
 import Foundation
 
 /// The calendar the app computes weeks with: the device calendar with the user's first day of the week.
 ///
 /// Single source of truth for the First day of week setting (ADR 0044): reads and persists it through
-/// `UserDefaultsStorage`, publishes `firstWeekday` for SwiftUI and emits `calendarDidChange` **after**
-/// the new value is stored, so subscribers can recompute weeks immediately. Code that groups by
-/// weeks takes `calendar` from here instead of `Calendar.current`.
+/// `UserDefaultsStorage`. Reads of ``firstWeekday`` register with observation, also through ``calendar``,
+/// which AppUI puts in the environment, and ``calendarUpdates()`` streams the calendar to readers that
+/// recompute stored state. Code that groups by weeks takes `calendar` from here instead of
+/// `Calendar.current`.
 ///
-/// Thread safety: `calendar` may be read from any thread (it reads a lock-protected copy of the
-/// setting); `setFirstWeekday` and `firstWeekday` belong to the main actor.
-public final class AppCalendar: ObservableObject, @unchecked Sendable {
+/// Thread safety: `calendar` and ``calendarUpdates()`` may be read from any thread; writing belongs to
+/// the main actor.
+@Observable
+public final class AppCalendar: @unchecked Sendable {
     // MARK: - Public Variables
 
-    @Published public private(set) var firstWeekday: FirstWeekday
+    public private(set) var firstWeekday: FirstWeekday
 
     /// `Calendar.current` with `firstWeekday` applied. Read it each time: it follows locale and
     /// time zone changes.
     public var calendar: Calendar {
-        lock.lock()
-        defer { lock.unlock() }
-        return Self.calendar(firstWeekday: storedFirstWeekday)
-    }
-
-    /// Emits when weeks must be recomputed.
-    ///
-    /// After `firstWeekday` changed (unlike `$firstWeekday`, which emits before the value is set), or after
-    /// the system locale or time zone changed.
-    public var calendarDidChange: AnyPublisher<Void, Never> {
-        calendarDidChangeSubject.eraseToAnyPublisher()
+        Self.calendar(firstWeekday: firstWeekday)
     }
 
     // MARK: - Constructors
@@ -42,14 +33,14 @@ public final class AppCalendar: ObservableObject, @unchecked Sendable {
         }
         let firstWeekday = storage.firstWeekday
         self.firstWeekday = firstWeekday
-        self.storedFirstWeekday = firstWeekday
+        self.calendarBroadcast = ValueBroadcast(Self.calendar(firstWeekday: firstWeekday))
 
         environmentObservers = [
             NSLocale.currentLocaleDidChangeNotification,
             .NSSystemTimeZoneDidChange
         ].map { name in
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.calendarDidChangeSubject.send()
+                self?.environmentDidChange()
             }
         }
     }
@@ -60,19 +51,21 @@ public final class AppCalendar: ObservableObject, @unchecked Sendable {
 
     // MARK: - Public Methods
 
+    /// Streams the calendar: the current one first, then it after the first weekday, the system
+    /// locale or the time zone changed.
+    public func calendarUpdates() -> AsyncStream<Calendar> {
+        calendarBroadcast.updates()
+    }
+
     /// Saves the first weekday and announces the calendar change.
     ///
     /// Setting the current value does nothing.
     @MainActor
     public func setFirstWeekday(_ newValue: FirstWeekday) {
-        lock.lock()
-        let current = storedFirstWeekday
-        storedFirstWeekday = newValue
-        lock.unlock()
-        guard newValue != current else { return }
+        guard newValue != firstWeekday else { return }
         storage.firstWeekday = newValue
         firstWeekday = newValue
-        calendarDidChangeSubject.send()
+        calendarBroadcast.send(Self.calendar(firstWeekday: newValue))
     }
 
     /// `Calendar.current` with `firstWeekday` applied (`.system` keeps the device's).
@@ -87,9 +80,15 @@ public final class AppCalendar: ObservableObject, @unchecked Sendable {
     // MARK: - Private Variables
 
     private let storage: UserDefaultsStorageProtocol
-    private let calendarDidChangeSubject = PassthroughSubject<Void, Never>()
-    private let lock = NSLock()
-    /// `firstWeekday` behind `lock`, for `calendar` readers off the main thread.
-    private var storedFirstWeekday: FirstWeekday
+    private let calendarBroadcast: ValueBroadcast<Calendar>
     private var environmentObservers: [NSObjectProtocol] = []
+}
+
+// MARK: - Private Methods
+
+private extension AppCalendar {
+    /// A locale or time zone change replaces `Calendar.current`; the first weekday stays.
+    func environmentDidChange() {
+        calendarBroadcast.send(Self.calendar(firstWeekday: firstWeekday))
+    }
 }

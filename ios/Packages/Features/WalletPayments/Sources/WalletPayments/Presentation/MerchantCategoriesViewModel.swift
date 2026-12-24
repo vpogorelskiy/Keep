@@ -61,10 +61,11 @@ public final class MerchantCategoriesViewModel: ObservableObject {
     public func start() {
         guard cancellable == nil else { return }
         let repository = deps.merchantCategoryRepository
-        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
+        let categoriesUseCase = deps.observeCategoriesUseCase
+        // TODO(KEEP-136): read the streams with `for await` once this view model is @Observable.
         cancellable = Publishers.CombineLatest(
             AnyPublisher.following { repository.merchantCategoriesUpdates() },
-            deps.observeCategoriesUseCase.execute()
+            AnyPublisher.following { categoriesUseCase.execute() }
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] mappings, categories in

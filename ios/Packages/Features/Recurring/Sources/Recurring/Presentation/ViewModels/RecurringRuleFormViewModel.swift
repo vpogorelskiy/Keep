@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -327,8 +326,7 @@ private extension RecurringRuleFormViewModel {
     }
 
     func followCategories() async {
-        // TODO(KEEP-136): read the stream itself once the use case returns one.
-        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+        for await categories in deps.observeCategoriesUseCase.execute() {
             self.categories = categories
         }
     }

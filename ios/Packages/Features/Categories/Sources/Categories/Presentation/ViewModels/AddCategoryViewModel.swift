@@ -1,6 +1,6 @@
 import Assets
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -83,7 +83,8 @@ public final class AddCategoryViewModel: ObservableObject {
             self.type = prefillType
         }
 
-        deps.observeCategoriesUseCase.execute()
+        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
+        AnyPublisher.following { deps.observeCategoriesUseCase.execute() }
             .sink { @Sendable [weak self] categories in
                 // Values arrive off the main thread, the first one too: an edited category fills the
                 // form one main-actor hop after init.

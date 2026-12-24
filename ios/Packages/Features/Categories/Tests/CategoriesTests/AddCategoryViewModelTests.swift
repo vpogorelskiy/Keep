@@ -416,9 +416,9 @@ final class AddCategoryViewModelTests: XCTestCase {
     }
 
     func testBackgroundRepositoryEmissionPublishesFormFieldsOnMainThread() async {
-        let subject = PassthroughSubject<[SpendingCategory], Never>()
+        let (categories, continuation) = AsyncStream.makeStream(of: [SpendingCategory].self)
         let vm = AddCategoryViewModel(
-            deps: makeDeps(observeCategoriesUseCase: BackgroundCategoryObservation(subject: subject)),
+            deps: makeDeps(observeCategoriesUseCase: BackgroundCategoryObservation(stream: categories)),
             categoryId: "food"
         )
         let published = expectation(description: "Form update arrives on main thread")
@@ -428,7 +428,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             published.fulfill()
         }.store(in: &cancellables)
         DispatchQueue.global().async {
-            subject.send([SpendingCategory(id: "food", name: "Food")])
+            continuation.yield([SpendingCategory(id: "food", name: "Food")])
         }
         await fulfillment(of: [published], timeout: 2)
         XCTAssertEqual(vm.name, "Food")
@@ -549,9 +549,9 @@ private struct TestDeps: AddCategoryViewModelDeps {
 }
 
 private struct BackgroundCategoryObservation: ObserveCategoriesUseCase {
-    let subject: PassthroughSubject<[SpendingCategory], Never>
+    let stream: AsyncStream<[SpendingCategory]>
 
-    func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        stream
     }
 }

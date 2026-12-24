@@ -12,7 +12,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
 
     override func setUp() async throws {
         deps = FakeMerchantCategoriesDeps()
-        deps.categories.subject.send([groceries, pets])
+        deps.categories.send([groceries, pets])
         sut = MerchantCategoriesViewModel(deps: deps)
     }
 
@@ -38,7 +38,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
         XCTAssertNil(sut.rows.first?.categoryId)
         XCTAssertNil(sut.rows.first?.categoryName)
 
-        deps.categories.subject.send([groceries, pets, SpendingCategory(id: "gone", name: "Pet food")])
+        deps.categories.send([groceries, pets, SpendingCategory(id: "gone", name: "Pet food")])
 
         await waitUntil { self.sut.rows.first?.categoryName == "Pet food" }
     }

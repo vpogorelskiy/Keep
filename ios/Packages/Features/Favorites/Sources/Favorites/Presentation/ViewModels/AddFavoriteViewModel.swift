@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -266,8 +265,7 @@ extension AddFavoriteViewModel: FavoriteFormContext {
 
 private extension AddFavoriteViewModel {
     func observeCategories() async {
-        // TODO(KEEP-136): read the stream itself once the use case returns one.
-        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+        for await categories in deps.observeCategoriesUseCase.execute() {
             self.categories = categories
             didReceiveCategoriesSnapshot = true
             updateCategoryRowViewModel()

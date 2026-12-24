@@ -1,5 +1,5 @@
-import CombineCompat
 @testable import CoreUtilities
+import TestSupport
 import XCTest
 
 @MainActor
@@ -7,7 +7,6 @@ final class AppCalendarTests: XCTestCase {
     private var defaults: UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
-    private var cancellables = Set<AnyCancellable>()
 
     override func setUp() {
         super.setUp()
@@ -18,7 +17,6 @@ final class AppCalendarTests: XCTestCase {
 
     override func tearDown() {
         defaults.removePersistentDomain(forName: suiteName)
-        cancellables.removeAll()
         super.tearDown()
     }
 
@@ -56,17 +54,20 @@ final class AppCalendarTests: XCTestCase {
 
     // MARK: - Notifications
 
-    func testCalendarDidChangeEmitsAfterTheNewCalendarIsApplied() {
+    func testCalendarUpdatesSendTheNewCalendarAfterItIsApplied() async {
         let sut = AppCalendar(storage: storage)
-        var firstWeekdaysOnChange: [Int] = []
-        sut.calendarDidChange
-            .sink { firstWeekdaysOnChange.append(sut.calendar.firstWeekday) }
-            .store(in: &cancellables)
+        let calendars = StreamRecorder(sut.calendarUpdates())
+        await waitUntil { calendars.values.count == 1 }
 
         sut.setFirstWeekday(.wednesday)
         sut.setFirstWeekday(.wednesday)
 
-        XCTAssertEqual(firstWeekdaysOnChange, [4], "emits once, after the change, not for the same value")
+        await waitUntil { calendars.values.count == 2 }
+        calendars.stop()
+        XCTAssertEqual(calendars.values.map(\.firstWeekday), [
+            Calendar.current.firstWeekday,
+            4
+        ], "sends once, after the change, not for the same value")
     }
 
     // MARK: - Weekday Order

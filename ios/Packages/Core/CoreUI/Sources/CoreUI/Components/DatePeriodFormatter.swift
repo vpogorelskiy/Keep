@@ -1,30 +1,26 @@
 import Assets
-import CombineCompat
 import Foundation
 
 /// Formatting functions for the `DateSwitcher` title. Years are always shown as plain numbers, and
 /// ranges of days (a week, a custom range, all time) as two days in the `day` format.
 ///
 /// CoreUI has no dependency on CoreUtilities, so the app's date format setting is passed in
-/// as closures by the feature that owns the switcher.
+/// as closures by the feature that owns the switcher. The closures are called for every title, so
+/// observation tracks them: the title follows a format change without its own subscription.
 public struct DatePeriodFormatter {
     // MARK: - Public Variables
 
     public let day: (Date) -> String
     public let month: (_ month: Int, _ year: Int) -> String
-    /// Emits when the format changed and the title must be rebuilt.
-    public let changes: AnyPublisher<Void, Never>
 
     // MARK: - Constructors
 
     public init(
         day: @escaping (Date) -> String,
-        month: @escaping (_ month: Int, _ year: Int) -> String,
-        changes: AnyPublisher<Void, Never> = Empty().eraseToAnyPublisher()
+        month: @escaping (_ month: Int, _ year: Int) -> String
     ) {
         self.day = day
         self.month = month
-        self.changes = changes
     }
 
     // MARK: - Public Methods

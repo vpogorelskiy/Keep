@@ -60,7 +60,9 @@ struct MainTabView: View {
     @StateObject private var tabBarVisibility = TabBarVisibility()
 
     /// The First day of week setting: every `DatePicker` and chart below follows it (`\.calendar`).
-    @ObservedObject private var appCalendar: AppCalendar = Container.shared.appCalendar()
+    ///
+    /// `@Observable`: reading `calendar` in `body` redraws the tab view when the setting changes.
+    private let appCalendar = Container.shared.appCalendar()
 
     @Injected(\.appUIDeps)
     private var deps: any AppUIDeps

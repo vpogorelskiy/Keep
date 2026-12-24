@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-24T21:39:00Z'
+updated_date: '2026-12-24T22:04:00Z'
 labels:
   - tech
   - android
@@ -99,4 +99,6 @@ Existing behaviour tests stay; publisher doubles become stream stubs.
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's, so nothing was taken from main. KEEP-133 and KEEP-195 are Done. KEEP-119 has no task file; ADR 0057 (KEEP-119) is accepted and the Integration module exists, so it isn't a blocker. KEEP-134 is In Progress and KEEP-135 has a workspace; both overlap with part B. Plan waits for the user's approval.
 
 2026-12-24: rebased onto fresh origin/skip (KEEP-134 #23 and KEEP-135 merged; clean, no conflicts). Both are Done, so the plan's part A/B collapsed: the source conversions moved to phase 1 and no temporary .updates() bridges are written. Plan approved by the user with that revision; AC #3's UI scope decided as affected suites only (ADR 0063), no full local suite.
+
+2026-12-24, phase 1 (sources): ObserveCategoriesUseCase, AppDateFormatter, AppCalendar and CoreUI's DatePeriodFormatter/PeriodCalendar/DateSwitcherViewModel left Combine; the TODO(KEEP-136) bridge readers in Favorites, Transactions, Recurring, Overview and Budgets read the streams. Deviations found while implementing: (1) the switcher's calendar rebase is driven by the owning screen's view model (Transactions' activate(), Overview's observeCalendar), not by a .task on PeriodSwitcherControl — the parent's task has the screen's lifecycle and works without a view. PeriodCalendar lost its changes stream and DatePeriodFormatter its changes publisher; the switcher's title is computed and reads tracked state through the formatter closures, so a format change redraws it with no subscription. (2) Overview's formatRevision and format loop are gone; titles re-render through observation. Month titles read nothing tracked (a month name doesn't depend on the format setting), so a format change no longer redraws them — the old redraw was the formatRevision hack's side effect. (3) AppDateFormatter re-sends the current format on a locale or time-zone change and bumps a tracked formattingRevision that cachedFormatter reads, so views that format redraw then. Categories' and WalletPayments' view models still on ObservableObject bridge with AnyPublisher.following; their TODO markers stay until phase 4. CoreUtilities and CategoriesApi no longer depend on CombineCompat. Verified: fastlane build green; test_package green for CoreUtilities, CoreUI, Categories, Favorites, Recurring, Budgets, Overview, Transactions, WalletPayments, Integration, AppUI and Settings; lint clean. No screen file changed, so no UI suite ran this phase; AC #4's screenshots compare the start commit with the finished branch at the end.
 <!-- SECTION:NOTES:END -->

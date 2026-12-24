@@ -1,5 +1,5 @@
 import CategoriesApi
-import Combine
+import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -82,7 +82,9 @@ public final class CategoriesViewModel: ObservableObject {
         order = userDefaultsStorage.categoryOrder
         state = .loading
 
-        observeCategoriesUseCase.execute()
+        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
+        let categoriesUseCase = observeCategoriesUseCase
+        AnyPublisher.following { categoriesUseCase.execute() }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] categories in
                 guard let self else { return }
