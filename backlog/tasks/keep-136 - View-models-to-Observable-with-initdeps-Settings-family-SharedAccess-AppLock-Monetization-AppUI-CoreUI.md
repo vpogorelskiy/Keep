@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-23T16:46:00Z'
+updated_date: '2026-12-24T21:39:00Z'
 labels:
   - tech
   - android
@@ -55,25 +55,23 @@ The remaining view models and observable objects follow the KEEP-128 pattern, af
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Pattern: ADR 0074. One PR into `skip`, one commit per phase. Part A doesn't depend on KEEP-134/135; part B starts after both are merged into `skip`.
+Pattern: ADR 0074. One PR into `skip`, one commit per phase. KEEP-134 and KEEP-135 are merged into `skip` (this branch is rebased onto it), so the sources they left as publishers are this task's to convert and no temporary `.updates()` bridges are written: the sources convert first, and every view model reads its final stream.
 
-### Decisions (for approval)
-1. **Two parts, one PR.** AC #1 covers all of `ios/Packages`, so the lint check and the last bridges need KEEP-134 and KEEP-135 merged. Part A converts what is only this task's. Where a source is still a publisher, part A reads it with `.updates()` from CombineCompat. Part B merges `origin/skip` and finishes. Rejected: a follow-up task for part B (this PR could merge sooner, but AC #1 would move out of the task).
+### Decisions (approved 2026-12-24; revision: part A/B collapsed after KEEP-134/135 merged)
+1. **One sequence, no bridges.** The remaining publishers are this task's sources (the categories use case, the date formatter, the calendar, CoreUI's date helpers). They convert in phase 1; the view models in phases 2 to 5 read final streams, and the `TODO(KEEP-136)` bridges in the already-converted modules (Favorites, Transactions, Recurring, Overview, Budgets) are replaced in phase 1 together with their source. Rejected: a follow-up task for the tail (AC #1 would move out of the task); temporary `.updates()` bridges from part A (obsoleted by the rebase).
 2. **The allow-list is empty.** iOS-only code converts too (WalletPayments, AppLock, NetworkReachability), and the CombineCompat package is deleted. A SwiftLint custom rule fails on `import Combine`/`CombineCompat`/`OpenCombine*`, `ObservableObject` and `@Published` anywhere in `ios/Packages`, tests included. Rejected: keeping Combine for iOS-only files, which needs a list to maintain.
 3. **State is an observed property, events are streams.** Views react to state with `.onChange` (a pending value stays until it is consumed, e.g. the tapped notification, the settings request). One-time events come from `EventBroadcast` and are read in `.task`, only where the reader can't be covered or gone when they are sent.
 4. **App lock keeps synchronous delivery.** `AppLockController` calls a state-change handler that `AppLockWindowPresenter` sets. Rejected: `AsyncStream` (the privacy cover could appear a turn late, after the app switcher snapshot); `withObservationTracking` (fires before the value is set and must be re-armed).
 5. **`@Injected`:** it goes from `SettingsViewModel`, `SettingsScreen`, `SupportKeepEntry` and `DonationSheet` (supplied by their factories). AppUI's router modifiers keep `@Injected(\.appUIDeps)`: they are not view models and the key is their module's own.
 6. **AppUI's `*Holder` objects** (which build a view model once per presentation) become `@Observable` classes held in `@State`, still building lazily.
 
-### Part A
-- **Phase 1, core and services:** `TabBarVisibility`, `SettingsNavigationHandler`, `AnalyticsConsentController`, `FeatureTipPreviews`, `AppLockController` with its screens and window presenter, `SupportCardViewModel`, `DonationViewModel`.
-- **Phase 2, Settings and SharedAccess:** `SettingsViewModel` (`init(deps:)`, counts and streams read in `.task`; cheap stored values are still read in `init`, so the first frame isn't empty), `SharedAccessViewModel`, `IncomingFileCoordinator`, `IncomingFileHandling` (SharedAccessApi).
-- **Phase 3, the other features:** Categories view models (the list, form, deletion and its toast feedback), Export (export and import flow), About, IconPicker, IntroGuide with `IntroGuideStatusProviding`, WalletPayments, DevTools.
-- **Phase 4, AppUI and Integration:** `AppRootViewModel`, `DocumentRecoveryViewModel`, `DraftNotificationRouter`, `DocumentOpenCoordinating` and its Integration implementation, the holders, `MainTabView`, `NetworkReachability` and the connectivity bridge.
-
-### Part B (after KEEP-134 and KEEP-135 are in `skip`)
-- **Phase 5:** merge `origin/skip`; `ObserveCategoriesUseCase` returns `AsyncStream`; `AppDateFormatter`, `AppCalendar` and CoreUI's `DatePeriodFormatter`/`PeriodCalendar`/`DateSwitcherViewModel` leave Combine; replace every remaining `.updates()` and `AnyPublisher.following` (Integration adapters included); delete CombineCompat (package, workspace, test plans).
-- **Phase 6:** the lint rule; ADR 0074 update (decisions 2 to 4 with rejected alternatives), ARCHITECTURE, `ios/AGENTS.md`, `swift-style.md`, `swift-correctness.md`, package READMEs.
+### Phases
+- **Phase 1, sources:** `ObserveCategoriesUseCase` returns `AsyncStream`; `AppDateFormatter`, `AppCalendar` and CoreUI's `DatePeriodFormatter`/`PeriodCalendar`/`DateSwitcherViewModel` leave Combine. Each source's bridge readers (the `TODO(KEEP-136)` markers in Favorites, Transactions, Recurring, Overview and Budgets) read the stream with `for await` in the same phase.
+- **Phase 2, core and services:** `TabBarVisibility`, `SettingsNavigationHandler`, `AnalyticsConsentController`, `FeatureTipPreviews`, `AppLockController` with its screens and window presenter, `SupportCardViewModel`, `DonationViewModel`.
+- **Phase 3, Settings and SharedAccess:** `SettingsViewModel` (`init(deps:)`, counts and streams read in `.task`; cheap stored values are still read in `init`, so the first frame isn't empty), `SharedAccessViewModel`, `IncomingFileCoordinator`, `IncomingFileHandling` (SharedAccessApi).
+- **Phase 4, the other features:** Categories view models (the list, form, deletion and its toast feedback), Export (export and import flow), About, IconPicker, IntroGuide with `IntroGuideStatusProviding`, WalletPayments, DevTools, Help, and Analytics' observable object.
+- **Phase 5, AppUI and Integration:** `AppRootViewModel`, `DocumentRecoveryViewModel`, `DraftNotificationRouter`, `DocumentOpenCoordinating` and its Integration implementation, the holders, `MainTabView`, `NetworkReachability` and the connectivity bridge; replace every remaining `AnyPublisher.following` (Integration adapters included); delete CombineCompat (package, workspace, test plans).
+- **Phase 6, lint and docs:** the lint rule; ADR 0074 update (decisions 2 to 4 with rejected alternatives), ARCHITECTURE, `ios/AGENTS.md`, `swift-style.md`, `swift-correctness.md`, package READMEs.
 
 ## Failure paths
 No new error UI; existing alerts, toasts, `Logger` and `trackError` calls stay where they are.
@@ -87,8 +85,8 @@ No new error UI; existing alerts, toasts, `Logger` and `trackError` calls stay w
 Existing behaviour tests stay; publisher doubles become stream stubs.
 - **#1:** grep of `ios/Packages` for the forbidden symbols: 0 hits; the lint rule reports a deliberately added `import Combine` (checked once, then removed).
 - **#2:** grep for `@Injected` in view models: 0 hits.
-- **#3, unit:** `test_all` after part B (the change reaches most packages); `test_package` of the touched packages after each phase. New tests: the app lock handler is called before the state change returns; a view model whose `start()` was cancelled loads on the next call; a pending notification target or settings request is consumed once; reading `sharedAccessValue` and the currency values is invalidated by their changes (they replace `objectWillChange.send()`).
-- **#3, UI:** `build_ui_tests`, then the UI suites (open question: PRs into `skip` get no cloud run, so the full suite would run locally).
+- **#3, unit:** `test_all` after phase 5 (the change reaches most packages); `test_package` of the touched packages after each phase. New tests: the app lock handler is called before the state change returns; a view model whose `start()` was cancelled loads on the next call; a pending notification target or settings request is consumed once; reading `sharedAccessValue` and the currency values is invalidated by their changes (they replace `objectWillChange.send()`).
+- **#3, UI:** `build_ui_tests`, then the UI suites of the features whose screens each phase touched — affected suites only (decided 2026-12-24; ADR 0063). PRs into `skip` get no cloud run, so no full local suite.
 - **#4:** light and dark screenshots of Settings, Categories, Export/Import, About, Icon picker, Shared access, Apple Pay setup and merchant categories, app lock, Support Keep, intro and recovery, from the start commit and from the finished branch, compared.
 - **DoD:** `fastlane build`, `lint`, and `android/scripts/build.sh`.
 <!-- SECTION:PLAN:END -->
@@ -99,4 +97,6 @@ Existing behaviour tests stay; publisher doubles become stream stubs.
 2026-12-22 (KEEP-113 go, ADR 0080): Sizes from KEEP-128: AppUI L, Settings/SharedAccess/Categories/CoreUI M, the rest S. Also covers IntroGuide, Help, DevTools and Analytics. Inits that do work (e.g. SettingsViewModel) move it to .task (ADR 0074).
 
 2026-12-23: started from origin/skip (9381a705); skip already had this task file, identical to main's, so nothing was taken from main. KEEP-133 and KEEP-195 are Done. KEEP-119 has no task file; ADR 0057 (KEEP-119) is accepted and the Integration module exists, so it isn't a blocker. KEEP-134 is In Progress and KEEP-135 has a workspace; both overlap with part B. Plan waits for the user's approval.
+
+2026-12-24: rebased onto fresh origin/skip (KEEP-134 #23 and KEEP-135 merged; clean, no conflicts). Both are Done, so the plan's part A/B collapsed: the source conversions moved to phase 1 and no temporary .updates() bridges are written. Plan approved by the user with that revision; AC #3's UI scope decided as affected suites only (ADR 0063), no full local suite.
 <!-- SECTION:NOTES:END -->
