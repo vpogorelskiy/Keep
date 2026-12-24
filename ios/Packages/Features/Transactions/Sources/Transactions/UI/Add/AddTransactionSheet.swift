@@ -38,7 +38,7 @@ public struct AddTransactionSheet: View {
         recurringViewsFactory: any RecurringViewsFactory,
         categoryPicker: any SplitCategoryPickerProviding
     ) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
         self.tagsViewsFactory = tagsViewsFactory
         self.recurringViewsFactory = recurringViewsFactory
         self.categoryPicker = categoryPicker
@@ -181,6 +181,9 @@ public struct AddTransactionSheet: View {
         }
         .trackScreen(.addTransaction)
         .task {
+            await viewModel.start()
+        }
+        .task {
             await fadeVoiceOutlines()
         }
     }
@@ -264,7 +267,7 @@ public struct AddTransactionSheet: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: AddTransactionSheetViewModel
+    @State private var viewModel: AddTransactionSheetViewModel
     @State private var showTagsPicker = false
     @State private var isDatePickerPresented = false
     @State private var isNoteOverlayPresented = false

@@ -93,7 +93,7 @@ Classify the changed files, then launch the chosen agents in parallel.
 - Skip "CRITICAL - Error Handling" when silent-failure-hunter runs and "Protocol-Oriented Design" when
   type-design-analyzer runs.
 - Project specifics that override your generic checklist: new ViewModels are `@Observable`, existing ones
-  stay `ObservableObject` + `@Published` until KEEP-134 to 136 (ADR 0074); money is `Amount`; layout rules are `swift-style.md`.
+  stay `ObservableObject` + `@Published` until KEEP-136 (ADR 0074); money is `Amount`; layout rules are `swift-style.md`.
 
 ### Extra for `ecc:silent-failure-hunter`
 

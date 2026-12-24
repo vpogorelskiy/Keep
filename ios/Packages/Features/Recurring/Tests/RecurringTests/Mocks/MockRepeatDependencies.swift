@@ -1,7 +1,7 @@
-import Combine
 import CoreDomain
 import Foundation
 import RecurringApi
+import TestSupport
 @testable import Recurring
 
 // Fakes for the Repeat parts of the transaction form and the Repeat sheet.
@@ -10,9 +10,7 @@ import RecurringApi
 final class FakeRecurringOccurrencesRunner: RecurringOccurrencesRunning {
     private(set) var runNowCount = 0
 
-    var runCompletedPublisher: AnyPublisher<RecurringOccurrencesReport, Never> {
-        Empty().eraseToAnyPublisher()
-    }
+    func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { .finished() }
 
     func start() {}
 

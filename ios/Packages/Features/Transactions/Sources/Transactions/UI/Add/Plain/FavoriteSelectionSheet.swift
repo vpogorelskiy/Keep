@@ -138,7 +138,7 @@ struct FavoriteSelectionSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: FavoriteSelectionSheetViewModel
+    @Bindable private var viewModel: FavoriteSelectionSheetViewModel
     @Environment(\.dismiss)
     private var dismiss
 

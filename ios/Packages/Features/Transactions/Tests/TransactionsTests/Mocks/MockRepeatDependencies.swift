@@ -1,7 +1,7 @@
-import Combine
 import CoreDomain
 import Foundation
 import RecurringApi
+import TestSupport
 import TransactionsApi
 @testable import Transactions
 
@@ -11,9 +11,7 @@ import TransactionsApi
 final class FakeRecurringOccurrencesRunner: RecurringOccurrencesRunning {
     private(set) var runNowCount = 0
 
-    var runCompletedPublisher: AnyPublisher<RecurringOccurrencesReport, Never> {
-        Empty().eraseToAnyPublisher()
-    }
+    func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { .finished() }
 
     func start() {}
 

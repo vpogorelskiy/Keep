@@ -5,7 +5,6 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import FavoritesApi
 import HelpApi
 import RecurringApi
@@ -22,67 +21,33 @@ import XCTest
 final class AddTransactionSheetRepeatTests: XCTestCase {
     // MARK: - Public Variables
 
-    var observeAccounts: MockObserveAccountsUseCase!
-    var observeCategories: MockObserveCategoriesUseCase!
-    var getTransactions: MockGetTransactionsUseCase!
-    var createTransaction: MockCreateTransactionUseCase!
-    var updateTransaction: MockUpdateTransactionUseCase!
-    var drafts: MockDraftStore!
-    var saveFavorite: MockSaveFavoriteFromTransactionUseCase!
-    var saveWithRepeat: MockSaveTransactionWithRepeatUseCase!
-    var runner: FakeRecurringOccurrencesRunner!
+    var deps: StubFormDeps!
+
+    var observeAccounts: MockObserveAccountsUseCase { deps.accounts }
+    var getTransactions: MockGetTransactionsUseCase { deps.getTransactions }
+    var createTransaction: MockCreateTransactionUseCase { deps.createTransaction }
+    var updateTransaction: MockUpdateTransactionUseCase { deps.updateTransaction }
+    var drafts: MockDraftStore { deps.drafts }
+    var saveFavorite: MockSaveFavoriteFromTransactionUseCase { deps.saveFavorite }
+    var saveWithRepeat: MockSaveTransactionWithRepeatUseCase { deps.saveWithRepeat }
+    var runner: FakeRecurringOccurrencesRunner { deps.runner }
 
     // MARK: - Public Methods
 
-    override func setUp() {
-        super.setUp()
-        StorageKeyStubs.register()
-        observeAccounts = MockObserveAccountsUseCase()
-        observeCategories = MockObserveCategoriesUseCase()
-        getTransactions = MockGetTransactionsUseCase()
-        createTransaction = MockCreateTransactionUseCase()
-        updateTransaction = MockUpdateTransactionUseCase()
-        drafts = MockDraftStore()
-        saveFavorite = MockSaveFavoriteFromTransactionUseCase()
-        saveWithRepeat = MockSaveTransactionWithRepeatUseCase()
-        runner = FakeRecurringOccurrencesRunner()
-
-        observeAccounts.send([
+    override func setUp() async throws {
+        deps = StubFormDeps()
+        deps.accounts.send([
             Account(id: "account-1", name: "Cash", type: .cash, currencyCode: "USD", icon: "banknote", color: "#FF0000")
         ])
-        observeCategories.send([
+        deps.categories.send([
             SpendingCategory(id: "food", name: "Food", parentCategoryId: nil, icon: "cart")
         ])
-        var userDefaults = MockUserDefaultsStorage()
-        userDefaults.defaultCurrencyId = "USD"
-        let storage = userDefaults
-        let getTransactions = getTransactions!
-        let createTransaction = createTransaction!
-        let updateTransaction = updateTransaction!
-        let drafts = drafts!
-        Container.shared.userDefaultsStorage.register { storage }
-        Container.shared.getTransactionsUseCase.register { getTransactions }
-        Container.shared.createTransactionUseCase.register { createTransaction }
-        Container.shared.updateTransactionUseCase.register { updateTransaction }
-        Container.shared.getDraftsUseCase.register { MockGetDraftsUseCase(store: drafts) }
-        Container.shared.confirmDraftUseCase.register { MockConfirmDraftUseCase(store: drafts) }
-        Container.shared.deleteDraftUseCase.register { MockDeleteDraftUseCase(store: drafts) }
-        let saveGroup = MockSaveGroupTransactionUseCase()
-        Container.shared.saveGroupTransactionUseCase.register { saveGroup }
+        deps.currencies.currencies = [Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1)]
+        deps.userDefaults.defaultCurrencyId = "USD"
     }
 
-    override func tearDown() {
-        Container.shared.reset()
-        observeAccounts = nil
-        observeCategories = nil
-        getTransactions = nil
-        createTransaction = nil
-        updateTransaction = nil
-        drafts = nil
-        saveFavorite = nil
-        saveWithRepeat = nil
-        runner = nil
-        super.tearDown()
+    override func tearDown() async throws {
+        deps = nil
     }
 
     // MARK: - ↻ visibility
@@ -308,40 +273,9 @@ final class AddTransactionSheetRepeatTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension AddTransactionSheetRepeatTests {
-    struct Deps: AddTransactionSheetViewModelDeps {
-        let observeAccountsUseCase: ObserveAccountsUseCase
-        let observeCategoriesUseCase: ObserveCategoriesUseCase
-        let observeFavoritesUseCase: ObserveFavoritesUseCase
-        let saveFavoriteFromTransactionUseCase: SaveFavoriteFromTransactionUseCase
-        let getRecentTagsUseCase: GetRecentTagsUseCase
-        let recordTagUsageUseCase: RecordTagUsageUseCase
-        let getTagsUseCase: GetTagsUseCase
-        let getCurrenciesUseCase: GetCurrenciesUseCase
-        let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase
-        let recurringOccurrences: any RecurringOccurrencesRunning
-        let walletCardStore: any WalletCardStoring = FakeWalletCardStore()
-        let featureTipEvents: any FeatureTipEventReporting
-    }
-
     func makeLoadedSut(mode: AddTransactionSheetViewModel.Mode = .create()) async -> AddTransactionSheetViewModel {
-        let currencies = MockGetCurrenciesUseCase()
-        currencies.currencies = [Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1)]
-        let sut = AddTransactionSheetViewModel(
-            deps: Deps(
-                observeAccountsUseCase: observeAccounts,
-                observeCategoriesUseCase: observeCategories,
-                observeFavoritesUseCase: MockObserveFavoritesUseCase(),
-                saveFavoriteFromTransactionUseCase: saveFavorite,
-                getRecentTagsUseCase: MockGetRecentTagsUseCase(),
-                recordTagUsageUseCase: MockRecordTagUsageUseCase(),
-                getTagsUseCase: MockGetTagsUseCase(),
-                getCurrenciesUseCase: currencies,
-                saveTransactionWithRepeatUseCase: saveWithRepeat,
-                recurringOccurrences: runner,
-                featureTipEvents: MockFeatureTipEventReporter()
-            ),
-            mode: mode
-        )
+        let sut = AddTransactionSheetViewModel(deps: deps, mode: mode)
+        start(sut)
         await waitUntil { !sut.isLoading }
         return sut
     }

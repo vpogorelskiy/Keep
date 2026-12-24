@@ -13,8 +13,10 @@ Use it in any package built for Android. Packages that only run on iOS can keep 
 | `Publisher+Updates.swift` | `updates()`: a publisher's values as an `AsyncStream` that keeps the newest unread one (ADR 0074) |
 | `AnyPublisher+Following.swift` | `AnyPublisher.following`: an `AsyncStream` republished for a consumer that still takes a publisher |
 
-The domain and storage packages don't use it: since KEEP-133 their streams are `AsyncStream`s. What is left are the use cases
-and view models that still expose publishers, which read those streams through `AnyPublisher.following`. That bridge lives
-only here (KEEP-195). KEEP-134 and KEEP-136 move the rest off publishers; once nothing imports CombineCompat, delete the package.
+The domain and storage packages don't use it: since KEEP-133 their streams are `AsyncStream`s, and KEEP-134 moved
+transactions, drafts and recurring rules onto them too. What is left are the categories use case (KEEP-136) and the
+view models that still expose publishers, which read those streams through `AnyPublisher.following`; migrated view
+models turn a publisher back with `updates()`. That bridge lives only here (KEEP-195). KEEP-136 moves the rest off
+publishers; once nothing imports CombineCompat, delete the package.
 
 CombineCompat depends on nothing in the repo.

@@ -2,12 +2,10 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import FavoritesApi
 import HelpApi
 import RecurringApi
@@ -21,37 +19,29 @@ import XCTest
 @MainActor
 final class AddTransactionRedesignedViewModelTests: XCTestCase {
     var sut: AddTransactionSheetViewModel!
-    var mockObserveAccounts: MockObserveAccountsUseCase!
-    var mockObserveCategories: MockObserveCategoriesUseCase!
-    var mockSaveFavorite: MockSaveFavoriteFromTransactionUseCase!
-    var mockGetTransactions: MockGetTransactionsUseCase!
-    var mockCreateTransaction: MockCreateTransactionUseCase!
-    var mockDrafts: MockDraftStore!
-    var mockUpdateTransaction: MockUpdateTransactionUseCase!
+    var deps: StubFormDeps!
     var mockUserDefaults: MockUserDefaultsStorage!
-    var mockGetCurrencies: MockGetCurrenciesUseCase!
-    var mockSaveGroup: MockSaveGroupTransactionUseCase!
-    var walletCards: FakeWalletCardStore!
-    var learnMerchantCategory: FakeLearnMerchantCategoryUseCase!
 
-    override func setUp() {
-        super.setUp()
-        mockObserveAccounts = MockObserveAccountsUseCase()
-        mockObserveCategories = MockObserveCategoriesUseCase()
-        mockSaveFavorite = MockSaveFavoriteFromTransactionUseCase()
-        mockGetTransactions = MockGetTransactionsUseCase()
-        mockCreateTransaction = MockCreateTransactionUseCase()
-        mockDrafts = MockDraftStore()
-        mockUpdateTransaction = MockUpdateTransactionUseCase()
-        mockGetCurrencies = MockGetCurrenciesUseCase()
+    var mockObserveAccounts: MockObserveAccountsUseCase { deps.accounts }
+    var mockObserveCategories: MockObserveCategoriesUseCase { deps.categories }
+    var mockSaveFavorite: MockSaveFavoriteFromTransactionUseCase { deps.saveFavorite }
+    var mockGetTransactions: MockGetTransactionsUseCase { deps.getTransactions }
+    var mockCreateTransaction: MockCreateTransactionUseCase { deps.createTransaction }
+    var mockDrafts: MockDraftStore { deps.drafts }
+    var mockUpdateTransaction: MockUpdateTransactionUseCase { deps.updateTransaction }
+    var mockGetCurrencies: MockGetCurrenciesUseCase { deps.currencies }
+    var mockSaveGroup: MockSaveGroupTransactionUseCase { deps.saveGroup }
+    var walletCards: FakeWalletCardStore { deps.walletCards }
+    var learnMerchantCategory: FakeLearnMerchantCategoryUseCase { deps.learnMerchantCategory }
+
+    override func setUp() async throws {
+        deps = StubFormDeps()
+        mockUserDefaults = deps.userDefaults
         // Rates are "units of currency per 1 default-currency unit": 100 USD = 50 EUR.
         mockGetCurrencies.currencies = [
             Currency(id: "USD", name: "US Dollar", symbol: "$", country: "US", exchangeRate: 1.0),
             Currency(id: "EUR", name: "Euro", symbol: "€", country: "EU", exchangeRate: 0.5)
         ]
-        mockUserDefaults = MockUserDefaultsStorage()
-        mockSaveGroup = MockSaveGroupTransactionUseCase()
-        walletCards = FakeWalletCardStore()
 
         mockObserveAccounts.send([
             Account(
@@ -98,42 +88,15 @@ final class AddTransactionRedesignedViewModelTests: XCTestCase {
 
         mockUserDefaults.defaultCurrencyId = "USD"
 
-        let getTransUC = mockGetTransactions!
-        let createTransUC = mockCreateTransaction!
-        let updateTransUC = mockUpdateTransaction!
-        let userDef = mockUserDefaults!
-
-        Container.shared.getTransactionsUseCase.register { getTransUC }
-        let drafts = mockDrafts!
-        Container.shared.getDraftsUseCase.register { MockGetDraftsUseCase(store: drafts) }
-        Container.shared.confirmDraftUseCase.register { MockConfirmDraftUseCase(store: drafts) }
-        Container.shared.deleteDraftUseCase.register { MockDeleteDraftUseCase(store: drafts) }
-        let merchants = FakeLearnMerchantCategoryUseCase()
-        learnMerchantCategory = merchants
-        Container.shared.learnMerchantCategoryUseCase.register { merchants }
-        Container.shared.createTransactionUseCase.register { createTransUC }
-        Container.shared.updateTransactionUseCase.register { updateTransUC }
-        Container.shared.userDefaultsStorage.register { userDef }
-        let saveGroupUC = mockSaveGroup!
-        Container.shared.saveGroupTransactionUseCase.register { saveGroupUC }
-
         sut = makeSut()
     }
 
-    override func tearDown() {
-        Container.shared.reset()
+    override func tearDown() async throws {
         sut = nil
-        mockObserveAccounts = nil
-        mockObserveCategories = nil
-        mockSaveFavorite = nil
-        mockGetTransactions = nil
-        mockCreateTransaction = nil
-        mockUpdateTransaction = nil
-        mockUserDefaults = nil
-        mockGetCurrencies = nil
-        super.tearDown()
+        deps = nil
     }
 
+    /// The sheet's view model, started like the sheet does it.
     private func makeSut(
         observeAccountsUseCase: ObserveAccountsUseCase? = nil,
         observeFavoritesUseCase: ObserveFavoritesUseCase? = nil,
@@ -142,38 +105,15 @@ final class AddTransactionRedesignedViewModelTests: XCTestCase {
         getTagsUseCase: GetTagsUseCase? = nil,
         mode: AddTransactionSheetViewModel.Mode = .create()
     ) -> AddTransactionSheetViewModel {
-        AddTransactionSheetViewModel(
-            deps: MockAddTransactionSheetDeps(
-                observeAccountsUseCase: observeAccountsUseCase ?? mockObserveAccounts,
-                observeCategoriesUseCase: mockObserveCategories,
-                observeFavoritesUseCase: observeFavoritesUseCase ?? MockObserveFavoritesUseCase(),
-                saveFavoriteFromTransactionUseCase: mockSaveFavorite,
-                getRecentTagsUseCase: getRecentTagsUseCase ?? MockGetRecentTagsUseCase(),
-                recordTagUsageUseCase: recordTagUsageUseCase ?? MockRecordTagUsageUseCase(),
-                getTagsUseCase: getTagsUseCase ?? MockGetTagsUseCase(),
-                getCurrenciesUseCase: mockGetCurrencies,
-                saveTransactionWithRepeatUseCase: MockSaveTransactionWithRepeatUseCase(),
-                recurringOccurrences: FakeRecurringOccurrencesRunner(),
-                walletCardStore: walletCards,
-                featureTipEvents: MockFeatureTipEventReporter()
-            ),
-            mode: mode
-        )
-    }
-
-    private struct MockAddTransactionSheetDeps: AddTransactionSheetViewModelDeps {
-        let observeAccountsUseCase: ObserveAccountsUseCase
-        let observeCategoriesUseCase: ObserveCategoriesUseCase
-        let observeFavoritesUseCase: ObserveFavoritesUseCase
-        let saveFavoriteFromTransactionUseCase: SaveFavoriteFromTransactionUseCase
-        let getRecentTagsUseCase: GetRecentTagsUseCase
-        let recordTagUsageUseCase: RecordTagUsageUseCase
-        let getTagsUseCase: GetTagsUseCase
-        let getCurrenciesUseCase: GetCurrenciesUseCase
-        let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase
-        let recurringOccurrences: any RecurringOccurrencesRunning
-        let walletCardStore: any WalletCardStoring
-        let featureTipEvents: any FeatureTipEventReporting
+        var deps = deps!
+        if let observeAccountsUseCase { deps.observeAccountsUseCase = observeAccountsUseCase }
+        if let observeFavoritesUseCase { deps.observeFavoritesUseCase = observeFavoritesUseCase }
+        if let getRecentTagsUseCase { deps.getRecentTagsUseCase = getRecentTagsUseCase }
+        if let recordTagUsageUseCase { deps.recordTagUsageUseCase = recordTagUsageUseCase }
+        if let getTagsUseCase { deps.getTagsUseCase = getTagsUseCase }
+        let viewModel = AddTransactionSheetViewModel(deps: deps, mode: mode)
+        start(viewModel)
+        return viewModel
     }
 
     // MARK: - Async Helpers
@@ -2627,10 +2567,10 @@ extension AddTransactionRedesignedViewModelTests {
 // MARK: - Private Methods
 
 private extension AddTransactionRedesignedViewModelTests {
-    /// Records `trackError` metadata through the Container's analytics service.
+    /// Records `trackError` metadata of the forms made after this call.
     func registerErrorRecorder() -> ErrorMetadataRecorder {
         let recorder = ErrorMetadataRecorder()
-        Container.shared.analyticsService.register { recorder }
+        deps.analytics = recorder
         return recorder
     }
 
@@ -2640,7 +2580,7 @@ private extension AddTransactionRedesignedViewModelTests {
 
     func savedEntryMethods(source: AddTransactionPrefill.Source) async -> [String] {
         let analytics = EntryMethodRecorder()
-        Container.shared.analyticsService.register { analytics }
+        deps.analytics = analytics
         let viewModel = makeSut(
             mode: .create(prefill: AddTransactionPrefill(
                 fromAccountId: "account-1",

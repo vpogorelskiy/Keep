@@ -1,6 +1,5 @@
 import Analytics
 import Assets
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -204,8 +203,41 @@ final class RecurringReminderSchedulerTests: XCTestCase {
         await waitUntil { self.firstDays() == ["rule-1": .day(2026, 12, 16)] }
 
         deps.recurring.rules.rules = [.rent(startDate: .day(2026, 1, 20))]
-        deps.runCompleted.send(())
+        deps.runCompleted.send(RecurringOccurrencesReport())
         await waitUntil { self.firstDays() == ["rule-1": .day(2026, 11, 20)] }
+    }
+
+    func testForegroundAndTimeZoneChange_reschedule() async {
+        remind(.rent())
+        sut.start()
+        await waitUntil { self.firstDays() == ["rule-1": self.today] }
+
+        deps.setTime(hour: 10)
+        deps.foreground.send(())
+        await waitUntil { self.firstDays() == ["rule-1": .day(2026, 12, 16)] }
+
+        deps.recurring.rules.rules = [.rent(startDate: .day(2026, 1, 20))]
+        deps.notifications.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        await waitUntil { self.firstDays() == ["rule-1": .day(2026, 11, 20)] }
+    }
+
+    func testBurstDuringAReschedule_coalescesIntoOneMore() async {
+        deps.center.holdsReads = true
+        sut.start()
+        await waitUntil { self.deps.center.readCount == 1 }
+
+        for _ in 0..<5 { deps.timeChange.send(()) }
+        deps.foreground.send(())
+        deps.notifications.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        // Let the readers take the triggers while the first reschedule is held.
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        deps.center.holdsReads = false
+        deps.center.releaseHeldRead()
+
+        await waitUntil { self.deps.center.readCount == 2 }
+        // Nothing to wait for: no third reschedule may follow.
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(deps.center.readCount, 2)
     }
 
     func testOnlyOurIdentifiersAreRemoved() async {
@@ -312,14 +344,28 @@ private final class FakeReminderCenter: RecurringReminderNotificationCentering {
     /// Reminders pending from an earlier run whose rule is gone.
     var staleIdentifiers: Set<String> = []
     var addError: Error?
+    /// Suspends the read that starts each reschedule until ``releaseHeldRead()``.
+    var holdsReads = false
+    /// The number of reschedules started.
+    private(set) var readCount = 0
     private(set) var removedIdentifiers: [String] = []
+    private var heldRead: CheckedContinuation<Void, Never>?
 
     var requests: [RecurringReminderRequest] {
         pending.values.sorted { $0.fireDate != $1.fireDate ? $0.fireDate < $1.fireDate : $0.identifier < $1.identifier }
     }
 
     func pendingRequestIdentifiers() async -> [String] {
-        Array(pending.keys) + Array(otherIdentifiers) + Array(staleIdentifiers)
+        readCount += 1
+        if holdsReads {
+            await withCheckedContinuation { heldRead = $0 }
+        }
+        return Array(pending.keys) + Array(otherIdentifiers) + Array(staleIdentifiers)
+    }
+
+    func releaseHeldRead() {
+        heldRead?.resume()
+        heldRead = nil
     }
 
     func removePendingRequests(identifiers: [String]) {
@@ -360,9 +406,9 @@ private final class ReminderSchedulerTestDeps: RecurringReminderSchedulerDeps {
     let recurring: RecurringTestDeps
     let center = FakeReminderCenter()
     let authorization = FakeNotificationAuthorization()
-    let runCompleted = PassthroughSubject<Void, Never>()
-    let foreground = PassthroughSubject<Void, Never>()
-    let timeChange = PassthroughSubject<Void, Never>()
+    let runCompleted = EventBroadcast<RecurringOccurrencesReport>()
+    let foreground = EventBroadcast<Void>()
+    let timeChange = EventBroadcast<Void>()
     let notifications = NotificationCenter()
     var clockValue: FixedRecurringClock
 
@@ -381,10 +427,11 @@ private final class ReminderSchedulerTestDeps: RecurringReminderSchedulerDeps {
     var notificationAuthorization: any NotificationAuthorizing { authorization }
     var clock: RecurringClock { clockValue }
     var analytics: any AnalyticsService { recurring.recorder }
-    var occurrencesRunCompletedPublisher: AnyPublisher<Void, Never> { runCompleted.eraseToAnyPublisher() }
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { foreground.eraseToAnyPublisher() }
-    var significantTimeChangePublisher: AnyPublisher<Void, Never> { timeChange.eraseToAnyPublisher() }
     var notificationCenter: NotificationCenter { notifications }
+
+    func occurrencesRunCompletions() -> AsyncStream<RecurringOccurrencesReport> { runCompleted.events() }
+    func willEnterForeground() -> AsyncStream<Void> { foreground.events() }
+    func significantTimeChanges() -> AsyncStream<Void> { timeChange.events() }
 
     // MARK: - Public Methods
 

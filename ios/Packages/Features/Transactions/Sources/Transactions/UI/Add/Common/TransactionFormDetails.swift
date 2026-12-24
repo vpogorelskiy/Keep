@@ -1,13 +1,12 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import Combine
 import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import Foundation
+import Observation
 import TagsApi
 
 public protocol TransactionFormDetailsDeps {
@@ -16,6 +15,7 @@ public protocol TransactionFormDetailsDeps {
     var getRecentTagsUseCase: GetRecentTagsUseCase { get }
     var recordTagUsageUseCase: RecordTagUsageUseCase { get }
     var getTagsUseCase: GetTagsUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
 }
 
 /// What the plain and the split form have in common.
@@ -24,6 +24,7 @@ public protocol TransactionFormDetailsDeps {
 /// from. Both forms hold the same instance, so a change made in one, or in the sheet's header (the
 /// date), is there in the other without copying.
 @MainActor
+@Observable
 final class TransactionFormDetails {
     typealias Deps = TransactionFormDetailsDeps
 
@@ -37,18 +38,10 @@ final class TransactionFormDetails {
         var description = ""
     }
 
-    enum Change {
-        case content
-        /// The accounts: names, currencies, or one that is gone.
-        case accounts
-    }
-
     private(set) var fields = Fields()
     private(set) var accounts: [Account] = []
     private(set) var categories: [SpendingCategory] = []
     private(set) var tagChips: [TagChipState] = []
-
-    let changes = PassthroughSubject<Change, Never>()
 
     var hasReceivedLookups: Bool {
         didReceiveAccounts && didReceiveCategories
@@ -68,16 +61,14 @@ final class TransactionFormDetails {
         self.deps = deps
         recentTags = deps.getRecentTagsUseCase.execute()
         rebuildTagChips()
-        observeLookups()
     }
 
     // MARK: - Public Methods
 
-    /// Changes fields and tells both forms once. `change` must not read `fields`.
+    /// Changes fields. `change` must not read `fields`.
     func update(_ change: (inout Fields) -> Void) {
         change(&fields)
         rebuildTagChips()
-        changes.send(.content)
     }
 
     /// Tags picked by the user or a prefill: normalized, and suggested first from now on.
@@ -92,21 +83,54 @@ final class TransactionFormDetails {
         setTags(tags.contains(tag) ? tags.filter { $0 != tag } : tags + [tag])
     }
 
+    /// Keeps the categories up to date until the calling task is cancelled.
+    func observeCategories() async {
+        // TODO(KEEP-136): read the stream itself once the use case returns one.
+        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+            self.categories = categories
+            didReceiveCategories = true
+        }
+    }
+
+    /// Keeps the accounts up to date until the calling task is cancelled.
+    ///
+    /// - Parameter onChange: Called after each change. An account that is gone is already replaced in `fields`,
+    ///   unless there are no accounts at all.
+    func observeAccounts(onChange: @MainActor () -> Void) async {
+        for await accounts in deps.observeAccountsUseCase.execute() {
+            self.accounts = accounts
+            didReceiveAccounts = true
+            // Also replaces an account that no longer exists (a stale favorite or prefill).
+            if !accounts.isEmpty, !isExistingAccount(fields.accountId) {
+                let lastUsed = deps.userDefaultsStorage.lastUsedAccountId
+                fields.accountId = isExistingAccount(lastUsed) ? lastUsed : accounts.first?.id
+            }
+            onChange()
+        }
+    }
+
+    /// Loads every tag for the suggestions, once. A cancelled load runs again on the next call.
     func loadTags() async {
+        guard !hasLoadedTags else { return }
         do {
             allTags = try await deps.getTagsUseCase.execute().map(\.name)
             rebuildTagChips()
+        } catch is CancellationError {
+            // The form was covered or closed; the next appearance loads them.
+            Logger.shared.info("[TransactionFormDetails] Loading tags cancelled")
+            return
         } catch {
             Logger.shared.error("Failed to load tags: \(error.localizedDescription)")
         }
+        hasLoadedTags = true
     }
 
     func resolvedAccountId(_ accountId: String?) -> String? {
         guard didReceiveAccounts else {
-            guard let accountId, !accountId.isEmpty else { return userDefaultsStorage.defaultAccountId }
+            guard let accountId, !accountId.isEmpty else { return deps.userDefaultsStorage.defaultAccountId }
             return accountId
         }
-        return [accountId, userDefaultsStorage.defaultAccountId, userDefaultsStorage.lastUsedAccountId]
+        return [accountId, deps.userDefaultsStorage.defaultAccountId, deps.userDefaultsStorage.lastUsedAccountId]
             .first { isExistingAccount($0) } ?? accounts.first?.id
     }
 
@@ -136,59 +160,29 @@ final class TransactionFormDetails {
             tags: fields.tags,
             description: fields.description,
             notes: fields.notes,
-            createdBy: isEditing ? nil : userDefaultsStorage.sharingUserName
+            createdBy: isEditing ? nil : deps.userDefaultsStorage.sharingUserName
         )
     }
 
     func recordUse() {
-        userDefaultsStorage.lastUsedAccountId = fields.accountId
+        var storage = deps.userDefaultsStorage
+        storage.lastUsedAccountId = fields.accountId
         deps.recordTagUsageUseCase.execute(tags: fields.tags)
     }
 
     // MARK: - Private Variables
 
-    private var allTags: [String] = []
-    private var recentTags: [String] = []
+    @ObservationIgnored private var allTags: [String] = []
+    @ObservationIgnored private var recentTags: [String] = []
+    @ObservationIgnored private var hasLoadedTags = false
     private var didReceiveAccounts = false
     private var didReceiveCategories = false
-    private var cancellables = Set<AnyCancellable>()
     private let deps: Deps
-
-    @Injected(\.userDefaultsStorage)
-    private var userDefaultsStorage: UserDefaultsStorageProtocol
 }
 
 // MARK: - Private Methods
 
 private extension TransactionFormDetails {
-    func observeLookups() {
-        deps.observeCategoriesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] categories in
-                guard let self else { return }
-                self.categories = categories
-                didReceiveCategories = true
-                changes.send(.content)
-            }
-            .store(in: &cancellables)
-
-        // TODO(KEEP-134): read the stream with `for await`.
-        AnyPublisher.following { [deps] in deps.observeAccountsUseCase.execute() }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] accounts in
-                guard let self else { return }
-                self.accounts = accounts
-                didReceiveAccounts = true
-                // Also replaces an account that no longer exists (a stale favorite or prefill).
-                if !accounts.isEmpty, !isExistingAccount(fields.accountId) {
-                    let lastUsed = userDefaultsStorage.lastUsedAccountId
-                    fields.accountId = isExistingAccount(lastUsed) ? lastUsed : accounts.first?.id
-                }
-                changes.send(.accounts)
-            }
-            .store(in: &cancellables)
-    }
-
     func rebuildTagChips() {
         tagChips = TagChipState.row(selected: fields.tags, recent: recentTags, all: allTags)
     }

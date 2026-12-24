@@ -1,7 +1,6 @@
 import Analytics
 import CoreDomain
 import CoreUtilities
-import FactoryKit
 import Foundation
 import TransactionsApi
 import WalletPaymentsApi
@@ -32,19 +31,28 @@ struct MerchantCategoryPrompt: Equatable, Identifiable {
     let proposal: MerchantCategoryProposal
 }
 
+public protocol WalletPaymentQuestionsDeps {
+    var walletCardStore: any WalletCardStoring { get }
+    var learnMerchantCategoryUseCase: LearnMerchantCategoryUseCase { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
+    var analytics: any AnalyticsService { get }
+}
+
 /// The questions asked after the draft of an Apple Pay payment was saved, and their answers.
 @MainActor
 final class WalletPaymentQuestions {
+    typealias Deps = WalletPaymentQuestionsDeps
+
     // MARK: - Constructors
 
     init(
+        deps: Deps,
         card: String?,
-        merchant: String?,
-        cardStore: any WalletCardStoring
+        merchant: String?
     ) {
+        self.deps = deps
         self.card = card
         self.merchant = merchant
-        self.cardStore = cardStore
     }
 
     // MARK: - Public Methods
@@ -55,8 +63,8 @@ final class WalletPaymentQuestions {
         accounts: [Account]
     ) -> CardAccountPrompt? {
         guard let card, let savedAccountId, !savedAccountId.isEmpty else { return nil }
-        let current = cardStore.assignedAccountId(forCard: card, existingAccountIds: Set(accounts.map(\.id)))
-            ?? userDefaultsStorage.defaultAccountId
+        let current = deps.walletCardStore.assignedAccountId(forCard: card, existingAccountIds: Set(accounts.map(\.id)))
+            ?? deps.userDefaultsStorage.defaultAccountId
         guard current != savedAccountId, let account = accounts.first(where: { $0.id == savedAccountId }) else { return nil }
         return CardAccountPrompt(cardName: card, accountId: account.id, accountName: account.name)
     }
@@ -73,7 +81,7 @@ final class WalletPaymentQuestions {
               let category = categories.first(where: { $0.id == savedCategoryId }) else { return nil }
         let proposal: MerchantCategoryProposal
         do {
-            guard let found = try await learnMerchantCategoryUseCase.proposal(merchant: merchant, categoryId: savedCategoryId) else {
+            guard let found = try await deps.learnMerchantCategoryUseCase.proposal(merchant: merchant, categoryId: savedCategoryId) else {
                 return nil
             }
             proposal = found
@@ -82,7 +90,7 @@ final class WalletPaymentQuestions {
             return nil
         } catch {
             Logger.shared.error("[WalletPaymentQuestions] Can't read the merchant's category; not asking: \(error)")
-            analytics.trackError(layer: .presentation, error: error, entityType: .merchantCategory, operation: .read)
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .merchantCategory, operation: .read)
             return nil
         }
         let current = proposal.currentCategoryId.flatMap { id in categories.first { $0.id == id }?.name }
@@ -91,7 +99,7 @@ final class WalletPaymentQuestions {
 
     /// Always Use: the card's payments go to the prompt's account from now on.
     func useAccountForCard(_ prompt: CardAccountPrompt) {
-        cardStore.assign(accountId: prompt.accountId, toCard: prompt.cardName)
+        deps.walletCardStore.assign(accountId: prompt.accountId, toCard: prompt.cardName)
         Logger.shared.info("[WalletPaymentQuestions] A card's payments now go to account \(prompt.accountId)")
     }
 
@@ -99,25 +107,18 @@ final class WalletPaymentQuestions {
     /// logged and tracked; the transaction is saved either way.
     func rememberCategoryForMerchant(_ prompt: MerchantCategoryPrompt) async {
         do {
-            try await learnMerchantCategoryUseCase.remember(prompt.proposal)
+            try await deps.learnMerchantCategoryUseCase.remember(prompt.proposal)
         } catch is CancellationError {
             Logger.shared.info("[WalletPaymentQuestions] Cancelled before remembering the merchant's category")
         } catch {
             Logger.shared.error("[WalletPaymentQuestions] Can't remember the merchant's category: \(error)")
-            analytics.trackError(layer: .presentation, error: error, entityType: .merchantCategory, operation: .write)
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .merchantCategory, operation: .write)
         }
     }
 
     // MARK: - Private Variables
 
+    private let deps: Deps
     private let card: String?
     private let merchant: String?
-    private let cardStore: any WalletCardStoring
-
-    @Injected(\.learnMerchantCategoryUseCase)
-    private var learnMerchantCategoryUseCase: LearnMerchantCategoryUseCase
-    @Injected(\.userDefaultsStorage)
-    private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.analyticsService)
-    private var analytics: any AnalyticsService
 }

@@ -107,3 +107,29 @@ Currencies' two stores send through `ValueBroadcast` and `EventBroadcast`.
 **Rejected alternatives:**
 - *swift-async-algorithms (`combineLatest`, `debounce`):* a new dependency for two small helpers.
 - *Overview reloading from a "sheet closed" signal:* ties the feature to AppUI's sheets, and misses synced changes.
+
+## Update (2026-12-23, KEEP-134): Transactions, VoiceInput and Recurring
+
+The three features with the most view models moved, and with them the use cases of transactions, drafts and recurring
+rules, `runCompletions()` and the app lifecycle triggers. Other features read some of these streams; until they move,
+the Settings rule count wraps them with `AnyPublisher.following`.
+
+- **Several streams are several loops.** A view model that needs rules, accounts and categories runs one `for await` per
+  stream with `async let` and keeps the latest value of each. A result that needs all of them is built once all have
+  arrived (`RecurringRulesViewModel`).
+- **Use cases that belong to a later task stay publishers.** Categories is read with `updates()` from CombineCompat,
+  marked `TODO(KEEP-136)`; so is the date format change.
+- **Display state is computed.** `PlainFormState` and `SplitViewState` were stored, and rebuilt by hand after every
+  change; the sheet forwarded its children's `objectWillChange`. Now each is a computed property over the form's fields
+  and the shared `TransactionFormDetails`, and observation tracks the reads through the nested objects.
+- **`.task` is cancelled by a pushed screen.** The Add Transaction sheet, the rule form and the Recurring list are covered
+  by pickers or a form pushed on the same stack. Their loops stop and start again. Loads that finished don't repeat, a
+  cancelled one does, and `RecurringRulesFeedback` keeps a message until the list has taken it.
+
+**Rejected alternatives:**
+- *`combineLatest` from swift-async-algorithms:* a new dependency that Android would have to build too, for one screen.
+- *Moving the categories use case here:* most of its readers are view models of KEEP-136, and each would have needed a
+  bridge back to a publisher.
+- *Keeping the stored display state and updating it from `withObservationTracking`:* the callback fires once, before the
+  change, and has to be registered again each time.
+- *Subscribing in the view model's `init`, as before:* `@State` creates the model again on every rebuild of its parent.

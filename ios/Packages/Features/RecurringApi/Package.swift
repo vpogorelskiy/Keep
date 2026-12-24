@@ -9,7 +9,6 @@ let package = Package(
         .library(name: "RecurringApi", targets: ["RecurringApi"])
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/Assets")
@@ -18,7 +17,6 @@ let package = Package(
         .target(
             name: "RecurringApi",
             dependencies: [
-                "CombineCompat",
                 "CoreDomain",
                 "CoreUI",
                 "Assets"

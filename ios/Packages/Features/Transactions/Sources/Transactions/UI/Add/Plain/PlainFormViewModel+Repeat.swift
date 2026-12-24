@@ -39,7 +39,6 @@ extension PlainFormViewModel {
     /// ✓ on the Repeat sheet. Nil (Never) turns Repeat off.
     func applyRepeat(_ settings: RepeatSettings?) {
         repeatSettings = settings
-        updateState()
     }
 
     func makeRepeatButton() -> PlainFormState.RepeatButton? {

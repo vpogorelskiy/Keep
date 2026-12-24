@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -122,9 +121,8 @@ public struct ObserveDraftsUseCaseImpl: ObserveDraftsUseCase {
 
     // MARK: - Public Methods
 
-    public func execute() -> AnyPublisher<[TransactionDraft], Never> {
-        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
-        AnyPublisher.following { [repository] in repository.draftsUpdates() }
+    public func execute() -> AsyncStream<[TransactionDraft]> {
+        repository.draftsUpdates()
     }
 
     // MARK: - Private Variables

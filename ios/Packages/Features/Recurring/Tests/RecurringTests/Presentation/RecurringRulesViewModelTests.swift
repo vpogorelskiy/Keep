@@ -25,7 +25,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             ended: [RecurringRuleListItem(rule: netflix, status: .ended, nextOccurrence: nil)]
         ))
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 2 && sut.endedRows.count == 1 }
 
         XCTAssertEqual(sut.activeRows.map(\.id), ["rent", "gym"])
@@ -49,7 +49,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             ended: []
         ))
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 1 }
 
         XCTAssertEqual(sut.activeRows[0].subtitle, "Yearly · Next 30 Apr 2027")
@@ -64,7 +64,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             ended: []
         ))
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 1 }
 
         XCTAssertEqual(sut.activeRows[0].title, "Housing", "the category's name")
@@ -87,7 +87,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             ended: []
         ))
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 2 }
 
         XCTAssertNil(sut.activeRows[0].amountText, "no bare number without a currency")
@@ -106,7 +106,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             ended: []
         ))
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 1 }
 
         XCTAssertFalse(sut.activeRows[0].isEditable)
@@ -119,7 +119,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
         let sut = makeSut(deps)
         XCTAssertFalse(sut.isEmpty, "not before the rules were read")
 
-        sut.start()
+        observe(sut)
         await waitUntil { sut.hasLoaded }
 
         XCTAssertTrue(sut.isEmpty)
@@ -128,7 +128,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
     func testRulesChange_ListFollows() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
-        sut.start()
+        observe(sut)
         await waitUntil { sut.hasLoaded }
 
         deps.observe.subject.send(RecurringRuleList(
@@ -149,7 +149,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             active: [RecurringRuleListItem(rule: makeRule(id: "rent", name: "Rent"), status: .active, nextOccurrence: nil)],
             ended: []
         ))
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 1 }
         let row = try XCTUnwrap(sut.activeRows.first)
 
@@ -174,7 +174,7 @@ final class RecurringRulesViewModelTests: XCTestCase {
             active: [RecurringRuleListItem(rule: makeRule(id: "rent", name: "Rent"), status: .active, nextOccurrence: nil)],
             ended: []
         ))
-        sut.start()
+        observe(sut)
         await waitUntil { sut.activeRows.count == 1 }
 
         let row = try XCTUnwrap(sut.activeRows.first)
@@ -192,26 +192,81 @@ final class RecurringRulesViewModelTests: XCTestCase {
     func testEditRecurringCouldNotOpen_ShowsItsToastOnTheList() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
-        sut.start()
+        observe(sut)
+        await waitUntil { sut.hasLoaded }
 
         deps.feedbackChannel.post(Strings.Recurring.openFailed)
 
-        XCTAssertEqual(sut.toast?.message, Strings.Recurring.openFailed)
+        await waitUntil { sut.toast?.message == Strings.Recurring.openFailed }
     }
 
-    func testMessagesBeforeStart_AreNotShown() {
+    /// Edit Recurring covers the list, so the list isn't reading when the message is posted.
+    func testMessagePostedWhileTheListIsCovered_IsShownOnReturn_Once() async {
         let deps = makeDeps()
         let sut = makeSut(deps)
+        let firstAppearance = observe(sut)
+        await waitUntil { sut.hasLoaded }
+        firstAppearance.cancel()
+        await firstAppearance.value
 
         deps.feedbackChannel.post(Strings.Recurring.openFailed)
+        let secondAppearance = observe(sut)
+        await waitUntil { sut.toast?.message == Strings.Recurring.openFailed }
 
-        XCTAssertNil(sut.toast)
+        sut.toast = nil
+        secondAppearance.cancel()
+        await secondAppearance.value
+        XCTAssertNil(deps.feedbackChannel.takeMessage(), "taken, so it isn't shown again")
+    }
+
+    // MARK: - Covered by Edit Recurring
+
+    func testChangesWhileCovered_AreShownOnReturn() async {
+        let deps = makeDeps()
+        let sut = makeSut(deps)
+        let firstAppearance = observe(sut)
+        await waitUntil { sut.hasLoaded }
+        firstAppearance.cancel()
+        await firstAppearance.value
+        XCTAssertEqual(deps.observe.subject.readerCount, 0)
+
+        deps.observe.subject.send(RecurringRuleList(
+            active: [RecurringRuleListItem(rule: makeRule(id: "rent", name: "Rent"), status: .active, nextOccurrence: nil)],
+            ended: []
+        ))
+        XCTAssertTrue(sut.activeRows.isEmpty)
+
+        observe(sut)
+        await waitUntil { sut.activeRows.map(\.id) == ["rent"] }
+    }
+
+    func testAccountChange_RebuildsTheRows() async {
+        let deps = makeDeps()
+        let sut = makeSut(deps)
+        deps.observe.subject.send(RecurringRuleList(
+            active: [RecurringRuleListItem(rule: makeRule(id: "rent", name: "Rent"), status: .active, nextOccurrence: nil)],
+            ended: []
+        ))
+        observe(sut)
+        await waitUntil { sut.activeRows.count == 1 }
+
+        deps.accounts.send([])
+
+        await waitUntil { sut.activeRows.first?.isAmountHidden == true }
     }
 }
 
 // MARK: - Private Methods
 
 private extension RecurringRulesViewModelTests {
+    /// Runs the screen's `.task` until the test ends or the returned task is cancelled.
+    @discardableResult
+    func observe(_ sut: RecurringRulesViewModel) -> Task<Void, Never> {
+        let task = Task { await sut.observe() }
+        addTeardownBlock { task.cancel() }
+        return task
+    }
+
     func makeDeps() -> TestRecurringRulesDeps {
         let deps = TestRecurringRulesDeps()
         deps.accounts.send([Account(id: "acc-1", name: "Cash", type: .cash, currencyCode: "EUR")])

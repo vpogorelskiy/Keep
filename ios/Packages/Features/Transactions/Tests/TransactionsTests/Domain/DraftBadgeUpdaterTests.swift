@@ -1,4 +1,3 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -100,6 +99,16 @@ final class DraftBadgeUpdaterTests: XCTestCase {
         await waitUntil { self.deps.setter.counts == [1, 4] }
     }
 
+    func testReleasing_stopsReadingTheStreams() async {
+        deps.drafts.send(makeDrafts(2))
+        sut.start()
+        XCTAssertEqual(deps.becameActive.readerCount, 1)
+
+        sut = nil
+
+        await waitUntil { self.deps.becameActive.readerCount == 0 && self.deps.drafts.activeStreamCount == 0 }
+    }
+
     func testSetBadgeFails_isLoggedAndTheNextCountIsStillSet() async {
         deps.setter.failuresLeft = 1
         deps.drafts.send(makeDrafts(2))
@@ -150,20 +159,21 @@ private extension DraftBadgeUpdaterTests {
 private final class TestDraftBadgeUpdaterDeps: DraftBadgeUpdaterDeps {
     // MARK: - Public Variables
 
-    /// Like the repository: replays the stored drafts to a new subscriber, nothing before the first read.
-    let drafts = CurrentValueSubject<[TransactionDraft]?, Never>(nil)
-    let becameActive = PassthroughSubject<Void, Never>()
+    /// Like the repository: replays the stored drafts to a new reader, nothing before the first read.
+    let drafts = AsyncStreamStub<[TransactionDraft]>()
+    let becameActive = EventBroadcast<Void>()
     let setter = MockBadgeSetter()
 
-    var observeDraftsUseCase: ObserveDraftsUseCase { StubObserveDrafts(publisher: drafts.compactMap { $0 }.eraseToAnyPublisher()) }
+    var observeDraftsUseCase: ObserveDraftsUseCase { StubObserveDrafts(drafts: drafts) }
     var badgeSetter: any AppBadgeSetting { setter }
-    var appBecameActivePublisher: AnyPublisher<Void, Never> { becameActive.eraseToAnyPublisher() }
+
+    func appBecameActive() -> AsyncStream<Void> { becameActive.events() }
 }
 
 private struct StubObserveDrafts: ObserveDraftsUseCase {
-    let publisher: AnyPublisher<[TransactionDraft], Never>
+    let drafts: AsyncStreamStub<[TransactionDraft]>
 
-    func execute() -> AnyPublisher<[TransactionDraft], Never> {
-        publisher
+    func execute() -> AsyncStream<[TransactionDraft]> {
+        drafts.makeStream()
     }
 }

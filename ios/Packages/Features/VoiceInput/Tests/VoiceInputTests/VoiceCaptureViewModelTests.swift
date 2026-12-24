@@ -5,6 +5,7 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import TagsApi
 import TestSupport
 @testable import VoiceInput
@@ -146,6 +147,28 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertEqual(deps.built.first?.finishCount, 1)
     }
 
+    // MARK: - Recognizer lifetime
+
+    /// SwiftUI rebuilds the container view on every host re-render and keeps only the first view
+    /// model; the ones the discarded builds make must stay cheap and build no recognizer.
+    func testCreatedAndDiscarded_makesNoRecognizer() {
+        let deps = NewRecognizerOnEveryReadDeps(analyticsService: analytics)
+
+        _ = VoiceCaptureViewModel(deps: deps)
+
+        XCTAssertTrue(deps.built.isEmpty)
+    }
+
+    /// Closing a sheet that never started recording must not build a recognizer just to cancel it.
+    func testSheetDisappearedBeforeStart_makesNoRecognizer() {
+        let deps = NewRecognizerOnEveryReadDeps(analyticsService: analytics)
+        let sut = VoiceCaptureViewModel(deps: deps)
+
+        sut.sheetDisappeared()
+
+        XCTAssertTrue(deps.built.isEmpty)
+    }
+
     // MARK: - Cancel
 
     func testCancelWhileRecording_discardsAndCloses() async {
@@ -219,15 +242,16 @@ final class VoiceCaptureViewModelTests: XCTestCase {
 
     func testFastUnderstanding_neverShowsState() async {
         let sut = makeSUT(finalTranscript: "Coffee")
-        var phases: [VoiceCaptureViewModel.Phase] = []
-        let subscription = sut.$phase.sink { phases.append($0) }
+        let left = PhaseLog()
+        recordLeftPhases(of: sut, in: left)
         await startAndWait(sut)
 
         sut.done()
         _ = await openedPrefill(sut)
 
-        XCTAssertFalse(phases.contains(.understanding))
-        subscription.cancel()
+        XCTAssertFalse(left.phases.isEmpty)
+        XCTAssertFalse(left.phases.contains(.understanding))
+        XCTAssertNotEqual(sut.phase, .understanding)
     }
 
     func testCancelWhileUnderstanding_opensNothing() async {
@@ -444,6 +468,23 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertEqual(sut.levels.count, count)
     }
 
+    // MARK: - Observation
+
+    /// The sheet renders `phase` in its body; a change has to invalidate whoever reads it.
+    func testPhaseChange_invalidatesAReader() async {
+        let sut = makeSUT()
+        let readerInvalidated = expectation(description: "a view reading the phase re-renders")
+        withObservationTracking {
+            _ = sut.phase
+        } onChange: {
+            readerInvalidated.fulfill()
+        }
+
+        await startAndWait(sut)
+
+        await fulfillment(of: [readerInvalidated], timeout: 2)
+    }
+
     // MARK: - Private Variables
 
     private let speech = MockSpeechRecognizer()
@@ -478,6 +519,28 @@ private extension VoiceCaptureViewModelTests {
         }
         return prefill
     }
+
+    /// Records each phase as it is replaced: observation reports a change before the new value is set, so
+    /// the phase `sut` ends in is not in the log.
+    func recordLeftPhases(
+        of sut: VoiceCaptureViewModel,
+        in log: PhaseLog
+    ) {
+        withObservationTracking {
+            _ = sut.phase
+        } onChange: { [weak self, weak sut] in
+            MainActor.assumeIsolated {
+                guard let self, let sut else { return }
+                log.phases.append(sut.phase)
+                self.recordLeftPhases(of: sut, in: log)
+            }
+        }
+    }
+}
+
+@MainActor
+private final class PhaseLog {
+    var phases: [VoiceCaptureViewModel.Phase] = []
 }
 
 // MARK: - Mocks

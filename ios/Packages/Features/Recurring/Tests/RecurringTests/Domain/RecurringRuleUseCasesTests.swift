@@ -54,16 +54,15 @@ final class RecurringRuleUseCasesTests: XCTestCase {
     }
 
     func testObserve_mapsEveryChangeToTheList() async {
-        var lists: [RecurringRuleList] = []
-        let subscription = ObserveRecurringRulesUseCaseImpl(deps: deps).execute().sink { lists.append($0) }
+        let lists = StreamRecorder(ObserveRecurringRulesUseCaseImpl(deps: deps).execute())
         // The stream keeps only the newest value: sent before the first one is read, the change would replace it.
-        await waitUntil { lists.count == 1 }
+        await waitUntil { lists.values.count == 1 }
 
         deps.rules.subject.send([.rent()])
 
-        await waitUntil { lists.count == 2 }
-        XCTAssertEqual(lists.map(\.count), [0, 1])
-        subscription.cancel()
+        await waitUntil { lists.values.count == 2 }
+        XCTAssertEqual(lists.values.map(\.count), [0, 1])
+        lists.stop()
     }
 
     // MARK: - Save (AC3, AC4, AC8)

@@ -1,19 +1,19 @@
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 import TransactionsApi
 
 @MainActor
 final class MockObserveTransactionsUseCaseWrapper {
-    private let transactionsSubject = CurrentValueSubject<[Transaction], Never>([])
+    private let broadcast = ValueBroadcast<[Transaction]>([])
 
     var transactions: [Transaction] {
-        get { transactionsSubject.value }
-        set { transactionsSubject.send(newValue) }
+        get { broadcast.value }
+        set { broadcast.send(newValue) }
     }
 
-    nonisolated func execute() -> AnyPublisher<[Transaction], Never> {
-        transactionsSubject.eraseToAnyPublisher()
+    nonisolated func execute() -> AsyncStream<[Transaction]> {
+        broadcast.updates()
     }
 }
 
@@ -24,7 +24,7 @@ struct MockObserveTransactionsUseCase: ObserveTransactionsUseCase {
         self.wrapper = wrapper
     }
     
-    func execute() -> AnyPublisher<[Transaction], Never> {
+    func execute() -> AsyncStream<[Transaction]> {
         wrapper.execute()
     }
 }

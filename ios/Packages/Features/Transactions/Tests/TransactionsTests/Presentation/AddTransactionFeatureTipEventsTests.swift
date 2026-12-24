@@ -1,5 +1,4 @@
 import CoreDomain
-import FactoryKit
 import HelpApi
 import TestSupport
 import XCTest
@@ -9,26 +8,7 @@ import XCTest
 /// transactions count, edits and failed saves don't, and a saved split retires the split tip.
 @MainActor
 final class AddTransactionFeatureTipEventsTests: XCTestCase {
-    // MARK: - Public Variables
-
-    var getTransactions: MockGetTransactionsUseCase!
-    var createTransaction: MockCreateTransactionUseCase!
-
     // MARK: - Public Methods
-
-    override func setUp() async throws {
-        getTransactions = MockGetTransactionsUseCase()
-        _ = StubFormDeps.registerContainer(getTransactions: getTransactions)
-        createTransaction = MockCreateTransactionUseCase()
-        let create = createTransaction!
-        Container.shared.createTransactionUseCase.register { create }
-    }
-
-    override func tearDown() async throws {
-        Container.shared.reset()
-        getTransactions = nil
-        createTransaction = nil
-    }
 
     func testNewTransaction_ReportsASave() async {
         let deps = StubFormDeps()
@@ -42,8 +22,8 @@ final class AddTransactionFeatureTipEventsTests: XCTestCase {
     }
 
     func testCopy_ReportsASave() async {
-        getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let deps = StubFormDeps()
+        deps.getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let sut = await loadedSut(deps, mode: .copy(transactionId: "tx"))
 
         let isSaved = await sut.save()
@@ -53,10 +33,8 @@ final class AddTransactionFeatureTipEventsTests: XCTestCase {
     }
 
     func testEdit_ReportsNothing() async {
-        let update = MockUpdateTransactionUseCase()
-        Container.shared.updateTransactionUseCase.register { update }
-        getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let deps = StubFormDeps()
+        deps.getTransactions.transactionsToReturn = [transaction(id: "tx")]
         let sut = await loadedSut(deps, mode: .edit(transactionId: "tx"))
 
         let isSaved = await sut.save()
@@ -66,8 +44,8 @@ final class AddTransactionFeatureTipEventsTests: XCTestCase {
     }
 
     func testFailedSave_ReportsNothing() async {
-        createTransaction.error = TestError.failed
         let deps = StubFormDeps()
+        deps.createTransaction.error = TestError.failed
         let sut = await loadedSut(deps)
         sut.plain.setFromAmount("5")
 
@@ -78,8 +56,6 @@ final class AddTransactionFeatureTipEventsTests: XCTestCase {
     }
 
     func testNewSplit_ReportsASaveAndTheSplit() async {
-        let saveGroup = MockSaveGroupTransactionUseCase()
-        Container.shared.saveGroupTransactionUseCase.register { saveGroup }
         let deps = StubFormDeps()
         let sut = await loadedSut(deps)
         sut.plain.setFromAmount("12")
@@ -117,6 +93,7 @@ private extension AddTransactionFeatureTipEventsTests {
         mode: AddTransactionSheetViewModel.Mode = .create()
     ) async -> AddTransactionSheetViewModel {
         let sut = AddTransactionSheetViewModel(deps: deps, mode: mode)
+        start(sut)
         await waitUntil { !sut.isLoading }
         return sut
     }

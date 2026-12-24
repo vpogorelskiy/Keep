@@ -12,7 +12,7 @@ import SettingsApi
 import StorageApi
 import Tags
 
-private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
+struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     /// The tips belong to Help, which Settings can't import.
     var featureTipPreviewing: any FeatureTipPreviewing { Container.shared.featureTipPreviewing() }
     var setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase { Container.shared.setDefaultCurrencyUseCase() }
@@ -22,9 +22,9 @@ private struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     var seedDefaultDataUseCase: SeedDefaultDataUseCase { Container.shared.seedDefaultDataUseCase() }
     var appLockSettings: any AppLockSettingsManaging { Container.shared.appLockSettings() }
     /// Recurring rules belong to Recurring, which Settings can't import.
+    // TODO(KEEP-136): pass the stream once SettingsViewModel reads it with `for await`.
     var recurringRuleCount: AnyPublisher<Int, Never> {
-        Container.shared.observeRecurringRulesUseCase()
-            .execute()
+        AnyPublisher.following { Container.shared.observeRecurringRulesUseCase().execute() }
             .map(\.count)
             .eraseToAnyPublisher()
     }

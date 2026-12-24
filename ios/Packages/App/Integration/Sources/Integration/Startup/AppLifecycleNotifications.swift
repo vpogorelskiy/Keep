@@ -1,31 +1,27 @@
-import Combine
+import CoreUtilities
 import Foundation
 import UIKit
 
-/// UIKit's app lifecycle notifications as publishers, for services whose Domain code can't import UIKit.
+/// UIKit's app lifecycle notifications as streams, for services whose Domain code can't import UIKit.
+///
+/// A stream follows notifications from the call on. Posts that arrive while its reader is busy count as one.
 struct AppLifecycleNotifications {
     // MARK: - Public Variables
 
     var center: NotificationCenter = .default
 
-    var willEnterForeground: AnyPublisher<Void, Never> {
-        publisher(for: UIApplication.willEnterForegroundNotification)
+    // MARK: - Public Methods
+
+    func willEnterForeground() -> AsyncStream<Void> {
+        center.events(named: UIApplication.willEnterForegroundNotification)
     }
 
     /// Also after a system alert (a permission prompt) closes.
-    var didBecomeActive: AnyPublisher<Void, Never> {
-        publisher(for: UIApplication.didBecomeActiveNotification)
+    func didBecomeActive() -> AsyncStream<Void> {
+        center.events(named: UIApplication.didBecomeActiveNotification)
     }
 
-    var significantTimeChange: AnyPublisher<Void, Never> {
-        publisher(for: UIApplication.significantTimeChangeNotification)
-    }
-}
-
-// MARK: - Private Methods
-
-private extension AppLifecycleNotifications {
-    func publisher(for name: Notification.Name) -> AnyPublisher<Void, Never> {
-        center.publisher(for: name).map { _ in () }.eraseToAnyPublisher()
+    func significantTimeChanges() -> AsyncStream<Void> {
+        center.events(named: UIApplication.significantTimeChangeNotification)
     }
 }

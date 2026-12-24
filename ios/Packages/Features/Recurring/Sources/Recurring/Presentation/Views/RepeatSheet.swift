@@ -56,7 +56,7 @@ struct RepeatSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: RepeatSettingsViewModel
+    private let viewModel: RepeatSettingsViewModel
 
     @Environment(\.dismiss)
     private var dismiss

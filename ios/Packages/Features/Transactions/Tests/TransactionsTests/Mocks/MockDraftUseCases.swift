@@ -1,5 +1,5 @@
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 import TransactionsApi
 
@@ -21,7 +21,7 @@ final class MockDraftStore {
     private(set) var deletedIds: [String] = []
     /// Drafts removed after being saved another way (a split), not discarded.
     private(set) var deletedConfirmedIds: [String] = []
-    let changes = PassthroughSubject<[TransactionDraft], Never>()
+    let changes = EventBroadcast<[TransactionDraft]>()
 
     /// Recurring drafts: the rule and day by draft id.
     var recurrences: [String: RecurrenceReference] = [:]
@@ -123,7 +123,7 @@ struct MockDeleteDraftUseCase: DeleteDraftUseCase {
 struct MockObserveDraftsUseCase: ObserveDraftsUseCase {
     let store: MockDraftStore
 
-    func execute() -> AnyPublisher<[TransactionDraft], Never> {
-        MainActor.assumeIsolated { store.changes.eraseToAnyPublisher() }
+    func execute() -> AsyncStream<[TransactionDraft]> {
+        MainActor.assumeIsolated { store.changes.events() }
     }
 }

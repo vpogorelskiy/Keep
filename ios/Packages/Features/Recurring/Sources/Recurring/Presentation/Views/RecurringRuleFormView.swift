@@ -111,7 +111,10 @@ struct RecurringRuleFormView: View {
             }
         }
         .task {
-            await viewModel.start()
+            await viewModel.observeLookups()
+        }
+        .task {
+            await viewModel.load()
         }
         .trackScreen(viewModel.analyticsScreen)
     }
@@ -301,7 +304,7 @@ struct RecurringRuleFormView: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: RecurringRuleFormViewModel
+    @Bindable private var viewModel: RecurringRuleFormViewModel
     @State private var isTagsPickerPresented = false
     @State private var toast: Toast?
     @FocusState private var isNameFocused: Bool

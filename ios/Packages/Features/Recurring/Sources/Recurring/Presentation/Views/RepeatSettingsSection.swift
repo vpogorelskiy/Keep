@@ -214,7 +214,7 @@ public struct RepeatSettingsSection<ScheduleHeader: View>: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: RepeatSettingsViewModel
+    @Bindable private var viewModel: RepeatSettingsViewModel
     @Environment(\.scenePhase)
     private var scenePhase
     @Environment(\.openURL)

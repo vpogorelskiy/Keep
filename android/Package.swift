@@ -14,6 +14,7 @@ let package = Package(
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0"),
         .package(url: "https://github.com/hmlongco/Factory.git", from: "3.7.1"),
+        .package(path: "../ios/Packages/Core/Analytics"),
         .package(path: "../ios/Packages/Core/CoreDomain"),
         .package(path: "../ios/Packages/Features/Transactions"),
         .package(path: "../ios/Packages/Features/TransactionsApi"),
@@ -30,6 +31,7 @@ let package = Package(
             name: "Keep",
             dependencies: [
                 .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
+                .product(name: "Analytics", package: "Analytics"),
                 .product(name: "CoreDomain", package: "CoreDomain"),
                 .product(name: "FactoryKit", package: "Factory"),
                 .product(name: "Transactions", package: "Transactions"),

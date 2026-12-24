@@ -1,5 +1,4 @@
 import CoreDomain
-import FactoryKit
 import XCTest
 @testable import Transactions
 
@@ -8,24 +7,23 @@ import XCTest
 final class TransactionFormLoaderTests: XCTestCase {
     // MARK: - Public Variables
 
-    var getTransactions: MockGetTransactionsUseCase!
-    var drafts: MockDraftStore!
+    var deps: StubFormDeps!
+
+    var getTransactions: MockGetTransactionsUseCase { deps.getTransactions }
+    var drafts: MockDraftStore { deps.drafts }
 
     // MARK: - Public Methods
 
     override func setUp() async throws {
-        getTransactions = MockGetTransactionsUseCase()
-        drafts = StubFormDeps.registerContainer(getTransactions: getTransactions)
+        deps = StubFormDeps()
     }
 
     override func tearDown() async throws {
-        Container.shared.reset()
-        getTransactions = nil
-        drafts = nil
+        deps = nil
     }
 
     func testNewTransaction_LoadsNothing() async throws {
-        let loaded = try await TransactionFormLoader().load(.create())
+        let loaded = try await TransactionFormLoader(deps: deps).load(.create())
 
         XCTAssertNil(loaded)
     }
@@ -33,7 +31,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testEdit_PlainTransaction_NeedsThePlainForm() async throws {
         getTransactions.transactionsToReturn = [Transaction(id: "tx", type: .expense, fromAmount: 5, fromAccountId: "cash")]
 
-        let loaded = try await TransactionFormLoader().load(.edit(transactionId: "tx"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "tx"))
 
         guard case .plain(let transaction) = loaded?.source else { return XCTFail("Expected the plain form") }
         XCTAssertEqual(transaction.id, "tx")
@@ -42,7 +40,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testEdit_SplitByItsGroupId_NeedsTheSplitForm() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.edit(transactionId: "group"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "group"))
 
         guard case let .split(merged, breakdown) = loaded?.source else { return XCTFail("Expected the split form") }
         XCTAssertEqual(merged.id, "group")
@@ -59,7 +57,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testEdit_SplitByAPartsId_OpensTheWholeSplit() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.edit(transactionId: "b"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "b"))
 
         guard case let .split(merged, breakdown) = loaded?.source else { return XCTFail("Expected the split form") }
         XCTAssertEqual(merged.id, "group")
@@ -71,7 +69,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testEdit_SplitWithDisagreeingParts_ShowsTheLongestTextsAndEveryTag() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.edit(transactionId: "group"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "group"))
 
         guard case let .split(merged, _) = loaded?.source else { return XCTFail("Expected the split form") }
         XCTAssertEqual(merged.description, "Weekly shopping")
@@ -82,7 +80,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testEdit_NothingWithThatId_LoadsNothing() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.edit(transactionId: "gone"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "gone"))
 
         XCTAssertNil(loaded, "the sheet closes with the couldn't-open message")
     }
@@ -92,7 +90,7 @@ final class TransactionFormLoaderTests: XCTestCase {
         getTransactions.error = Boom()
 
         do {
-            _ = try await TransactionFormLoader().load(.edit(transactionId: "group"))
+            _ = try await TransactionFormLoader(deps: deps).load(.edit(transactionId: "group"))
             XCTFail("A failed read must not open an empty form")
         } catch {
             XCTAssertTrue(error is Boom)
@@ -102,7 +100,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testCopy_SplitRow_IsCopiedAsOnePlainTransactionOfTheTotal() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.copy(transactionId: "group"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.copy(transactionId: "group"))
 
         guard case .plain(let transaction) = loaded?.source else { return XCTFail("Expected the plain form") }
         XCTAssertEqual(transaction.fromAmount, 30)
@@ -113,7 +111,7 @@ final class TransactionFormLoaderTests: XCTestCase {
     func testCopy_Part_IsCopiedAsThatPart() async throws {
         getTransactions.transactionsToReturn = savedSplit()
 
-        let loaded = try await TransactionFormLoader().load(.copy(transactionId: "a"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.copy(transactionId: "a"))
 
         guard case .plain(let transaction) = loaded?.source else { return XCTFail("Expected the plain form") }
         XCTAssertEqual(transaction.id, "a")
@@ -125,7 +123,7 @@ final class TransactionFormLoaderTests: XCTestCase {
         drafts.walletCards = ["draft": "Visa"]
         drafts.walletMerchants = ["draft": "Lidl"]
 
-        let loaded = try await TransactionFormLoader().load(.editDraft(draftId: "draft"))
+        let loaded = try await TransactionFormLoader(deps: deps).load(.editDraft(draftId: "draft"))
 
         XCTAssertEqual(loaded?.walletCard, "Visa")
         XCTAssertEqual(loaded?.walletMerchant, "Lidl")
@@ -133,7 +131,7 @@ final class TransactionFormLoaderTests: XCTestCase {
 
     func testDraft_AlreadyGone_Fails() async {
         do {
-            _ = try await TransactionFormLoader().load(.editDraft(draftId: "gone"))
+            _ = try await TransactionFormLoader(deps: deps).load(.editDraft(draftId: "gone"))
             XCTFail("A missing draft must not open an empty form")
         } catch TransactionFormLoader.LoadError.draftNotFound {
             // Expected: the sheet closes with a toast.

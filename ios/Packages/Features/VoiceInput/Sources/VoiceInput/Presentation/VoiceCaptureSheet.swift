@@ -159,10 +159,11 @@ struct VoiceCaptureSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: VoiceCaptureViewModel
     @State private var contentHeight: CGFloat = 0
     @ScaledMetric(relativeTo: .title3)
     private var transcriptHeight = Constants.transcriptHeight
+
+    private let viewModel: VoiceCaptureViewModel
 
     @Environment(\.actionHandler)
     private var actionHandler

@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
@@ -48,13 +47,10 @@ public struct ObserveRecurringRulesUseCaseImpl: ObserveRecurringRulesUseCase {
 
     // MARK: - Public Methods
 
-    public func execute() -> AnyPublisher<RecurringRuleList, Never> {
+    public func execute() -> AsyncStream<RecurringRuleList> {
         let clock = deps.clock
-        let repository = deps.recurringRuleRepository
-        // TODO(KEEP-134): return the stream once the view models read it with `for await`.
-        return AnyPublisher.following { repository.rulesUpdates() }
-            .map { RecurringRuleListBuilder.list(of: $0, today: clock.today) }
-            .eraseToAnyPublisher()
+        return deps.recurringRuleRepository.rulesUpdates()
+            .mapped { RecurringRuleListBuilder.list(of: $0, today: clock.today) }
     }
 
     // MARK: - Private Variables

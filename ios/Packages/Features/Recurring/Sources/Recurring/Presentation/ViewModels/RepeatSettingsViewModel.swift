@@ -2,6 +2,7 @@ import Assets
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import RecurringApi
 
 /// The working copy behind `RepeatSettingsSection`.
@@ -18,7 +19,8 @@ import RecurringApi
 /// Account is off, Amount shows off and disabled, and turning Account back on restores Amount's
 /// previous position. Hidden switches keep their positions for a switch back to Draft.
 @MainActor
-public final class RepeatSettingsViewModel: ObservableObject, Identifiable {
+@Observable
+public final class RepeatSettingsViewModel: Identifiable {
     /// The Repeat menu's options; `never` only where Repeat can be turned off (the transaction form).
     public enum Frequency: Hashable, Identifiable {
         case never
@@ -49,31 +51,31 @@ public final class RepeatSettingsViewModel: ObservableObject, Identifiable {
     /// values directly instead.
     public let showsKeepSection: Bool
 
-    @Published public private(set) var frequency: Frequency
+    public private(set) var frequency: Frequency
     /// Every N units of `frequency`; within `intervalRange`.
-    @Published public private(set) var interval: Int
+    public private(set) var interval: Int
     /// The Every stepper's range.
     ///
     /// 1...99, or up to a larger interval the edited rule already has (at most
     /// `RecurrenceSchedule.maximumInterval`), so loading such a rule doesn't change it.
     public let intervalRange: ClosedRange<Int>
     /// The last day an occurrence may fall on; nil repeats forever ("End repeat: Never").
-    @Published public private(set) var endDate: Date?
-    @Published public private(set) var createAs: CreateAs
+    public private(set) var endDate: Date?
+    public private(set) var createAs: CreateAs
     /// Keep: Account (Draft only; Create as Transaction always keeps it).
-    @Published public private(set) var keepsAccount: Bool
+    public private(set) var keepsAccount: Bool
     /// Keep: Tags.
-    @Published public private(set) var keepsTags: Bool
-    @Published public private(set) var remindsOnDueDay: Bool
+    public private(set) var keepsTags: Bool
+    public private(set) var remindsOnDueDay: Bool
     /// Today at the reminder's time of day (only the hour and minute count).
-    @Published public private(set) var reminderTime: Date
+    public private(set) var reminderTime: Date
     /// Notification permission; nil until read. `.denied` turns the options footnote red.
-    @Published public private(set) var permission: RecurringReminderPermission?
+    public private(set) var permission: RecurringReminderPermission?
     /// The "Notifications are off" alert (Cancel / Open Settings): Remind me was turned on while
     /// notifications are off for the app. The switch stays on either way.
-    @Published public var isNotificationsOffAlertPresented = false
+    public var isNotificationsOffAlertPresented = false
     /// The start of the schedule: the transaction's date, or the rule's Starts row.
-    @Published public private(set) var startDate: Date
+    public private(set) var startDate: Date
 
     /// The Repeat menu's options in order.
     public var frequencyOptions: [Frequency] {
@@ -302,8 +304,8 @@ public final class RepeatSettingsViewModel: ObservableObject, Identifiable {
     // MARK: - Private Variables
 
     /// The Amount switch's own position, kept while Account is off.
-    @Published private var keepsAmountChoice: Bool
-    private var hasRequestedPermission = false
+    private var keepsAmountChoice: Bool
+    @ObservationIgnored private var hasRequestedPermission = false
     private let allowsNever: Bool
     private let startIsOccurrence: Bool
     private let reminders: any RecurringRemindersScheduling

@@ -266,9 +266,8 @@ private extension OverviewViewModel {
     /// Transactions, categories, currencies and rates, accounts. A load reads the categories, which sends them
     /// again unchanged; `forEachChange` drops equal repeats, so a load doesn't start the next one.
     func observeDataChanges(_ debouncer: Debouncer) async {
-        // TODO(KEEP-134): read transactions themselves once the use case returns a stream.
         // TODO(KEEP-136): same for categories.
-        let transactions = deps.observeTransactionsUseCase.execute().updates()
+        let transactions = deps.observeTransactionsUseCase.execute()
         let categories = deps.observeCategoriesUseCase.execute().updates()
         let currencies = deps.observeCurrenciesUseCase.execute()
         let accounts = deps.observeAccountsUseCase.execute()

@@ -272,7 +272,7 @@ private final class FakeOccurrences: RecurringOccurrencesRunning {
     private(set) var runCount = 0
     var onRun: (() -> Void)?
 
-    var runCompletedPublisher: AnyPublisher<RecurringOccurrencesReport, Never> { Empty().eraseToAnyPublisher() }
+    func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { .finished() }
 
     func start() {}
 

@@ -15,9 +15,8 @@ extension BudgetViewModelDeps {
     @MainActor
     func observeMonthDataChanges(_ reload: @escaping @MainActor () -> Void) async {
         let debouncer = Debouncer(delay: MonthDataChangesConstants.debounce, action: reload)
-        // TODO(KEEP-134): read transactions themselves once the use case returns a stream.
         // TODO(KEEP-136): same for categories.
-        let transactions = observeTransactionsUseCase.execute().updates()
+        let transactions = observeTransactionsUseCase.execute()
         let categories = observeCategoriesUseCase.execute().updates()
         let currencies = observeCurrenciesUseCase.execute()
         let accounts = observeAccountsUseCase.execute()

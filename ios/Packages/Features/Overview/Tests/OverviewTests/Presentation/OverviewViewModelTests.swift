@@ -23,7 +23,7 @@ final class OverviewViewModelTests: XCTestCase {
     var mockGetAccounts: MockGetAccountsUseCase!
     var mockGetDateBounds: MockGetTransactionDateBoundsUseCase!
     var mockUserDefaults: MockUserDefaultsStorage!
-    var transactions: CurrentValueSubject<[Transaction], Never>!
+    var transactions: ValueBroadcast<[Transaction]>!
     var categories: CurrentValueSubject<[SpendingCategory], Never>!
     var currencies: AsyncStreamStub<[Currency]>!
     var accounts: AsyncStreamStub<[Account]>!
@@ -43,7 +43,7 @@ final class OverviewViewModelTests: XCTestCase {
         mockGetDateBounds = MockGetTransactionDateBoundsUseCase()
         mockUserDefaults = MockUserDefaultsStorage()
         mockUserDefaults.defaultCurrencyId = "USD"
-        transactions = CurrentValueSubject([])
+        transactions = ValueBroadcast([])
         categories = CurrentValueSubject([])
         currencies = AsyncStreamStub([])
         accounts = AsyncStreamStub([])
@@ -838,9 +838,9 @@ private extension OverviewViewModelTests {
         let appCalendar: AppCalendar
     }
 
-    struct StubObserveTransactions: ObserveTransactionsUseCase {
-        let subject: CurrentValueSubject<[Transaction], Never>
-        func execute() -> AnyPublisher<[Transaction], Never> { subject.eraseToAnyPublisher() }
+    struct BroadcastObserveTransactions: ObserveTransactionsUseCase {
+        let broadcast: ValueBroadcast<[Transaction]>
+        func execute() -> AsyncStream<[Transaction]> { broadcast.updates() }
     }
 
     struct StubObserveCategories: ObserveCategoriesUseCase {
@@ -879,7 +879,7 @@ private extension OverviewViewModelTests {
                 getCurrenciesUseCase: mockGetCurrencies,
                 getAccountsUseCase: mockGetAccounts,
                 getTransactionDateBoundsUseCase: mockGetDateBounds,
-                observeTransactionsUseCase: StubObserveTransactions(subject: transactions),
+                observeTransactionsUseCase: BroadcastObserveTransactions(broadcast: transactions),
                 observeCategoriesUseCase: StubObserveCategories(subject: categories),
                 observeCurrenciesUseCase: StubObserveCurrencies(stream: currencies),
                 observeAccountsUseCase: StubObserveAccounts(stream: accounts),

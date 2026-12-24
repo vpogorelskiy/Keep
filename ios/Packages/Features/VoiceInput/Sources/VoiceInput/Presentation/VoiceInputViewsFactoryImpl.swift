@@ -34,9 +34,13 @@ public final class VoiceInputViewsFactoryImpl: VoiceInputViewsFactory {
 private struct VoiceCaptureContainerView: View {
     // MARK: - Constructors
 
+    /// Creates a view model that SwiftUI keeps only the first time.
+    ///
+    /// Re-renders of the presenting screen rebuild this view and discard the view models they make, so
+    /// the view model's `init` only stores and binds.
     @MainActor
     init(deps: VoiceInputViewsFactoryImplDeps) {
-        _viewModel = StateObject(wrappedValue: VoiceCaptureViewModel(deps: deps))
+        _viewModel = State(wrappedValue: VoiceCaptureViewModel(deps: deps))
     }
 
     // MARK: - UI Structure
@@ -47,5 +51,5 @@ private struct VoiceCaptureContainerView: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: VoiceCaptureViewModel
+    @State private var viewModel: VoiceCaptureViewModel
 }

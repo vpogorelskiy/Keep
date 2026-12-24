@@ -1,7 +1,8 @@
-import Combine
 import CoreDomain
+import CoreUtilities
 import Foundation
 import RecurringApi
+import StorageApi
 import TestSupport
 import XCTest
 @testable import Recurring
@@ -51,8 +52,42 @@ final class RecurringOccurrencesServiceTests: XCTestCase {
         await waitUntil { self.deps.generator.runCount == 2 }
         deps.center.post(name: .NSCalendarDayChanged, object: nil)
         await waitUntil { self.deps.generator.runCount == 3 }
-        deps.storeChanges.send(())
+        deps.changes.send(.all)
         await waitUntil { self.deps.generator.runCount == 4 }
+    }
+
+    func testMergeOfOtherEntities_doesNotRun() async {
+        sut.start()
+        await waitUntil { self.deps.generator.runCount == 1 }
+
+        deps.changes.send(.entities([.spendingCategory: ["c1"]]))
+        // Nothing to wait for: give a wrong run the time to happen.
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(deps.generator.runCount, 1)
+
+        deps.changes.send(.entities([.recurringRule: ["r1"]]))
+        await waitUntil { self.deps.generator.runCount == 2 }
+    }
+
+    func testStart_observesDayChangesBeforeItReturns() {
+        sut.start()
+
+        // A day change posted before the reader's task first runs would otherwise be missed.
+        XCTAssertEqual(deps.center.observedNames, [.NSCalendarDayChanged])
+    }
+
+    func testDayChangeDuringARun_makesOneMoreRun() async {
+        deps.generator.holdsRuns = true
+        sut.start()
+        await waitUntil { self.deps.generator.runCount == 1 }
+
+        deps.center.post(name: .NSCalendarDayChanged, object: nil)
+        // Let the reader take the trigger while the first run is held.
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        deps.generator.holdsRuns = false
+        deps.generator.releaseHeldRun()
+
+        await waitUntil { self.deps.generator.runCount == 2 }
     }
 
     func testBurstDuringARun_coalescesIntoOneMoreRun() async {
@@ -60,8 +95,10 @@ final class RecurringOccurrencesServiceTests: XCTestCase {
         sut.start()
         await waitUntil { self.deps.generator.runCount == 1 }
 
-        for _ in 0..<5 { deps.storeChanges.send(()) }
+        for _ in 0..<5 { deps.changes.send(.all) }
         deps.foreground.send(())
+        // Let the readers take the triggers while the first run is held.
+        try? await Task.sleep(nanoseconds: 50_000_000)
         deps.generator.holdsRuns = false
         deps.generator.releaseHeldRun()
 
@@ -72,17 +109,16 @@ final class RecurringOccurrencesServiceTests: XCTestCase {
     }
 
     func testEveryRun_publishesItsReport() async {
-        var reports: [RecurringOccurrencesReport] = []
-        let subscription = sut.runCompletedPublisher.sink { reports.append($0) }
+        let reports = StreamRecorder(sut.runCompletions())
         deps.generator.report = RecurringOccurrencesReport(draftsCreated: ["d1"])
 
         sut.start()
-        await waitUntil { reports.count == 1 }
+        await waitUntil { reports.values.count == 1 }
         let report = await sut.runNow()
 
         XCTAssertEqual(report.draftsCreated, ["d1"])
-        XCTAssertEqual(reports.count, 2)
-        subscription.cancel()
+        await waitUntil { reports.values.count == 2 }
+        reports.stop()
     }
 
     func testStartTwice_subscribesOnce() async {
@@ -90,7 +126,7 @@ final class RecurringOccurrencesServiceTests: XCTestCase {
         sut.start()
         await waitUntil { self.deps.generator.runCount == 1 }
 
-        deps.storeChanges.send(())
+        deps.changes.send(.all)
 
         await waitUntil { self.deps.generator.runCount == 2 }
         // Nothing to wait for: a second subscription would add a third run.
@@ -147,17 +183,33 @@ private final class CountingGenerator: GenerateRecurringOccurrencesUseCase {
     }
 }
 
+/// Records the names it is asked to observe.
+private final class RecordingNotificationCenter: NotificationCenter, @unchecked Sendable {
+    private(set) var observedNames: [Notification.Name?] = []
+
+    override func addObserver(
+        forName name: Notification.Name?,
+        object: Any?,
+        queue: OperationQueue?,
+        using block: @escaping @Sendable (Notification) -> Void
+    ) -> any NSObjectProtocol {
+        observedNames.append(name)
+        return super.addObserver(forName: name, object: object, queue: queue, using: block)
+    }
+}
+
 @MainActor
 private final class ServiceDeps: RecurringOccurrencesServiceDeps {
     let generator = CountingGenerator()
-    let storeChanges = PassthroughSubject<Void, Never>()
-    let foreground = PassthroughSubject<Void, Never>()
-    let center = NotificationCenter()
+    let changes = EventBroadcast<DocumentChanges>()
+    let foreground = EventBroadcast<Void>()
+    let center = RecordingNotificationCenter()
 
     var generateRecurringOccurrencesUseCase: GenerateRecurringOccurrencesUseCase { generator }
-    var relevantStoreChangesPublisher: AnyPublisher<Void, Never> { storeChanges.eraseToAnyPublisher() }
-    var willEnterForegroundPublisher: AnyPublisher<Void, Never> { foreground.eraseToAnyPublisher() }
     var notificationCenter: NotificationCenter { center }
+
+    func storeChanges() -> AsyncStream<DocumentChanges> { changes.events() }
+    func willEnterForeground() -> AsyncStream<Void> { foreground.events() }
 
     func waitUntilStoreIsReady() async {
         await generator.waitUntilStoreIsReady()
