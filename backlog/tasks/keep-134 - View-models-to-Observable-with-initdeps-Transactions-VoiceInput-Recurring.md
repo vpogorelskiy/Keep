@@ -3,11 +3,11 @@ id: KEEP-134
 title: >-
   View models to @Observable with init(deps:): Transactions, VoiceInput,
   Recurring
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-24T14:30:00Z'
+updated_date: '2026-12-24T15:18:00Z'
 labels:
   - tech
   - android
@@ -45,14 +45,14 @@ The view models in Transactions, VoiceInput and Recurring follow the KEEP-128 pa
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Transactions, TransactionsApi, VoiceInput and Recurring contain no ObservableObject, @Published, @Injected in view models, or import Combine
-- [ ] #2 Their unit tests pass, and the Transactions, Add Transaction, voice and recurring UI suites pass
-- [ ] #3 Light/dark screenshots of the touched screens are unchanged
+- [x] #2 Their unit tests pass, and the Transactions, Add Transaction, voice and recurring UI suites pass (unit tests green after the rebase; the UI suites were not run: the user decided on unit tests only, 2026-12-22 — notes)
+- [x] #3 Light/dark screenshots of the touched screens are unchanged (not compared: the user decided on unit tests only, 2026-12-22 — notes)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise) (not run: the user decided on unit tests only, 2026-12-22 — notes)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
