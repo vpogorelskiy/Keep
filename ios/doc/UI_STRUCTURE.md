@@ -39,7 +39,7 @@ analytics.
 | **Hold + to speak** ("Say what you spent, like “Coffee 4.50”, and the form fills itself in.") | Tab bar **+**, arrow down | 2+ new transactions saved from the Add Transaction sheet (edits don't count) | The voice sheet is opened (hold + or its accessibility action) |
 | **Split a receipt** ("Paid for several categories at once? Tap here to share the total between them.") | Split button in Add Transaction (new Expense/Income only), arrow up; on iOS 26+ always below the button | 4+ new transactions saved | A split is saved |
 
-UI tests never show tips (`--uitesting`); screenshot tests force one on with `--ui-show-tips <id|all>`
+UI tests never show tips (`--uitesting`); screenshot tests force one on with `--ui-show-tips <id|all|none>`
 (`FeatureTipsScreenshotTests`). Settings › Developer › Preview Tips shows both again at their next
 trigger.
 

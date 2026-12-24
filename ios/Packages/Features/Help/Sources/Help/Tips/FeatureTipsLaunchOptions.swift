@@ -9,6 +9,7 @@ struct FeatureTipsLaunchOptions: Equatable {
         /// The default in UI tests: no tip covers what a test taps.
         case hideAll
         case showAll
+        /// The listed tips, or none: the tips follow their rules.
         case show([FeatureTipID])
     }
 
@@ -21,8 +22,8 @@ struct FeatureTipsLaunchOptions: Equatable {
 
     // MARK: - Constructors
 
-    /// - Parameter showTipsValue: the value after `--ui-show-tips`: `AppLaunchArguments.showTipsAll` or
-    ///   comma-separated `FeatureTipID` raw values.
+    /// - Parameter showTipsValue: the value after `--ui-show-tips`: `AppLaunchArguments.showTipsAll`,
+    ///   `AppLaunchArguments.showTipsNone` or comma-separated `FeatureTipID` raw values.
     init(
         isUITesting: Bool,
         resetsStorage: Bool,
@@ -47,6 +48,9 @@ private extension FeatureTipsLaunchOptions {
         }
         if value == AppLaunchArguments.showTipsAll {
             return .showAll
+        }
+        if value == AppLaunchArguments.showTipsNone {
+            return .show([])
         }
         let ids = value.split(separator: ",").map { rawID in
             guard let id = FeatureTipID(rawValue: String(rawID)) else {

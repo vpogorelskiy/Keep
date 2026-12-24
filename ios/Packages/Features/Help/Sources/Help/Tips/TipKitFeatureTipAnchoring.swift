@@ -3,11 +3,17 @@ import SwiftUI
 import TipKit
 
 /// Anchors the tips as TipKit popovers (ADR 0062).
-struct TipKitFeatureTipAnchoring: FeatureTipAnchoring {
+final class TipKitFeatureTipAnchoring: FeatureTipAnchoring {
     // MARK: - Public Variables
 
     /// The previews `FeatureTipsController` starts.
     let previews: FeatureTipPreviews
+
+    // MARK: - Constructors
+
+    init(previews: FeatureTipPreviews) {
+        self.previews = previews
+    }
 
     // MARK: - Public Methods
 

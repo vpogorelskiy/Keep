@@ -11,11 +11,13 @@ Status: Accepted. Updated 2026-12-23 (KEEP-193): the TipKit code moved from `Hel
   obvious features (KEEP-084), a few intro pages on first launch before the analytics question (KEEP-167,
   in `IntroGuide`), and Help in Settings with a full guide per feature (KEEP-166). Tips don't replace either.
 - **Where the code lives:** a feature module pair `Help` + `HelpApi`.
-  - `HelpApi` is shared with Android and imports no TipKit (ADR 0081). It holds `FeatureTipID`, the tips'
-    strings, the reporting seam (`FeatureTipEvent` plus the `FeatureTipEventReporting` protocol) and the anchor
-    hook: a view anchors a tip with `.featureTip(.holdToSpeak, arrowEdge:)`, which hands the view to the
-    `FeatureTipAnchoring` in the SwiftUI environment (`\.featureTipAnchoring`). Without one, the view stays as
-    it is and no tip shows: Android and previews.
+  - `HelpApi` is shared code (ADR 0081): it must build for Android, so it imports no TipKit. It holds
+    `FeatureTipID`, the tips' strings, the reporting seam (`FeatureTipEvent` plus the
+    `FeatureTipEventReporting` protocol) and the anchor hook: a view anchors a tip with
+    `.featureTip(.holdToSpeak, arrowEdge:)`, which hands the view to the `FeatureTipAnchoring` in the
+    SwiftUI environment (`\.featureTipAnchoring`). The environment always has one: without it, a stand-in
+    draws no tip, so the view stays as it is. That is Android's and previews' normal state; on Apple it
+    means the root forgot the hook, and it logs an error.
   - `Help` holds everything that uses TipKit: the tip types (`HoldToSpeakTip`, `SplitReceiptTip`),
     `FeatureTipID.tip` (the one place that maps an id to its tip type), the TipKit events the rules count
     (`FeatureTipRuleEvents`) and `TipKitFeatureTipAnchoring`, which draws the popovers. Integration's
@@ -76,6 +78,9 @@ every redesign. TipKit gives that with system styling, rules, display frequency 
 `FeatureTipID.tip` (`Help`; the switch is exhaustive, so the compiler asks for it), a case in
 `FeatureTipsController`'s mapping, `.featureTip(_:arrowEdge:)` at the anchor, and a `FeatureTipEvent`
 reported from the feature where the action happens. The tips' datastore isn't reset by anything a user does
-until KEEP-166 adds **Show tips again** in Help. A root that doesn't set `\.featureTipAnchoring` shows no tips and
-logs nothing, because that is Android's normal state; `FeatureTipsScreenshotTests` fails then. Android can later
-show tips with its own `FeatureTipAnchoring`, without changes in the features.
+until KEEP-166 adds **Show tips again** in Help. A root that doesn't set `\.featureTipAnchoring` shows no tips:
+on Android that is its normal state and nothing is logged, on Apple it means the root forgot the hook and
+the missing anchoring logs an error. `FeatureTipsScreenshotTests` fails in both cases. Android can later
+show tips with its own `FeatureTipAnchoring`, without changes in the features. `HelpApi` isn't in the Android
+app's dependency list yet, so nothing has compiled it under Skip yet; adding it there is a prerequisite for
+the Android tip work.

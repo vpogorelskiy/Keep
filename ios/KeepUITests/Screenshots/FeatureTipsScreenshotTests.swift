@@ -22,17 +22,21 @@ final class FeatureTipsScreenshotTests: BaseScreenshotTest {
 
     /// Settings › Developer › Preview Tips shows the tip although its rules don't match yet.
     func test_splitReceiptPreview() {
-        // No tip is forced on, so they follow their rules: without saved transactions, none shows.
-        launch(fixture: "demo", extraArguments: [AppLaunchArguments.showTips, ""])
+        // No tip is forced on, so they follow their rules: the fixture's transactions were loaded
+        // straight into the store, never saved through the form, so no `transaction-saved` event was
+        // donated and the split tip's rule (4 saves) can't match.
+        launch(fixture: "demo", extraArguments: [AppLaunchArguments.showTips, AppLaunchArguments.showTipsNone])
         tapTab(UITestIdentifiers.TabBar.transactions)
         tapAddTab()
         _ = waitFor(UITestIdentifiers.Transactions.splitButton, timeout: 15)
+        // Nothing to wait for in an assertion that something did not happen: the 2 seconds bound how
+        // long the popover may take to appear.
         XCTAssertFalse(splitReceiptTip.waitForExistence(timeout: 2))
         dismissSheetIfNeeded()
 
         openSettings()
-        revealElement(Constants.previewTipsTitle, in: UITestIdentifiers.Settings.list)
-        app.buttons[Constants.previewTipsTitle].firstMatch.tap()
+        revealElement(UITestIdentifiers.Settings.previewTipsRow, in: UITestIdentifiers.Settings.list)
+        tapElement(UITestIdentifiers.Settings.previewTipsRow)
         dismissSheetIfNeeded()
         tapAddTab()
         XCTAssertTrue(splitReceiptTip.waitForExistence(timeout: 5))
@@ -55,6 +59,4 @@ private enum Constants {
     /// The tips' English titles; the screenshot plan runs in `en`.
     static let holdToSpeakTitle = "Hold + to speak"
     static let splitReceiptTitle = "Split a receipt"
-    /// The Settings › Developer row (developer builds only, not localized).
-    static let previewTipsTitle = "Preview Tips"
 }

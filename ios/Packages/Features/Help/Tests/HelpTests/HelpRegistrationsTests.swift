@@ -41,5 +41,9 @@ final class HelpRegistrationsTests: XCTestCase {
         let anchoring = try XCTUnwrap(Container.shared.featureTipAnchoring() as? TipKitFeatureTipAnchoring)
 
         XCTAssertTrue(anchoring.previews === Container.shared.featureTipPreviews())
+        XCTAssertTrue(
+            Container.shared.featureTipAnchoring() === Container.shared.featureTipAnchoring(),
+            "One anchoring for the app's lifetime"
+        )
     }
 }

@@ -82,7 +82,7 @@ Rejected: the value through `AppUIDeps`, set by AppUI (the description): one mor
 ### Tests per AC
 - AC1: `git grep "import TipKit" ios/Packages` lists only Help; build.
 - AC2: `fastlane lint`.
-- AC3: `FeatureTipsScreenshotTests` (Hold to Speak, split tip in the sheet, Developer preview), light and dark, against the baseline; HelpTests (`FeatureTipID`, previews, controller); an Integration registration test that `featureTipAnchoring` resolves to `TipKitFeatureTipAnchoring`. The Hold to Speak preview uses the same previews observation as the split one and is covered by the controller tests, not by a screenshot.
+- AC3: `FeatureTipsScreenshotTests` (Hold to Speak, split tip in the sheet, Developer preview), light and dark, against the baseline; HelpTests (`FeatureTipID`, previews, controller); a registration test that `featureTipAnchoring` resolves to `TipKitFeatureTipAnchoring` (`HelpRegistrationsTests`, where the type lives) and an Integration registration test that the key resolves. The Hold to Speak preview uses the same previews observation as the split one and is covered by the controller tests, not by a screenshot.
 - AC4: read through ADR 0062 and 0081.
 <!-- SECTION:PLAN:END -->
 
@@ -95,12 +95,20 @@ Wiring: KeepRootView (Integration) sets the environment value, not AppUIDeps as 
 DoD 2: no visual change, so nothing to match in Penpot; the before and after screenshots are byte-identical. UI tests compile (built with the screenshot run) but, as the user asked, no UI test suite or cloud test ran.
 AC 3: the Hold to Speak Developer preview is covered by unit tests only; the split one has a new screenshot test. The screenshots were taken before the last code commit, which only makes the modifier internal instead of private (Skip can't bridge private views); build and unit tests ran again after it.
 HelpApi wasn't built for Android.
+
+Review 2026-12-24 (full): 0 Critical, 7 Important (1 state, 1 concurrency, 1 silent-failure, 1 test-gap, 3 project-rule), 11 Advisory; added: none (needs judgment).
+Fixed: the environment value is not optional any more, so the modifier has one branch and the anchored view keeps its identity (state); the stand-in draws no tip and logs on Apple only, where a missing hook is a regression, and stays silent on Android, its normal state (silent-failure); `HelpApi` has a test target now and `FeatureTipModifier` is covered (test-gap); the ADR says `HelpApi` must build for Android, instead of claiming it does (project-rule); the Preview Tips row has an accessibility identifier, so `revealElement` finds it (project-rule); the new singleton has an identity test, and `FeatureTipAnchoring` is class-bound for it (project-rule).
+Advisories fixed: `--ui-show-tips none` is a named value now, instead of an empty string that meant `.show([])` by accident; the negative assertion says why the fixture can't donate the event; AC 3 says where the type assertion lives.
+Left as they are (advisory): the internal-not-private modifier and its reason, the Android seam of `FeatureTipID.tip`, and the comment and doc style.
+Rule gaps: the `if`/`else` that resets a view, the missing-seam silence and the new test target are all `swift-correctness.md`/`unit-tests.md` rules that need judgment, so no lint or rule line was added.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-TipKit is out of HelpApi. HelpApi keeps .featureTip(_:arrowEdge:) and hands the view to the FeatureTipAnchoring in the SwiftUI environment; without one, no tip shows (Android, previews). The TipKit code (tip types, previews, rule events, popover workarounds) moved to Help behind TipKitFeatureTipAnchoring, and Integration's KeepRootView sets it, next to platformPresenters. TipKit is in APPLE_ONLY_MODULES, so lint keeps it out of shared code. ADR 0062, ADR 0081, UI_STRUCTURE and the Integration README describe the new wiring.
+TipKit is out of HelpApi. HelpApi keeps .featureTip(_:arrowEdge:) and hands the view to the FeatureTipAnchoring in the SwiftUI environment; without one, a stand-in draws no tip, so no tip shows (Android, previews). The TipKit code (tip types, previews, rule events, popover workarounds) moved to Help behind TipKitFeatureTipAnchoring, and Integration's KeepRootView sets it, next to platformPresenters. TipKit is in APPLE_ONLY_MODULES, so lint keeps it out of shared code. ADR 0062, ADR 0081, UI_STRUCTURE and the Integration README describe the new wiring.
+
+After the review (2026-12-24): the environment value is not optional, so the modifier has one branch and the anchored view keeps its identity; the stand-in logs on Apple, where a missing hook is a regression, and stays silent on Android; HelpApi has a test target and FeatureTipModifier is covered; the Preview Tips row has an accessibility identifier for the screenshot test.
 
 Verified: build, lint, 31 module-graph tests, Help and Integration unit tests (118 passed, 0 failed, 1 skipped), and six before/after screenshots that are byte-identical. No cloud or UI test suites, as the user asked.
 <!-- SECTION:FINAL_SUMMARY:END -->

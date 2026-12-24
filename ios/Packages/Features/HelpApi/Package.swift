@@ -9,13 +9,21 @@ let package = Package(
         .library(name: "HelpApi", targets: ["HelpApi"])
     ],
     dependencies: [
-        .package(path: "../../Core/Assets")
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/CoreUtilities")
     ],
     targets: [
         .target(
             name: "HelpApi",
-            dependencies: ["Assets"],
+            dependencies: [
+                "Assets",
+                "CoreUtilities"
+            ],
             resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "HelpApiTests",
+            dependencies: ["HelpApi"]
         )
     ],
     swiftLanguageModes: [.v5]

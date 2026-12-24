@@ -59,6 +59,9 @@
       location = "group:Packages/Features/Help">
    </FileRef>
    <FileRef
+      location = "group:Packages/Features/HelpApi">
+   </FileRef>
+   <FileRef
       location = "group:Packages/Features/IconPicker">
    </FileRef>
    <FileRef

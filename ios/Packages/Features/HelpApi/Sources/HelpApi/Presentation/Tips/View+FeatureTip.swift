@@ -8,9 +8,10 @@ public extension View {
     }
 }
 
-/// Hands the view to the ``FeatureTipAnchoring`` in the environment; without one, leaves it as it is.
+// Internal, because Skip can't bridge private views.
+/// Hands the view to the ``FeatureTipAnchoring`` in the environment; without one, it stays as it is.
 ///
-/// Internal, because Skip can't bridge private views.
+/// One branch, so the anchored view keeps its identity when the anchoring appears or disappears.
 struct FeatureTipModifier: ViewModifier {
     // MARK: - Public Variables
 
@@ -20,12 +21,7 @@ struct FeatureTipModifier: ViewModifier {
     // MARK: - UI Structure
 
     func body(content: Content) -> some View {
-        // Set once at the root, so the branch never changes while the view is on screen.
-        if let anchoring {
-            anchoring.anchor(AnyView(content), tip: id, arrowEdge: arrowEdge)
-        } else {
-            content
-        }
+        anchoring.anchor(AnyView(content), tip: id, arrowEdge: arrowEdge)
     }
 
     // MARK: - Private Variables

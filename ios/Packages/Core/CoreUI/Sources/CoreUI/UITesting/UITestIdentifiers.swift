@@ -479,6 +479,8 @@ public enum UITestIdentifiers {
         public static let appLockFootnote = "settings.appLockFootnote"
         public static let appLockDelayPicker = "settings.appLockDelayPicker"
         public static func appLockDelayOption(_ id: String) -> String { "settings.appLockDelayOption.\(id)" }
+        /// Settings › Developer › Preview Tips.
+        public static let previewTipsRow = "settings.previewTipsRow"
     }
 
     /// The lock screen and the app-switcher privacy cover (App lock, ADR 0035).
