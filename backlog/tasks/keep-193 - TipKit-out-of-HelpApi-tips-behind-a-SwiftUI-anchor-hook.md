@@ -1,11 +1,11 @@
 ---
 id: KEEP-193
 title: 'TipKit out of HelpApi: tips behind a SwiftUI anchor hook'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T20:43:00Z'
-updated_date: '2026-12-23T17:45:00Z'
+updated_date: '2026-12-24T11:48:00Z'
 labels:
   - tech
   - android
