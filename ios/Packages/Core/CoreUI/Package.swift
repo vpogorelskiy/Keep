@@ -11,18 +11,18 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../CombineCompat"),
         .package(path: "../Assets"),
         .package(path: "../CoreDomain"),
+        .package(path: "../CoreUtilities"),
         .package(path: "../Icons")
     ],
     targets: [
         .target(
             name: "CoreUI",
             dependencies: [
-                "CombineCompat",
                 "Assets",
                 "CoreDomain",
+                "CoreUtilities",
                 "Icons"
             ]
         ),

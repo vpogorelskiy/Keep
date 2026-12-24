@@ -19,7 +19,7 @@ private struct AppLockSceneModifier: ViewModifier {
         controller: AppLockController,
         presenter: AppLockWindowPresenter
     ) {
-        _controller = ObservedObject(wrappedValue: controller)
+        self.controller = controller
         self.presenter = presenter
     }
 
@@ -43,7 +43,7 @@ private struct AppLockSceneModifier: ViewModifier {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var controller: AppLockController
+    private let controller: AppLockController
     @Environment(\.scenePhase)
     private var scenePhase
     private let presenter: AppLockWindowPresenter

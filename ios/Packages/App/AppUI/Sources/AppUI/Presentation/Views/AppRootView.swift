@@ -94,6 +94,7 @@ struct AppRootView: View {
             ViewActionAnalyticsMapper.event(for: action).map { Container.shared.analyticsService().track($0) }
         }
         .environment(\.analyticsService, Container.shared.analyticsService())
+        .environment(\.donationService, Container.shared.donationService())
         .preferredColorScheme(appColorScheme)
         .onOpenURL { url in
             if viewModel.handleOpenURL(url, isRecoveryShowing: isShowingRecovery) == .recoveryPrompt {

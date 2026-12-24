@@ -1,6 +1,6 @@
-import CombineCompat
 import CoreUtilities
 import Foundation
+import Observation
 
 /// Services `AnalyticsConsentController` needs.
 public protocol AnalyticsConsentControllerDeps {
@@ -15,18 +15,22 @@ public protocol AnalyticsConsentControllerDeps {
 ///
 /// Read by the first-launch intro (IntroGuide) and the Share usage statistics switch in About › Support.
 @MainActor
-public final class AnalyticsConsentController: ObservableObject {
+@Observable
+public final class AnalyticsConsentController {
     public typealias Deps = AnalyticsConsentControllerDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var consent: AnalyticsConsent
+    public private(set) var consent: AnalyticsConsent
+    /// Called synchronously after the consent changed. `IntroGuideCoordinator` sets it; the last
+    /// pending step must leave with the answer, in the same run-loop turn.
+    @ObservationIgnored public var onConsentChange: ((AnalyticsConsent) -> Void)?
 
     // MARK: - Constructors
 
     public init(deps: Deps) {
         self.deps = deps
-        consent = Self.storedConsent(in: deps.storage)
+        self.consent = Self.storedConsent(in: deps.storage)
     }
 
     // MARK: - Public Methods
@@ -49,6 +53,7 @@ public final class AnalyticsConsentController: ObservableObject {
         consent = newConsent
         Logger.shared.info("[Analytics] consent: \(newConsent.rawValue)")
         deps.analyticsService.setCollectionEnabled(newConsent.allowsCollection)
+        onConsentChange?(newConsent)
     }
 
     // MARK: - Private Variables

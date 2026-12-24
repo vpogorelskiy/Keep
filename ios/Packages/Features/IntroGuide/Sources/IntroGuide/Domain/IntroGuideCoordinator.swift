@@ -17,11 +17,10 @@ final class IntroGuideCoordinator: ObservableObject {
     init(analyticsConsent: AnalyticsConsentController) {
         self.analyticsConsent = analyticsConsent
         pendingSteps = Self.pendingSteps(consent: analyticsConsent.consent)
-        // `$consent` emits before the property changes; the emitted value is the new one.
-        consentCancellable = analyticsConsent.$consent
-            .map(Self.pendingSteps(consent:))
-            .removeDuplicates()
-            .sink { [weak self] steps in self?.pendingSteps = steps }
+        // Synchronous, so the answered step leaves with the answer.
+        analyticsConsent.onConsentChange = { [weak self] consent in
+            self?.pendingSteps = Self.pendingSteps(consent: consent)
+        }
     }
 
     // MARK: - Public Methods
@@ -34,7 +33,6 @@ final class IntroGuideCoordinator: ObservableObject {
     // MARK: - Private Variables
 
     private let analyticsConsent: AnalyticsConsentController
-    private var consentCancellable: AnyCancellable?
 }
 
 // MARK: - IntroGuideStatusProviding

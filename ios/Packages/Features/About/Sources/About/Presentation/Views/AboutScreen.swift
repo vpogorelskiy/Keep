@@ -186,7 +186,7 @@ struct AboutScreen: View {
     @State private var toast: Toast?
     @State private var isShowingDonation = false
     /// The answer to "Share usage statistics"; the switch shows it and changes it right away.
-    @ObservedObject private var usageStatistics: AnalyticsConsentController
+    private let usageStatistics: AnalyticsConsentController
 
     @Environment(\.actionHandler)
     private var actionHandler

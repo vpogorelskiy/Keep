@@ -176,7 +176,7 @@ struct AppLockRootView: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var controller: AppLockController
+    private let controller: AppLockController
     @AppStorage(UserDefaultsKey.appColorScheme.rawValue)
     private var storedThemeRaw = AppColorScheme.system.rawValue
 }

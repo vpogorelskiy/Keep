@@ -94,7 +94,7 @@ public struct SupportCard: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: SupportCardViewModel
+    private let viewModel: SupportCardViewModel
     @State private var isShowingDonation = false
 
     // MARK: - Constants

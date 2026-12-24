@@ -52,12 +52,12 @@ struct MainTabView: View {
     @State private var tabTapCount = 0
 
     /// Receives gear button taps from every tab root (`TabNavigationScreen`).
-    @StateObject private var settingsHandler = SettingsNavigationHandler()
+    @State private var settingsHandler = SettingsNavigationHandler()
 
     /// Set by tab content that hides the tab bar (Transactions search).
     ///
     /// The "+" hit area hides too, so it doesn't cover the content that takes the bar's place.
-    @StateObject private var tabBarVisibility = TabBarVisibility()
+    @State private var tabBarVisibility = TabBarVisibility()
 
     /// The First day of week setting: every `DatePicker` and chart below follows it (`\.calendar`).
     ///
@@ -133,8 +133,11 @@ struct MainTabView: View {
         .environment(\.toastPresenter, ToastPresenter { toast = $0 })
         .environment(\.settingsNavigationHandler, settingsHandler)
         .environment(\.calendar, appCalendar.calendar)
-        .onReceive(settingsHandler.openSettingsRequests) {
-            openSettings()
+        // The root is never covered, so no request can arrive while nobody reads.
+        .task {
+            for await _ in settingsHandler.openSettingsRequests() {
+                openSettings()
+            }
         }
         .onReceive(dismissPresentations) {
             presentedSheet = nil
