@@ -692,11 +692,10 @@ final class TransactionsViewModelTests: XCTestCase {
         await waitUntil { !self.sut.isLoading }
         XCTAssertTrue(sut.draftTransactions.isEmpty)
 
-        // A Siri draft is saved while the list is open; the repository publishes (first value dropped).
+        // A Siri draft is saved while the list is open; every event on the drafts stream reloads them.
         mockDrafts.drafts = [
             Transaction(id: "siri-1", type: .expense, fromAmount: 5, toAmount: 0, fromAccountId: "account-1", toAccountId: "", date: today, isDraft: true)
         ]
-        mockDrafts.changes.send(mockDrafts.transactionDrafts)
         mockDrafts.changes.send(mockDrafts.transactionDrafts)
 
         await waitUntil { self.sut.draftTransactions.map(\.id) == ["siri-1"] }

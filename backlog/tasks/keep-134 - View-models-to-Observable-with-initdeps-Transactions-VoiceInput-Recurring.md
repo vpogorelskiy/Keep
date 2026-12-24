@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:26:00Z'
-updated_date: '2026-12-23T20:12:00Z'
+updated_date: '2026-12-24T14:30:00Z'
 labels:
   - tech
   - android
@@ -125,9 +125,9 @@ Existing behaviour tests stay; doubles move to `AsyncStreamStub`, and view model
 
 2026-12-23, implementation: all six phases are done, one commit per phase, following the approved plan.
 
-AC #1: grep of the sources and tests of Transactions, TransactionsApi, VoiceInput and Recurring for `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `objectWillChange`, `@Injected` and `import Combine`: 0 hits. `import CombineCompat` stays in six source files, because the accounts, categories and favorites use cases and the date format are still publishers (`TODO(KEEP-135)`, `TODO(KEEP-136)`): TransactionFormDetails, PlainFormViewModel, TransactionsViewModel and AddTransactionSheetPreviews in Transactions; RecurringRulesViewModel and RecurringRuleFormViewModel in Recurring. The test mocks of those use cases import it too.
+AC #1: grep of the sources and tests of Transactions, TransactionsApi, VoiceInput and Recurring for `ObservableObject`, `@Published`, `@StateObject`, `@ObservedObject`, `objectWillChange`, `@Injected` and `import Combine`: 0 hits. `import CombineCompat` stays in five source files, because the categories use case and the date format are still publishers (`TODO(KEEP-136)`): TransactionFormDetails, TransactionsViewModel and AddTransactionSheetPreviews in Transactions; RecurringRulesViewModel and RecurringRuleFormViewModel in Recurring. The test mocks of those use cases import it too. (Repointed after the rebase onto the newer `skip`, where KEEP-135 already made the accounts, favorites and currencies use cases streams; before it, PlainFormViewModel bridged the favorites publisher and made it six files.)
 
-Temporary bridges to remove: Budgets' `monthDataChanges()` (KEEP-135), Settings' `recurringRuleCount` in Integration (KEEP-136).
+Temporary bridges to remove: Settings' `recurringRuleCount` and `tagCount` in Integration (KEEP-136). Budgets' transactions bridge is gone after the rebase (KEEP-135 made the month observer read the stream directly).
 
 Behavior: a load of the Add Transaction sheet or the rule form that is cancelled because a pushed screen covers it runs again on return, and shows no error. A finished load doesn't repeat. `RecurringRulesFeedback` keeps a message until the Recurring list has read it.
 
@@ -138,6 +138,10 @@ Not verified, by the user's decision (unit tests only): the UI suites of AC #2, 
 2026-12-23, checks: `fastlane build` and `lint` pass; unit tests of CoreUtilities, Transactions, Recurring, VoiceInput, Budgets, Settings, Integration and AppUI: 1,124 passed, 1 skipped (an existing XCTSkipUnless in Integration); Transactions and Recurring again after the last change to their test files: 641 passed. `android/scripts/build.sh` passes; its first Swift build attempt failed with "No Android NDK is installed", and the script's own retry succeeded.
 
 Review full 2026-12-23: 0 Critical, 9 Important (6 test-gap, 2 comments, 1 project-rule), 11 Advisory; added: two lines in unit-tests.md (a test that sends a value through every followed stream; two tests for a one-time load)
+
+2026-12-24, rebase: rebased onto the newer `skip` (KEEP-135 and KEEP-193 in). Budgets and Overview read the transactions stream directly now (their KEEP-135 code replaced the bridge this task had added for them); the remaining categories and date-format bridges are repointed `TODO(KEEP-136)`. Build, lint and the unit tests of CoreUtilities, Transactions, Recurring, VoiceInput, Overview, Budgets, Settings, Integration and AppUI all pass.
+
+Review full 2026-12-24 (after the rebase): 0 Critical, 4 Important (4 comments), 6 Advisory; added: none — all four are comment-accuracy slips that need judgment, no lint can catch them. All four are fixed: the drafts test's stale "first value dropped" comment and duplicate send; `ios-review-pr`'s SKILL.md and this task's notes and Final Summary repointed to KEEP-136 (KEEP-135 is done on `skip`); `ObserveTransactionsUseCase`'s doc no longer claims every stored transaction — the stream carries the newest 500, as the repository's does. One Important reported by a single agent (a claimed test gap in `testChangeDuringTheFirstLoad_IsShownAfterIt`) was dropped as not confirmable: the mock's held call returns the value captured when it was made, so only the change-triggered reload can satisfy the test.
 
 2026-12-23, review fixes: all nine Important findings are fixed. A failed draft confirmation in the transactions list is now logged and tracked (it was only shown). Unit tests of Transactions, Recurring, Budgets and Integration: 818 passed, 1 skipped; build and lint pass. The new tests were checked by breaking the code they guard: the eight tests expected to fail did, and no others. Advisory findings are left as they are.
 
@@ -151,5 +155,5 @@ The view models of Transactions, VoiceInput and Recurring are `@MainActor @Obser
 
 Verified with the app build, lint, the Android build and the unit tests of the eight affected packages. UI suites and screenshots were not run (user's decision).
 
-Follow-ups: KEEP-135 and KEEP-136 convert the accounts, categories, favorites and date-format publishers and remove the bridges in Budgets and Settings.
+Follow-ups: KEEP-136 converts the categories and date-format publishers and removes the bridges in Settings; KEEP-135 (accounts, favorites, currencies) is already done on `skip`.
 <!-- SECTION:FINAL_SUMMARY:END -->
