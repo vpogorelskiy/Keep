@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import Foundation
 import SettingsApi
 @testable import SharedAccess
@@ -185,21 +184,21 @@ final class SharedAccessViewModelTests: XCTestCase {
     }
 
     func testOffline_ShowsOffline() async {
-        sut.start()
+        let following = Task { await sut.start() }
 
         deps.online.send(false)
 
         await waitUntil { self.sut.syncLine == .offline }
-        sut.stop()
+        following.cancel()
     }
 
     func testSyncStatus_ShowsSyncing() async {
-        sut.start()
+        let following = Task { await sut.start() }
 
         deps.sync.send(.syncing)
 
         await waitUntil { self.sut.syncLine == .syncing }
-        sut.stop()
+        following.cancel()
     }
 }
 
@@ -242,8 +241,8 @@ private extension SharedAccessViewModelTests {
 private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
     let inspector = FakeInspector()
     let sharing = FakeSharing()
-    let sync = PassthroughSubject<SyncStatus, Never>()
-    let online = CurrentValueSubject<Bool, Never>(true)
+    let sync = AsyncStreamStub<SyncStatus>()
+    let online = AsyncStreamStub<Bool>()
     var folder: URL? = FileManager.default.temporaryDirectory.appendingPathComponent("shared-access-tests")
     private(set) var configured: [String] = []
     private(set) var folderLookups = 0
@@ -259,9 +258,10 @@ private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
     var cloudSharing: CloudSharingConfigurable { sharing }
     var documentRecovery: DocumentRecovering { recovery }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { configure }
-    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> { sync.eraseToAnyPublisher() }
     var analytics: any AnalyticsService { NoOpAnalyticsService() }
-    var isOnlinePublisher: AnyPublisher<Bool, Never> { online.eraseToAnyPublisher() }
+
+    func syncStatusUpdates() -> AsyncStream<SyncStatus> { sync.makeStream() }
+    func isOnlineUpdates() -> AsyncStream<Bool> { online.makeStream() }
 
     func iCloudFolderURL() async -> URL? {
         folderLookups += 1

@@ -1,5 +1,4 @@
 import Analytics
-import CombineCompat
 import CoreUI
 import CoreUtilities
 import FactoryKit
@@ -48,15 +47,17 @@ private struct ContainerSharedAccessViewModelDeps: SharedAccessViewModelDeps {
     var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { Container.shared.configureCloudSharingUseCase() }
-    // TODO(KEEP-136): pass the stream once SharedAccessViewModel reads it with `for await`.
-    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
-        sharedAccessPreviewCase?.syncStatusPublisher
-            ?? AnyPublisher.following { Container.shared.syncableStorage().syncStatusUpdates() }
-    }
-    var isOnlinePublisher: AnyPublisher<Bool, Never> {
-        sharedAccessPreviewCase?.isOnlinePublisher ?? Container.shared.connectivityService().onlinePublisher()
-    }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
+
+    func syncStatusUpdates() -> AsyncStream<SyncStatus> {
+        sharedAccessPreviewCase?.syncStatusUpdates()
+            ?? Container.shared.syncableStorage().syncStatusUpdates()
+    }
+
+    func isOnlineUpdates() -> AsyncStream<Bool> {
+        sharedAccessPreviewCase?.isOnlineUpdates()
+            ?? Container.shared.connectivityService().onlineUpdates()
+    }
 
     func iCloudFolderURL() async -> URL? {
         await Task.detached(priority: .userInitiated) { AutomergeUbiquityPaths.ubiquityDocumentsDirectory() }.value

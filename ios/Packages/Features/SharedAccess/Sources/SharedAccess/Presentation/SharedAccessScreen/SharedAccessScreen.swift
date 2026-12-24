@@ -11,7 +11,7 @@ struct SharedAccessScreen: View {
     // MARK: - Constructors
 
     init(viewModel: SharedAccessViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -32,8 +32,7 @@ struct SharedAccessScreen: View {
         .accessibilityIdentifier(UITestIdentifiers.SharedAccess.screen)
         .navigationTitle(Strings.SharedAccess.title)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { viewModel.start() }
-        .onDisappear { viewModel.stop() }
+        .task { await viewModel.start() }
         .sheet(isPresented: $viewModel.isShowingShareSpace, onDismiss: viewModel.shareSpaceSheetDidClose) {
             ShareSpaceSheet(viewModel: viewModel)
         }
@@ -107,7 +106,7 @@ struct SharedAccessScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: SharedAccessViewModel
+    @State private var viewModel: SharedAccessViewModel
     @Environment(\.openURL)
     private var openURL
 

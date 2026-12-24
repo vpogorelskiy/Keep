@@ -29,14 +29,11 @@ final class IncomingFileCoordinatorTests: XCTestCase {
 
     func testTheLinkedFile_ShowsNoSheet_ToastsAndSyncs() async {
         deps.inspector.results[url("Family")] = facts("Family", isActiveFile: true, isShared: true)
-        var toasts: [String] = []
-        let subscription = sut.upToDatePublisher.sink { toasts.append($0) }
 
         sut.handle(url: url("Family"))
 
-        await waitUntil { toasts == ["Family"] && self.deps.syncCount == 1 }
+        await waitUntil { self.sut.pendingUpToDateSpaceName == "Family" && self.deps.syncCount == 1 }
         XCTAssertNil(sut.state)
-        subscription.cancel()
     }
 
     func testSeveralFiles_TheLastOneWins() async {

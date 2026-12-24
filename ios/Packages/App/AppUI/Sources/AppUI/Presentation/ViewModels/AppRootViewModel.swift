@@ -35,9 +35,6 @@ final class AppRootViewModel: ObservableObject {
             .removeDuplicates()
             .sink { [weak self] in self?.availability = $0 }
             .store(in: &cancellables)
-        incomingFileCoordinator.openErrorPublisher
-            .sink { [weak self] in self?.incomingFileOpenError = $0 }
-            .store(in: &cancellables)
         // Emits on the main actor: the status provider is `@MainActor`.
         deps.introGuideStatus.isPendingPublisher
             .sink { [weak self] in self?.isShowingIntroGuide = $0 }
@@ -55,7 +52,7 @@ final class AppRootViewModel: ObservableObject {
 
     /// Why a file handed to the app couldn't be opened.
     var documentOpenError: DocumentOpenError? {
-        incomingFileOpenError
+        incomingFileCoordinator.openError
     }
 
     /// Drives the error alert; dismissing it clears the error.
@@ -100,6 +97,4 @@ final class AppRootViewModel: ObservableObject {
     private let incomingFileCoordinator: any IncomingFileHandling
     private var cancellables = Set<AnyCancellable>()
     private let dismissPresentationsSubject = PassthroughSubject<Void, Never>()
-
-    @Published private var incomingFileOpenError: DocumentOpenError?
 }

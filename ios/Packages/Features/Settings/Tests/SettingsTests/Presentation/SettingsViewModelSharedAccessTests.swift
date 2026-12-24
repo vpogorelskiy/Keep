@@ -1,6 +1,5 @@
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 @testable import Settings
 import SettingsApi
 import StorageApi
@@ -20,17 +19,11 @@ final class SettingsViewModelSharedAccessTests: XCTestCase {
         suiteName = "SettingsViewModelSharedAccessTests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
-        let storage = storage!
-        Container.shared.userDefaultsStorage.register { storage }
-        Container.shared.appDateFormatter.register {
-            AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        }
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(suiteName, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 
     override func tearDownWithError() throws {
-        Container.shared.reset()
         defaults.removePersistentDomain(forName: suiteName)
         try FileManager.default.removeItem(at: folder)
         try super.tearDownWithError()
@@ -74,14 +67,7 @@ final class SettingsViewModelSharedAccessTests: XCTestCase {
 
 private extension SettingsViewModelSharedAccessTests {
     func makeSUT() -> SettingsViewModel {
-        SettingsViewModel(
-            setDefaultCurrencyUseCase: NoOpUseCase(),
-            configureCloudSharingUseCase: NoOpUseCase(),
-            disableCloudSharingUseCase: NoOpUseCase(),
-            eraseDataUseCase: NoOpUseCase(),
-            seedDefaultDataUseCase: NoOpUseCase(),
-            appLockSettings: AppLockSettingsFake()
-        )
+        SettingsViewModel(deps: SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake()))
     }
 
     /// Saves a link to a space file, as setting up sharing does.
@@ -93,12 +79,3 @@ private extension SettingsViewModelSharedAccessTests {
 }
 
 // MARK: - Fakes
-
-/// No-op implementation of the Settings use cases these tests don't exercise.
-private struct NoOpUseCase: SetDefaultCurrencyUseCase, ConfigureCloudSharingUseCase,
-    DisableCloudSharingUseCase, EraseDataUseCase, SeedDefaultDataUseCase {
-    func execute() async throws {}
-    func execute(currencyId: String) async {}
-    func execute(folderURL: URL, fileName: String) async throws {}
-    func execute(folderURL: URL) async throws {}
-}

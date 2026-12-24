@@ -1,6 +1,6 @@
 import AppLock
 import AppLockApi
-import CombineCompat
+import CoreUtilities
 import Currencies
 import CurrenciesApi
 import FactoryKit
@@ -12,28 +12,28 @@ import SettingsApi
 import StorageApi
 import Tags
 
+@MainActor
 struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
-    /// The tips belong to Help, which Settings can't import.
-    var featureTipPreviewing: any FeatureTipPreviewing { Container.shared.featureTipPreviewing() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var appDateFormatter: AppDateFormatter { Container.shared.appDateFormatter() }
+    var appCalendar: AppCalendar { Container.shared.appCalendar() }
     var setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase { Container.shared.setDefaultCurrencyUseCase() }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { Container.shared.configureCloudSharingUseCase() }
     var disableCloudSharingUseCase: DisableCloudSharingUseCase { Container.shared.disableCloudSharingUseCase() }
     var eraseDataUseCase: EraseDataUseCase { Container.shared.eraseDataUseCase() }
     var seedDefaultDataUseCase: SeedDefaultDataUseCase { Container.shared.seedDefaultDataUseCase() }
     var appLockSettings: any AppLockSettingsManaging { Container.shared.appLockSettings() }
+    /// The tips belong to Help, which Settings can't import.
+    var featureTipPreviewing: (any FeatureTipPreviewing)? { Container.shared.featureTipPreviewing() }
+
     /// Recurring rules belong to Recurring, which Settings can't import.
-    // TODO(KEEP-136): pass the stream once SettingsViewModel reads it with `for await`.
-    var recurringRuleCount: AnyPublisher<Int, Never> {
-        AnyPublisher.following { Container.shared.observeRecurringRulesUseCase().execute() }
-            .map(\.count)
-            .eraseToAnyPublisher()
+    func recurringRuleCounts() -> AsyncStream<Int> {
+        Container.shared.observeRecurringRulesUseCase().execute().mapped(\.count)
     }
+
     /// Tags belong to the Tags feature, which Settings can't import.
-    // TODO(KEEP-136): pass the stream once SettingsViewModel reads it with `for await`.
-    var tagCount: AnyPublisher<Int, Never> {
-        AnyPublisher.following { Container.shared.observeTagsUseCase().execute() }
-            .map(\.count)
-            .eraseToAnyPublisher()
+    func tagCounts() -> AsyncStream<Int> {
+        Container.shared.observeTagsUseCase().execute().mapped(\.count)
     }
 }
 

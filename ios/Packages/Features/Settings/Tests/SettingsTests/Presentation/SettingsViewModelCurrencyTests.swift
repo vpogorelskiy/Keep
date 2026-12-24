@@ -1,7 +1,5 @@
-import Combine
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 @testable import Settings
 import SettingsApi
 import TestSupport
@@ -22,26 +20,18 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
         storage = UserDefaultsStorage(defaults: defaults)
         storage.set("USD", forKey: .defaultCurrencyId)
 
-        let storage = storage!
-        Container.shared.userDefaultsStorage.register { storage }
-        Container.shared.appDateFormatter.register {
-            AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        }
-
         setDefault = SpySetDefaultCurrency()
         sut = SettingsViewModel(
-            setDefaultCurrencyUseCase: setDefault,
-            configureCloudSharingUseCase: NoOpUseCase(),
-            disableCloudSharingUseCase: NoOpUseCase(),
-            eraseDataUseCase: NoOpUseCase(),
-            seedDefaultDataUseCase: NoOpUseCase(),
-            appLockSettings: AppLockSettingsFake()
+            deps: SettingsViewModelTestDeps(
+                storage: storage,
+                appLockSettings: AppLockSettingsFake(),
+                setDefaultCurrencyUseCase: setDefault
+            )
         )
     }
 
     override func tearDown() {
         sut = nil
-        Container.shared.reset()
         defaults.removePersistentDomain(forName: suiteName)
         super.tearDown()
     }
@@ -70,45 +60,38 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
         XCTAssertEqual(sut.pinnedCurrenciesCount, 2)
     }
 
-    func testRecurringRuleCountFollowsThePublisher() async {
-        let counts = CurrentValueSubject<Int, Never>(2)
-        let viewModel = SettingsViewModel(
-            setDefaultCurrencyUseCase: setDefault,
-            configureCloudSharingUseCase: NoOpUseCase(),
-            disableCloudSharingUseCase: NoOpUseCase(),
-            eraseDataUseCase: NoOpUseCase(),
-            seedDefaultDataUseCase: NoOpUseCase(),
-            appLockSettings: AppLockSettingsFake(),
-            recurringRuleCount: counts.eraseToAnyPublisher()
-        )
+    func testRecurringRuleCountFollowsTheStream() async {
+        let deps = SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake())
+        deps.ruleCounts.send(2)
+        let viewModel = SettingsViewModel(deps: deps)
+        // The screen's `.task`, which follows the counts.
+        let following = Task { await viewModel.start() }
+
         await waitUntil { viewModel.recurringRuleCount == 2 }
 
-        counts.send(3)
+        deps.ruleCounts.send(3)
 
         await waitUntil { viewModel.recurringRuleCount == 3 }
+        following.cancel()
     }
 
-    func testRecurringRuleCountIsUnknownWithoutAPublisher() {
+    func testRecurringRuleCountIsUnknownWithoutAValue() {
         XCTAssertNil(sut.recurringRuleCount)
     }
 
-    func testTagCountFollowsThePublisher() async {
-        let counts = CurrentValueSubject<Int, Never>(4)
-        let viewModel = SettingsViewModel(
-            setDefaultCurrencyUseCase: setDefault,
-            configureCloudSharingUseCase: NoOpUseCase(),
-            disableCloudSharingUseCase: NoOpUseCase(),
-            eraseDataUseCase: NoOpUseCase(),
-            seedDefaultDataUseCase: NoOpUseCase(),
-            appLockSettings: AppLockSettingsFake(),
-            tagCount: counts.eraseToAnyPublisher()
-        )
+    func testTagCountFollowsTheStream() async {
+        let deps = SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake())
+        deps.tagsCounts.send(4)
+        let viewModel = SettingsViewModel(deps: deps)
+        let following = Task { await viewModel.start() }
+
         await waitUntil { viewModel.tagCount == 4 }
 
-        counts.send(5)
+        deps.tagsCounts.send(5)
 
         await waitUntil { viewModel.tagCount == 5 }
-        XCTAssertNil(sut.tagCount, "unknown without a publisher")
+        following.cancel()
+        XCTAssertNil(sut.tagCount, "unknown without a value")
     }
 
     func testPinnedCountIncludesADefaultThatIsNotStored() {
@@ -126,9 +109,3 @@ private final class SpySetDefaultCurrency: SetDefaultCurrencyUseCase, @unchecked
     }
 }
 
-private struct NoOpUseCase: ConfigureCloudSharingUseCase, DisableCloudSharingUseCase, EraseDataUseCase,
-    SeedDefaultDataUseCase {
-    func execute() async throws {}
-    func execute(folderURL: URL, fileName: String) async throws {}
-    func execute(folderURL: URL) async throws {}
-}

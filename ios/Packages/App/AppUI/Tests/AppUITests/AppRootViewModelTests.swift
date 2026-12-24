@@ -49,7 +49,7 @@ final class AppRootViewModelTests: XCTestCase {
     // MARK: - Error alert
 
     func testOpenError_FromAnIncomingFile_ShowsAndClears() {
-        incomingFile.openError.send(.missing)
+        incomingFile.openError = .missing
         XCTAssertEqual(sut.documentOpenError, .missing)
         XCTAssertTrue(sut.isShowingOpenError)
 
@@ -137,16 +137,15 @@ private final class FakeDocumentOpenCoordinator: DocumentOpenCoordinating {
 
 @MainActor
 private final class FakeIncomingFileCoordinator: IncomingFileHandling {
-    let openError = CurrentValueSubject<DocumentOpenError?, Never>(nil)
+    var openError: DocumentOpenError?
     private(set) var handledURLs: [URL] = []
     private(set) var dismissCount = 0
 
     var isActive: Bool { false }
-    var isActivePublisher: AnyPublisher<Bool, Never> { Just(false).eraseToAnyPublisher() }
-    var upToDatePublisher: AnyPublisher<String, Never> { Empty().eraseToAnyPublisher() }
-    var openErrorPublisher: AnyPublisher<DocumentOpenError?, Never> { openError.eraseToAnyPublisher() }
+    var pendingUpToDateSpaceName: String? { nil }
 
     func handle(url: URL) { handledURLs.append(url) }
     func dismiss() { dismissCount += 1 }
-    func clearOpenError() { openError.send(nil) }
+    func clearPendingUpToDateSpaceName() {}
+    func clearOpenError() { openError = nil }
 }

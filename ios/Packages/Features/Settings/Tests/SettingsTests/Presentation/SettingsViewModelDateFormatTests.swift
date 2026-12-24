@@ -1,8 +1,6 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 @testable import Settings
 import SettingsApi
 import XCTest
@@ -19,13 +17,9 @@ final class SettingsViewModelDateFormatTests: XCTestCase {
         suiteName = "SettingsViewModelDateFormatTests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
-
-        let storage = storage!
-        Container.shared.userDefaultsStorage.register { storage }
     }
 
     override func tearDown() {
-        Container.shared.reset()
         defaults.removePersistentDomain(forName: suiteName)
         appDateFormatter = nil
         super.tearDown()
@@ -70,9 +64,9 @@ final class SettingsViewModelDateFormatTests: XCTestCase {
     }
 
     func testSelectFirstWeekdayPersistsAndAppliesToTheAppCalendar() {
-        let calendar = AppCalendar(storage: storage)
-        Container.shared.appCalendar.register { calendar }
-        let sut = makeSUT()
+        let deps = SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake())
+        let calendar = deps.appCalendar
+        let sut = SettingsViewModel(deps: deps)
 
         sut.selectFirstWeekday(.saturday)
 
@@ -85,25 +79,8 @@ final class SettingsViewModelDateFormatTests: XCTestCase {
     // MARK: - Helpers
 
     private func makeSUT() -> SettingsViewModel {
-        let formatter = AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        appDateFormatter = formatter
-        Container.shared.appDateFormatter.register { formatter }
-        return SettingsViewModel(
-            setDefaultCurrencyUseCase: StubUseCase(),
-            configureCloudSharingUseCase: StubUseCase(),
-            disableCloudSharingUseCase: StubUseCase(),
-            eraseDataUseCase: StubUseCase(),
-            seedDefaultDataUseCase: StubUseCase(),
-            appLockSettings: AppLockSettingsFake()
-        )
+        let deps = SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake())
+        appDateFormatter = deps.appDateFormatter
+        return SettingsViewModel(deps: deps)
     }
-}
-
-/// No-op implementation of the Settings use cases; none of them run in these tests.
-private struct StubUseCase: SetDefaultCurrencyUseCase, ConfigureCloudSharingUseCase,
-    DisableCloudSharingUseCase, EraseDataUseCase, SeedDefaultDataUseCase {
-    func execute() async throws {}
-    func execute(currencyId: String) async {}
-    func execute(folderURL: URL, fileName: String) async throws {}
-    func execute(folderURL: URL) async throws {}
 }

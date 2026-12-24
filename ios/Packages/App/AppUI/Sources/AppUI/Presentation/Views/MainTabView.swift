@@ -142,11 +142,13 @@ struct MainTabView: View {
         .onReceive(dismissPresentations) {
             presentedSheet = nil
         }
-        .onReceive(incomingFiles.isActivePublisher) { isActive in
+        .onChange(of: incomingFiles.isActive) { _, isActive in
             updateIncomingFileSheet(isActive: isActive)
         }
-        .onReceive(incomingFiles.upToDatePublisher) { spaceName in
+        .onChange(of: incomingFiles.pendingUpToDateSpaceName) { _, spaceName in
+            guard let spaceName else { return }
             toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), icon: Icons.Settings.toastDone)
+            incomingFiles.clearPendingUpToDateSpaceName()
         }
         .onChange(of: presentedSheet) { oldSheet, newSheet in
             if oldSheet == .incomingFile, newSheet == nil, incomingFiles.isActive {
