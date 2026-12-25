@@ -8,9 +8,7 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 # Both the Swift build (skip android build) and the Android Gradle plugin (stripping the .so files) need an NDK. The only
 # one on a machine with just the Swift Android SDK is the one inside it (set ANDROID_NDK_HOME to use another). Without it
 # `swift build --swift-sdk ...-android28` fails with "No Android NDK is installed at any of the standard locations".
-if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
-    ANDROID_NDK_HOME="$(ls -d "$HOME"/Library/org.swift.swiftpm/swift-sdks/swift-*_android.artifactbundle/swift-android/android-ndk-* 2>/dev/null | sort | tail -1 || true)"
-fi
+source "$(dirname "${BASH_SOURCE[0]}")/find-ndk.sh"
 if [[ ! -d "${ANDROID_NDK_HOME:-}" ]]; then
     echo "error: no Android NDK: install the Swift Android SDK (android/README.md) or set ANDROID_NDK_HOME" >&2
     exit 1
@@ -63,9 +61,11 @@ trap restore_resolved EXIT
 
 # Skip copies the read-only Automerge package into its build folder, and the next build fails to replace the copy.
 # Making the copies writable fixes that; chmod -R doesn't follow symlinks, so the shared cache stays read-only.
-if [[ -d "$ANDROID_DIR/.build/plugins/outputs" ]]; then
-    find "$ANDROID_DIR/.build/plugins/outputs" -type d -name automerge-swift -path '*Packages*' -prune -exec chmod -R u+w {} +
-fi
+for outputs in "$ANDROID_DIR/.build/plugins/outputs" "$ANDROID_DIR/SharedPackages/.build/plugins/outputs"; do
+    if [[ -d "$outputs" ]]; then
+        find "$outputs" -type d -name automerge-swift -path '*Packages*' -prune -exec chmod -R u+w {} +
+    fi
+done
 
 # The catalogue icons are git-ignored: merge them from ~/.config/keep/icons, as the iOS lanes do (cards only without it).
 python3 -I "$REPO_DIR/scripts/merge_icons.py"

@@ -45,7 +45,8 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Build the debug APK (`.build/Android/app/outputs/apk/`) | `android/scripts/build.sh` |
 | Build the release APK | `android/scripts/build.sh assembleRelease` |
 | Install and start the app | `android/scripts/run.sh` |
-| A shared package's tests on the device | `android/scripts/test.sh [Core/CoreDomain]` |
+| Shared packages' tests on the device | `android/scripts/test.sh [Core/CoreDomain …]` |
+| Build every shared package through `SharedPackages/` (a package alone can fail with "no such module 'SwiftUI'") | `android/scripts/build-packages.sh [aarch64 armv7 x86_64]` |
 | Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
 | Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
@@ -84,6 +85,7 @@ unstripped ("Unable to strip the following libraries").
 | Path | Contents |
 |---|---|
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
+| `SharedPackages/` | The umbrella package over every shared package with an Android part; no product uses it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |

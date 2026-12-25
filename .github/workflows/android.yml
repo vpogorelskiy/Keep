@@ -1,0 +1,90 @@
+# The shared packages' Android build and unit tests (ADR 0083). iOS tests run in Xcode Cloud (ADR 0054).
+name: Android
+
+on:
+  pull_request:
+    branches: [skip]
+    paths:
+      - "ios/Packages/**"
+      - "android/**"
+      - "scripts/merge_icons.py"
+      - ".github/workflows/android.yml"
+      - "!**/*.md"
+  # TODO: remove before the pull request (KEEP-139): it only tries the workflow on the task branch.
+  push:
+    branches: [KEEP-139-Foundation-Packages-Skip-CI]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [build, test]
+    env:
+      # The runner sets it to its own NDK; the scripts take the one inside the Swift Android SDK.
+      ANDROID_NDK_HOME: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Swift, Skip and the Android SDK
+        run: android/scripts/ci-setup.sh
+
+      - name: Cache keys of Automerge and GRDB
+        id: keys
+        run: |
+          automerge="$(android/scripts/build-automerge.sh --key)"
+          grdb="$(android/scripts/prepare-grdb.sh --key)"
+          echo "automerge=$automerge" >> "$GITHUB_OUTPUT"
+          echo "grdb=$grdb" >> "$GITHUB_OUTPUT"
+
+      - name: Automerge core cache
+        id: automerge
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/Keep-automerge/${{ steps.keys.outputs.automerge }}
+          key: automerge-${{ runner.os }}-${{ steps.keys.outputs.automerge }}
+
+      - name: GRDB cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/Keep-grdb/${{ steps.keys.outputs.grdb }}
+          key: grdb-${{ runner.os }}-${{ steps.keys.outputs.grdb }}
+
+      - name: Install cargo-ndk
+        if: steps.automerge.outputs.cache-hit != 'true'
+        run: cargo install --locked cargo-ndk@4.1.2
+
+      - name: Build every shared package
+        if: matrix.job == 'build'
+        run: android/scripts/build-packages.sh aarch64 armv7
+
+      - name: Build every shared package for the emulator
+        if: matrix.job == 'test'
+        run: android/scripts/build-packages.sh x86_64
+
+      - name: Let the runner use KVM
+        if: matrix.job == 'test'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the tests on an emulator
+        if: matrix.job == 'test'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          script: android/scripts/test.sh Core/CoreDomain Services/SQLiteStore Services/AutomergeStore
