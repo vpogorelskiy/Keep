@@ -1,10 +1,11 @@
 ---
 id: KEEP-152
 title: 'Android release pipeline: signing, Fastlane lanes and the Play internal track'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-25T16:34:00Z'
 labels:
   - android
   - skip
