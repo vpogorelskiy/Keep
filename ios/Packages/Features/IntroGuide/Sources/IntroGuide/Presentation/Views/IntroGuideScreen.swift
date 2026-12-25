@@ -6,7 +6,7 @@ struct IntroGuideScreen: View {
     // MARK: - Constructors
 
     init(viewModel: @autoclosure @escaping () -> IntroGuideViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
     }
 
     // MARK: - UI Structure
@@ -22,5 +22,5 @@ struct IntroGuideScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: IntroGuideViewModel
+    @State private var viewModel: IntroGuideViewModel
 }

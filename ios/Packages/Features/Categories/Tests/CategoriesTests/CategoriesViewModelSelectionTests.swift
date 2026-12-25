@@ -1,7 +1,7 @@
 @testable import Categories
-import Combine
 import CoreDomain
 import CoreUtilities
+import TestSupport
 import XCTest
 
 /// Picker mode as used by the deletion sheet: same-type categories, minus the excluded subtree.
@@ -39,15 +39,8 @@ final class CategoriesViewModelSelectionTests: XCTestCase {
 
     // MARK: - Private Variables
 
-    private var cancellables = Set<AnyCancellable>()
     private let repository = MockCategoryRepository()
     private let defaults = UserDefaults(suiteName: "CategoriesViewModelSelectionTests-\(UUID().uuidString)") ?? .standard
-
-    // MARK: - Constants
-
-    private enum Constants {
-        static let timeout: TimeInterval = 2
-    }
 }
 
 // MARK: - Private Methods
@@ -78,21 +71,17 @@ private extension CategoriesViewModelSelectionTests {
     }
 
     func waitForSections(of viewModel: CategoriesViewModel) async -> [CategorySectionViewModel] {
-        let loaded = expectation(description: "sections loaded")
-        var result: [CategorySectionViewModel] = []
-        viewModel.$state
-            .compactMap { state -> [CategorySectionViewModel]? in
-                if case .loaded(let sections) = state, !sections.isEmpty { return sections }
-                return nil
-            }
-            .first()
-            .sink { sections in
-                result = sections
-                loaded.fulfill()
-            }
-            .store(in: &cancellables)
-        viewModel.loadCategories()
-        await fulfillment(of: [loaded], timeout: Constants.timeout)
-        return result
+        // The screen's `.task`, which loads and follows the categories.
+        let following = Task { await viewModel.start() }
+        defer { following.cancel() }
+        await waitUntil {
+            if case .loaded(let sections) = viewModel.state, !sections.isEmpty { return true }
+            return false
+        }
+        if case .loaded(let sections) = viewModel.state {
+            return sections
+        }
+        XCTFail("sections never loaded")
+        return []
     }
 }

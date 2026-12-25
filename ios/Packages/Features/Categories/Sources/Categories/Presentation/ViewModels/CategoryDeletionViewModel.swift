@@ -4,6 +4,7 @@ import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 
 @MainActor
 protocol CategoryDeletionViewModelDeps {
@@ -15,17 +16,18 @@ protocol CategoryDeletionViewModelDeps {
 /// The Delete Category sheet: what goes with the category, where its transactions move, and the
 /// deletion itself. Success hands the snapshot to `CategoryDeletionFeedback` for Undo.
 @MainActor
-final class CategoryDeletionViewModel: ObservableObject {
+@Observable
+final class CategoryDeletionViewModel {
     typealias Deps = CategoryDeletionViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var preview: CategoryDeletionPreview?
-    @Published private(set) var errorMessage: String?
-    @Published private(set) var isDeleting = false
-    @Published private(set) var didDelete = false
-    @Published private(set) var destinationId: String?
-    @Published private(set) var movesTransactions = true
+    private(set) var preview: CategoryDeletionPreview?
+    private(set) var errorMessage: String?
+    private(set) var isDeleting = false
+    private(set) var didDelete = false
+    private(set) var destinationId: String?
+    private(set) var movesTransactions = true
 
     var destinationName: String? {
         preview?.destinations.first { $0.id == destinationId }?.name

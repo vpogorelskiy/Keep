@@ -116,6 +116,22 @@ mark:
   severity: warning
 
 custom_rules:
+  # No Combine anywhere in the packages: view models are @Observable and streams are AsyncStreams
+  # (ADR 0074, KEEP-136). The allow-list is empty; iOS-only code converts too.
+  no_combine_import:
+    name: "Combine import"
+    regex: '^\s*import\s+(Combine|CombineCompat|OpenCombine\w*)\s*$'
+    included: ".*/Packages/.*\\.swift"
+    message: "No Combine in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
+    severity: error
+  no_observable_object:
+    name: "ObservableObject / @Published"
+    regex: '\bObservableObject\b|@Published\s'
+    included: ".*/Packages/.*\\.swift"
+    excluded_match_kinds: [comment, doccomment]
+    message: "No ObservableObject or @Published in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
+    severity: error
+
   account_type_raw_value_init:
     name: "AccountType(rawValue:)"
     regex: 'AccountType\(rawValue:'

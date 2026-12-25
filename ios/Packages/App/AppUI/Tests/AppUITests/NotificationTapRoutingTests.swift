@@ -1,7 +1,7 @@
 import Analytics
-import Combine
 import CoreDomain
 import Foundation
+import Observation
 import RecurringApi
 import StorageApi
 import TestSupport
@@ -40,6 +40,20 @@ final class DraftNotificationRouterTests: XCTestCase {
         XCTAssertNil(NotificationTap(actionIdentifier: UNNotificationDismissActionIdentifier, userInfo: ["draftId": "d1"]))
         XCTAssertNil(NotificationTap(actionIdentifier: "custom-action", userInfo: ["draftId": "d1"]))
         XCTAssertNil(NotificationTap(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: ["other": "x"]))
+    }
+
+    /// `MainTabView` follows `targetToOpen` with `onChange`, which only sees what Observation tracks.
+    func testTap_invalidatesWhatReadTheTarget() {
+        let invalidated = expectation(description: "reader of targetToOpen invalidated")
+        withObservationTracking {
+            _ = sut.targetToOpen
+        } onChange: {
+            invalidated.fulfill()
+        }
+
+        sut.handle(.draft(id: "siri-1"))
+
+        wait(for: [invalidated], timeout: 1)
     }
 
     /// UIKit traps when `willPresent`'s completion handler runs off the main thread.
@@ -176,20 +190,17 @@ final class DraftNotificationRouterTests: XCTestCase {
         let id = rule.occurrenceId(on: try XCTUnwrap(day))
         deps.rules = [rule]
         deps.transactionIds = [id]
-        var targets: [NotificationTarget?] = []
-        let subscription = sut.$targetToOpen.sink { targets.append($0) }
-        defer { subscription.cancel() }
         let reference = RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))
 
         deps.readError = CancellationError()
         sut.handle(.recurringReminder(reference))
         await waitUntil { self.deps.ruleReads == 1 }
+        XCTAssertNil(sut.targetToOpen, "a cancelled tap shows no \"Couldn't open\" toast")
         // A newer tap replaces the cancelled one; only its target opens.
         deps.readError = nil
         sut.handle(.recurringReminder(reference))
         await waitUntil { self.sut.targetToOpen == .transaction(id: id) }
 
-        XCTAssertFalse(targets.contains(.unavailable), "a cancelled tap shows no \"Couldn't open\" toast")
         XCTAssertTrue(deps.recorder.errors.isEmpty, "cancellation isn't an error")
     }
 }

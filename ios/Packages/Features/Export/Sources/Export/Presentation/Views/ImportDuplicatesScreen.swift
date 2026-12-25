@@ -10,7 +10,7 @@ import SwiftUI
 struct ImportDuplicatesScreen: View {
     // MARK: - Public Variables
 
-    @ObservedObject var viewModel: ImportFlowViewModel
+    let viewModel: ImportFlowViewModel
 
     // MARK: - UI Structure
 

@@ -1,8 +1,8 @@
 #if ALLOW_IAP_BYPASS
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import StorageApi
 
 /// Services the Data Store Inspector needs; the DevTools container supplies them (StorageApi keys).
@@ -17,7 +17,8 @@ protocol DevDataStoreInspectorDeps {
 /// per-store content checksums of the synced document and the local SQLite store. Each store has
 /// its own checksum; there is no cross-store comparison — the sums are read per device, per store.
 @MainActor
-final class DevDataStoreInspector: ObservableObject {
+@Observable
+final class DevDataStoreInspector {
     typealias Deps = DevDataStoreInspectorDeps
 
     struct DocumentFacts: Equatable {
@@ -52,9 +53,9 @@ final class DevDataStoreInspector: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published private(set) var documentSection: DocumentSection = .loading
-    @Published private(set) var localStoreSection: LocalStoreSection = .loading
-    @Published private(set) var isComputing = false
+    private(set) var documentSection: DocumentSection = .loading
+    private(set) var localStoreSection: LocalStoreSection = .loading
+    private(set) var isComputing = false
 
     // MARK: - Constructors
 

@@ -19,8 +19,8 @@ import SwiftUI
 struct AppRootView: View {
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: AppRootViewModel
-    @StateObject private var recoveryViewModel: DocumentRecoveryViewModel
+    @State private var viewModel: AppRootViewModel
+    @State private var recoveryViewModel: DocumentRecoveryViewModel
     /// The first-launch intro, built by `IntroGuideViewsFactory`; shown while `isShowingIntroGuide`.
     private let introGuide: AnyView
 
@@ -53,15 +53,15 @@ struct AppRootView: View {
         recoveryViewModel: @autoclosure @escaping () -> DocumentRecoveryViewModel,
         introGuide: AnyView
     ) {
-        _viewModel = StateObject(wrappedValue: viewModel())
-        _recoveryViewModel = StateObject(wrappedValue: recoveryViewModel())
+        _viewModel = State(wrappedValue: viewModel())
+        _recoveryViewModel = State(wrappedValue: recoveryViewModel())
         self.introGuide = introGuide
     }
 
     // MARK: - Public Methods
 
     var body: some View {
-        MainTabView(dismissPresentations: viewModel.dismissPresentationsPublisher)
+        MainTabView(dismissPresentationsRequests: viewModel.dismissPresentationsRequests)
         .accessibilityHidden(isShowingRecovery || isShowingIntroGuide)
         .overlay {
             if isShowingIntroGuide {
@@ -79,6 +79,8 @@ struct AppRootView: View {
         .onChange(of: isShowingRecovery) { _, isShowing in
             if isShowing {
                 viewModel.dismissEverythingPresented()
+            } else {
+                recoveryViewModel.screenClosed()
             }
         }
         .alert(

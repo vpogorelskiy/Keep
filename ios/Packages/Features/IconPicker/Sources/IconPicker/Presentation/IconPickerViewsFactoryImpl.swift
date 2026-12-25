@@ -16,7 +16,7 @@ public final class IconPickerViewsFactoryImpl: IconPickerViewsFactory {
         onConfirm: @escaping (String) -> Void,
         onClose: @escaping () -> Void
     ) -> AnyView {
-        // The sheet owns its view model (`@StateObject`), so a re-render of the hosting view keeps it.
+        // The sheet owns its view model (`@State`), so a re-render of the hosting view keeps it.
         let sheet = MainActor.assumeIsolated {
             IconPickerSheet(request: request, suggester: suggester, onConfirm: onConfirm, onClose: onClose)
         }

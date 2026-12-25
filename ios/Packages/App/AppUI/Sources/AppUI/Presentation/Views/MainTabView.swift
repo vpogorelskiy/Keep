@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import BudgetsApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -74,12 +73,13 @@ struct MainTabView: View {
     @State private var notificationNavigator = NotificationTapNavigator()
 
     /// Closes the open sheet, and anything presented over it, when the recovery screen takes over.
-    private let dismissPresentations: AnyPublisher<Void, Never>
+    /// The root is never covered, so the request stream is always read.
+    private let dismissPresentationsRequests: () -> AsyncStream<Void>
 
     // MARK: - Constructors
 
-    init(dismissPresentations: AnyPublisher<Void, Never>) {
-        self.dismissPresentations = dismissPresentations
+    init(dismissPresentationsRequests: @escaping () -> AsyncStream<Void>) {
+        self.dismissPresentationsRequests = dismissPresentationsRequests
         _selectedTab = State(
             initialValue: AppTab.launchTab(storedRawValue: Container.shared.userDefaultsStorage().selectedTab)
         )
@@ -139,13 +139,17 @@ struct MainTabView: View {
                 openSettings()
             }
         }
-        .onReceive(dismissPresentations) {
-            presentedSheet = nil
+        // The root is never covered, so no request can arrive while nobody reads.
+        .task {
+            for await _ in dismissPresentationsRequests() {
+                presentedSheet = nil
+            }
         }
-        .onChange(of: incomingFiles.isActive) { _, isActive in
+        // `initial`: a file or a tap that launched the app is there before the tab view is.
+        .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
             updateIncomingFileSheet(isActive: isActive)
         }
-        .onChange(of: incomingFiles.pendingUpToDateSpaceName) { _, spaceName in
+        .onChange(of: incomingFiles.pendingUpToDateSpaceName, initial: true) { _, spaceName in
             guard let spaceName else { return }
             toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), icon: Icons.Settings.toastDone)
             incomingFiles.clearPendingUpToDateSpaceName()
@@ -168,7 +172,8 @@ struct MainTabView: View {
             applyNotificationPresentation(notificationNavigator.appeared(current: notificationPresentation))
         }
         // A tapped Siri draft notification (ADR 0036) or recurring reminder.
-        .onReceive(deps.draftNotificationRouter.$targetToOpen.compactMap { $0 }) { target in
+        .onChange(of: deps.draftNotificationRouter.targetToOpen, initial: true) { _, target in
+            guard let target else { return }
             deps.draftNotificationRouter.targetOpened()
             applyNotificationPresentation(notificationNavigator.receive(target, current: notificationPresentation))
         }

@@ -1,23 +1,21 @@
-import Combine
 import Foundation
+import Observation
 
 /// State of `IntroGuideScreen`: the step on screen (the first pending one) and its answers.
 @MainActor
-final class IntroGuideViewModel: ObservableObject {
+@Observable
+final class IntroGuideViewModel {
     // MARK: - Public Variables
 
     /// The step to show; `nil` once every step is answered (the intro is then removed by `AppRootView`).
-    @Published private(set) var currentStep: IntroGuideStep?
+    var currentStep: IntroGuideStep? {
+        coordinator.pendingSteps.first
+    }
 
     // MARK: - Constructors
 
     init(coordinator: IntroGuideCoordinator) {
         self.coordinator = coordinator
-        currentStep = coordinator.pendingSteps.first
-        stepsCancellable = coordinator.$pendingSteps
-            .map(\.first)
-            .removeDuplicates()
-            .sink { [weak self] step in self?.currentStep = step }
     }
 
     // MARK: - Public Methods
@@ -30,5 +28,4 @@ final class IntroGuideViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let coordinator: IntroGuideCoordinator
-    private var stepsCancellable: AnyCancellable?
 }

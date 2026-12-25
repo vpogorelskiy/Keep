@@ -1,5 +1,4 @@
 import XCTest
-import Combine
 import CoreDomain
 import CategoriesApi
 import Icons
@@ -11,18 +10,18 @@ final class AddCategoryViewModelTests: XCTestCase {
     var sut: AddCategoryViewModel!
     var mockRepository: MockCategoryRepository!
     var mockRecordIconUsage: MockRecordIconUsageUseCase!
-    var cancellables: Set<AnyCancellable>!
+    /// The screens' `.task`s, which follow the categories.
+    var followingTasks: [Task<Void, Never>] = []
 
     override func setUp() {
         super.setUp()
-        cancellables = Set<AnyCancellable>()
         mockRepository = MockCategoryRepository()
         mockRecordIconUsage = MockRecordIconUsageUseCase()
         sut = AddCategoryViewModel(deps: makeDeps())
     }
 
     override func tearDown() {
-        cancellables = nil
+        followingTasks.forEach { $0.cancel() }
         sut = nil
         mockRepository = nil
         super.tearDown()
@@ -157,17 +156,12 @@ final class AddCategoryViewModelTests: XCTestCase {
     func testSaveSetsSavingState() {
         // Given
         sut.name = "Food"
-        var stateChanges: [CategoryFormViewState] = []
-        
-        sut.$state
-            .sink { stateChanges.append($0) }
-            .store(in: &cancellables)
 
         // When
         sut.save()
 
         // Then
-        XCTAssertTrue(stateChanges.contains { $0.isSaving })
+        XCTAssertTrue(sut.state.isSaving)
     }
 
     func testSaveSetsSavedStateOnSuccess() async {
@@ -250,10 +244,8 @@ final class AddCategoryViewModelTests: XCTestCase {
         mockRepository.categories = [parent1, parent2]
 
         // When
+        await waitUntilCategoriesLoaded(in: sut)
         sut.loadAvailableParentCategories()
-        
-        // Wait for async operation
-        try? await Task.sleep(nanoseconds: 100_000_000)
 
         // Then
         XCTAssertEqual(sut.availableParentCategories.count, 2)
@@ -269,10 +261,8 @@ final class AddCategoryViewModelTests: XCTestCase {
         mockRepository.categories = [parent1, parent2]
 
         // When
+        await waitUntilCategoriesLoaded(in: sut)
         sut.loadAvailableParentCategories()
-        
-        // Wait for async operation
-        try? await Task.sleep(nanoseconds: 100_000_000)
 
         // Then
         XCTAssertEqual(sut.availableParentCategories.count, 1)
@@ -284,7 +274,7 @@ final class AddCategoryViewModelTests: XCTestCase {
     func testCanChooseParentTrueForNewCategory() async {
         // Given - a brand-new category (no editing id)
         mockRepository.categories = [SpendingCategory(id: "p", name: "Food")]
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilCategoriesLoaded(in: sut)
 
         // Then - a new category may always choose a parent
         XCTAssertTrue(sut.canChooseParent)
@@ -297,7 +287,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             SpendingCategory(id: "c", name: "Groceries", parentCategoryId: "p")
         ]
         let vm = makeSUT(categoryId: "p")
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilCategoriesLoaded(in: vm)
 
         // Then - it must stay a root
         XCTAssertFalse(vm.canChooseParent)
@@ -310,7 +300,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             SpendingCategory(id: "c", name: "Groceries", parentCategoryId: "p")
         ]
         let vm = makeSUT(categoryId: "c")
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilCategoriesLoaded(in: vm)
 
         // Then
         XCTAssertTrue(vm.canChooseParent)
@@ -324,7 +314,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             SpendingCategory(id: "other", name: "Transport")
         ]
         let vm = makeSUT(categoryId: "p")
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilCategoriesLoaded(in: vm)
 
         // When - attempting to give it a parent
         vm.setSelectedParentCategoryId("other")
@@ -341,7 +331,7 @@ final class AddCategoryViewModelTests: XCTestCase {
             SpendingCategory(id: "c", name: "Groceries", parentCategoryId: "p1")
         ]
         let vm = makeSUT(categoryId: "c")
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilCategoriesLoaded(in: vm)
 
         // When - moving it under a different root
         vm.setSelectedParentCategoryId("p2")
@@ -350,23 +340,26 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.selectedParentCategoryId, "p2")
     }
 
-    func testRepositoryUpdatesDoNotOverwriteUnsavedEdits() {
+    func testRepositoryUpdatesDoNotOverwriteUnsavedEdits() async {
         mockRepository.categories = [SpendingCategory(id: "food", name: "Food")]
         let vm = makeSUT(categoryId: "food")
+        await waitUntilCategoriesLoaded(in: vm)
         vm.name = "Dining"
         vm.selectedIcon = "fork.knife"
         mockRepository.categories.append(SpendingCategory(id: "other", name: "Other"))
+        await waitUntil { vm.allCategories.count == 2 }
         XCTAssertEqual(vm.name, "Dining")
         XCTAssertEqual(vm.selectedIcon, "fork.knife")
     }
 
-    func testParentSelectionRejectsSelfChildrenAndOppositeType() {
+    func testParentSelectionRejectsSelfChildrenAndOppositeType() async {
         mockRepository.categories = [
             SpendingCategory(id: "food", name: "Food"),
             SpendingCategory(id: "child", name: "Groceries", parentCategoryId: "food"),
             SpendingCategory(id: "income", name: "Salary", type: .income)
         ]
         let vm = makeSUT(categoryId: "food")
+        await waitUntilCategoriesLoaded(in: vm)
         for id in ["food", "child", "income", "missing"] {
             vm.setSelectedParentCategoryId(id)
             XCTAssertNil(vm.selectedParentCategoryId)
@@ -374,12 +367,13 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.type, .expense)
     }
 
-    func testLeafRejectsOppositeTypeParent() {
+    func testLeafRejectsOppositeTypeParent() async {
         mockRepository.categories = [
             SpendingCategory(id: "food", name: "Food"),
             SpendingCategory(id: "income", name: "Salary", type: .income)
         ]
         let vm = makeSUT(categoryId: "food")
+        await waitUntilCategoriesLoaded(in: vm)
         vm.setSelectedParentCategoryId("income")
         XCTAssertNil(vm.selectedParentCategoryId)
         XCTAssertEqual(vm.type, .expense)
@@ -393,12 +387,13 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.type, .expense)
     }
 
-    func testEditingTypeStaysImmutableWithLegacyParentTypeMismatch() {
+    func testEditingTypeStaysImmutableWithLegacyParentTypeMismatch() async {
         mockRepository.categories = [
             SpendingCategory(id: "parent", name: "Legacy Parent", type: .income),
             SpendingCategory(id: "child", name: "Legacy Child", parentCategoryId: "parent", type: .expense)
         ]
         let vm = makeSUT(categoryId: "child")
+        await waitUntilCategoriesLoaded(in: vm)
         XCTAssertEqual(vm.type, .expense)
         XCTAssertEqual(vm.newCategoryShortcutType, .expense)
     }
@@ -415,23 +410,20 @@ final class AddCategoryViewModelTests: XCTestCase {
         XCTAssertEqual(vm.availableParentCategories.map(\.id), ["other"])
     }
 
-    func testBackgroundRepositoryEmissionPublishesFormFieldsOnMainThread() async {
+    func testBackgroundRepositoryEmissionFillsTheFormOnMainThread() async {
         let (categories, continuation) = AsyncStream.makeStream(of: [SpendingCategory].self)
         let vm = AddCategoryViewModel(
             deps: makeDeps(observeCategoriesUseCase: BackgroundCategoryObservation(stream: categories)),
             categoryId: "food"
         )
-        let published = expectation(description: "Form update arrives on main thread")
-        vm.$name.dropFirst().sink { name in
-            XCTAssertTrue(Thread.isMainThread)
-            XCTAssertEqual(name, "Food")
-            published.fulfill()
-        }.store(in: &cancellables)
+        // The screen's `.task`; its loop is main-actor, whatever thread the values arrive on.
+        let following = Task { await vm.start() }
+
         DispatchQueue.global().async {
             continuation.yield([SpendingCategory(id: "food", name: "Food")])
         }
-        await fulfillment(of: [published], timeout: 2)
-        XCTAssertEqual(vm.name, "Food")
+        await waitUntil { vm.name == "Food" }
+        following.cancel()
     }
 
     // MARK: - Icon picker
@@ -523,8 +515,14 @@ final class AddCategoryViewModelTests: XCTestCase {
 private extension AddCategoryViewModelTests {
     /// Waits until the view model holds the repository's categories, which now arrive asynchronously.
     func waitUntilCategoriesLoaded(in viewModel: AddCategoryViewModel) async {
+        startObserving(viewModel)
         let ids = mockRepository.categories.map(\.id)
         await waitUntil { viewModel.allCategories.map(\.id) == ids }
+    }
+
+    /// Runs the screen's `.task`, which follows the categories.
+    func startObserving(_ viewModel: AddCategoryViewModel) {
+        followingTasks.append(Task { await viewModel.start() })
     }
 
     func makeSUT(categoryId: String?) -> AddCategoryViewModel {

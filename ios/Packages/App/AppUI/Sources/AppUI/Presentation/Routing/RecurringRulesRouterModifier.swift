@@ -2,6 +2,7 @@ import Assets
 import CoreDomain
 import CoreUI
 import FactoryKit
+import Observation
 import RecurringApi
 import SwiftUI
 
@@ -91,7 +92,7 @@ private struct RecurringRuleFormHost: View {
         ruleId: String?,
         path: Binding<NavigationPath>
     ) {
-        _holder = StateObject(wrappedValue: RecurringRuleFormHolder(ruleId: ruleId))
+        _holder = State(wrappedValue: RecurringRuleFormHolder(ruleId: ruleId))
         _path = path
     }
 
@@ -105,16 +106,27 @@ private struct RecurringRuleFormHost: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var holder: RecurringRuleFormHolder
+    @State private var holder: RecurringRuleFormHolder
     @Binding private var path: NavigationPath
 }
 
-/// The form built once per push.
+/// The form built once per push, when it is first shown.
+///
+/// The host makes a holder on every `init` and `State` keeps the first, so the holder's `init` doesn't
+/// call the factory.
 @MainActor
-private final class RecurringRuleFormHolder: ObservableObject {
+@Observable
+final class RecurringRuleFormHolder {
     // MARK: - Public Variables
 
-    let result: RecurringRuleFormViewResult
+    var result: RecurringRuleFormViewResult {
+        if let built {
+            return built
+        }
+        let result = factory.buildRecurringRuleFormView(ruleId: ruleId)
+        built = result
+        return result
+    }
 
     // MARK: - Constructors
 
@@ -122,8 +134,15 @@ private final class RecurringRuleFormHolder: ObservableObject {
         ruleId: String?,
         factory: RecurringViewsFactory = Container.shared.appUIDeps().recurringViewsFactory
     ) {
-        result = factory.buildRecurringRuleFormView(ruleId: ruleId)
+        self.ruleId = ruleId
+        self.factory = factory
     }
+
+    // MARK: - Private Variables
+
+    @ObservationIgnored private var built: RecurringRuleFormViewResult?
+    private let ruleId: String?
+    private let factory: RecurringViewsFactory
 }
 
 extension View {

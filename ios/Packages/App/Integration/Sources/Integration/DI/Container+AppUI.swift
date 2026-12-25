@@ -2,7 +2,6 @@ import Analytics
 import AppLock
 import AppUI
 import AutomergeStoreApi
-import Combine
 import CoreUI
 import Currencies
 import DevTools
@@ -45,7 +44,11 @@ private struct ContainerDocumentRecoveryViewModelDeps: DocumentRecoveryViewModel
     var openSharedFileUseCase: OpenSharedFileUseCase { Container.shared.openSharedFileUseCase() }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
     var previewCase: DocumentRecoveryPreviewCase? { documentRecoveryPreviewCase }
-    var newFileSavedPreviewPublisher: AnyPublisher<URL, Never> { DevToolsEntryPoints.newFileSavedPreviewPublisher }
+    var newFileSavedPreviewURL: URL? { DevToolsEntryPoints.newFileSavedPreviewURL }
+
+    func clearNewFileSavedPreview() {
+        DevToolsEntryPoints.clearNewFileSavedPreview()
+    }
 }
 
 private struct ContainerCoordinatorDeps: AppDocumentOpenCoordinatorDeps {

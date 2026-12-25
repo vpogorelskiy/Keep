@@ -12,7 +12,7 @@ struct MerchantCategoriesScreen: View {
     // MARK: - Constructors
 
     init(viewModel: MerchantCategoriesViewModel) {
-        _viewModel = ObservedObject(wrappedValue: viewModel)
+        _viewModel = Bindable(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -24,7 +24,7 @@ struct MerchantCategoriesScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toast($viewModel.toast)
             .task {
-                viewModel.start()
+                await viewModel.start()
             }
             .trackScreen(.applePayMerchants)
     }
@@ -64,7 +64,7 @@ struct MerchantCategoriesScreen: View {
     // MARK: - Private Variables
 
     /// Owned by the router's host (it is also the picker's context), so observed here.
-    @ObservedObject private var viewModel: MerchantCategoriesViewModel
+    @Bindable private var viewModel: MerchantCategoriesViewModel
     @Environment(\.actionHandler)
     private var actionHandler
 

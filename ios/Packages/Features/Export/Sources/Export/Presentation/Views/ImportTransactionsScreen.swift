@@ -11,7 +11,7 @@ struct ImportTransactionsScreen: View {
     // MARK: - Constructors
 
     init(viewModel: ImportFlowViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -122,7 +122,7 @@ struct ImportTransactionsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: ImportFlowViewModel
+    @State private var viewModel: ImportFlowViewModel
 
     @Environment(\.dismiss)
     private var dismiss

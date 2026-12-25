@@ -1,5 +1,4 @@
 import Assets
-import Combine
 import CoreUI
 import CoreUtilities
 import ExportApi
@@ -42,7 +41,8 @@ enum ImportDuplicateChoice: Hashable {
 
 /// State of the whole CSV import flow, shared by its screens.
 @MainActor
-final class ImportFlowViewModel: ObservableObject {
+@Observable
+final class ImportFlowViewModel {
     typealias Deps = ImportFlowViewModelDeps
 
     enum Phase: Equatable {
@@ -53,25 +53,25 @@ final class ImportFlowViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published var isPickingFile = false
-    @Published private(set) var isLoadingPreview = false
-    @Published private(set) var fileProblem: ImportFileProblem?
-    @Published var showsReview = false
-    @Published var showsDuplicates = false
-    @Published var showsIssues = false
-    @Published private(set) var phase: Phase = .review
-    @Published private(set) var preview: ImportPreview?
-    @Published var options = ImportOptions()
-    @Published private(set) var progress = (current: 0, total: 0)
-    @Published private(set) var isCancelling = false
-    @Published private(set) var result: ImportResult?
-    @Published private(set) var isSavingTemplate = false
-    @Published var templateFileURL: URL?
-    @Published var issuesFileURL: URL?
-    @Published private(set) var isSavingIssues = false
-    @Published var toast: Toast?
+    var isPickingFile = false
+    private(set) var isLoadingPreview = false
+    private(set) var fileProblem: ImportFileProblem?
+    var showsReview = false
+    var showsDuplicates = false
+    var showsIssues = false
+    private(set) var phase: Phase = .review
+    private(set) var preview: ImportPreview?
+    var options = ImportOptions()
+    private(set) var progress = (current: 0, total: 0)
+    private(set) var isCancelling = false
+    private(set) var result: ImportResult?
+    private(set) var isSavingTemplate = false
+    var templateFileURL: URL?
+    var issuesFileURL: URL?
+    private(set) var isSavingIssues = false
+    var toast: Toast?
     /// Becomes `true` when Done is tapped; the root screen then returns to Settings.
-    @Published private(set) var shouldClose = false
+    private(set) var shouldClose = false
 
     var importableRowCount: Int {
         preview?.importableRowCount(options: options) ?? 0

@@ -16,12 +16,17 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
         sut = MerchantCategoriesViewModel(deps: deps)
     }
 
+    override func tearDown() async throws {
+        observing?.cancel()
+        observing = nil
+    }
+
     // MARK: - List
 
     func testRows_showEachMerchantWithItsCategory_inTheStoresOrder() async throws {
         deps.merchants.stored = [try mapping("Benu Apoteka", "pets"), try mapping("Lidl", "groceries")]
 
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 2 }
 
         XCTAssertEqual(sut.rows.map(\.merchant), ["Benu Apoteka", "Lidl"])
@@ -32,7 +37,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
 
     func testMappingToADeletedCategory_showsNoCategory_andComesBackWithIt() async throws {
         deps.merchants.stored = [try mapping("Pet Zone Sm", "gone")]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.hasLoaded }
 
         XCTAssertNil(sut.rows.first?.categoryId)
@@ -46,7 +51,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testNoMerchants_isEmptyOnceLoaded() async {
         XCTAssertFalse(sut.isEmpty, "not before the first load")
 
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.hasLoaded }
 
         XCTAssertTrue(sut.isEmpty)
@@ -57,7 +62,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testPickedCategory_isSavedUnderTheMerchantsIdAndSpelling() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
 
         await sut.changeCategory("pets", forMerchantId: lidl.id)
@@ -69,7 +74,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testPickedTheSameCategory_writesNothing() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
 
         await sut.changeCategory("groceries", forMerchantId: lidl.id)
@@ -80,7 +85,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testChangeFails_showsAToastAndTracksIt() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
         deps.merchants.writeError = NSError(domain: "document", code: 1)
 
@@ -96,7 +101,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testDelete_removesTheMerchant() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl, try mapping("Benu Apoteka", "pets")]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 2 }
 
         await sut.delete(try XCTUnwrap(sut.rows.first { $0.id == lidl.id }))
@@ -107,7 +112,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
 
     func testDeleteFails_showsAToastAndKeepsTheRow() async throws {
         deps.merchants.stored = [try mapping("Lidl", "groceries")]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
         deps.merchants.writeError = NSError(domain: "document", code: 1)
 
@@ -121,7 +126,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testChangeCancelled_showsNothingAndTracksNothing() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
         deps.merchants.writeError = CancellationError()
 
@@ -134,7 +139,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     /// The merchant was removed (here or on another device) while the picker was open.
     func testChangeForAMerchantThatIsGone_writesNothing() async throws {
         deps.merchants.stored = [try mapping("Lidl", "groceries")]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
 
         await sut.changeCategory("pets", forMerchantId: "gone")
@@ -147,7 +152,7 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
     func testContextSetCategory_savesThePick() async throws {
         let lidl = try mapping("Lidl", "groceries")
         deps.merchants.stored = [lidl]
-        sut.start()
+        startObserving()
         await waitUntil { self.sut.rows.count == 1 }
         let context: MerchantCategoriesContext = sut
 
@@ -160,6 +165,8 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
 
     private var deps: FakeMerchantCategoriesDeps!
     private var sut: MerchantCategoriesViewModel!
+    /// The screen's `.task`: `start()` returns only when it is cancelled.
+    private var observing: Task<Void, Never>?
     private let groceries = SpendingCategory(id: "groceries", name: "Groceries", icon: "salad")
     private let pets = SpendingCategory(id: "pets", name: "Pets", icon: "dog")
 
@@ -175,6 +182,10 @@ final class MerchantCategoriesViewModelTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension MerchantCategoriesViewModelTests {
+    func startObserving() {
+        observing = Task { [sut] in await sut?.start() }
+    }
+
     func mapping(
         _ merchant: String,
         _ categoryId: String

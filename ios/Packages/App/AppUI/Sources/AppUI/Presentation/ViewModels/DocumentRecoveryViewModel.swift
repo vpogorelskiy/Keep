@@ -1,7 +1,7 @@
 import Analytics
-import Combine
 import CoreUtilities
 import Foundation
+import Observation
 import SettingsApi
 import StorageApi
 
@@ -25,13 +25,17 @@ public protocol DocumentRecoveryViewModelDeps {
     var openSharedFileUseCase: OpenSharedFileUseCase { get }
     var analytics: any AnalyticsService { get }
     var previewCase: DocumentRecoveryPreviewCase? { get }
-    /// Developer tools: a file to show the "new file saved" follow-up for.
-    var newFileSavedPreviewPublisher: AnyPublisher<URL, Never> { get }
+    /// Developer tools: a file to show the "new file saved" follow-up for; `nil` when they haven't
+    /// saved one. Shown once: Done clears it.
+    var newFileSavedPreviewURL: URL? { get }
+    /// Marks the developer tools' "new file saved" preview as shown.
+    func clearNewFileSavedPreview()
 }
 
 /// State and actions of the blocking recovery screen.
 @MainActor
-final class DocumentRecoveryViewModel: ObservableObject {
+@Observable
+final class DocumentRecoveryViewModel {
     typealias Deps = DocumentRecoveryViewModelDeps
 
     enum Screen: Equatable {
@@ -55,19 +59,32 @@ final class DocumentRecoveryViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published private(set) var screen: Screen?
-    @Published private(set) var isRetrying = false
-    @Published private(set) var isWorking = false
-    @Published private(set) var feedback: Feedback?
-    @Published var isPickingFile = false {
+    private(set) var isRetrying = false
+    private(set) var isWorking = false
+    private(set) var feedback: Feedback?
+    var isPickingFile = false {
         didSet { updatePause() }
     }
-    @Published var exportFileURL: URL? {
+    var exportFileURL: URL? {
         didSet { updatePause() }
     }
-    @Published var isSharingFile = false
+    var isSharingFile = false
     /// A file opened from outside the app, waiting for the overwrite prompt.
-    @Published var incomingFileURL: URL?
+    var incomingFileURL: URL?
+
+    /// What the blocking screen shows: the saved-file follow-up, the problem, or nothing (the
+    /// document is available again).
+    ///
+    /// The problem stays up while an action runs, even if the document becomes available first.
+    var screen: Screen? {
+        if let anySavedFileURL {
+            return .newFileSaved(anySavedFileURL)
+        }
+        if let situation = deps.documentOpenCoordinator.recoverySituation {
+            return Screen(situation)
+        }
+        return isWorking ? screenWhenActionStarted : nil
+    }
 
     var primaryAction: Action? {
         switch screen {
@@ -100,22 +117,14 @@ final class DocumentRecoveryViewModel: ObservableObject {
     init(deps: Deps) {
         self.deps = deps
         applyPreviewCase()
-        deps.documentOpenCoordinator.recoverySituationPublisher
-            .removeDuplicates()
-            .sink { [weak self] in
-                self?.situation = $0
-                self?.updateScreen()
-            }
-            .store(in: &cancellables)
-        deps.newFileSavedPreviewPublisher
-            .sink { [weak self] in
-                self?.savedFileURL = $0
-                self?.updateScreen()
-            }
-            .store(in: &cancellables)
     }
 
     // MARK: - Public Methods
+
+    /// Forgets the feedback once ``screen`` is gone, so a later problem doesn't open with it.
+    func screenClosed() {
+        feedback = nil
+    }
 
     func perform(_ action: Action) {
         guard !isBusy else { return }
@@ -136,7 +145,7 @@ final class DocumentRecoveryViewModel: ObservableObject {
             isSharingFile = true
         case .done:
             savedFileURL = nil
-            updateScreen()
+            deps.clearNewFileSavedPreview()
         }
     }
 
@@ -185,9 +194,9 @@ final class DocumentRecoveryViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables = Set<AnyCancellable>()
-    private var situation: DocumentRecoverySituation?
+    /// A new file this flow saved; the developer tools' preview shows through `deps` until Done.
     private var savedFileURL: URL?
+    private var screenWhenActionStarted: Screen?
 
     private enum Constants {
         static let previewFileName = "Keep Space.keep"
@@ -197,6 +206,11 @@ final class DocumentRecoveryViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension DocumentRecoveryViewModel {
+    /// A new file saved by this flow, or the developer tools' preview of one.
+    var anySavedFileURL: URL? {
+        savedFileURL ?? deps.newFileSavedPreviewURL
+    }
+
     func applyPreviewCase() {
         switch deps.previewCase {
         case .stillCantOpen:
@@ -219,6 +233,7 @@ private extension DocumentRecoveryViewModel {
 
     /// Runs a screen action. A failure leaves everything as it was and says so on the screen.
     func run(_ operation: @escaping () async throws -> Void) {
+        screenWhenActionStarted = screen
         isWorking = true
         feedback = nil
         updatePause()
@@ -231,19 +246,6 @@ private extension DocumentRecoveryViewModel {
             }
             isWorking = false
             updatePause()
-            updateScreen()
-        }
-    }
-
-    /// The screen stays up while an action finishes, even if the document becomes available first.
-    func updateScreen() {
-        if let savedFileURL {
-            screen = .newFileSaved(savedFileURL)
-        } else if let situation {
-            screen = Screen(situation)
-        } else if !isWorking, screen != nil {
-            screen = nil
-            feedback = nil
         }
     }
 

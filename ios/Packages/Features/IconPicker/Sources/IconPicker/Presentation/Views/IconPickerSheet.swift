@@ -21,7 +21,7 @@ struct IconPickerSheet: View {
         onConfirm: @escaping (String) -> Void,
         onClose: @escaping () -> Void
     ) {
-        _viewModel = StateObject(wrappedValue: IconPickerViewModel(request: request, suggester: suggester))
+        _viewModel = State(wrappedValue: IconPickerViewModel(request: request, suggester: suggester))
         self.onConfirm = onConfirm
         self.onClose = onClose
     }
@@ -163,7 +163,7 @@ struct IconPickerSheet: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: IconPickerViewModel
+    @State private var viewModel: IconPickerViewModel
     private let onConfirm: (String) -> Void
     private let onClose: () -> Void
 

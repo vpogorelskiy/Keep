@@ -42,7 +42,7 @@ public struct CategoriesScreen: View {
     ) {
         // Owned, not observed: the router rebuilds this view whenever Settings re-renders, and a
         // fresh view model would reset the Expense / Income selection and the reorder mode.
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
         self.mode = mode
         self.title = title
         self.analyticsScreen = analyticsScreen
@@ -77,6 +77,7 @@ public struct CategoriesScreen: View {
             }
         )
         .toast($deletionFeedback.toast)
+        .task { await viewModel.start() }
         .trackScreen(analyticsScreen)
     }
 
@@ -157,8 +158,9 @@ public struct CategoriesScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: CategoriesViewModel
-    @ObservedObject private var deletionFeedback = Container.shared.categoryDeletionFeedback()
+    @State private var viewModel: CategoriesViewModel
+    /// One shared instance, not owned: the toast belongs to this list whatever screen deleted.
+    @Bindable private var deletionFeedback = Container.shared.categoryDeletionFeedback()
     @State private var deletionTarget: SpendingCategory?
     @Environment(\.actionHandler)
     private var actionHandler

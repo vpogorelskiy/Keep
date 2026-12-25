@@ -1,12 +1,12 @@
-import Combine
+import TestSupport
 import XCTest
 @testable import WalletPayments
 
+@MainActor
 final class ApplePaySetupStoreTests: XCTestCase {
     // MARK: - Lifecycle
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
         defaults = MockUserDefaultsStorage()
         sut = ApplePaySetupStore(userDefaults: defaults)
     }
@@ -38,15 +38,16 @@ final class ApplePaySetupStoreTests: XCTestCase {
         XCTAssertEqual(ApplePaySetupStore(userDefaults: defaults).progress.shortcutTestedAt, day(1))
     }
 
-    func testPublisher_emitsTheCurrentProgressThenChangesOnly() {
-        var received: [ApplePaySetupProgress] = []
-        let subscription = sut.progressPublisher.sink { received.append($0) }
-        defer { subscription.cancel() }
+    func testUpdates_streamTheCurrentProgressThenChangesOnly() async {
+        let progress = StreamRecorder(sut.progressUpdates())
+        await waitUntil { progress.values.count == 1 }
 
         sut.record(.shortcutTested, at: day(1))
         sut.record(.shortcutTested, at: day(2))
 
-        XCTAssertEqual(received, [ApplePaySetupProgress(), ApplePaySetupProgress(shortcutTestedAt: day(1))])
+        await waitUntil { progress.values.count == 2 }
+        progress.stop()
+        XCTAssertEqual(progress.values, [ApplePaySetupProgress(), ApplePaySetupProgress(shortcutTestedAt: day(1))])
     }
 
     func testUnreadableStoredData_startsOver() {

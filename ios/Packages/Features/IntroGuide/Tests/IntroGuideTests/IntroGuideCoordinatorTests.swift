@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import XCTest
 @testable import IntroGuide
 
@@ -44,15 +43,13 @@ final class IntroGuideCoordinatorTests: XCTestCase {
         XCTAssertEqual(storage.values["analytics.consent"] as? String, "not_shared")
     }
 
-    func testPendingPublisherReportsTheAnswer() {
+    func testPendingReportsTheAnswer() async {
         let (sut, _) = makeSUT()
-        var received: [Bool] = []
-        let subscription = sut.isPendingPublisher.sink { received.append($0) }
+        XCTAssertTrue(sut.isPending)
 
         sut.answerAnalyticsConsent(shared: false)
 
-        XCTAssertEqual(received, [true, false])
-        subscription.cancel()
+        XCTAssertFalse(sut.isPending)
     }
 }
 
