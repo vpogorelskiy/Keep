@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T16:15:00Z'
+updated_date: '2026-12-25T16:20:00Z'
 labels:
   - tech
   - android
@@ -60,6 +60,61 @@ The foundation packages have the skipstone plugin and `Skip/skip.yml` (Fuse) and
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+One PR into `skip`, one commit per phase. KEEP-136 merges first; the phases before the merge touch none of its files.
+
+### State today
+- With the Android block already: every Core package, StorageApi, SQLiteStore, AutomergeStore, 6 `*Api` packages (Accounts, Categories, Currencies, IconPicker, Recurring, Transactions) and the Transactions feature.
+- Missing: AutomergeStoreApi and 12 `*Api` packages (About, Budgets, Export, Favorites, Help, IntroGuide, Overview, Settings, SharedAccess, Tags, VoiceInput, WalletPayments), plus the `AppLockApi` target inside AppLock, which SettingsApi uses.
+- IntroGuideApi and SharedAccessApi still import Combine; KEEP-136 removes it.
+- The repository is public, so GitHub's standard runners are free. It has no GitHub workflow yet.
+- GitHub's arm64 Macs can't run an Android emulator (no nested virtualization), so the tests need a Linux runner (x86_64, KVM). Skip publishes a Linux tool and its own CI runs this way. Keep has never been built on Linux.
+
+### Decisions to approve
+1. **One umbrella package builds everything:** `android/SharedPackages/`, a package that depends on every package with the Android block. `android/scripts/build-packages.sh` runs `skip android build` on it, locally and in CI. Building Icons alone fails with "no such module 'SwiftUI'" (0 of 12 clean builds in KEEP-196, a Skip module-alias problem), and CategoriesApi fails at random. Probe on 2026-12-25 with 15 packages, both of those included: 4 of 4 clean arm64 builds pass, about 35 s of compiling and 77 s in all for the one timed in full. AC #1 is therefore proven through the umbrella, not by a separate build of each package. Rejected: a build per package (compiles the same dependencies again each time, and flaky).
+2. **CI is GitHub Actions on `ubuntu-24.04`,** `.github/workflows/android.yml`, on PRs into `skip`. Rejected: Xcode Cloud (no emulator, uses the iOS hours); a self-hosted Mac (a public repository would run strangers' PR code on it).
+3. **It runs on paths, not on every PR:** `ios/Packages/**`, `android/**`, `scripts/merge_icons.py` and the workflow, without Markdown. A list of only the Android packages would save free minutes and could go stale.
+4. **Two parallel jobs:** *build* compiles the umbrella for arm64-v8a and armeabi-v7a; *test* builds x86_64 and runs the tests on an API 34 emulator. This closes the "x86_64 never run" gap; armeabi-v7a stays build-checked.
+5. **Tests in CI:** CoreDomain, SQLiteStore, AutomergeStore, and CoreUtilities (from the KEEP-113 note).
+6. **The app's APK is not built in CI yet.** The umbrella includes Transactions, so only the shell's own sources in `android/Sources` stay uncovered. KEEP-140 adds the APK when the shell is a real app.
+7. **The branch is pushed before the PR,** with a temporary `push` trigger, because a workflow can only be tried on GitHub. The trigger is removed before the draft PR opens.
+
+### Phases
+- **Phase 1, Linux proof (before KEEP-136 merges):** the umbrella with today's packages and `build-packages.sh`; make `env.sh`, `build-automerge.sh` and `prepare-grdb.sh` find the SDK and NDK on Linux; the workflow. Actions pinned by commit, `contents: read`, no secrets, a job timeout, superseded runs cancelled. Skip, Swift and SDK versions pinned to `android/README.md`. The Automerge core is cached under `build-automerge.sh --key`, GRDB under the same kind of key (`prepare-grdb.sh` gets `--key`).
+  If the packages can't be built on Linux, stop and ask. The likely fallback is compiling on a macOS runner and running the tests on Linux.
+- **Phase 2, Api packages without Combine:** the gated block and `Skip/skip.yml` for AutomergeStoreApi, the `AppLockApi` target only, and 10 `*Api` packages; add them to the umbrella. Compile fixes stay behind the existing patterns (`android/AGENTS.md`), so the Apple branch doesn't change. SkipFuseUI is declared only where no dependency brings it.
+- **Phase 3, merge `origin/skip` once KEEP-136 is merged:** `git merge origin/skip`, no rebase. Its manifest changes win; CombineCompat leaves the umbrella. Then IntroGuideApi and SharedAccessApi. If KEEP-136 isn't merged by then, the task waits here.
+- **Phase 4, CoreUtilities on Android:** its tests compile (`Foundation.UserDefaults`), and `CurrencyFormatter` shows the right fraction digits for JPY and KWD there (expected cause: `NumberFormatter` always uses 2 there). The digits come from `Amount.fractionDigits`, so CoreUtilities gets a dependency on CoreDomain, which has none itself; a second table would drift. The iOS output doesn't change.
+- **Phase 5, lint:** `check_module_graph.py` learns the Android set. It fails when
+  - a Core, `*Api` or shared storage package lacks the block or `skip.yml`;
+  - an Android package's sources depend on a package outside the set, or on an external package that isn't on a short allow-list (Factory, GRDB, automerge-swift);
+  - a Skip dependency sits outside the gated block;
+  - the umbrella and the set differ.
+- **Phase 6, docs:** ADR 0083 (decisions 1 to 4, 6), an amendment to ADR 0075 (`skip` has Android CI now), the root `AGENTS.md` (The `skip` branch → CI), `android/AGENTS.md`, `android/README.md` (iOS-only packages with reasons, test exclusions, ABI gaps, CI), the module-rules text in ARCHITECTURE. CI duration and cost go into the notes.
+
+**iOS-only, listed in the README:** AppleFileStorage, AppleSystemUI, WalletPayments, AppLock's implementation, Monetization, AppReview, Integration, AppUI, DevTools. The other feature implementations follow in their screen tasks.
+
+## Failure paths
+No app behaviour or error UI changes. The failures are in the build and CI:
+- **Downloads fail** (SDK, sqlite.org, crates): the job fails with the script's message; the caches make this rarer. SQLite's hash check stays.
+- **A patch no longer applies** after a GRDB or Automerge update: the script stops and names the patch; CI shows it on the PR.
+- **The emulator doesn't start or hangs:** the job times out and fails. No automatic retry of tests, so a flaky test stays visible.
+- **No tests ran:** the test step fails when a package reports 0 tests.
+- **No private icons on the runner:** cards only with placeholders, as in a fresh clone.
+- **Unknown currency code on Android:** whatever `Amount.fractionDigits` returns for it.
+
+## Tests per AC
+- **#1:** `build-packages.sh` passes from a clean build folder, locally (arm64) and in CI (arm64, armv7, x86_64); the phase 5 lint proves that no package is missing; the README list is reviewed against it.
+- **#2:** `test.sh` for CoreDomain, SQLiteStore, AutomergeStore and CoreUtilities on the local arm64 emulator and the CI x86_64 one. Exclusions today: 2 opt-in benchmarks, the fixture recorder, the CryptoKit comparison and an Apple-only currency check in AmountTests.
+- **#3:** the workflow is green on this task's own PR into `skip`; a deliberately broken test turns it red once, on the branch, and is then removed.
+- **#4:** `fastlane build`, `lint` and one `test_all` at the end; `git diff origin/skip -- '*Package.resolved'` is empty.
+- **Lint:** new cases in `test_check_module_graph.py`, one per rule, plus a passing one.
+- **CurrencyFormatter:** literal tests for JPY (0), USD (2) and KWD (3), on both platforms.
+- **DoD #2:** n/a, no screen changes. PRs into `skip` get no Xcode Cloud run.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
