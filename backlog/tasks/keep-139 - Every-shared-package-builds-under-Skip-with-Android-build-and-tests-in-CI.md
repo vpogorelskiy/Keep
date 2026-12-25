@@ -1,10 +1,11 @@
 ---
 id: KEEP-139
 title: Foundation packages build under Skip, with Android build and tests in CI
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-22T07:35:00Z'
+updated_date: '2026-12-25T16:15:00Z'
 labels:
   - tech
   - android
