@@ -72,6 +72,20 @@ final class AppLockControllerTests: XCTestCase {
         XCTAssertEqual(sut.availability, .available(.faceID))
     }
 
+    /// The privacy cover must be up when the change returns, before iOS takes the app switcher snapshot.
+    func testStateChangeHandlerRunsBeforeTheChangeReturns_OnlyForAChange() {
+        storage.appLockEnabled = true
+        let sut = makeSUT()
+        var states: [AppLockState] = []
+        sut.onStateChange = { states.append($0) }
+
+        sut.start()
+        XCTAssertEqual(states, [.locked])
+
+        sut.sceneDidChange(to: .inactive)
+        XCTAssertEqual(states, [.locked], "a locked app stays locked: no change to report")
+    }
+
     func testFirstActivationPromptsOnceAndUnlocks() async {
         let sut = makeStartedLockedSUT()
 

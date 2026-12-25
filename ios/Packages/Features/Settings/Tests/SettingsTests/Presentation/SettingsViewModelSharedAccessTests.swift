@@ -1,5 +1,6 @@
 import CoreUtilities
 import CurrenciesApi
+import Observation
 @testable import Settings
 import SettingsApi
 import StorageApi
@@ -50,6 +51,21 @@ final class SettingsViewModelSharedAccessTests: XCTestCase {
         sut.refreshCloudSharingStatus()
 
         XCTAssertEqual(sut.sharedAccessValue, "Enabled")
+    }
+
+    func testRefresh_InvalidatesWhatReadTheValue() throws {
+        let sut = makeSUT()
+        try linkFile()
+        let invalidated = expectation(description: "readers of sharedAccessValue are invalidated")
+        withObservationTracking {
+            _ = sut.sharedAccessValue
+        } onChange: {
+            invalidated.fulfill()
+        }
+
+        sut.refreshCloudSharingStatus()
+
+        wait(for: [invalidated], timeout: 1)
     }
 
     func testLinkRemoved_DisabledOnRefresh() throws {

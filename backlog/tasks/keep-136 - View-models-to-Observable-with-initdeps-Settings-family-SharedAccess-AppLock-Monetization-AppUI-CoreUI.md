@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T16:35:00Z'
+updated_date: '2026-12-25T16:47:00Z'
 labels:
   - tech
   - android
@@ -107,4 +107,6 @@ Existing behaviour tests stay; publisher doubles become stream stubs.
 2026-12-24, phase 3 (Settings and SharedAccess): SettingsViewModel is @MainActor @Observable with init(deps:) (Deps protocol, supplied by the views factory; @Injected gone from it and SettingsScreen per decision 5) — cheap stored values in init, the rule and tag counts in start() from the screen's .task, a tracked storageRevision replaces the three objectWillChange.send() calls, and appLock reads the controller live instead of copying it. SharedAccessViewModel is @Observable and reads sync status, connectivity and document availability as streams from start(); the ConnectivityService publisher bridge and its tests are deleted. IncomingFileHandling (SharedAccessApi) carries state instead of publishers (decision 3): pendingUpToDateSpaceName and openError are held until shown, MainTabView reacts with .onChange, and AppRootViewModel reads the coordinator's openError through observation. Integration passes streams (Container+Settings, Container+SharedAccess); SharedAccessPreviewCase serves fixed streams for UI tests. Verified: build green; test_package green for Settings, SharedAccess, Integration and AppUI; lint clean.
 
 Phases 4-5, fixes on the uncommitted work (2026-12-25): test compile errors fixed; regressions fixed with tests (notification tap and incoming file at launch, recovery screen during an action and its stale feedback, category form host, lazy form holders, connectivity repeats, foreground observation). Unit tests: the full run compiled and passed outside 10 failures (AppUI 2, Categories 7, Overview 1); test fixes, then AppUI, Categories and Overview reran green. fastlane lint passes. UI tests are skipped by the user's decision: the nightly after merge covers them (replaces the earlier affected-suites scope for AC #3).
+
+Phase 6 (2026-12-25): check_module_graph.py fails on Combine, CombineCompat and OpenCombine imports, ObservableObject and @Published in every package, Tests included; the two SwiftLint rules also catch attributed, access-level and symbol imports. Checked once with a temporary file holding a deliberately added import (both reported it; file removed). The planned tests are added (app lock handler timing, a cancelled start() loads next time, a pending notification target / settings request consumed once, shared access and currency values invalidate their readers); CoreUITests now depends on TestSupport. Docs: ADR 0074 update, ADR 0076 and 0081, ARCHITECTURE, ios and android AGENTS.md, rules, ios-review-pr skill; no package README mentioned Combine. test_package AppLock, AppUI, Settings, Categories, SharedAccess, CoreUI green; lint checks clean. Still open: AC #4 screenshots, android/scripts/build.sh, review and PR.
 <!-- SECTION:NOTES:END -->

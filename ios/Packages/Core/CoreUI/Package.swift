@@ -14,7 +14,8 @@ let package = Package(
         .package(path: "../Assets"),
         .package(path: "../CoreDomain"),
         .package(path: "../CoreUtilities"),
-        .package(path: "../Icons")
+        .package(path: "../Icons"),
+        .package(path: "../../Support/TestSupport")
     ],
     targets: [
         .target(
@@ -28,7 +29,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CoreUITests",
-            dependencies: ["CoreUI", "CoreDomain"]
+            dependencies: ["CoreUI", "CoreDomain", "TestSupport"]
         )
     ],
     swiftLanguageModes: [.v5]

@@ -1,6 +1,7 @@
 import XCTest
 import Foundation
 @testable import Categories
+import CategoriesApi
 import CoreDomain
 import CoreUtilities
 import TestSupport
@@ -64,6 +65,26 @@ final class CategoriesViewModelTests: XCTestCase {
     func followCategories(in viewModel: CategoriesViewModel? = nil) {
         let followed: CategoriesViewModel = viewModel ?? sut
         followingTasks.append(Task { await followed.start() })
+    }
+
+    func testStartCancelledBeforeTheFirstValue_LoadsOnTheNextOne() async {
+        let categories = AsyncStreamStub<[SpendingCategory]>()
+        let viewModel = CategoriesViewModel(
+            observeCategoriesUseCase: StubbedCategoryList(categories: categories),
+            deleteCategoryUseCase: DeleteCategoryUseCaseImpl(repository: mockRepository),
+            userDefaultsStorage: UserDefaultsStorage(defaults: userDefaults)
+        )
+        // A pushed screen covers the list before the categories arrive.
+        let covered = Task { await viewModel.start() }
+        await waitUntil { categories.activeStreamCount == 1 }
+        covered.cancel()
+        await covered.value
+        XCTAssertEqual(viewModel.state, .loading)
+
+        categories.send([SpendingCategory(id: "1", name: "Food")])
+        followCategories(in: viewModel)
+
+        await waitUntil { if case .loaded(let sections) = viewModel.state { !sections.isEmpty } else { false } }
     }
 
     func testLoadCategoriesUpdatesStateToLoaded() async {
@@ -451,5 +472,15 @@ extension CategoriesViewModelTests {
         XCTAssertFalse(sut.isCollapsed(id: "p"))
         sut.isReordering = false
         XCTAssertTrue(sut.isCollapsed(id: "p"))
+    }
+}
+
+// MARK: - Doubles
+
+private struct StubbedCategoryList: ObserveCategoriesUseCase {
+    let categories: AsyncStreamStub<[SpendingCategory]>
+
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        categories.makeStream()
     }
 }

@@ -42,6 +42,15 @@ final class DraftNotificationRouterTests: XCTestCase {
         XCTAssertNil(NotificationTap(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: ["other": "x"]))
     }
 
+    func testTarget_IsGoneOnceOpened() {
+        sut.handle(.draft(id: "siri-1"))
+        XCTAssertEqual(sut.targetToOpen, .draft(id: "siri-1"))
+
+        sut.targetOpened()
+
+        XCTAssertNil(sut.targetToOpen)
+    }
+
     /// `MainTabView` follows `targetToOpen` with `onChange`, which only sees what Observation tracks.
     func testTap_invalidatesWhatReadTheTarget() {
         let invalidated = expectation(description: "reader of targetToOpen invalidated")

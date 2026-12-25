@@ -35,7 +35,7 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
   XCTAssertEqual(sut.summary?.groups.count, 2)
   ```
 
-  A fixed sleep guesses how long Combine `receive(on:)` hops or a `Task` in an init take: too short on a
+  A fixed sleep guesses how long a stream's delivery or a `Task` in an init takes: too short on a
   busy machine (random failures), wasted time otherwise. Older tests still sleep; move them over when
   you touch them.
 - **No source checkout in Xcode Cloud:** its tests run on a machine without the repository. Load fixtures from the
@@ -49,11 +49,11 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
   tracks gets a test that makes the dependency fail and asserts the `trackError` metadata (layer, entity,
   operation), plus a `CancellationError` case that tracks nothing. A "doesn't ask / doesn't learn" decision
   (a split, another type) gets a test that reaches the guard with everything else set up to ask (KEEP-104).
-- **Wait for the exact state you assert**, not just "some value": `ValueBroadcast` and `CurrentValueSubject` mocks and
+- **Wait for the exact state you assert**, not just "some value": `ValueBroadcast` mocks and
   repositories emit their initial value (often `[]`) first, so `waitUntil { sut.summary != nil }` can
   return before the data you sent arrives. Wait on the data itself (`sut.state.accounts.count == 2`).
-- **Every stream a type follows gets a test that sends a value through it** and waits for the effect, bridges to a
-  publisher included. A stub that never emits passes with the loop deleted (KEEP-134: favorites, a scheduler's triggers).
+- **Every stream a type follows gets a test that sends a value through it** and waits for the effect. A stub
+  that never emits passes with the loop deleted (KEEP-134: favorites, a scheduler's triggers).
 - **A one-time load run from `.task` gets two tests:** a cancelled first call loads on the next one, and a call after a
   finished load changes nothing the user entered (KEEP-134).
 - **Exactly N events:** `waitUntil { recorder.values == [x] }` returns as soon as the first event matches, while a

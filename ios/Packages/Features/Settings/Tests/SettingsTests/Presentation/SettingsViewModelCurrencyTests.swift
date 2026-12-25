@@ -1,5 +1,6 @@
 import CoreUtilities
 import CurrenciesApi
+import Observation
 @testable import Settings
 import SettingsApi
 import TestSupport
@@ -40,6 +41,34 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
         sut.setDefaultCurrencyId("EUR")
 
         await waitUntil { self.setDefault.received == ["EUR"] }
+    }
+
+    /// The default lives in `UserDefaults`, which Observation can't see: the view model says when to re-read.
+    func testChangingTheDefault_InvalidatesWhatReadIt() async {
+        let invalidated = expectation(description: "readers of defaultCurrencyId are invalidated")
+        withObservationTracking {
+            _ = sut.defaultCurrencyId
+        } onChange: {
+            invalidated.fulfill()
+        }
+
+        sut.setDefaultCurrencyId("EUR")
+
+        await fulfillment(of: [invalidated], timeout: 1)
+    }
+
+    func testRefreshingTheCurrencyValues_InvalidatesThePinnedCount() {
+        let invalidated = expectation(description: "readers of pinnedCurrenciesCount are invalidated")
+        withObservationTracking {
+            _ = sut.pinnedCurrenciesCount
+        } onChange: {
+            invalidated.fulfill()
+        }
+        storage.pinnedCurrencyIds = ["EUR"]
+
+        sut.refreshCurrencyValues()
+
+        wait(for: [invalidated], timeout: 1)
     }
 
     func testChoosingTheCurrentDefaultDoesNothing() async throws {

@@ -426,6 +426,42 @@ final class AddCategoryViewModelTests: XCTestCase {
         following.cancel()
     }
 
+    // MARK: - Loading
+
+    func testStartCancelledBeforeTheFirstValue_LoadsOnTheNextOne() async {
+        let categories = AsyncStreamStub<[SpendingCategory]>()
+        let vm = AddCategoryViewModel(
+            deps: makeDeps(observeCategoriesUseCase: StubbedCategoryObservation(categories: categories)),
+            categoryId: "food"
+        )
+        // A pushed picker covers the form before the categories arrive.
+        let covered = Task { await vm.start() }
+        await waitUntil { categories.activeStreamCount == 1 }
+        covered.cancel()
+        await covered.value
+
+        categories.send([SpendingCategory(id: "food", name: "Food")])
+        startObserving(vm)
+
+        await waitUntil { vm.name == "Food" }
+    }
+
+    func testStartAgainAfterTheLoad_KeepsWhatTheUserEntered() async {
+        mockRepository.categories = [SpendingCategory(id: "food", name: "Food")]
+        let vm = makeSUT(categoryId: "food")
+        let covered = Task { await vm.start() }
+        await waitUntil { vm.name == "Food" }
+        covered.cancel()
+        await covered.value
+        vm.name = "Dining"
+        mockRepository.categories.append(SpendingCategory(id: "other", name: "Other"))
+
+        startObserving(vm)
+        await waitUntil { vm.allCategories.count == 2 }
+
+        XCTAssertEqual(vm.name, "Dining")
+    }
+
     // MARK: - Icon picker
 
     func testSaveRecordsTheSavedIcon() async {
@@ -544,6 +580,14 @@ private struct TestDeps: AddCategoryViewModelDeps {
     let updateCategoryUseCase: UpdateCategoryUseCase
     let observeCategoriesUseCase: ObserveCategoriesUseCase
     let recordIconUsageUseCase: RecordIconUsageUseCase
+}
+
+private struct StubbedCategoryObservation: ObserveCategoriesUseCase {
+    let categories: AsyncStreamStub<[SpendingCategory]>
+
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        categories.makeStream()
+    }
 }
 
 private struct BackgroundCategoryObservation: ObserveCategoriesUseCase {

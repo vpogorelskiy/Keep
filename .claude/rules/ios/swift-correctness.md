@@ -11,8 +11,8 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 
 ## State and main actor
 
-- ViewModels are `@MainActor`. Write `@Published` only on the main actor: never from `Task.detached`, a
-  background actor or a Combine sink without `receive(on: DispatchQueue.main)` (Settings sheet freeze, KEEP-017).
+- ViewModels are `@MainActor`. Write observed state only on the main actor, never from `Task.detached` or a background
+  actor (Settings sheet freeze, KEEP-017).
 - An `@Observable` ViewModel is owned with `@State`. Passed through the view's `init`, it's created again on every
   rebuild and SwiftUI keeps the first, so its `init` only stores and binds: no subscriptions, reads or `Task`s
   (ADR 0074).
@@ -24,16 +24,17 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
   their streams.
 - A factory that returns a view and its router context is called in a host view's `@State` (`AccountFormHost`): the
   host keeps the first pair, but the factory runs on every `init` of the host, so it and the view model's `init` only
-  store and bind. For a factory with side effects, use a `StateObject` holder (`TransactionFormHost`).
+  store and bind. For a factory with side effects, use a lazy `@Observable` holder in `@State` (`TransactionFormHost`).
 - A pushed screen cancels the `.task` of the one it covers. A one-time load marks itself done only when it finished, so a
   cancelled one runs again on return and a finished one doesn't overwrite what the user entered. A message posted for the
   covered screen must wait for it: a stream without a current value would drop it.
-- A view owns an `ObservableObject` ViewModel through `@StateObject`, created once. Don't build it inside `body` or a sheet's
-  content closure: each redraw makes a new one and drops its state and subscriptions.
-- `@Published` emits in `willSet`: in a `sink`, use the closure's value, not the property (still the old one).
+- Don't build a ViewModel inside `body` or a sheet's content closure: each redraw makes a new one, and the screen's
+  `.task` and its router can end up on different instances.
+- A consumer that must act in the same run-loop turn (the privacy cover before the app switcher's snapshot) gets a
+  synchronous handler called from `didSet`; a stream delivers a turn later (`AppLockController.onStateChange`).
 - No heavy work in `body`; derive it in the ViewModel.
-- A `start()` that must run once guards on its own flag, not on `cancellables.isEmpty`: a lazy property read
-  earlier (by `body`) may already have stored a subscription there.
+- A `start()` that must run once guards on its own flag, set only when the load finished, not on whether a
+  collection or task is still empty.
 - A ViewModel that derives figures from other data (categories, currencies, accounts) reloads when that data
   changes, not only on its own entity's stream.
 - A form that awaits more work after its save succeeded (a lookup, a follow-up question, another write) keeps

@@ -4,7 +4,7 @@ import XCTest
 public extension XCTestCase {
     /// Waits until `condition` holds, checking it every few milliseconds, and fails the test if it
     /// still doesn't after `timeout`. Use it instead of a fixed `Task.sleep` before asserting on
-    /// state that async work (Combine `receive(on:)`, a `Task` in an init) updates later: it returns
+    /// state that async work (a stream's delivery, a `Task` in an init) updates later: it returns
     /// as soon as the state is there and only fails when it never arrives.
     @MainActor
     func waitUntil(

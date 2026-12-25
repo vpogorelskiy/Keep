@@ -34,6 +34,10 @@ final class IncomingFileCoordinatorTests: XCTestCase {
 
         await waitUntil { self.sut.pendingUpToDateSpaceName == "Family" && self.deps.syncCount == 1 }
         XCTAssertNil(sut.state)
+
+        // The tab view takes the name once it has shown the toast.
+        sut.clearPendingUpToDateSpaceName()
+        XCTAssertNil(sut.pendingUpToDateSpaceName)
     }
 
     func testSeveralFiles_TheLastOneWins() async {

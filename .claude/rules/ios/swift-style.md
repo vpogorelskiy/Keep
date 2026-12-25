@@ -13,11 +13,11 @@ Applies to every class, struct, actor and enum you create or change, tests inclu
 | # | `// MARK: - …` | What goes there |
 |---|---|---|
 | — | (no MARK) | `typealias Deps = …` as the first line, when the type has a Deps protocol |
-| 1 | `Public Variables` | Everything readable from outside the type: `public`, `internal` (the default), `private(set)`, `@Published` |
+| 1 | `Public Variables` | Everything readable from outside the type: `public`, `internal` (the default), `private(set)` |
 | 2 | `Constructors` | `init`s |
 | 3 | `UI Structure` | SwiftUI views only: `body` and the child view properties it uses |
 | 4 | `Public Methods` | `public` and `internal` methods |
-| 5 | `Private Variables` | `private` / `fileprivate` properties. In views: view-state wrappers first (`@State`, `@StateObject`, `@ObservedObject`, `@Binding`, `@FocusState`), then dependencies (`@Injected`, `@Environment`, injected `let`s) |
+| 5 | `Private Variables` | `private` / `fileprivate` properties. In views: view-state wrappers first (`@State`, `@Bindable`, `@Binding`, `@FocusState`), then dependencies (`@Injected`, `@Environment`, injected `let`s) |
 | 6 | `Constants` | `private enum Constants` (see below) |
 
 Leave out empty sections. `// MARK: - Name` with a dash, one blank line before and after. In a body that
@@ -64,8 +64,8 @@ Inits only store and bind values. Work that runs at launch goes behind `start()`
 
 ## State
 
-New ViewModels are `@MainActor @Observable final class`, with services through `init(deps:)` and no
-`import Combine` (ADR 0074; Tags is the reference). Private state no view reads is `@ObservationIgnored`. The view
+ViewModels are `@MainActor @Observable final class`, with services through `init(deps:)` (ADR 0074; Tags is the
+reference). Private state no view reads is `@ObservationIgnored`. The view
 owns its ViewModel with `@State`.
 
 A stream is a function returning `AsyncStream` (`tagUsageUpdates()`): the current value first, then each change. The
@@ -73,8 +73,12 @@ ViewModel reads it in an `async` method (`observe()`) that the view calls from `
 `for await` loops, run side by side with `async let`. State another observable property decides is computed, not stored:
 observation follows it into nested ViewModels, so nothing is forwarded.
 
-Existing ViewModels stay `ObservableObject` with `@Published` and `@StateObject` until their migration task
-(KEEP-136). Don't migrate one in passing.
+What a view still has to show when it gets there (a tapped notification, a pending toast) is an observed property,
+read with `.onChange(of:initial:)` and cleared once consumed. A one-time event goes through `EventBroadcast` and is
+read in `.task`, only where the reader can't be covered or gone when it is sent.
+
+No `Combine`, `CombineCompat` or `OpenCombine` import, `ObservableObject` or `@Published` in any package, tests
+included **(checked)**.
 
 ## Comments and documentation
 

@@ -117,18 +117,19 @@ mark:
 
 custom_rules:
   # No Combine anywhere in the packages: view models are @Observable and streams are AsyncStreams
-  # (ADR 0074, KEEP-136). The allow-list is empty; iOS-only code converts too.
+  # (ADR 0074). The allow-list is empty; iOS-only code converts too. These two flag it while editing;
+  # scripts/check_module_graph.py checks the whole of every package, Tests/ included.
   no_combine_import:
     name: "Combine import"
-    regex: '^\s*import\s+(Combine|CombineCompat|OpenCombine\w*)\s*$'
+    regex: '^[ \t]*(?:@\w+(?:\([^)\n]*\))?[ \t]+)*(?:(?:public|internal|package|private|fileprivate)[ \t]+)?import[ \t]+(?:(?:class|struct|enum|protocol|typealias|func|var|let)[ \t]+)?(?:Combine|CombineCompat|OpenCombine\w*)\b'
     included: ".*/Packages/.*\\.swift"
     message: "No Combine in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
     severity: error
   no_observable_object:
     name: "ObservableObject / @Published"
-    regex: '\bObservableObject\b|@Published\s'
+    regex: '\bObservableObject\b|@Published\b'
     included: ".*/Packages/.*\\.swift"
-    excluded_match_kinds: [comment, doccomment]
+    excluded_match_kinds: [comment, doccomment, string]
     message: "No ObservableObject or @Published in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
     severity: error
 

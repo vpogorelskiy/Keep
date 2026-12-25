@@ -12,8 +12,8 @@ with a different hash on each platform would corrupt the synced file.
   `*Api` package, and every `Domain/` folder of a feature. The list of frameworks (UIKit, CryptoKit, NaturalLanguage,
   Network, `os`, OSLog, UserNotifications, StoreKit, LocalAuthentication, Speech, AVFoundation, TipKit,
   UniformTypeIdentifiers) and the scope are in `ios/scripts/check_module_graph.py`; `fastlane lint` fails on a hit
-  and gives the fix. Combine joins the list
-  when KEEP-136 has removed it from view models and use cases.
+  and gives the fix. Combine is banned in
+  every package, the Apple-only ones too, since KEEP-136 (ADR 0074).
 - **Three kinds of fix**, by what the code is:
   - *A capability that differs per platform* → a small protocol in a shared package, written in the app's
     terms and not in the shape of the iOS API; the iOS implementation in Integration (`Platform/`); a fake in
@@ -43,8 +43,7 @@ with a different hash on each platform would corrupt the synced file.
   | Recurring reminders | `RecurringReminderNotificationCentering`, `RecurringReminderRequest` (RecurringApi) | `UserNotificationReminderCenter` |
   | Apple Pay payment notifications | `NotificationPosting`, `PaymentNotificationRequest` (WalletPayments) | `UserNotificationPaymentPoster` |
 
-- `ConnectivityService` is a stream; SharedAccess still reads a Combine publisher, so Integration bridges it
-  (`onlinePublisher()`, a `TODO(KEEP-136)` to delete).
+- `ConnectivityService` is a stream, and SharedAccess reads it directly since KEEP-136.
 
 **Out of scope, and why:** CoreUI and AppUI (the UI layer: Android has its own, ADR 0080), AppleFileStorage (Apple
 file access by design, ADR 0073), the AppLock, AppReview and Monetization services, DevTools, and the feature
