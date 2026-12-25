@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T16:20:00Z'
+updated_date: '2026-12-25T16:33:00Z'
 labels:
   - tech
   - android
@@ -120,4 +120,6 @@ No app behaviour or error UI changes. The failures are in the build and CI:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Also: CI build of the Automerge core cached under build-automerge.sh --key (KEEP-130); CoreUtilities tests and CurrencyFormatter on Android; record the iOS-only gaps of x86_64 and armeabi-v7a (build-checked only).
+
+2026-12-25: plan approved by the user, including pushing the branch before the PR to try the workflow.
 <!-- SECTION:NOTES:END -->
