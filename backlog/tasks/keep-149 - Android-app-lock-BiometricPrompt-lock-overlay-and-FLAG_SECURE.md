@@ -4,7 +4,7 @@ title: 'Android app lock: BiometricPrompt, lock overlay and FLAG_SECURE'
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-25T16:13:00Z'
 labels:
   - android
   - skip
@@ -13,6 +13,7 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-136
+  - KEEP-146
 references:
   - https://developer.android.com/training/sign-in/biometric-auth
 type: feature

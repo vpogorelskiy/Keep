@@ -4,7 +4,7 @@ title: Android end-to-end tests for the main flows (Compose tests or Maestro)
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-25T16:13:00Z'
 labels:
   - android
   - skip
@@ -13,6 +13,9 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-144
+  - KEEP-142
+  - KEEP-146
+  - KEEP-149
 references:
   - https://maestro.mobile.dev/
   - https://developer.android.com/develop/ui/compose/testing

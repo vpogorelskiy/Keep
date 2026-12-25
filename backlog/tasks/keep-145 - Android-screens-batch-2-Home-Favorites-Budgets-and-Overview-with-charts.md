@@ -4,7 +4,7 @@ title: 'Android screens, batch 2: Home (Favorites), Budgets and Overview with ch
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:56:00Z'
+updated_date: '2026-12-25T16:13:00Z'
 labels:
   - android
   - skip
@@ -13,6 +13,7 @@ milestone: m-8
 dependencies:
   - KEEP-135
   - KEEP-143
+  - KEEP-140
 type: feature
 project: android
 ordinal: 22000

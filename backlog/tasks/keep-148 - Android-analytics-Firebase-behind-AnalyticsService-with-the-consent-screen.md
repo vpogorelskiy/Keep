@@ -4,7 +4,7 @@ title: 'Android analytics: Firebase behind AnalyticsService, with the consent sc
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-25T16:13:00Z'
 labels:
   - android
   - skip
@@ -12,7 +12,8 @@ labels:
   - privacy
   - skip-branch
 milestone: m-8
-dependencies: []
+dependencies:
+  - KEEP-146
 references:
   - >-
     backlog/tasks/keep-114 -
