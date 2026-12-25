@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T16:33:00Z'
+updated_date: '2026-12-25T16:58:00Z'
 labels:
   - tech
   - android
@@ -122,4 +122,6 @@ No app behaviour or error UI changes. The failures are in the build and CI:
 2026-12-22 (KEEP-113 go, ADR 0080): Also: CI build of the Automerge core cached under build-automerge.sh --key (KEEP-130); CoreUtilities tests and CurrencyFormatter on Android; record the iOS-only gaps of x86_64 and armeabi-v7a (build-checked only).
 
 2026-12-25: plan approved by the user, including pushing the branch before the PR to try the workflow.
+
+Phase 1 (2026-12-25): umbrella android/SharedPackages (17 packages), build-packages.sh, Linux support in the scripts, .github/workflows/android.yml (temporary push trigger). Local: aarch64, armv7, x86_64 build; CoreDomain 135, SQLiteStore 376 (1 skipped), AutomergeStore 123 (2 skipped) on the arm64 emulator, 0 failures. CI run 51816547450 green on the first try with the same counts on x86_64: 13.5 min wall (build job 8.7, test job 13.5; SDK setup 73 s, build 5-7 min, emulator tests 6.8 min), no build cache yet besides Automerge and GRDB; free (public repo). The umbrella's Package.resolved is seeded from android/Package.resolved, otherwise it resolves newer Skip releases than the app.
 <!-- SECTION:NOTES:END -->
