@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-25T16:34:00Z'
+updated_date: '2026-12-25T16:35:00Z'
 labels:
   - android
   - skip
@@ -52,6 +52,46 @@ One command builds a signed Android App Bundle and uploads it to the Google Play
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Decisions to approve
+1. **Application id:** `com.vpogorelskiy.keep` (already in `Skip.env`, same as iOS). Permanent after the first upload.
+2. **Version:** independent of iOS. `versionName` is `MARKETING_VERSION` in `android/Skip.env` (stays 0.0.1 for now). `versionCode` is reserved per upload: highest code on any Play track, last reservation on this Mac and `Skip.env`, plus 1 (as ADR 0043 does for iOS), passed to Gradle without editing the file.
+3. **Signing:** Play App Signing holds the app key. The upload keystore and the service-account JSON live in `~/.config/keep/android/` (mode 0600); the keystore password is in the macOS Keychain. No CI secret: uploads run on this Mac only.
+4. **Size budget:** per ABI, uncompressed install size and compressed download size, without the debug symbols. Limit = first measured value + 10% (about 120 MB arm64 install).
+5. **Store listing:** only what internal testing needs. Google exempts apps that are only on internal testing from the Data safety form, so it waits for KEEP-148. Title, short description and privacy policy URL are filled in by hand if the console asks. This narrows the task's scope line.
+
+## Steps
+1. `build.gradle.kts`: release signing from the env the lane sets (today's `keystore.properties` and debug fallback stay for emulator builds); `versionCode` override from the env.
+2. `android/fastlane` (`Fastfile`, `Appfile`) and `android/Gemfile`, run from `android/`. Lanes:
+   - `build`: signed `bundleRelease` through `scripts/build.sh`, then the checks: signed with the upload key (not debug), versionCode, targetSdk >= 36, 16 KB alignment, size budget.
+   - `test`: `scripts/test.sh` for CoreDomain, SQLiteStore and AutomergeStore on a running emulator. CI stays with KEEP-139.
+   - `beta`: clean tree, reserve versionCode, `build`, upload the AAB and native symbols with `supply` to the internal track, keep the symbols zip outside the repo, tag `android/<version>+<code>`.
+3. A size script (Python, standard library; bundletool for download size) with its budget file and unit tests.
+4. Manual Play Console steps, written as a checklist in `android/README.md` (the user does them): developer account, create the app, service account and its permission, tester list, **first AAB upload by hand** (the API can't do it). While the app is still a draft the lane may need `release_status: draft`; check on the first upload.
+5. Docs: release sections in `android/README.md` and `android/AGENTS.md`; an ADR for decisions 1-4 with rejected alternatives.
+
+## Failure paths
+All are lane output on the developer's Mac; no app code or UI changes, so no `Logger`/`trackError`.
+- Missing keystore, Keychain password or service-account JSON: stop before the build and name what's missing. `beta` never falls back to the debug key.
+- Dirty tree: stop before reserving a number.
+- Play API unreachable or unauthorized while reading version codes: stop; don't guess a number.
+- Over size budget, wrong signature, alignment or targetSdk: stop before upload, print the values.
+- Upload fails: no tag; the reserved number is skipped.
+- Upload succeeds but tagging fails: say so and print the tag command.
+- No emulator for `test`: stop with the start command.
+
+## Tests per AC
+- AC 1: `bundle exec fastlane beta` succeeds; the user installs from the internal testing link on a real phone and confirms.
+- AC 2: `git ls-files` and the diff hold no keystore, password or JSON; ignore rules added; README says where each key lives. Missing-secret run shows the clear error.
+- AC 3: unit tests for the size script (under, over, missing ABI); a run with a lowered budget fails; measured AAB and per-ABI sizes go into the notes.
+- AC 4: the README and AGENTS.md sections, commands run as written.
+
+## Not in this task
+Smaller ICU data file (follow-up draft, needs approval), real launcher icon (today Skip's smiley placeholder), CI (KEEP-139).
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
