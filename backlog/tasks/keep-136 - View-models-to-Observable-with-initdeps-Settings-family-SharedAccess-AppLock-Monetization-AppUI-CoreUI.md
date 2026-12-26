@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-26T08:35:00Z'
+updated_date: '2026-12-26T08:36:00Z'
 labels:
   - tech
   - android
@@ -17,6 +17,8 @@ milestone: m-8
 dependencies:
   - KEEP-133
   - KEEP-119
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/25
 type: chore
 project: ios
 ordinal: 14000
