@@ -4,6 +4,7 @@ import CategoriesApi
 import CoreUI
 import CoreUtilities
 import Foundation
+import Observation
 
 @MainActor
 protocol CategoryDeletionFeedbackDeps {
@@ -14,12 +15,13 @@ protocol CategoryDeletionFeedbackDeps {
 /// The Undo toast after a category deletion. One shared instance, because deletion can start on the
 /// Edit form, which closes, while the toast belongs to the Categories list underneath.
 @MainActor
-final class CategoryDeletionFeedback: ObservableObject {
+@Observable
+final class CategoryDeletionFeedback {
     typealias Deps = CategoryDeletionFeedbackDeps
 
     // MARK: - Public Variables
 
-    @Published var toast: Toast?
+    var toast: Toast?
 
     // MARK: - Constructors
 

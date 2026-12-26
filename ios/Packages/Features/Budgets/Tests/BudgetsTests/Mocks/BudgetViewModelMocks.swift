@@ -3,7 +3,6 @@ import Analytics
 @testable import Budgets
 import BudgetsApi
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
@@ -33,9 +32,9 @@ struct BroadcastObserveTransactions: ObserveTransactionsUseCase {
     func execute() -> AsyncStream<[Transaction]> { broadcast.updates() }
 }
 
-struct SubjectObserveCategories: ObserveCategoriesUseCase {
-    let subject: CurrentValueSubject<[SpendingCategory], Never>
-    func execute() -> AnyPublisher<[SpendingCategory], Never> { subject.eraseToAnyPublisher() }
+struct BroadcastObserveCategories: ObserveCategoriesUseCase {
+    let broadcast: ValueBroadcast<[SpendingCategory]>
+    func execute() -> AsyncStream<[SpendingCategory]> { broadcast.updates() }
 }
 
 struct StubObserveCurrencies: ObserveCurrenciesUseCase {
@@ -54,7 +53,7 @@ struct TestBudgetDeps: BudgetViewModelDeps {
     var analytics: any AnalyticsService = SilentAnalytics()
     let repository = MockBudgetLineRepository()
     let transactions = ValueBroadcast<[Transaction]>([])
-    let categories = CurrentValueSubject<[SpendingCategory], Never>([])
+    let categories = ValueBroadcast<[SpendingCategory]>([])
     let currencies = AsyncStreamStub<[Currency]>([])
     let accounts = AsyncStreamStub<[Account]>([])
     let appDateFormatter = AppDateFormatter(storage: InMemoryDefaults())
@@ -62,7 +61,7 @@ struct TestBudgetDeps: BudgetViewModelDeps {
     var observeBudgetPlanUseCase: ObserveBudgetPlanUseCase { ObserveBudgetPlanUseCaseImpl(repository: repository) }
     var getBudgetMonthSummaryUseCase: GetBudgetMonthSummaryUseCase { summary }
     var observeTransactionsUseCase: ObserveTransactionsUseCase { BroadcastObserveTransactions(broadcast: transactions) }
-    var observeCategoriesUseCase: ObserveCategoriesUseCase { SubjectObserveCategories(subject: categories) }
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { BroadcastObserveCategories(broadcast: categories) }
     var observeCurrenciesUseCase: ObserveCurrenciesUseCase { StubObserveCurrencies(stream: currencies) }
     var observeAccountsUseCase: ObserveAccountsUseCase { StubObserveAccounts(stream: accounts) }
 }

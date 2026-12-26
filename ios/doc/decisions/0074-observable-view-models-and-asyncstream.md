@@ -1,7 +1,7 @@
 # 0074. View models on `@Observable`, repository streams on `AsyncStream` (2026-12-20)
 
-Status: Accepted (KEEP-128, pilot on Tags). The rest of the app follows in KEEP-133 to KEEP-136, after the
-go/no-go decision on the Android app (KEEP-113). The rules are in `.claude/rules/ios/swift-style.md` → "State"
+Status: Accepted (KEEP-128, pilot on Tags). The rest of the app moved in KEEP-133 to KEEP-136, after the
+go decision on the Android app (KEEP-113); no package imports Combine. The rules are in `.claude/rules/ios/swift-style.md` → "State"
 and `swift-correctness.md` → "State and main actor".
 
 **Decision:**
@@ -133,3 +133,33 @@ the Settings rule count wraps them with `AnyPublisher.following`.
 - *Keeping the stored display state and updating it from `withObservationTracking`:* the callback fires once, before the
   change, and has to be registered again each time.
 - *Subscribing in the view model's `init`, as before:* `@State` creates the model again on every rebuild of its parent.
+
+## Update (2026-12-25, KEEP-136): the rest of the app, and no Combine
+
+Settings, SharedAccess, Categories, Export, About, IconPicker, IntroGuide, WalletPayments, DevTools, Help, AppLock,
+Monetization, CoreUI, AppUI and Integration moved. The CombineCompat package is deleted, so the `AnyPublisher.following`
+and `updates()` bridges of the updates above are gone, and so is `TODO(KEEP-136)`.
+
+- **Banned everywhere in `ios/Packages`, tests included, with no allow-list:** `Combine`, `CombineCompat` and
+  `OpenCombine*` imports, `ObservableObject` and `@Published`. `check_module_graph.py` reads every source and test file
+  (`fastlane lint`); two SwiftLint rules flag the same while a source file is edited.
+- **State is an observed property, events are streams.** What a view still has to show when it gets there is state:
+  the view reads it with `.onChange(of:initial:)`, and it stays until it is consumed (the tapped notification, the
+  up-to-date toast, an open error). A one-time event goes through `EventBroadcast` and is read in `.task`, only where the
+  reader can't be covered or gone when it is sent: `MainTabView`, the root, reads the requests to open Settings.
+- **The app lock keeps synchronous delivery.** `AppLockController` calls `onStateChange` from `state`'s `didSet`, and
+  `AppLockWindowPresenter` sets it, so the privacy cover is up before the app switcher takes its snapshot.
+  `AnalyticsConsentController` hands the answer to the intro guide the same way, in the same run-loop turn.
+- **`@Injected` left the feature view models and their screens.** `SettingsViewModel` takes `init(deps:)`, and the
+  donation views read `\.donationService` from the environment. AppUI's router modifiers keep `@Injected(\.appUIDeps)`:
+  they aren't view models, and the key is their module's own.
+- **AppUI's `*Holder` objects** are `@Observable` classes held in `@State`, and still build their view model lazily.
+
+**Rejected alternatives:**
+- *Keeping Combine in iOS-only files (AppLock, WalletPayments, the reachability monitor):* it needs an allow-list to
+  maintain, and each entry is a place where the next publisher starts.
+- *Events for pending values:* a stream without a current value drops what is sent while nobody reads, for example
+  before the tab view exists at a cold launch.
+- *`AsyncStream` for the lock state:* delivery takes a turn, so the cover could appear after the snapshot.
+- *`withObservationTracking` for the lock state:* the callback fires once, before the value is set, and has to be
+  registered again each time.

@@ -12,7 +12,6 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -29,7 +28,6 @@ let package = Package(
         .target(
             name: "Categories",
             dependencies: [
-                "CombineCompat",
                 .product(name: "CategoriesApi", package: "CategoriesApi"),
                 "CoreDomain",
                 "CoreUI",

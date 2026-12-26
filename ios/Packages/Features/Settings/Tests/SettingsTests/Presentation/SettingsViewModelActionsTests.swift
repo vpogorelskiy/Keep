@@ -1,8 +1,6 @@
-import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import HelpApi
 @testable import Settings
 import SettingsApi
@@ -19,16 +17,9 @@ final class SettingsViewModelActionsTests: XCTestCase {
         try super.setUpWithError()
         suiteName = "SettingsViewModelActionsTests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
-
-        let storage = UserDefaultsStorage(defaults: defaults)
-        Container.shared.userDefaultsStorage.register { storage }
-        Container.shared.appDateFormatter.register {
-            AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        }
     }
 
     override func tearDown() {
-        Container.shared.reset()
         defaults.removePersistentDomain(forName: suiteName)
         super.tearDown()
     }
@@ -119,13 +110,12 @@ private extension SettingsViewModelActionsTests {
         showsApplePay: Bool = SettingsViewModel.isApplePayAvailable
     ) -> SettingsViewModel {
         SettingsViewModel(
-            setDefaultCurrencyUseCase: NoOpUseCase(),
-            configureCloudSharingUseCase: NoOpUseCase(),
-            disableCloudSharingUseCase: NoOpUseCase(),
-            eraseDataUseCase: NoOpUseCase(),
-            seedDefaultDataUseCase: seedDefaultDataUseCase,
-            appLockSettings: AppLockSettingsFake(),
-            featureTipPreviewing: featureTipPreviewing,
+            deps: SettingsViewModelTestDeps(
+                storage: UserDefaultsStorage(defaults: defaults),
+                appLockSettings: AppLockSettingsFake(),
+                seedDefaultDataUseCase: seedDefaultDataUseCase,
+                featureTipPreviewing: featureTipPreviewing
+            ),
             showsApplePay: showsApplePay
         )
     }
@@ -174,13 +164,4 @@ private final class SeedDefaultDataUseCaseSpy: SeedDefaultDataUseCase {
         }
         if let error { throw error }
     }
-}
-
-/// No-op implementation of the Settings use cases these tests don't exercise.
-private struct NoOpUseCase: SetDefaultCurrencyUseCase, ConfigureCloudSharingUseCase,
-    DisableCloudSharingUseCase, EraseDataUseCase {
-    func execute() async throws {}
-    func execute(currencyId: String) async {}
-    func execute(folderURL: URL, fileName: String) async throws {}
-    func execute(folderURL: URL) async throws {}
 }

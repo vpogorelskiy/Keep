@@ -8,7 +8,9 @@ Runs on the whole codebase, as part of `fastlane lint`:
   4. The storage-provider seam (ADR 0073): a module a package may not import (FORBIDDEN_IMPORTS), e.g.
      Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
   5. An Apple-only framework (APPLE_ONLY_MODULES) imported by shared code, which also builds for Android
-     (ADR 0081): see is_shared_source for what counts as shared. Combine joins the list once the view models and use cases no longer use it.
+     (ADR 0081): see is_shared_source for what counts as shared.
+  6. Combine, `ObservableObject` or `@Published` anywhere in a package, tests included (ADR 0074): view models
+     are `@Observable` and streams are `AsyncStream`s. There is no allow-list.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -58,9 +60,11 @@ APPLE_ONLY_MODULES = {
     "UIKit", "CryptoKit", "NaturalLanguage", "Network", "os", "UserNotifications", "StoreKit",
     "LocalAuthentication", "Speech", "AVFoundation", "OSLog", "TipKit", "UniformTypeIdentifiers",
 }
-# Apple-only too, but the view models and use cases still use it. Once they use AsyncStream, Combine moves to
-# APPLE_ONLY_MODULES and this set goes away.
-PENDING_APPLE_ONLY_MODULES = {"Combine"}
+# Combine and its stand-ins, banned in every package. SwiftLint has the same rule for the edit hook, but it
+# skips Tests/ and only sees changed lines.
+COMBINE_MODULE = re.compile(r"Combine|CombineCompat|OpenCombine\w*")
+OBSERVABLE_OBJECT = re.compile(r"\bObservableObject\b|@Published\b")
+STRING_LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
 SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore"}
 NOT_SHARED_CORE = {"CoreUI"}
@@ -189,7 +193,6 @@ def check_sources(
     package: Package,
     modules: dict[str, Package],
     root: Path,
-    apple_only: frozenset[str],
 ) -> list[str]:
     findings = []
     for path in swift_files(package.directory):
@@ -207,15 +210,24 @@ def check_sources(
                         f"{path.relative_to(root)}:{number}: {package.name} may not use {api.group(1)}; "
                         "file access belongs to a storage provider (ADR 0073)"
                     )
+            observable = OBSERVABLE_OBJECT.search(STRING_LITERAL.sub('""', line).split("//", 1)[0])
+            if observable is not None:
+                findings.append(
+                    f"{path.relative_to(root)}:{number}: no {observable.group(0)} in packages; "
+                    "use @Observable and AsyncStream (ADR 0074)"
+                )
             match = IMPORT.match(line)
             if match is None:
                 continue
             module = match.group(1)
             place = f"{path.relative_to(root)}:{number}"
+            if COMBINE_MODULE.fullmatch(module):
+                findings.append(f"{place}: no {module} in packages; use @Observable and AsyncStream (ADR 0074)")
+                continue
             banned, folders = FORBIDDEN_IMPORTS.get(package.name, (set(), set()))
             if module in banned and parts[0] in folders:
                 findings.append(f"{place}: {package.name} may not import {module} (ADR 0073)")
-            elif shared and module in apple_only and not (in_domain and module in UI_MODULES):
+            elif shared and module in APPLE_ONLY_MODULES and not (in_domain and module in UI_MODULES):
                 findings.append(
                     f"{place}: shared code may not import {module} (Apple-only); put it behind a protocol "
                     "that Integration implements, or move the code out of the shared packages (ADR 0081)"
@@ -230,7 +242,7 @@ def check_sources(
     return findings
 
 
-def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)) -> list[str]:
+def check(root: Path) -> list[str]:
     packages = discover(root)
     modules = {
         source.name: package
@@ -245,7 +257,7 @@ def check(root: Path, apple_only: frozenset[str] = frozenset(APPLE_ONLY_MODULES)
                 f"Packages/Support/{package.name}: no rule for this package; add it to SUPPORT_KINDS in check_module_graph.py"
             )
         findings += check_manifest(package, packages, root)
-        findings += check_sources(package, modules, root, apple_only)
+        findings += check_sources(package, modules, root)
     return findings
 
 

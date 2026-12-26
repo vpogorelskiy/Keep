@@ -1,26 +1,20 @@
-import CombineCompat
 import Foundation
+import Observation
 
 /// Formats user-visible dates according to the selected ``AppDateFormat``.
 ///
 /// Single source of truth for the date format setting: reads and persists it through
-/// `UserDefaultsStorage`, publishes `format` for SwiftUI and emits `formatDidChange`
-/// **after** the new value is stored, so subscribers can re-format immediately.
+/// `UserDefaultsStorage`. Reads of ``format`` register with observation (also through the
+/// formatting functions, from whatever calls them in a view's `body`), and ``formatUpdates()``
+/// streams the format to readers that re-derive stored state.
 ///
 /// Fixed formats always use the Gregorian calendar, and numeric ones Western digits, so they
 /// look as documented in ``AppDateFormat``. The system formats follow the locale's calendar and digits.
-public final class AppDateFormatter: ObservableObject {
+@Observable
+public final class AppDateFormatter {
     // MARK: - Public Variables
 
-    @Published public private(set) var format: AppDateFormat
-
-    /// Emits when shown dates must be re-formatted.
-    ///
-    /// After `format` changed (unlike `$format`, which emits before the value is set), or after the system
-    /// locale or time zone changed.
-    public var formatDidChange: AnyPublisher<Void, Never> {
-        formatDidChangeSubject.eraseToAnyPublisher()
-    }
+    public private(set) var format: AppDateFormat
 
     // MARK: - Constructors
 
@@ -30,7 +24,9 @@ public final class AppDateFormatter: ObservableObject {
     public init(storage: UserDefaultsStorageProtocol, locale: Locale = .autoupdatingCurrent) {
         self.storage = storage
         self.locale = locale
-        self.format = storage.appDateFormat
+        let format = storage.appDateFormat
+        self.format = format
+        self.formatBroadcast = ValueBroadcast(format)
 
         environmentObservers = [
             NSLocale.currentLocaleDidChangeNotification,
@@ -48,6 +44,14 @@ public final class AppDateFormatter: ObservableObject {
 
     // MARK: - Public Methods
 
+    /// Streams the selected format: the current one first, then it after every change.
+    ///
+    /// A system locale or time zone change sends the current format again: the formatter cache is
+    /// rebuilt then, so readers re-format even though the value is the same.
+    public func formatUpdates() -> AsyncStream<AppDateFormat> {
+        formatBroadcast.updates()
+    }
+
     /// Saves the date format and announces the change.
     ///
     /// Setting the current format does nothing.
@@ -55,7 +59,7 @@ public final class AppDateFormatter: ObservableObject {
         guard newFormat != format else { return }
         storage.appDateFormat = newFormat
         format = newFormat
-        formatDidChangeSubject.send()
+        formatBroadcast.send(newFormat)
     }
 
     /// Formats a single day using the selected format.
@@ -105,18 +109,33 @@ public final class AppDateFormatter: ObservableObject {
 
     private var storage: UserDefaultsStorageProtocol
     private let locale: Locale
-    private let formatDidChangeSubject = PassthroughSubject<Void, Never>()
+    private let formatBroadcast: ValueBroadcast<AppDateFormat>
+    /// Bumped when the system locale or time zone changed, which rebuilds the formatter cache.
+    ///
+    /// Read by ``cachedFormatter`` so a view that formats through here redraws then, although
+    /// ``format`` kept its value.
+    private var formattingRevision = 0
     private let lock = NSLock()
     private var formatters: [String: DateFormatter] = [:]
     private var environmentObservers: [NSObjectProtocol] = []
 
-    // MARK: - Private Methods
+    private enum Constants {
+        static let monthTemplate = "LLLLyyyy"
+        static let dayThenSeparator = "d+[^A-Za-z']+"
+        static let separatorThenDay = "[^A-Za-z']+d+"
+        static let numericLocale = Locale(identifier: "en_US_POSIX")
+    }
+}
 
-    private func cachedFormatter(
+// MARK: - Private Methods
+
+private extension AppDateFormatter {
+    func cachedFormatter(
         key: String,
         format: AppDateFormat,
         configure: (DateFormatter) -> Void
     ) -> DateFormatter {
+        _ = formattingRevision
         lock.lock()
         defer { lock.unlock() }
         if let formatter = formatters[key] {
@@ -135,7 +154,7 @@ public final class AppDateFormatter: ObservableObject {
 
     /// The locale's medium date pattern (used by `.systemShort`) without the day, e.g. "dd.MM.y" → "MM.y",
     /// or `nil` when that pattern shows the month as a name.
-    private static func numericMonthPattern(in locale: Locale) -> String? {
+    static func numericMonthPattern(in locale: Locale) -> String? {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.dateStyle = .medium
@@ -154,17 +173,11 @@ public final class AppDateFormatter: ObservableObject {
         return nil
     }
 
-    private func environmentDidChange() {
+    func environmentDidChange() {
         lock.lock()
         formatters.removeAll()
         lock.unlock()
-        formatDidChangeSubject.send()
-    }
-
-    private enum Constants {
-        static let monthTemplate = "LLLLyyyy"
-        static let dayThenSeparator = "d+[^A-Za-z']+"
-        static let separatorThenDay = "[^A-Za-z']+d+"
-        static let numericLocale = Locale(identifier: "en_US_POSIX")
+        formattingRevision += 1
+        formatBroadcast.send(format)
     }
 }

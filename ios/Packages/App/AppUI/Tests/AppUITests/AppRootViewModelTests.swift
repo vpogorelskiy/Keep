@@ -1,7 +1,7 @@
-import Combine
 import IntroGuideApi
 import SharedAccessApi
 import StorageApi
+import TestSupport
 import XCTest
 @testable import AppUI
 
@@ -31,7 +31,7 @@ final class AppRootViewModelTests: XCTestCase {
     }
 
     func testIntroGuide_Answered_GoesAway() {
-        introGuide.pending.send(false)
+        introGuide.isPending = false
 
         XCTAssertFalse(sut.isShowingIntroGuide)
     }
@@ -49,7 +49,7 @@ final class AppRootViewModelTests: XCTestCase {
     // MARK: - Error alert
 
     func testOpenError_FromAnIncomingFile_ShowsAndClears() {
-        incomingFile.openError.send(.missing)
+        incomingFile.openError = .missing
         XCTAssertEqual(sut.documentOpenError, .missing)
         XCTAssertTrue(sut.isShowingOpenError)
 
@@ -66,16 +66,22 @@ final class AppRootViewModelTests: XCTestCase {
 
     // MARK: - Recovery screen
 
-    func testDismissEverythingPresented_ClosesTheIncomingFileAndSheets() {
+    func testDismissEverythingPresented_ClosesTheIncomingFileAndSheets() async {
         sut.handleOpenURL(URL(fileURLWithPath: "/tmp/shared.keep"))
         var dismissals = 0
-        let subscription = sut.dismissPresentationsPublisher.sink { dismissals += 1 }
+        // The root's `.task`, which reads the requests; it is reading long before one is sent.
+        let requests = sut.dismissPresentationsRequests()
+        let following = Task {
+            for await _ in requests {
+                dismissals += 1
+            }
+        }
 
         sut.dismissEverythingPresented()
 
+        await waitUntil { dismissals == 1 }
+        following.cancel()
         XCTAssertEqual(incomingFile.dismissCount, 1)
-        XCTAssertEqual(dismissals, 1)
-        subscription.cancel()
     }
 
     // MARK: - Open URL
@@ -110,23 +116,18 @@ private struct FakeDeps: AppRootViewModelDeps {
 
 @MainActor
 private final class FakeIntroGuideStatus: IntroGuideStatusProviding {
-    let pending: CurrentValueSubject<Bool, Never>
+    var isPending: Bool
 
     init(isPending: Bool) {
-        pending = CurrentValueSubject(isPending)
+        self.isPending = isPending
     }
-
-    var isPending: Bool { pending.value }
-    var isPendingPublisher: AnyPublisher<Bool, Never> { pending.eraseToAnyPublisher() }
 }
 
 @MainActor
 private final class FakeDocumentOpenCoordinator: DocumentOpenCoordinating {
-    let availability = CurrentValueSubject<DocumentAvailability, Never>(.closed)
+    var availability: DocumentAvailability = .closed
+    var recoverySituation: DocumentRecoverySituation?
     private(set) var cancelCount = 0
-
-    var availabilityPublisher: AnyPublisher<DocumentAvailability, Never> { availability.eraseToAnyPublisher() }
-    var recoverySituationPublisher: AnyPublisher<DocumentRecoverySituation?, Never> { Just(nil).eraseToAnyPublisher() }
 
     func start() {}
     func retry() async -> Bool { true }
@@ -137,16 +138,15 @@ private final class FakeDocumentOpenCoordinator: DocumentOpenCoordinating {
 
 @MainActor
 private final class FakeIncomingFileCoordinator: IncomingFileHandling {
-    let openError = CurrentValueSubject<DocumentOpenError?, Never>(nil)
+    var openError: DocumentOpenError?
     private(set) var handledURLs: [URL] = []
     private(set) var dismissCount = 0
 
     var isActive: Bool { false }
-    var isActivePublisher: AnyPublisher<Bool, Never> { Just(false).eraseToAnyPublisher() }
-    var upToDatePublisher: AnyPublisher<String, Never> { Empty().eraseToAnyPublisher() }
-    var openErrorPublisher: AnyPublisher<DocumentOpenError?, Never> { openError.eraseToAnyPublisher() }
+    var pendingUpToDateSpaceName: String? { nil }
 
     func handle(url: URL) { handledURLs.append(url) }
     func dismiss() { dismissCount += 1 }
-    func clearOpenError() { openError.send(nil) }
+    func clearPendingUpToDateSpaceName() {}
+    func clearOpenError() { openError = nil }
 }

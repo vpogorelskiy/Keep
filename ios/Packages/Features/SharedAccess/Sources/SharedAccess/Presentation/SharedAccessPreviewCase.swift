@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 import StorageApi
 
@@ -37,13 +36,13 @@ public enum SharedAccessPreviewCase: String, CaseIterable, Sendable {
     }
 
     /// The sync status the Shared access screen shows instead of the live one.
-    public var syncStatusPublisher: AnyPublisher<SyncStatus, Never> {
-        Just(self == .activeParticipant ? .syncing : .synced).eraseToAnyPublisher()
+    public func syncStatusUpdates() -> AsyncStream<SyncStatus> {
+        AsyncStream { $0.yield(self == .activeParticipant ? .syncing : .synced) }
     }
 
     /// The network status the Shared access screen shows instead of the live one.
-    public var isOnlinePublisher: AnyPublisher<Bool, Never> {
-        Just(self != .activeOffline).eraseToAnyPublisher()
+    public func isOnlineUpdates() -> AsyncStream<Bool> {
+        AsyncStream { $0.yield(self != .activeOffline) }
     }
 
     public var inspector: SpaceFileInspecting {

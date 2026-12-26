@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import CoreUtilities
 import SwiftUI
 import UIKit
@@ -43,10 +42,11 @@ public final class AppLockWindowPresenter {
         self.window = window
 
         Logger.shared.info("[AppLock] Window attached")
-        controller.$state
-            .removeDuplicates()
-            .sink { [weak self] in self?.show($0) }
-            .store(in: &cancellables)
+        // Synchronous, like the handler: the cover is up before the app switcher snapshot.
+        controller.onStateChange = { [weak self] state in
+            self?.show(state)
+        }
+        show(controller.state)
     }
 
     /// The scene became active. SwiftUI makes the app's own window key while the scene connects, which
@@ -64,7 +64,6 @@ public final class AppLockWindowPresenter {
     private var window: UIWindow?
     /// The app's key window before the lock took over; it gets key status back on unlock.
     private weak var appKeyWindow: UIWindow?
-    private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Private Methods

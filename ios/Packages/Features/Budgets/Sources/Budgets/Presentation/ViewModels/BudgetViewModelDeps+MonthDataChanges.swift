@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreUtilities
 import Foundation
 
@@ -15,9 +14,8 @@ extension BudgetViewModelDeps {
     @MainActor
     func observeMonthDataChanges(_ reload: @escaping @MainActor () -> Void) async {
         let debouncer = Debouncer(delay: MonthDataChangesConstants.debounce, action: reload)
-        // TODO(KEEP-136): same for categories.
         let transactions = observeTransactionsUseCase.execute()
-        let categories = observeCategoriesUseCase.execute().updates()
+        let categories = observeCategoriesUseCase.execute()
         let currencies = observeCurrenciesUseCase.execute()
         let accounts = observeAccountsUseCase.execute()
         async let transactionChanges: Void = transactions.forEachChange { debouncer.trigger() }

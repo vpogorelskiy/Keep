@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -150,8 +149,7 @@ public final class FavoritesViewModel {
 
 private extension FavoritesViewModel {
     func observeCategories() async {
-        // TODO(KEEP-136): read the stream itself once the use case returns one.
-        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+        for await categories in deps.observeCategoriesUseCase.execute() {
             self.categories = categories
             // Synced data could hold a duplicate id; keep the first instead of trapping.
             categoriesById = Dictionary(categories.map { ($0.id, $0) }) { first, _ in first }

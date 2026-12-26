@@ -18,10 +18,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - SQLiteStore builds GRDB with its own SQLite (the NDK ships none). `scripts/prepare-grdb.sh` puts them into
   `~/Library/Caches/Keep-grdb/<key>/`, and the scripts call it (ADR `../ios/doc/decisions/0078`). A GRDB update on
   iOS can need a new `patches/grdb-android.patch`.
-- Write `import CombineCompat`, never `import Combine` or `import OpenCombine`, in a package built for Android: it
-  re-exports Combine on iOS and OpenCombine here, and it is the only manifest that names OpenCombine. OpenCombine lacks
-  `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler (`CombineCompat` adds `receive(on:)`): put any
-  other Android stand-in under `#if !canImport(Combine)`. New streams are `AsyncStream`s (ADR `../ios/doc/decisions/0074`).
+- No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
+  (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
+- A file with `@Observable` imports `Observation` (or SwiftUI): on Android `Foundation` alone doesn't bring the macro.
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).

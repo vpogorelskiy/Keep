@@ -1,6 +1,5 @@
 import Assets
 import CategoriesApi
-import CoreDomain
 import CoreUI
 import FactoryKit
 import SwiftUI
@@ -13,12 +12,13 @@ struct CategoriesRouterModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: CategoriesDestination.self) { destination in
-                switch destination {
-                case .add(let type):
-                    addCategoryDestinationView(prefillType: type)
-                case .edit(let id):
-                    editCategoryDestinationView(categoryId: id)
+                CategoryFormHost(
+                    destination: destination,
+                    categoriesViewsFactory: deps.categoriesViewsFactory
+                ) { form in
+                    categoryFormDestinationView(form)
                 }
+                .navigationTitle(title(for: destination))
             }
     }
 
@@ -29,14 +29,11 @@ struct CategoriesRouterModifier: ViewModifier {
 }
 
 private extension CategoriesRouterModifier {
-    func addCategoryDestinationView(prefillType: CategoryType) -> some View {
-        categoryFormDestinationView(deps.categoriesViewsFactory.buildAddCategoryView(prefillType: prefillType))
-            .navigationTitle(Strings.Common.addCategory)
-    }
-
-    func editCategoryDestinationView(categoryId: String) -> some View {
-        categoryFormDestinationView(deps.categoriesViewsFactory.buildEditCategoryView(categoryId: categoryId))
-            .navigationTitle(Strings.Common.editCategory)
+    func title(for destination: CategoriesDestination) -> String {
+        switch destination {
+        case .add: Strings.Common.addCategory
+        case .edit: Strings.Common.editCategory
+        }
     }
 
     func categoryFormDestinationView(_ result: CategoryFormViewResult) -> some View {
@@ -63,7 +60,6 @@ private extension CategoriesRouterModifier {
                 }
             }
     }
-
 }
 
 extension View {

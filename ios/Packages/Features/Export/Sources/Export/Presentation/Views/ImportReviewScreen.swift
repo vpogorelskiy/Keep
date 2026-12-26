@@ -9,7 +9,7 @@ import SwiftUI
 struct ImportReviewScreen: View {
     // MARK: - Public Variables
 
-    @ObservedObject var viewModel: ImportFlowViewModel
+    @Bindable var viewModel: ImportFlowViewModel
 
     // MARK: - UI Structure
 
@@ -267,7 +267,7 @@ struct ImportWarningRow: View {
 private struct ImportProgressContent: View {
     // MARK: - Public Variables
 
-    @ObservedObject var viewModel: ImportFlowViewModel
+    @Bindable var viewModel: ImportFlowViewModel
 
     // MARK: - UI Structure
 
@@ -316,7 +316,7 @@ private struct ImportProgressContent: View {
 private struct ImportResultContent: View {
     // MARK: - Public Variables
 
-    @ObservedObject var viewModel: ImportFlowViewModel
+    @Bindable var viewModel: ImportFlowViewModel
 
     // MARK: - UI Structure
 

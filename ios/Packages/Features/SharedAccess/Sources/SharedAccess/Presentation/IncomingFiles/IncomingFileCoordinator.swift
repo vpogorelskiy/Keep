@@ -1,7 +1,7 @@
 import Analytics
-import Combine
 import CoreUtilities
 import Foundation
+import Observation
 import SettingsApi
 import SharedAccessApi
 import StorageApi
@@ -42,13 +42,17 @@ public protocol IncomingFileCoordinatorDeps {
 /// Classifies an incoming file before anything is shown (ADR 0038), keeps the sheet's state, and
 /// runs the chosen action. Replacing the data always goes through a snapshot first; nothing merges.
 @MainActor
-public final class IncomingFileCoordinator: ObservableObject {
+@Observable
+public final class IncomingFileCoordinator {
     public typealias Deps = IncomingFileCoordinatorDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var state: IncomingFileState?
-    @Published private(set) var openError: DocumentOpenError?
+    private(set) var state: IncomingFileState?
+    /// Why opening the chosen file failed; held until the alert is dismissed.
+    public private(set) var openError: DocumentOpenError?
+    /// The space that arrived again while already in use, waiting for its "up to date" toast.
+    public private(set) var pendingUpToDateSpaceName: String?
     /// Working out what the current file is.
     private(set) var inspectionTask: Task<Void, Never>?
     /// The open or copy the user confirmed. A later one waits for it, so two never replace the data
@@ -100,7 +104,6 @@ public final class IncomingFileCoordinator: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private let upToDateSubject = PassthroughSubject<String, Never>()
     /// Bumped by every new file and dismissal, so a stale inspection can't change the state.
     private var generation = 0
 }
@@ -109,12 +112,13 @@ public final class IncomingFileCoordinator: ObservableObject {
 
 extension IncomingFileCoordinator: IncomingFileHandling {
     public var isActive: Bool { state != nil }
-    public var isActivePublisher: AnyPublisher<Bool, Never> { $state.map { $0 != nil }.removeDuplicates().eraseToAnyPublisher() }
-    public var upToDatePublisher: AnyPublisher<String, Never> { upToDateSubject.eraseToAnyPublisher() }
-    public var openErrorPublisher: AnyPublisher<DocumentOpenError?, Never> { $openError.eraseToAnyPublisher() }
 
     public func dismiss() {
         perform(.dismiss)
+    }
+
+    public func clearPendingUpToDateSpaceName() {
+        pendingUpToDateSpaceName = nil
     }
 
     public func clearOpenError() {
@@ -155,7 +159,7 @@ private extension IncomingFileCoordinator {
         deps.analytics.track(.incomingFileClassified(decision.analyticsCase))
         if case .alreadyActive(let spaceName) = decision {
             state = nil
-            upToDateSubject.send(spaceName)
+            pendingUpToDateSpaceName = spaceName
             Task { [deps] in await deps.syncNow() }
             return
         }

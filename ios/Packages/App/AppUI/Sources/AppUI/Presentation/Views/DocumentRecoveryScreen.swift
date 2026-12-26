@@ -15,7 +15,7 @@ struct DocumentRecoveryScreen: View {
     // MARK: - Constructors
 
     init(viewModel: DocumentRecoveryViewModel) {
-        self.viewModel = viewModel
+        _viewModel = Bindable(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -177,7 +177,7 @@ struct DocumentRecoveryScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: DocumentRecoveryViewModel
+    @Bindable private var viewModel: DocumentRecoveryViewModel
 
     private var isConfirmingIncomingFile: Binding<Bool> {
         Binding(

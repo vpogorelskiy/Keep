@@ -239,15 +239,43 @@ class AppleOnlyImportTests(GraphTestCase):
         self.source("Accounts", "Tests/AccountsTests/Domain/A.swift", "import UserNotifications\n")
         self.assertClean()
 
-    def test_combine_is_not_enforced_until_keep_136(self):
-        self.source("AccountsApi", "Sources/AccountsApi/A.swift", "import Combine\n")
-        self.assertClean()
-        self.assertEqual(len(graph.check(self.root, frozenset(graph.APPLE_ONLY_MODULES | graph.PENDING_APPLE_ONLY_MODULES))), 1)
-
     def test_document_core_reports_a_banned_import_once(self):
         self.package("AutomergeStore", "StorageApi")
         self.source("AutomergeStore", "Sources/AutomergeStore/A.swift", "import os\n")
         self.assertFinding("A.swift:1", "AutomergeStore may not import os (ADR 0073)")
+
+
+class NoCombineTests(GraphTestCase):
+    def test_combine_and_its_stand_ins_fail_in_sources_and_tests(self):
+        imports = (
+            "import Combine",
+            "@preconcurrency import Combine",
+            "public import CombineCompat",
+            "import class Combine.AnyCancellable",
+            "import OpenCombineDispatch",
+        )
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in imports:
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
+    def test_observable_object_and_published_fail_in_sources_and_tests(self):
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in ("final class A: ObservableObject {}", "    @Published private(set) var a = 0"):
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
+    def test_mentions_in_comments_and_strings_pass(self):
+        self.source(
+            "Accounts",
+            "Sources/Accounts/A.swift",
+            '/// It replaces an `ObservableObject` without Combine.\n// import Combine\nlet a = "@Published"\n',
+        )
+        self.assertClean()
 
 
 class CodebaseTests(unittest.TestCase):

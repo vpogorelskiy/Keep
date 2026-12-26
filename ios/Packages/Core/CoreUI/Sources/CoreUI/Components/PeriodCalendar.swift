@@ -1,27 +1,21 @@
-import CombineCompat
 import Foundation
 
-/// The calendar a `DateSwitcherViewModel` computes weeks with, and when it changes.
+/// The calendar a `DateSwitcherViewModel` computes weeks with.
 ///
 /// CoreUI has no dependency on CoreUtilities, so the app's First day of week setting (`AppCalendar`)
-/// is passed in as a closure by the feature that owns the switcher.
+/// is passed in as a closure by the feature that owns the switcher. The owning screen's view model
+/// follows the setting's stream and calls ``DateSwitcherViewModel/calendarDidChange()``.
 public struct PeriodCalendar {
     // MARK: - Public Variables
 
-    /// `Calendar.current` and no changes: previews, tests, and switchers without weeks.
+    /// `Calendar.current`: previews, tests, and switchers without weeks.
     public static let standard = PeriodCalendar { .current }
 
     public let current: () -> Calendar
-    /// Emits after the calendar changed (first weekday, locale or time zone).
-    public let changes: AnyPublisher<Void, Never>
 
     // MARK: - Constructors
 
-    public init(
-        current: @escaping () -> Calendar,
-        changes: AnyPublisher<Void, Never> = Empty().eraseToAnyPublisher()
-    ) {
+    public init(current: @escaping () -> Calendar) {
         self.current = current
-        self.changes = changes
     }
 }

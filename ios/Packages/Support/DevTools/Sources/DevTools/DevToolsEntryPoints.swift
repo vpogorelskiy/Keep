@@ -1,4 +1,3 @@
-import Combine
 import FactoryKit
 import Foundation
 import SwiftUI
@@ -9,12 +8,20 @@ import SwiftUI
 public enum DevToolsEntryPoints {
     // MARK: - Public Variables
 
-    /// A file to show the recovery screen's "new file saved" follow-up for.
-    public static var newFileSavedPreviewPublisher: AnyPublisher<URL, Never> {
+    /// A file to show the recovery screen's "new file saved" follow-up for; `nil` when the developer
+    /// tools haven't saved one.
+    public static var newFileSavedPreviewURL: URL? {
         #if ALLOW_IAP_BYPASS
-        Container.shared.documentRecoveryDevTools().previewNewFileSavedPublisher
+        Container.shared.documentRecoveryDevTools().pendingNewFileSavedURL
         #else
-        Empty().eraseToAnyPublisher()
+        nil
+        #endif
+    }
+
+    /// Marks the developer tools' "new file saved" preview as shown.
+    public static func clearNewFileSavedPreview() {
+        #if ALLOW_IAP_BYPASS
+        Container.shared.documentRecoveryDevTools().clearPendingNewFileSavedURL()
         #endif
     }
 

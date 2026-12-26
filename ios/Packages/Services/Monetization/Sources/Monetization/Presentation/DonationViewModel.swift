@@ -2,6 +2,7 @@ import Analytics
 import CoreUtilities
 import Foundation
 import MonetizationApi
+import Observation
 
 @MainActor
 protocol DonationViewModelDeps {
@@ -15,7 +16,8 @@ protocol DonationViewModelDeps {
 /// button that buys the selection as a single purchase. Then the thank-you state. Failures stay in the sheet
 /// as a message above the options.
 @MainActor
-final class DonationViewModel: ObservableObject {
+@Observable
+final class DonationViewModel {
     typealias Deps = DonationViewModelDeps
 
     enum Content: Equatable {
@@ -33,11 +35,11 @@ final class DonationViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published private(set) var content: Content = .loading
-    @Published private(set) var isPurchasing = false
-    @Published private(set) var message: Message?
-    @Published private(set) var selection = Constants.defaultSelection
-    @Published var quantity = Constants.defaultQuantity
+    private(set) var content: Content = .loading
+    private(set) var isPurchasing = false
+    private(set) var message: Message?
+    private(set) var selection = Constants.defaultSelection
+    var quantity = Constants.defaultQuantity
 
     /// The selected option's store details; nil until the options load or when the store lacks it.
     var selectedOption: DonationOption? {

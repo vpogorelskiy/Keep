@@ -1,8 +1,7 @@
-import CombineCompat
 import CoreDomain
 import Foundation
 
-/// Publishes the categories, again whenever they change.
+/// Streams the categories: the current ones first, then them after every change.
 public protocol ObserveCategoriesUseCase {
-    func execute() -> AnyPublisher<[SpendingCategory], Never>
+    func execute() -> AsyncStream<[SpendingCategory]>
 }

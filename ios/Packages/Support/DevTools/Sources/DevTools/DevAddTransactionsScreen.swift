@@ -7,7 +7,7 @@ struct DevAddTransactionsScreen: View {
     // MARK: - Constructors
 
     init(viewModel: DevAddTransactionsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - Public Variables
@@ -95,7 +95,7 @@ struct DevAddTransactionsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: DevAddTransactionsViewModel
+    @State private var viewModel: DevAddTransactionsViewModel
 
     /// Labels are plain `String`s, so SwiftUI uses its non-localizing initializers and the build
     /// doesn't extract them into the string catalog: this is a developer-only screen.

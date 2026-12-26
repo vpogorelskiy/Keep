@@ -59,7 +59,7 @@ struct DevDataStoreInspectorScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var inspector: DevDataStoreInspector
+    private let inspector: DevDataStoreInspector
 
     // MARK: - Constants
 

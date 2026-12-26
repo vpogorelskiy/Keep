@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import BudgetsApi
-import Combine
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -52,15 +51,17 @@ struct MainTabView: View {
     @State private var tabTapCount = 0
 
     /// Receives gear button taps from every tab root (`TabNavigationScreen`).
-    @StateObject private var settingsHandler = SettingsNavigationHandler()
+    @State private var settingsHandler = SettingsNavigationHandler()
 
     /// Set by tab content that hides the tab bar (Transactions search).
     ///
     /// The "+" hit area hides too, so it doesn't cover the content that takes the bar's place.
-    @StateObject private var tabBarVisibility = TabBarVisibility()
+    @State private var tabBarVisibility = TabBarVisibility()
 
     /// The First day of week setting: every `DatePicker` and chart below follows it (`\.calendar`).
-    @ObservedObject private var appCalendar: AppCalendar = Container.shared.appCalendar()
+    ///
+    /// `@Observable`: reading `calendar` in `body` redraws the tab view when the setting changes.
+    private let appCalendar = Container.shared.appCalendar()
 
     @Injected(\.appUIDeps)
     private var deps: any AppUIDeps
@@ -72,12 +73,13 @@ struct MainTabView: View {
     @State private var notificationNavigator = NotificationTapNavigator()
 
     /// Closes the open sheet, and anything presented over it, when the recovery screen takes over.
-    private let dismissPresentations: AnyPublisher<Void, Never>
+    /// The root is never covered, so the request stream is always read.
+    private let dismissPresentationsRequests: () -> AsyncStream<Void>
 
     // MARK: - Constructors
 
-    init(dismissPresentations: AnyPublisher<Void, Never>) {
-        self.dismissPresentations = dismissPresentations
+    init(dismissPresentationsRequests: @escaping () -> AsyncStream<Void>) {
+        self.dismissPresentationsRequests = dismissPresentationsRequests
         _selectedTab = State(
             initialValue: AppTab.launchTab(storedRawValue: Container.shared.userDefaultsStorage().selectedTab)
         )
@@ -131,17 +133,26 @@ struct MainTabView: View {
         .environment(\.toastPresenter, ToastPresenter { toast = $0 })
         .environment(\.settingsNavigationHandler, settingsHandler)
         .environment(\.calendar, appCalendar.calendar)
-        .onReceive(settingsHandler.openSettingsRequests) {
-            openSettings()
+        // The root is never covered, so no request can arrive while nobody reads.
+        .task {
+            for await _ in settingsHandler.openSettingsRequests() {
+                openSettings()
+            }
         }
-        .onReceive(dismissPresentations) {
-            presentedSheet = nil
+        // The root is never covered, so no request can arrive while nobody reads.
+        .task {
+            for await _ in dismissPresentationsRequests() {
+                presentedSheet = nil
+            }
         }
-        .onReceive(incomingFiles.isActivePublisher) { isActive in
+        // `initial`: a file or a tap that launched the app is there before the tab view is.
+        .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
             updateIncomingFileSheet(isActive: isActive)
         }
-        .onReceive(incomingFiles.upToDatePublisher) { spaceName in
+        .onChange(of: incomingFiles.pendingUpToDateSpaceName, initial: true) { _, spaceName in
+            guard let spaceName else { return }
             toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), icon: Icons.Settings.toastDone)
+            incomingFiles.clearPendingUpToDateSpaceName()
         }
         .onChange(of: presentedSheet) { oldSheet, newSheet in
             if oldSheet == .incomingFile, newSheet == nil, incomingFiles.isActive {
@@ -161,7 +172,8 @@ struct MainTabView: View {
             applyNotificationPresentation(notificationNavigator.appeared(current: notificationPresentation))
         }
         // A tapped Siri draft notification (ADR 0036) or recurring reminder.
-        .onReceive(deps.draftNotificationRouter.$targetToOpen.compactMap { $0 }) { target in
+        .onChange(of: deps.draftNotificationRouter.targetToOpen, initial: true) { _, target in
+            guard let target else { return }
             deps.draftNotificationRouter.targetOpened()
             applyNotificationPresentation(notificationNavigator.receive(target, current: notificationPresentation))
         }

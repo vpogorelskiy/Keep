@@ -8,7 +8,7 @@ import SwiftUI
 struct ImportIssuesScreen: View {
     // MARK: - Public Variables
 
-    @ObservedObject var viewModel: ImportFlowViewModel
+    @Bindable var viewModel: ImportFlowViewModel
 
     // MARK: - UI Structure
 

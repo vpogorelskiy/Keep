@@ -1,27 +1,28 @@
 import Analytics
-import Combine
+import Foundation
 import IntroGuideApi
+import Observation
 
 /// Which intro steps are still pending, derived from where each step keeps its answer, and how to answer
 /// them. One per app (`Container+IntroGuide`), shared by `AppRootView` (whether to show the intro) and the
 /// intro's own screen.
 @MainActor
-final class IntroGuideCoordinator: ObservableObject {
+@Observable
+final class IntroGuideCoordinator {
     // MARK: - Public Variables
 
     /// Steps still to show, in `IntroGuideStep` order.
-    @Published private(set) var pendingSteps: [IntroGuideStep]
+    private(set) var pendingSteps: [IntroGuideStep]
 
     // MARK: - Constructors
 
     init(analyticsConsent: AnalyticsConsentController) {
         self.analyticsConsent = analyticsConsent
         pendingSteps = Self.pendingSteps(consent: analyticsConsent.consent)
-        // `$consent` emits before the property changes; the emitted value is the new one.
-        consentCancellable = analyticsConsent.$consent
-            .map(Self.pendingSteps(consent:))
-            .removeDuplicates()
-            .sink { [weak self] steps in self?.pendingSteps = steps }
+        // Synchronous, so the answered step leaves with the answer.
+        analyticsConsent.onConsentChange = { [weak self] consent in
+            self?.pendingSteps = Self.pendingSteps(consent: consent)
+        }
     }
 
     // MARK: - Public Methods
@@ -31,26 +32,20 @@ final class IntroGuideCoordinator: ObservableObject {
         analyticsConsent.choose(shared: shared)
     }
 
-    // MARK: - Private Variables
+    // MARK: - IntroGuideStatusProviding
 
-    private let analyticsConsent: AnalyticsConsentController
-    private var consentCancellable: AnyCancellable?
-}
-
-// MARK: - IntroGuideStatusProviding
-
-extension IntroGuideCoordinator: IntroGuideStatusProviding {
     var isPending: Bool {
         !pendingSteps.isEmpty
     }
 
-    var isPendingPublisher: AnyPublisher<Bool, Never> {
-        $pendingSteps
-            .map { !$0.isEmpty }
-            .removeDuplicates()
-            .eraseToAnyPublisher()
-    }
+    // MARK: - Private Variables
+
+    private let analyticsConsent: AnalyticsConsentController
 }
+
+// MARK: - IntroGuideStatusProviding
+
+extension IntroGuideCoordinator: IntroGuideStatusProviding {}
 
 // MARK: - Private Methods
 

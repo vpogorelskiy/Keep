@@ -1,4 +1,4 @@
-import CombineCompat
+import Observation
 import SwiftUI
 
 /// Tells the tab container that a tab's content hid the tab bar.
@@ -7,10 +7,11 @@ import SwiftUI
 ///
 /// The owner injects one instance through `\.tabBarVisibility`; content uses `.tabBarHidden(_:)`
 /// rather than setting `isHidden` directly.
-public final class TabBarVisibility: ObservableObject {
+@Observable
+public final class TabBarVisibility {
     // MARK: - Public Variables
 
-    @Published public private(set) var isHidden = false
+    public private(set) var isHidden = false
 
     // MARK: - Constructors
 

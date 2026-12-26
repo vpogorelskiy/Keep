@@ -1,11 +1,11 @@
 import Assets
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
 import IconPickerApi
 import Icons
+import Observation
 
 public protocol AddCategoryViewModelDeps {
     var createCategoryUseCase: CreateCategoryUseCase { get }
@@ -16,15 +16,16 @@ public protocol AddCategoryViewModelDeps {
 
 /// State and actions of the category form, for creating and editing.
 @MainActor
-public final class AddCategoryViewModel: ObservableObject {
+@Observable
+public final class AddCategoryViewModel {
     public typealias Deps = AddCategoryViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public var name: String = ""
-    @Published public var selectedIcon: String = CatalogIconID.category
-    @Published public var selectedParentCategoryId: String?
-    @Published public var type: CategoryType = .expense {
+    public var name: String = ""
+    public var selectedIcon: String = CatalogIconID.category
+    public var selectedParentCategoryId: String?
+    public var type: CategoryType = .expense {
         didSet {
             if let originalType, type != originalType {
                 type = originalType
@@ -38,9 +39,9 @@ public final class AddCategoryViewModel: ObservableObject {
             refreshAvailableParentCategories()
         }
     }
-    @Published public private(set) var state: CategoryFormViewState = .editing
-    @Published public private(set) var allCategories: [SpendingCategory] = []
-    @Published public private(set) var availableParentCategories: [SpendingCategory] = []
+    public private(set) var state: CategoryFormViewState = .editing
+    public private(set) var allCategories: [SpendingCategory] = []
+    public private(set) var availableParentCategories: [SpendingCategory] = []
     public private(set) var editingCategoryId: String?
 
     public var isFormValid: Bool {
@@ -82,17 +83,17 @@ public final class AddCategoryViewModel: ObservableObject {
         if categoryId == nil, let prefillType {
             self.type = prefillType
         }
-
-        deps.observeCategoriesUseCase.execute()
-            .sink { @Sendable [weak self] categories in
-                // Values arrive off the main thread, the first one too: an edited category fills the
-                // form one main-actor hop after init.
-                Task { @MainActor [weak self] in self?.applyCategories(categories) }
-            }
-            .store(in: &cancellables)
     }
 
     // MARK: - Public Methods
+
+    /// Follows the categories until the calling task is cancelled; an edited category's fields fill
+    /// from the first value. The screen calls it from `.task`.
+    public func start() async {
+        for await categories in deps.observeCategoriesUseCase.execute() {
+            applyCategories(categories)
+        }
+    }
 
     public func loadCategory(_ category: SpendingCategory) {
         applyLoadedCategory(category)
@@ -164,7 +165,6 @@ public final class AddCategoryViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables = Set<AnyCancellable>()
     private var originalType: CategoryType?
     private var hasLoadedCategory = false
 }

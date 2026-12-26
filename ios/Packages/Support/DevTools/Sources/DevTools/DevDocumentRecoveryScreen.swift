@@ -7,7 +7,7 @@ struct DevDocumentRecoveryScreen: View {
     // MARK: - Constructors
 
     init(tools: DocumentRecoveryDevTools) {
-        self.tools = tools
+        _tools = Bindable(wrappedValue: tools)
     }
 
     // MARK: - UI Structure
@@ -81,7 +81,7 @@ struct DevDocumentRecoveryScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var tools: DocumentRecoveryDevTools
+    @Bindable private var tools: DocumentRecoveryDevTools
     @State private var isConfirmingRealLink = false
 
     private var canSimulate: Bool {
