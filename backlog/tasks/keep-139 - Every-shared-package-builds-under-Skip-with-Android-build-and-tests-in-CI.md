@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T17:06:00Z'
+updated_date: '2026-12-26T08:21:00Z'
 labels:
   - tech
   - android
@@ -126,4 +126,6 @@ No app behaviour or error UI changes. The failures are in the build and CI:
 Phase 1 (2026-12-25): umbrella android/SharedPackages (17 packages), build-packages.sh, Linux support in the scripts, .github/workflows/android.yml (temporary push trigger). Local: aarch64, armv7, x86_64 build; CoreDomain 135, SQLiteStore 376 (1 skipped), AutomergeStore 123 (2 skipped) on the arm64 emulator, 0 failures. CI run 51816547450 green on the first try with the same counts on x86_64: 13.5 min wall (build job 8.7, test job 13.5; SDK setup 73 s, build 5-7 min, emulator tests 6.8 min), no build cache yet besides Automerge and GRDB; free (public repo). The umbrella's Package.resolved is seeded from android/Package.resolved, otherwise it resolves newer Skip releases than the app.
 
 Phase 2 (2026-12-25): gated block and skip.yml for AutomergeStoreApi, AppLockApi and the 10 Combine-free Api packages; umbrella now 29 packages. No compile fixes were needed. Only ExportApi declares SkipFuseUI itself. Android aarch64 build passes; fastlane build and lint pass; test_package AppLock,HelpApi 54 passed; no iOS Package.resolved change.
+
+Phase 2 CI run 51819309856 green (10.5 min): all 29 packages build for arm64, armv7 and x86_64 on Linux; same test counts as phase 1. Waiting for KEEP-136 to merge into skip before phase 3 (2026-12-26).
 <!-- SECTION:NOTES:END -->
