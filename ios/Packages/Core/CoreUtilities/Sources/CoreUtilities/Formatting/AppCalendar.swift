@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The calendar the app computes weeks with: the device calendar with the user's first day of the week.
 ///
@@ -8,8 +9,8 @@ import Foundation
 /// recompute stored state. Code that groups by weeks takes `calendar` from here instead of
 /// `Calendar.current`.
 ///
-/// Thread safety: `calendar` and ``calendarUpdates()`` may be read from any thread; writing belongs to
-/// the main actor.
+/// Thread safety: `calendar` (it reads a lock-protected copy of the setting) and ``calendarUpdates()``
+/// may be read from any thread; ``firstWeekday`` and writing belong to the main actor.
 @Observable
 public final class AppCalendar: @unchecked Sendable {
     // MARK: - Public Variables
@@ -19,7 +20,9 @@ public final class AppCalendar: @unchecked Sendable {
     /// `Calendar.current` with `firstWeekday` applied. Read it each time: it follows locale and
     /// time zone changes.
     public var calendar: Calendar {
-        Self.calendar(firstWeekday: firstWeekday)
+        // Registers the read with observation, although the value comes from the locked copy.
+        access(keyPath: \.firstWeekday)
+        return Self.calendar(firstWeekday: lock.withLock { storedFirstWeekday })
     }
 
     // MARK: - Constructors
@@ -33,6 +36,7 @@ public final class AppCalendar: @unchecked Sendable {
         }
         let firstWeekday = storage.firstWeekday
         self.firstWeekday = firstWeekday
+        self.storedFirstWeekday = firstWeekday
         self.calendarBroadcast = ValueBroadcast(Self.calendar(firstWeekday: firstWeekday))
 
         environmentObservers = [
@@ -64,6 +68,7 @@ public final class AppCalendar: @unchecked Sendable {
     public func setFirstWeekday(_ newValue: FirstWeekday) {
         guard newValue != firstWeekday else { return }
         storage.firstWeekday = newValue
+        lock.withLock { storedFirstWeekday = newValue }
         firstWeekday = newValue
         calendarBroadcast.send(Self.calendar(firstWeekday: newValue))
     }
@@ -81,6 +86,9 @@ public final class AppCalendar: @unchecked Sendable {
 
     private let storage: UserDefaultsStorageProtocol
     private let calendarBroadcast: ValueBroadcast<Calendar>
+    private let lock = NSLock()
+    /// ``firstWeekday`` behind `lock`, for ``calendar`` readers off the main thread.
+    @ObservationIgnored private var storedFirstWeekday: FirstWeekday
     private var environmentObservers: [NSObjectProtocol] = []
 }
 

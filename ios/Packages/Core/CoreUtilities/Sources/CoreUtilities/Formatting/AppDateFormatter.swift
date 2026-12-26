@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// Formats user-visible dates according to the selected ``AppDateFormat``.
 ///

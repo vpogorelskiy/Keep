@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-25T16:47:00Z'
+updated_date: '2026-12-26T08:35:00Z'
 labels:
   - tech
   - android
@@ -109,4 +109,6 @@ Existing behaviour tests stay; publisher doubles become stream stubs.
 Phases 4-5, fixes on the uncommitted work (2026-12-25): test compile errors fixed; regressions fixed with tests (notification tap and incoming file at launch, recovery screen during an action and its stale feedback, category form host, lazy form holders, connectivity repeats, foreground observation). Unit tests: the full run compiled and passed outside 10 failures (AppUI 2, Categories 7, Overview 1); test fixes, then AppUI, Categories and Overview reran green. fastlane lint passes. UI tests are skipped by the user's decision: the nightly after merge covers them (replaces the earlier affected-suites scope for AC #3).
 
 Phase 6 (2026-12-25): check_module_graph.py fails on Combine, CombineCompat and OpenCombine imports, ObservableObject and @Published in every package, Tests included; the two SwiftLint rules also catch attributed, access-level and symbol imports. Checked once with a temporary file holding a deliberately added import (both reported it; file removed). The planned tests are added (app lock handler timing, a cancelled start() loads next time, a pending notification target / settings request consumed once, shared access and currency values invalidate their readers); CoreUITests now depends on TestSupport. Docs: ADR 0074 update, ADR 0076 and 0081, ARCHITECTURE, ios and android AGENTS.md, rules, ios-review-pr skill; no package README mentioned Combine. test_package AppLock, AppUI, Settings, Categories, SharedAccess, CoreUI green; lint checks clean. Still open: AC #4 screenshots, android/scripts/build.sh, review and PR.
+
+2026-12-26: android/scripts/build.sh failed on this branch: AppCalendar and AppDateFormatter (@Observable since phase 1) didn't import Observation. Fixed, and noted in android/AGENTS.md; the build passes, and android/Package.resolved no longer pins OpenCombine. Self-check: phase 1 had also dropped AppCalendar's lock although calendar is documented as readable from any thread (@unchecked Sendable; no off-main reader found today). Lock restored, with a test that a calendar read is still observed. CoreUtilities tests green (64).
 <!-- SECTION:NOTES:END -->

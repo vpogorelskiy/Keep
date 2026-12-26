@@ -1,4 +1,5 @@
 @testable import CoreUtilities
+import Observation
 import TestSupport
 import XCTest
 
@@ -71,6 +72,21 @@ final class AppCalendarTests: XCTestCase {
     }
 
     // MARK: - Weekday Order
+
+    func testSetFirstWeekday_InvalidatesWhatReadTheCalendar() {
+        let sut = AppCalendar(storage: storage)
+        let invalidated = expectation(description: "the calendar read was invalidated")
+        withObservationTracking {
+            _ = sut.calendar
+        } onChange: {
+            invalidated.fulfill()
+        }
+
+        sut.setFirstWeekday(.monday)
+
+        wait(for: [invalidated], timeout: 1)
+        XCTAssertEqual(sut.calendar.firstWeekday, 2)
+    }
 
     func testWeekdaysStartWithTheCalendarFirstWeekday() {
         var calendar = Calendar(identifier: .gregorian)
