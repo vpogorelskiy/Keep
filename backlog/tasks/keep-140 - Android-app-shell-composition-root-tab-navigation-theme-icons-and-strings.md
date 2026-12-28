@@ -1,11 +1,11 @@
 ---
 id: KEEP-140
 title: 'Android app shell: composition root, tab navigation, theme, icons and strings'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T13:39:00Z'
+updated_date: '2026-12-28T17:32:00Z'
 labels:
   - android
   - skip
