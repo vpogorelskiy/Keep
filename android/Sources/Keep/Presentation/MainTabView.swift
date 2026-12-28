@@ -1,0 +1,172 @@
+import Assets
+import CoreUI
+import FactoryKit
+import SwiftUI
+import Transactions
+
+/// The tabs of the bar. `.add` is never selected: tapping it opens a sheet over the current tab.
+enum AppTab: String, Hashable {
+    case home
+    case transactions
+    case add
+    case budget
+    case overview
+}
+
+/// The tab bar with the sheets it presents: Android's counterpart of AppUI's `MainTabView`.
+///
+/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). Only Transactions is ported; the other tabs
+/// and the sheets are placeholders until their screens arrive (milestone m-8).
+struct MainTabView: View {
+    // MARK: - Constructors
+
+    init() {
+        let components = Calendar.current.dateComponents([.month, .year], from: Date())
+        _transactions = State(wrappedValue: TransactionsViewModel(
+            deps: AndroidTransactionsListDeps(),
+            initialSelectedPeriod: .month(components.month ?? 1, year: components.year ?? 2026)
+        ))
+        _selectedTab = State(initialValue: Self.launchTab(
+            storedRawValue: Container.shared.userDefaultsStorage().selectedTab
+        ))
+    }
+
+    // MARK: - UI Structure
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            tabView
+            // Search hides the tab bar, and the button goes with it.
+            if !(selectedTab == .transactions && transactions.isSearchActive) {
+                addButton
+            }
+        }
+        .environment(\.settingsNavigationHandler, settingsHandler)
+        .sheet(isPresented: $isAddPresented) {
+            AddPlaceholderScreen()
+        }
+        .sheet(isPresented: $isSettingsPresented) {
+            PlaceholderScreen(title: Strings.Common.settings, icon: Icons.AppUI.settings)
+        }
+        .task {
+            for await _ in settingsHandler.openSettingsRequests() {
+                isSettingsPresented = true
+            }
+        }
+        .onChange(of: selectedTab) { _, tab in
+            Container.shared.userDefaultsStorage().selectedTab = tab.rawValue
+        }
+    }
+
+    private var tabView: some View {
+        TabView(selection: tabSelection) {
+            AndroidTabScreen {
+                PlaceholderScreen(title: ShellStrings.home, icon: Icons.AppUI.Tab.home)
+            }
+            .tag(AppTab.home)
+            .tabItem { tabIcon(.home) }
+
+            AndroidTabScreen {
+                // The screen draws its own title; a `navigationTitle` would show a second one here.
+                TransactionsScreen(viewModel: transactions)
+            }
+            .tag(AppTab.transactions)
+            .tabItem { tabIcon(.transactions) }
+
+            Color.clear
+                .tag(AppTab.add)
+                .tabItem { tabIcon(.add) }
+
+            AndroidTabScreen {
+                PlaceholderScreen(title: ShellStrings.budget, icon: Icons.AppUI.Tab.budget)
+            }
+            .tag(AppTab.budget)
+            .tabItem { tabIcon(.budget) }
+
+            AndroidTabScreen {
+                PlaceholderScreen(title: ShellStrings.overview, icon: Icons.AppUI.Tab.overview)
+            }
+            .tag(AppTab.overview)
+            .tabItem { tabIcon(.overview) }
+        }
+        .tint(AppColors.accent)
+        .tabBarAccessibility(labels: [
+            ShellStrings.home,
+            Strings.Common.transactionsTitle,
+            nil,
+            ShellStrings.budget,
+            ShellStrings.overview
+        ])
+    }
+
+    /// The + in the middle of the bar: an action, so it is an accent circle and never a selected tab.
+    ///
+    /// SkipUI's tab items draw only an icon and a label, so it lies over the middle item.
+    private var addButton: some View {
+        Button {
+            isAddPresented = true
+        } label: {
+            Image(icon: Icons.AppUI.Tab.add, weight: .bold)
+                .font(.title2)
+                .foregroundStyle(AppColors.onAccent)
+                .frame(width: Constants.addButtonSize, height: Constants.addButtonSize)
+                .background(AppColors.accent, in: Circle())
+        }
+        .accessibilityLabel(Strings.Common.add)
+        .padding(.bottom, Constants.addButtonBottomPadding)
+    }
+
+    private func tabIcon(_ tab: AppTab) -> some View {
+        Image(icon: icon(for: tab))
+    }
+
+    // MARK: - Private Variables
+
+    @State private var transactions: TransactionsViewModel
+    @State private var selectedTab: AppTab
+    @State private var isAddPresented = false
+    @State private var isSettingsPresented = false
+    @State private var settingsHandler = SettingsNavigationHandler()
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static var addButtonSize: CGFloat { 48 }
+        /// Centres the button in Material's 80 dp navigation bar.
+        static var addButtonBottomPadding: CGFloat { 20 }
+    }
+}
+
+// MARK: - Private Methods
+
+private extension MainTabView {
+    /// The tab used last, Home on the first launch.
+    static func launchTab(storedRawValue: String?) -> AppTab {
+        guard let storedRawValue, let tab = AppTab(rawValue: storedRawValue), tab != .add else { return .home }
+        return tab
+    }
+
+    var tabSelection: Binding<AppTab> {
+        Binding(
+            get: { selectedTab },
+            set: { newValue in
+                guard newValue != .add else {
+                    isAddPresented = true
+                    return
+                }
+                selectedTab = newValue
+            }
+        )
+    }
+
+    func icon(for tab: AppTab) -> String {
+        let isSelected = tab == selectedTab
+        switch tab {
+        case .home: return isSelected ? Icons.AppUI.Tab.homeSelected : Icons.AppUI.Tab.home
+        case .transactions: return isSelected ? Icons.AppUI.Tab.transactionsSelected : Icons.AppUI.Tab.transactions
+        case .add: return Icons.AppUI.Tab.add
+        case .budget: return isSelected ? Icons.AppUI.Tab.budgetSelected : Icons.AppUI.Tab.budget
+        case .overview: return isSelected ? Icons.AppUI.Tab.overviewSelected : Icons.AppUI.Tab.overview
+        }
+    }
+}

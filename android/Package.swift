@@ -24,7 +24,12 @@ let package = Package(
         .package(path: "../ios/Packages/Features/RecurringApi"),
         .package(path: "../ios/Packages/Core/CoreUtilities"),
         .package(path: "../ios/Packages/Services/StorageApi"),
-        .package(path: "../ios/Packages/Services/AutomergeStore")
+        .package(path: "../ios/Packages/Services/AutomergeStore"),
+        .package(path: "../ios/Packages/Services/AutomergeStoreApi"),
+        .package(path: "../ios/Packages/Services/LocalFileStorage"),
+        .package(path: "../ios/Packages/Services/SQLiteStore"),
+        .package(path: "../ios/Packages/Core/Assets"),
+        .package(path: "../ios/Packages/Core/CoreUI")
     ],
     targets: [
         .target(
@@ -42,7 +47,12 @@ let package = Package(
                 .product(name: "RecurringApi", package: "RecurringApi"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "StorageApi", package: "StorageApi"),
-                .product(name: "AutomergeStore", package: "AutomergeStore")
+                .product(name: "AutomergeStore", package: "AutomergeStore"),
+                .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
+                .product(name: "LocalFileStorage", package: "LocalFileStorage"),
+                .product(name: "SQLiteStore", package: "SQLiteStore"),
+                .product(name: "Assets", package: "Assets"),
+                .product(name: "CoreUI", package: "CoreUI")
             ],
             resources: [.process("Resources")],
             plugins: [.plugin(name: "skipstone", package: "skip")]

@@ -59,11 +59,12 @@ restore_resolved() {
 }
 trap restore_resolved EXIT
 
-# Skip copies the read-only Automerge package into its build folder, and the next build fails to replace the copy.
-# Making the copies writable fixes that; chmod -R doesn't follow symlinks, so the shared cache stays read-only.
+# Skip copies the read-only Automerge and GRDB packages into its build folder, and the next build fails to replace the
+# copies: it stops, or drops SQLiteStore's JSON resources from the APK. Making the copies writable fixes that; chmod -R
+# doesn't follow symlinks, so the shared caches stay read-only.
 for outputs in "$ANDROID_DIR/.build/plugins/outputs" "$ANDROID_DIR/SharedPackages/.build/plugins/outputs"; do
     if [[ -d "$outputs" ]]; then
-        find "$outputs" -type d -name automerge-swift -path '*Packages*' -prune -exec chmod -R u+w {} +
+        find "$outputs" -type d \( -name automerge-swift -o -name GRDB.swift \) -path '*Packages*' -prune -exec chmod -R u+w {} +
     fi
 done
 
