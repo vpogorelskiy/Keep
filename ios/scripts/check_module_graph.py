@@ -12,6 +12,12 @@ Runs on the whole codebase, as part of `fastlane lint`:
   6. Combine (its import, `onReceive`, `publisher(…)`, `Timer.publish`), `ObservableObject` or `@Published`
      anywhere in a package, tests included (ADR 0074): view models are `@Observable` and streams are
      `AsyncStream`s. There is no allow-list.
+  7. The Android build of the shared packages (ADR 0076, 0083). A package is in the Android set when the
+     KEEP_ANDROID block of its Package.swift adds the skipstone plugin to a target:
+       - every Core and `*Api` package and SHARED_SERVICES is in it, and each of its targets has Skip/skip.yml;
+       - its Android targets depend only on packages in the set and on ANDROID_EXTERNAL;
+       - Skip dependencies stay inside the block, so the iOS app never resolves them;
+       - the umbrella package android/SharedPackages lists exactly the set.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -98,6 +104,18 @@ ALLOWED = {
     "unknown-support": set(),
     "test-support": set(),
 }
+
+# External packages that build for Android, by the name a `.product(…, package:)` uses.
+ANDROID_EXTERNAL = {"Factory", "GRDB.swift", "automerge-swift"}
+SKIP_PACKAGES = {"skip", "skip-fuse", "skip-fuse-ui"}
+UMBRELLA = Path("android/SharedPackages/Package.swift")  # from the repo root, the parent of ios/
+ANDROID_BLOCK = re.compile(r'^if Context\.environment\["KEEP_ANDROID"\] == "1" \{\n.*?^\}', re.DOTALL | re.MULTILINE)
+SKIPSTONE = '"skipstone"'
+SKIP_DEPENDENCY = re.compile(r'skiptools/|"skip(?:stone|-[\w-]+)?"')
+COMMENT_LINE = re.compile(r"^[ \t]*//.*$", re.MULTILINE)
+BLOCK_TARGET = re.compile(r'\btarget\.name == "(\w+)"|\.target\(\s*name:\s*"(\w+)"')
+PRODUCT = re.compile(r'\.product\(\s*name:\s*"([^"]+)",\s*package:\s*"([^"]+)"\s*\)')
+PACKAGE_FOLDER = re.compile(r'"(?:App|Core|Features|Services|Support)/(\w+)"')
 
 PACKAGE_PATH = re.compile(r'\.package\(\s*(?:name:\s*"[^"]*",\s*)?path:\s*"([^"]+)"')
 IMPORT = re.compile(
@@ -192,6 +210,110 @@ def check_manifest(package: Package, packages: dict[Path, Package], root: Path) 
     return findings
 
 
+def bracketed(text: str, start: int) -> str:
+    """The text inside the bracket that opens at `start`, up to the one that closes it."""
+    depth = 0
+    for offset in range(start, len(text)):
+        if text[offset] in "([":
+            depth += 1
+        elif text[offset] in ")]":
+            depth -= 1
+            if depth == 0:
+                return text[start + 1:offset]
+    return text[start + 1:]
+
+
+def declared_dependencies(manifest: str, target: str) -> set[str]:
+    """Packages, or targets of the same package, that a `.target(name:)` of the manifest depends on."""
+    declaration = re.search(r'\.target(\()\s*name:\s*"%s"' % re.escape(target), manifest)
+    if declaration is None:
+        return set()
+    body = bracketed(manifest, declaration.start(1))
+    dependencies = re.search(r"\bdependencies:\s*(\[)", body)
+    if dependencies is None:
+        return set()
+    entries = bracketed(body, dependencies.start(1))
+    return {package for _, package in PRODUCT.findall(entries)} | set(re.findall(r'"([^"]+)"', PRODUCT.sub("", entries)))
+
+
+@dataclass(frozen=True)
+class AndroidPart:
+    """What the KEEP_ANDROID block of a Package.swift declares."""
+
+    targets: tuple[str, ...]  # the targets it adds skipstone to; none when the package isn't built for Android
+    dependencies: dict[str, set[str]]  # target → names of packages, or of targets of the same package
+    skip_outside_block: tuple[int, ...]  # lines
+
+
+def read_android_part(package: Package) -> AndroidPart:
+    # Comment lines are blanked, not removed, so that the line numbers stay.
+    text = COMMENT_LINE.sub("", (package.directory / "Package.swift").read_text(encoding="utf-8"))
+    match = ANDROID_BLOCK.search(text)
+    block = match.group(0) if match else ""
+    outside = [
+        line_of(text, found.start())
+        for found in SKIP_DEPENDENCY.finditer(text)
+        if match is None or not match.start() <= found.start() < match.end()
+    ]
+    targets = ()
+    if SKIPSTONE in block:
+        targets = tuple(dict.fromkeys(a or b for a, b in BLOCK_TARGET.findall(block)))
+    added = {name for _, name in PRODUCT.findall(block)} | set(PACKAGE_FOLDER.findall(block))
+    # A block that assigns `package.targets` replaces the iOS targets, with their dependencies.
+    replaces = re.search(r"\bpackage\.targets\s*=", block) is not None
+    declared = text[:match.start()] if match and not replaces else ""
+    return AndroidPart(
+        targets=targets,
+        dependencies={target: added | declared_dependencies(declared, target) for target in targets},
+        skip_outside_block=tuple(dict.fromkeys(outside)),
+    )
+
+
+def check_android(packages: dict[Path, Package], root: Path) -> list[str]:
+    parts = {package.name: read_android_part(package) for package in packages.values()}
+    findings = []
+    for package in packages.values():
+        part = parts[package.name]
+        manifest = (package.directory / "Package.swift").relative_to(root)
+        for line in part.skip_outside_block:
+            findings.append(
+                f"{manifest}:{line}: Skip belongs inside the KEEP_ANDROID block; here the iOS app resolves it too (ADR 0076)"
+            )
+        if not part.targets and (package.kind in {"core", "api"} or package.name in SHARED_SERVICES):
+            findings.append(
+                f"{manifest}: {package.name} is shared, but has no KEEP_ANDROID block with the skipstone plugin; "
+                "copy it from another package (android/AGENTS.md, ADR 0076)"
+            )
+        for target in part.targets:
+            skip_yml = package.directory / "Sources" / target / "Skip" / "skip.yml"
+            if not skip_yml.is_file():
+                findings.append(f"{skip_yml.relative_to(root)}: missing; {target} builds for Android (android/AGENTS.md)")
+            for name in sorted(part.dependencies[target] - SKIP_PACKAGES - ANDROID_EXTERNAL - set(part.targets)):
+                if name not in parts:
+                    findings.append(
+                        f"{manifest}: {target} builds for Android and may not depend on {name}: no Android build is known; "
+                        "add it to ANDROID_EXTERNAL in check_module_graph.py once it has one"
+                    )
+                elif not parts[name].targets or name == package.name:
+                    findings.append(f"{manifest}: {target} builds for Android and may not depend on {name}, which doesn't")
+    return findings + check_umbrella(parts, root)
+
+
+def check_umbrella(parts: dict[str, AndroidPart], root: Path) -> list[str]:
+    umbrella = root.parent / UMBRELLA
+    if not umbrella.is_file():
+        return [f"{UMBRELLA}: missing; it builds every shared package for Android (ADR 0083)"]
+    listed = set(PRODUCT.findall(COMMENT_LINE.sub("", umbrella.read_text(encoding="utf-8"))))
+    expected = {(target, name) for name, part in parts.items() for target in part.targets}
+    return [
+        f"{UMBRELLA}: add {target} (package {name}): it builds for Android, and only the umbrella proves it in CI"
+        for target, name in sorted(expected - listed)
+    ] + [
+        f"{UMBRELLA}: remove {target} (package {name}): it has no Android part"
+        for target, name in sorted(listed - expected)
+    ]
+
+
 def check_sources(
     package: Package,
     modules: dict[str, Package],
@@ -268,7 +390,7 @@ def check(root: Path) -> list[str]:
             )
         findings += check_manifest(package, packages, root)
         findings += check_sources(package, modules, root)
-    return findings
+    return findings + check_android(packages, root)
 
 
 def main() -> int:
