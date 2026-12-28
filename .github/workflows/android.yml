@@ -15,8 +15,7 @@ on:
   # On skip itself: a pull request can only restore caches of its own or of its base branch, and two pull requests can
   # pass apart and fail together.
   push:
-    # TODO: remove the task branch before the pull request (KEEP-139): it only tries the workflow there.
-    branches: [skip, KEEP-139-Foundation-Packages-Skip-CI]
+    branches: [skip]
     paths: *paths
 
 permissions:
