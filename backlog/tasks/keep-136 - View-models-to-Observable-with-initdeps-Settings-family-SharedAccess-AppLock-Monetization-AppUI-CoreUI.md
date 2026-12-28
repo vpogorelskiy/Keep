@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T09:37:00Z'
+updated_date: '2026-12-28T11:08:00Z'
 labels:
   - tech
   - android
@@ -117,10 +117,16 @@ Phase 6 (2026-12-25): check_module_graph.py fails on Combine, CombineCompat and 
 2026-12-26, AC #4: 14 screenshot suites (164 images per side) at the start commit 1d0e9b7c and on the branch; the intro guide's one screen is the AnalyticsConsent suite. 141 identical. The other 23: scroll offset in the Settings and App Lock shots (a second run of those two suites gave both offsets on the branch), home and scroll indicator tint, the fixture's last-change clock time, the text cursor, and a sliver of the screen behind a sheet. No visual change from the task. Not captured against Penpot: nothing was redesigned. fastlane build green. AC #3 and DoD #2 stay unchecked: no UI suite was run (user's decision 2026-12-25, left to the nightly after merge); the UI test target compiled with the screenshot runs.
 
 2026-12-28 (user's decision): AppCalendar is @MainActor in place of the restored lock and @unchecked Sendable; every reader was already on the main actor. Its locale and time-zone observers became reader tasks over NotificationCenter.events(named:), cancelled in deinit, since a nonisolated deinit can't read observer tokens. ADR 0044 has the update. test_package CoreUtilities, Settings, Overview, Transactions, AppUI, Integration (830 passed), fastlane build and lint, and the Android build pass.
+
+2026-12-28, review fixes (all 15 Important findings, commits 464df7ca8 and the one after it): no Combine API is left without its import either (SettingsScreen and NoteInputOverlay read NotificationCenter.events(named:) / values(named:) in .task); IntroGuideCoordinator computes its steps from the consent, so AnalyticsConsentController.onConsentChange is gone; MainTabView shows pending values through onPending, which has a test; the missing invalidation, covered-screen, availability and language tests are added; the flaky Overview test waits for its readers; fixed sleeps in CategoriesViewModelTests are replaced; stale docs and ADRs 0016, 0044, 0074 and 0078 corrected. The new tests were checked by breaking the code on purpose in nine places: eight were caught. The ninth showed that AppDateFormatter observed its own formatter cache, so each new format redrew every view that shows a date; the cache is no longer observed, with a test. Not covered by a unit test: MainTabView's incoming-file sheet at launch (incomingFiles.isActive), left to the UI suites.
+
+Checks on the final code: test_package CoreUtilities, Settings, Overview, Transactions, Budgets, AppUI, Integration (928 passed); the other touched packages on 464df7ca8 (1,115 passed over 11 packages); fastlane build and lint, android/scripts/build.sh. The note field was compared in light mode (same place) and looked at in dark. One screenshot run ended in a simulator crash in Apple's accessibility code (AXBinaryMonitor, no app code on the thread), with the old overlay in place.
+
+Review full 2026-12-28: 0 Critical, 15 Important (8 test-gap, 4 comments, 3 project-rule), 12 Advisory; added: lint for Combine API that needs no import (check_module_graph.py, SwiftLint no_combine_api), unit-tests.md lines on invalidation, covered-screen and subscribe-before-send tests, swift-style.md line
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-The last view models moved to @Observable with init(deps:) and AsyncStream (ADR 0074): Settings, SharedAccess, Categories, Export, About, IconPicker, IntroGuide, WalletPayments, DevTools, Help, AppLock, Monetization, CoreUI, AppUI and Integration. CombineCompat is deleted, and lint fails on Combine, ObservableObject or @Published in any package, tests included. Verified: fastlane build and lint, android/scripts/build.sh, unit tests (full run of 3,024, its 10 failures fixed and rerun; then the packages changed since), light and dark screenshots unchanged. Follow-ups: UI suites in the nightly after merge (AC #3, DoD #2); a review before merge.
+The last view models moved to @Observable with init(deps:) and AsyncStream (ADR 0074): Settings, SharedAccess, Categories, Export, About, IconPicker, IntroGuide, WalletPayments, DevTools, Help, AppLock, Monetization, CoreUI, AppUI and Integration. CombineCompat is deleted, and lint fails on Combine, its import-free API, ObservableObject or @Published in any package, tests included. AppCalendar is @MainActor. Verified: fastlane build and lint, android/scripts/build.sh, unit tests of the touched packages, light and dark screenshots unchanged; full review done and its 15 Important findings fixed. Follow-up: UI suites in the nightly after merge (AC #3, DoD #2).
 <!-- SECTION:FINAL_SUMMARY:END -->
