@@ -16,6 +16,8 @@ dependencies:
   - KEEP-134
   - KEEP-143
   - KEEP-140
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/29
 type: feature
 project: android
 ordinal: 21000
