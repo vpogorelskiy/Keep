@@ -1,5 +1,5 @@
 import Analytics
-import Combine
+import TestSupport
 import XCTest
 @testable import IntroGuide
 
@@ -44,15 +44,23 @@ final class IntroGuideCoordinatorTests: XCTestCase {
         XCTAssertEqual(storage.values["analytics.consent"] as? String, "not_shared")
     }
 
-    func testPendingPublisherReportsTheAnswer() {
+    /// The app root shows the intro while `isPending`, so the answer must redraw it.
+    func testAnswering_InvalidatesWhatReadIsPending() async {
         let (sut, _) = makeSUT()
-        var received: [Bool] = []
-        let subscription = sut.isPendingPublisher.sink { received.append($0) }
+        let invalidated = invalidation(of: "isPending") { _ = sut.isPending }
 
         sut.answerAnalyticsConsent(shared: false)
 
-        XCTAssertEqual(received, [true, false])
-        subscription.cancel()
+        await fulfillment(of: [invalidated], timeout: 1)
+    }
+
+    func testPendingReportsTheAnswer() async {
+        let (sut, _) = makeSUT()
+        XCTAssertTrue(sut.isPending)
+
+        sut.answerAnalyticsConsent(shared: false)
+
+        XCTAssertFalse(sut.isPending)
     }
 }
 

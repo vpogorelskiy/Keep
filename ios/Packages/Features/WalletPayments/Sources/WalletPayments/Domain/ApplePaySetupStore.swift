@@ -1,4 +1,3 @@
-import Combine
 import CoreUtilities
 import Foundation
 
@@ -43,8 +42,9 @@ public enum ApplePaySetupStep: Sendable {
 
 public protocol ApplePaySetupStoring: AnyObject, Sendable {
     var progress: ApplePaySetupProgress { get }
-    /// `progress` now and after every change (a run of the intent changes it while the app runs).
-    var progressPublisher: AnyPublisher<ApplePaySetupProgress, Never> { get }
+    /// Streams `progress`: the current one first, then it after every change (a run of the intent
+    /// changes it while the app runs).
+    func progressUpdates() -> AsyncStream<ApplePaySetupProgress>
     /// Records a step the first time; later calls keep the first date.
     func record(
         _ step: ApplePaySetupStep,
@@ -58,19 +58,18 @@ public final class ApplePaySetupStore: ApplePaySetupStoring, @unchecked Sendable
     // MARK: - Public Variables
 
     public var progress: ApplePaySetupProgress {
-        lock.withLock { load() }
+        lock.withLock { Self.load(from: userDefaults) }
     }
 
-    public var progressPublisher: AnyPublisher<ApplePaySetupProgress, Never> {
-        subject.eraseToAnyPublisher()
+    public func progressUpdates() -> AsyncStream<ApplePaySetupProgress> {
+        progressBroadcast.updates()
     }
 
     // MARK: - Constructors
 
     public init(userDefaults: UserDefaultsStorageProtocol) {
         self.userDefaults = userDefaults
-        self.subject = CurrentValueSubject(ApplePaySetupProgress())
-        subject.send(progress)
+        self.progressBroadcast = ValueBroadcast(Self.load(from: userDefaults))
     }
 
     // MARK: - Public Methods
@@ -80,7 +79,7 @@ public final class ApplePaySetupStore: ApplePaySetupStoring, @unchecked Sendable
         at date: Date
     ) {
         let updated: ApplePaySetupProgress? = lock.withLock {
-            var progress = load()
+            var progress = Self.load(from: userDefaults)
             let path = Self.keyPath(of: step)
             guard progress[keyPath: path] == nil else { return nil }
             progress[keyPath: path] = date
@@ -88,14 +87,14 @@ public final class ApplePaySetupStore: ApplePaySetupStoring, @unchecked Sendable
             return progress
         }
         if let updated {
-            subject.send(updated)
+            progressBroadcast.send(updated)
         }
     }
 
     // MARK: - Private Variables
 
     private let userDefaults: UserDefaultsStorageProtocol
-    private let subject: CurrentValueSubject<ApplePaySetupProgress, Never>
+    private let progressBroadcast: ValueBroadcast<ApplePaySetupProgress>
     private let lock = NSLock()
 
     // MARK: - Constants
@@ -120,7 +119,7 @@ private extension ApplePaySetupStore {
     /// Unreadable data is logged and starts over.
     ///
     /// The screen then shows the steps as not done, and the next run of the intent ticks "tested" again.
-    func load() -> ApplePaySetupProgress {
+    static func load(from userDefaults: UserDefaultsStorageProtocol) -> ApplePaySetupProgress {
         guard let data: Data = userDefaults.value(forKey: .applePaySetup) else { return ApplePaySetupProgress() }
         do {
             return try JSONDecoder().decode(ApplePaySetupProgress.self, from: data)

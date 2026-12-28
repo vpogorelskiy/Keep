@@ -1,4 +1,3 @@
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import FactoryKit
@@ -20,10 +19,13 @@ final class SettingsRegistrationsTests: XCTestCase {
         let rules = ValueBroadcast(RecurringRuleList.empty)
         Container.shared.observeRecurringRulesUseCase.register { BroadcastObserveRecurringRules(broadcast: rules) }
         var counts: [Int] = []
-        let subscription = ContainerSettingsViewsFactoryDeps().recurringRuleCount
-            .receive(on: DispatchQueue.main)
-            .sink { counts.append($0) }
-        defer { subscription.cancel() }
+        // The screen's `.task`, which follows the counts.
+        let following = Task {
+            for await count in ContainerSettingsViewsFactoryDeps().recurringRuleCounts() {
+                counts.append(count)
+            }
+        }
+        defer { following.cancel() }
         await waitUntil { counts == [0] }
 
         rules.send(RecurringRuleList(active: [item("rent"), item("gym")], ended: [item("loan")]))

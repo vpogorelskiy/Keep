@@ -2,7 +2,6 @@ import AccountsApi
 import Analytics
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -82,16 +81,15 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             selectedPeriod: period,
             periodFormatter: DatePeriodFormatter(
                 day: deps.appDateFormatter.string(fromDay:),
-                month: deps.appDateFormatter.string(fromMonth:year:),
-                changes: deps.appDateFormatter.formatDidChange
+                month: deps.appDateFormatter.string(fromMonth:year:)
             ),
-            calendar: PeriodCalendar(current: { appCalendar.calendar }, changes: appCalendar.calendarDidChange),
+            calendar: PeriodCalendar { appCalendar.calendar },
             availablePeriods: Constants.availablePeriods
         )
         setupDateSwitcherSubscription(vm)
         return vm
     }()
-    
+
     /// The period's transactions that match `searchQuery`, or all of them when the query is empty.
     ///
     /// The store matches the title, note, tags, category name, account names and the amount, ignoring
@@ -390,8 +388,7 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
         // Opened before the load, so a change made while it runs isn't missed.
         let transactionChanges = deps.observeTransactionsUseCase.execute()
         let draftChanges = deps.observeDraftsUseCase.execute()
-        // TODO(KEEP-136): read the stream itself once AppDateFormatter leaves Combine.
-        let formatChanges = deps.appDateFormatter.formatDidChange.updates()
+        let formatChanges = deps.appDateFormatter.formatUpdates()
         // The current transactions are taken before the load reads the store, so every value after them is a
         // change. Skipping the first value later instead could skip a change that replaced it in the buffer.
         // The drafts' first value can be slow to come, so it isn't waited for: it reloads the drafts once more.
@@ -403,8 +400,9 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             self?.reloadDrafts()
         }
         async let formatFollowed: Void = followDateFormat(formatChanges)
+        async let calendarFollowed: Void = followCalendarChanges()
         await refresh()
-        _ = await (transactionsFollowed, draftsFollowed, formatFollowed)
+        _ = await (transactionsFollowed, draftsFollowed, formatFollowed, calendarFollowed)
     }
 
     /// Reloads the transactions, for example when navigating back after adding one.
@@ -919,9 +917,22 @@ private extension TransactionsViewModel {
     }
 
     /// Section headers are formatted with `appDateFormatter`; rebuild them when the format changes.
-    private func followDateFormat(_ changes: AsyncStream<Void>) async {
+    ///
+    /// The current format, which the stream starts with, is applied too: it resets the derived cache,
+    /// which a covered screen's missed change needs on return.
+    private func followDateFormat(_ changes: AsyncStream<AppDateFormat>) async {
         for await _ in changes {
             invalidateDerivedState()
+        }
+    }
+
+    /// The first day of the week moves the selected week and its range; the switcher rebases onto it.
+    ///
+    /// The current calendar, which the stream starts with, rebases to a no-op, and applies a change
+    /// that happened while the screen was covered on return.
+    private func followCalendarChanges() async {
+        for await _ in deps.appCalendar.calendarUpdates() {
+            dateSwitcherViewModel.calendarDidChange()
         }
     }
 

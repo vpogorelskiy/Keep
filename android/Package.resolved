@@ -1,5 +1,5 @@
 {
-  "originHash" : "1154ef64f1a512b9fea2bebcc6a9cf8bbb7e4c41e66ad8dea69b3835e8dc6407",
+  "originHash" : "de10e464c9d4f22f4d0dbaae215203d5890343c780f6a34a947fe7c35ac38920",
   "pins" : [
     {
       "identity" : "factory",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "aea67902eade2baa8d1ece9b9be067893005dd69",
         "version" : "3.7.1"
-      }
-    },
-    {
-      "identity" : "opencombine",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/OpenCombine/OpenCombine.git",
-      "state" : {
-        "revision" : "8576f0d579b27020beccbccc3ea6844f3ddfc2c2",
-        "version" : "0.14.0"
       }
     },
     {

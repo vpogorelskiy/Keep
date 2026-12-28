@@ -3,7 +3,6 @@ import AccountsApi
 import Analytics
 import AppReview
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -93,8 +92,8 @@ private final class PreviewObserveAccountsUseCase: ObserveAccountsUseCase {
 private final class PreviewObserveCategoriesUseCase: ObserveCategoriesUseCase {
     private let categories: [SpendingCategory]
     init(_ categories: [SpendingCategory]) { self.categories = categories }
-    func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        Just(categories).eraseToAnyPublisher()
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        AsyncStream { $0.yield(categories) }
     }
 }
 

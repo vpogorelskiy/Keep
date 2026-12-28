@@ -20,7 +20,7 @@ public struct AddCategoryScreen: View {
         viewModel: AddCategoryViewModel,
         mode: CategoryFormMode = .create
     ) {
-        self.viewModel = viewModel
+        _viewModel = State(wrappedValue: viewModel)
         self.mode = mode
     }
 
@@ -76,6 +76,7 @@ public struct AddCategoryScreen: View {
                 dismiss()
             }
         }
+        .task { await viewModel.start() }
         .trackScreen(.addCategory)
     }
 
@@ -189,7 +190,7 @@ public struct AddCategoryScreen: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: AddCategoryViewModel
+    @State private var viewModel: AddCategoryViewModel
     @State private var showsDeletion = false
     @State private var didDelete = false
     @Environment(\.actionHandler)

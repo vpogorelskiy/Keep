@@ -1,11 +1,11 @@
 import Analytics
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
 import Foundation
+import Observation
 import WalletPaymentsApi
 
 /// A merchant on Settings › Apple Pay › Merchants.
@@ -37,15 +37,16 @@ public protocol MerchantCategoriesViewModelDeps {
 /// router's context) and a row is removed by swipe. A failed change or delete is logged, tracked and
 /// shown as a toast; the list keeps showing what the store has.
 @MainActor
-public final class MerchantCategoriesViewModel: ObservableObject {
+@Observable
+public final class MerchantCategoriesViewModel {
     public typealias Deps = MerchantCategoriesViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var rows: [MerchantCategoryRow] = []
-    @Published public private(set) var hasLoaded = false
+    public private(set) var rows: [MerchantCategoryRow] = []
+    public private(set) var hasLoaded = false
     /// The failure toast to show; the toast clears it.
-    @Published public var toast: Toast?
+    public var toast: Toast?
 
     public var isEmpty: Bool { hasLoaded && rows.isEmpty }
 
@@ -57,19 +58,12 @@ public final class MerchantCategoriesViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Starts observing the mappings and the categories. Later calls do nothing.
-    public func start() {
-        guard cancellable == nil else { return }
-        let repository = deps.merchantCategoryRepository
-        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
-        cancellable = Publishers.CombineLatest(
-            AnyPublisher.following { repository.merchantCategoriesUpdates() },
-            deps.observeCategoriesUseCase.execute()
-        )
-        .receive(on: DispatchQueue.main)
-        .sink { [weak self] mappings, categories in
-            self?.apply(mappings: mappings, categories: categories)
-        }
+    /// Observes the mappings and the categories until the calling task is cancelled. The screen
+    /// calls it from `.task`.
+    public func start() async {
+        async let merchantsFollowed: Void = followMerchantMappings()
+        async let categoriesFollowed: Void = followCategories()
+        _ = await (merchantsFollowed, categoriesFollowed)
     }
 
     /// Gives the merchant `merchantId` the category `categoryId`. Nothing is written when it already
@@ -112,7 +106,9 @@ public final class MerchantCategoriesViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellable: AnyCancellable?
+    /// The latest values of the two sources, applied together once both have arrived.
+    private var latestMappings: [MerchantCategory]?
+    private var latestCategories: [SpendingCategory]?
 
     // MARK: - Constants
 
@@ -135,6 +131,26 @@ extension MerchantCategoriesViewModel: MerchantCategoriesContext {
 // MARK: - Private Methods
 
 private extension MerchantCategoriesViewModel {
+    func followMerchantMappings() async {
+        for await mappings in deps.merchantCategoryRepository.merchantCategoriesUpdates() {
+            latestMappings = mappings
+            applyIfReady()
+        }
+    }
+
+    func followCategories() async {
+        for await categories in deps.observeCategoriesUseCase.execute() {
+            latestCategories = categories
+            applyIfReady()
+        }
+    }
+
+    /// Waits for both sources before the first rows, like the CombineLatest it replaces.
+    func applyIfReady() {
+        guard let latestMappings, let latestCategories else { return }
+        apply(mappings: latestMappings, categories: latestCategories)
+    }
+
     func apply(
         mappings: [MerchantCategory],
         categories: [SpendingCategory]

@@ -2,7 +2,6 @@ import Automerge
 @testable import AppleFileStorage
 @testable import AutomergeStore
 import AutomergeStoreApi
-import Combine
 import CoreDomain
 import StorageApi
 import XCTest
@@ -11,7 +10,6 @@ import XCTest
 final class ConflictCopyTests: XCTestCase {
     var tempDirectory: URL!
     var provider: FakeConflictVersionProvider!
-    var cancellables: Set<AnyCancellable> = []
 
     override func setUp() {
         super.setUp()
@@ -21,7 +19,6 @@ final class ConflictCopyTests: XCTestCase {
     }
 
     override func tearDown() {
-        cancellables.removeAll()
         try? FileManager.default.removeItem(at: tempDirectory)
         provider = nil
         super.tearDown()

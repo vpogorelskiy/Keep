@@ -1,16 +1,17 @@
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 
 /// State and actions of the categories list.
 @MainActor
-public final class CategoriesViewModel: ObservableObject {
+@Observable
+public final class CategoriesViewModel {
     // MARK: - Public Variables
 
-    @Published public private(set) var state: CategoriesViewState = .idle
-    @Published public var selectedType: CategoryType = .expense {
+    public private(set) var state: CategoriesViewState = .idle
+    public var selectedType: CategoryType = .expense {
         didSet {
             guard case .manage = displayMode else { return }
             guard oldValue != selectedType else { return }
@@ -18,10 +19,10 @@ public final class CategoriesViewModel: ObservableObject {
         }
     }
 
-    @Published public var searchText = "" {
+    public var searchText = "" {
         didSet { applyDisplayedCategories() }
     }
-    @Published public var isReordering = false {
+    public var isReordering = false {
         didSet {
             if isReordering { searchText = "" }
             applyDisplayedCategories()
@@ -42,9 +43,6 @@ public final class CategoriesViewModel: ObservableObject {
         self.deleteCategoryUseCase = deleteCategoryUseCase
         self.userDefaultsStorage = userDefaultsStorage
         self.displayMode = displayMode
-        Task { @MainActor in
-            loadCategories()
-        }
     }
 
     // MARK: - Public Methods
@@ -75,22 +73,24 @@ public final class CategoriesViewModel: ObservableObject {
         userDefaultsStorage.collapsedCategoryIds = collapsedIds
     }
 
+    /// Loads the stored order once, on the first start; later calls do nothing.
     public func loadCategories() {
         guard !isSubscribed else { return }
         isSubscribed = true
         collapsedIds = userDefaultsStorage.collapsedCategoryIds
         order = userDefaultsStorage.categoryOrder
         state = .loading
+    }
 
-        observeCategoriesUseCase.execute()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] categories in
-                guard let self else { return }
-                self.allCategories = categories
-                self.applyDisplayedCategories()
-                Logger.shared.info("Categories updated: \(categories.count) items")
-            }
-            .store(in: &cancellables)
+    /// Follows the categories until the calling task is cancelled, so a change while the list was
+    /// covered catches up on return. The screen calls it from `.task`.
+    public func start() async {
+        loadCategories()
+        for await categories in observeCategoriesUseCase.execute() {
+            allCategories = categories
+            applyDisplayedCategories()
+            Logger.shared.info("Categories updated: \(categories.count) items")
+        }
     }
 
     public func deleteCategory(id: String) {
@@ -167,11 +167,10 @@ public final class CategoriesViewModel: ObservableObject {
     private let observeCategoriesUseCase: ObserveCategoriesUseCase
     private let deleteCategoryUseCase: DeleteCategoryUseCase
     private let userDefaultsStorage: UserDefaultsStorageProtocol
-    private var cancellables = Set<AnyCancellable>()
     private var allCategories: [SpendingCategory] = []
     private var order: [String: Int] = [:]
     private var isSubscribed = false
-    @Published private var collapsedIds: Set<String> = []
+    private var collapsedIds: Set<String> = []
 }
 
 // MARK: - Private Methods

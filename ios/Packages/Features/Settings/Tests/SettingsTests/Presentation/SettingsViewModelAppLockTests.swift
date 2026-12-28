@@ -1,9 +1,7 @@
 import AppLockApi
 import Assets
-import Combine
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 @testable import Settings
 import SettingsApi
 import XCTest
@@ -17,16 +15,9 @@ final class SettingsViewModelAppLockTests: XCTestCase {
         try super.setUpWithError()
         suiteName = "SettingsViewModelAppLockTests.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
-
-        let storage = UserDefaultsStorage(defaults: defaults)
-        Container.shared.userDefaultsStorage.register { storage }
-        Container.shared.appDateFormatter.register {
-            AppDateFormatter(storage: storage, locale: Locale(identifier: "en_US"))
-        }
     }
 
     override func tearDown() {
-        Container.shared.reset()
         defaults.removePersistentDomain(forName: suiteName)
         super.tearDown()
     }
@@ -131,21 +122,10 @@ final class SettingsViewModelAppLockTests: XCTestCase {
 private extension SettingsViewModelAppLockTests {
     func makeSUT(_ appLock: AppLockSettingsFake) -> SettingsViewModel {
         SettingsViewModel(
-            setDefaultCurrencyUseCase: AppLockTestsNoOpUseCase(),
-            configureCloudSharingUseCase: AppLockTestsNoOpUseCase(),
-            disableCloudSharingUseCase: AppLockTestsNoOpUseCase(),
-            eraseDataUseCase: AppLockTestsNoOpUseCase(),
-            seedDefaultDataUseCase: AppLockTestsNoOpUseCase(),
-            appLockSettings: appLock
+            deps: SettingsViewModelTestDeps(
+                storage: UserDefaultsStorage(defaults: defaults),
+                appLockSettings: appLock
+            )
         )
     }
-}
-
-/// The Settings use cases these tests don't exercise.
-private struct AppLockTestsNoOpUseCase: SetDefaultCurrencyUseCase, ConfigureCloudSharingUseCase,
-    DisableCloudSharingUseCase, EraseDataUseCase, SeedDefaultDataUseCase {
-    func execute() async throws {}
-    func execute(currencyId: String) async {}
-    func execute(folderURL: URL, fileName: String) async throws {}
-    func execute(folderURL: URL) async throws {}
 }

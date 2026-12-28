@@ -42,7 +42,7 @@ struct ShareSpaceSheet: View {
             onClose: { viewModel.isShowingShareSpace = false },
             content: { nameField }
         )
-        .exportFileSheet(item: $viewModel.exportFileURL, onExported: viewModel.adoptExportedFile)
+        .exportFileSheet(item: Bindable(viewModel).exportFileURL, onExported: viewModel.adoptExportedFile)
         .alert(
             Strings.SharedAccess.replaceConfirmTitle(viewModel.fileToReplace ?? ""),
             isPresented: isConfirmingReplace
@@ -104,7 +104,7 @@ struct ShareSpaceSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: SharedAccessViewModel
+    private let viewModel: SharedAccessViewModel
     @State private var name: String
 
     private var trimmedName: String {
@@ -171,7 +171,7 @@ struct LeaveSharedSpaceSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var viewModel: SharedAccessViewModel
+    private let viewModel: SharedAccessViewModel
     @Environment(\.openURL)
     private var openURL
     private let status: SharedAccessStatus

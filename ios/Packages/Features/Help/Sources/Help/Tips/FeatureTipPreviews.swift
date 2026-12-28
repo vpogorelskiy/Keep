@@ -1,5 +1,6 @@
 import Foundation
 import HelpApi
+import Observation
 import TipKit
 
 /// The tips being previewed (`FeatureTipPreviewing`, Settings › Developer). A preview is the same tip under
@@ -7,11 +8,12 @@ import TipKit
 /// eligible again before iOS 26, but a new id is a new tip. The anchors (`TipKitFeatureTipAnchoring`) observe it, so a
 /// started preview replaces the tip on screen. Previews last until the app quits.
 @MainActor
-final class FeatureTipPreviews: ObservableObject {
+@Observable
+final class FeatureTipPreviews {
     // MARK: - Public Variables
 
     /// The TipKit id of each tip's current preview.
-    @Published private(set) var previewIDs: [FeatureTipID: String] = [:]
+    private(set) var previewIDs: [FeatureTipID: String] = [:]
 
     // MARK: - Constructors
 

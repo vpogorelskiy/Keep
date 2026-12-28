@@ -1,7 +1,6 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -85,8 +84,7 @@ final class TransactionFormDetails {
 
     /// Keeps the categories up to date until the calling task is cancelled.
     func observeCategories() async {
-        // TODO(KEEP-136): read the stream itself once the use case returns one.
-        for await categories in deps.observeCategoriesUseCase.execute().updates() {
+        for await categories in deps.observeCategoriesUseCase.execute() {
             self.categories = categories
             didReceiveCategories = true
         }

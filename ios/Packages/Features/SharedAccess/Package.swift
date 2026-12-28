@@ -12,7 +12,6 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CombineCompat"),
         .package(path: "../SharedAccessApi"),
         .package(path: "../SettingsApi"),
         .package(path: "../../Core/Analytics"),
@@ -28,7 +27,6 @@ let package = Package(
         .target(
             name: "SharedAccess",
             dependencies: [
-                "CombineCompat",
                 .product(name: "SharedAccessApi", package: "SharedAccessApi"),
                 .product(name: "SettingsApi", package: "SettingsApi"),
                 "Analytics",

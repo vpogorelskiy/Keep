@@ -6,13 +6,10 @@ change when a layer, package or flow changes.
 
 ## Stack
 
-SwiftUI, iOS 17+, Swift 5.9 tools (Swift 5 language mode). Local SPM packages. MVVM with `ObservableObject`
-ViewModels and Combine, moving to `@Observable` and `AsyncStream` (Tags, Favorites, Budgets, Overview,
-Accounts, Currencies, Transactions, VoiceInput and Recurring are done, ADR 0074); async/await for operations.
-Repositories and storage report changes through `AsyncStream`s (`accountsUpdates()`, `documentAvailabilityUpdates()`):
-the current value first, then each change. So do the use cases of transactions, drafts, recurring rules, accounts,
-favorites and currencies. Categories still hands out a publisher, bridged from its stream with
-`AnyPublisher.following` until its readers move (KEEP-136); a ViewModel that has moved reads it with `updates()`.
+SwiftUI, iOS 17+, Swift 5.9 tools (Swift 5 language mode). Local SPM packages. MVVM with `@Observable` ViewModels,
+without Combine (ADR 0074); async/await for operations. Repositories, storage and use cases report changes through
+`AsyncStream`s (`accountsUpdates()`, `documentAvailabilityUpdates()`): the current value first, then each change. A
+ViewModel reads them in `.task`; one-time events go through `EventBroadcast`.
 DI with Factory 2.5.3. Storage: SQLite through GRDB 7 (local queries) + Automerge 0.7.2 (synced document).
 StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds and tests.
 
@@ -24,7 +21,7 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
 | Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview`, `AppleSystemUI` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
-| Core | `CombineCompat`, `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Combine on iOS and OpenCombine on Android behind one import, with the shared publisher helpers (`updates()`, `following`, `receive(on:)`); entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
+| Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
 The app target (`ios/Keep/`) is thin: `KeepApp`, Firebase setup, Siri and Apple Pay App
@@ -53,7 +50,8 @@ Keep (app target)
 
 - `fastlane lint` checks the table for every package, its `import` lines included, and that no `Domain/` folder
   imports SwiftUI, UIKit or CoreUI, and that shared code (Core except CoreUI, the storage and `*Api` packages, every
-  `Domain/` folder) imports no Apple-only framework (`scripts/check_module_graph.py`, ADR 0081). Support packages have a rule each:
+  `Domain/` folder) imports no Apple-only framework (`scripts/check_module_graph.py`, ADR 0081). No package, its tests
+  included, imports Combine or declares an `ObservableObject` or `@Published` (ADR 0074). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
 - Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
@@ -72,8 +70,9 @@ Keep (app target)
   unit test), and again after `Container.shared.reset()`. The concrete keys (`localStore`, `syncWriteGate`,
   `automergeStoreImpl`) are internal to Integration. A feature's unit tests and previews register mocks for the
   keys they use (KEEP-120).
-- `CoreDomain`, `Assets` and `CombineCompat` have no dependencies; `Icons` depends only on `Assets` (section titles); `CoreUI`
-  depends only on `Assets`, `CombineCompat`, `CoreDomain` and `Icons`; `CoreUtilities` only on `CombineCompat` and Factory.
+- `CoreDomain` and `Assets` have no dependencies; `Icons` depends only on `Assets` (section titles) and
+  `CoreUtilities`, plus Factory; `CoreUI` depends only on `Assets`, `CoreDomain`, `CoreUtilities` and `Icons`;
+  `CoreUtilities` only on Factory.
 
 ## Feature anatomy
 

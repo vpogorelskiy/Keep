@@ -3,6 +3,7 @@ import CoreUI
 import CoreUtilities
 import ExportApi
 import Foundation
+import Observation
 
 public protocol ExportTransactionsViewModelDeps {
     var exportTransactionsUseCase: ExportTransactionsUseCase { get }
@@ -18,27 +19,28 @@ enum ExportPeriod: Hashable {
 
 /// Period, live summary, CSV export and the share-sheet file for `ExportTransactionsScreen`.
 @MainActor
-final class ExportTransactionsViewModel: ObservableObject {
+@Observable
+final class ExportTransactionsViewModel {
     typealias Deps = ExportTransactionsViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published var period: ExportPeriod = .allTime {
+    var period: ExportPeriod = .allTime {
         didSet { refreshSummary() }
     }
-    @Published var customFrom: Date {
+    var customFrom: Date {
         didSet { refreshSummary() }
     }
-    @Published var customTo: Date {
+    var customTo: Date {
         didSet { refreshSummary() }
     }
     /// `nil` while loading or after a failure, so nothing can be exported against an old summary.
-    @Published private(set) var summary: ExportSummary?
-    @Published private(set) var summaryFailed = false
-    @Published private(set) var isExporting = false
-    @Published var exportedFileURL: URL?
-    @Published var exportError: String?
-    @Published var toast: Toast?
+    private(set) var summary: ExportSummary?
+    private(set) var summaryFailed = false
+    private(set) var isExporting = false
+    var exportedFileURL: URL?
+    var exportError: String?
+    var toast: Toast?
 
     /// The latest day a custom range can end on.
     let today: Date

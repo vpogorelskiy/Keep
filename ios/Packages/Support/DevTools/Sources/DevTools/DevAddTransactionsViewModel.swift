@@ -1,10 +1,12 @@
 import CoreDomain
 import Foundation
+import Observation
 
 /// Developer "Add Transactions" screen: random transactions and fixture loading. The last used
 /// values are kept in `UserDefaults` and filled in the next time the screen opens.
 @MainActor
-final class DevAddTransactionsViewModel: ObservableObject {
+@Observable
+final class DevAddTransactionsViewModel {
     struct AlertContent: Identifiable, Equatable {
         let id = UUID()
         let title: String
@@ -17,19 +19,19 @@ final class DevAddTransactionsViewModel: ObservableObject {
 
     // MARK: - Public Variables
 
-    @Published var count: Int
-    @Published var minValue: String
-    @Published var maxValue: String
-    @Published var startDate: Date
-    @Published var endDate: Date
-    @Published var tags: String
-    @Published var includeIncomes: Bool
-    @Published var includeExpenses: Bool
-    @Published var includeTransfers: Bool
-    @Published var includeSplits: Bool
-    @Published var fixtureName: String
-    @Published var alert: AlertContent?
-    @Published private(set) var isWorking = false
+    var count: Int
+    var minValue: String
+    var maxValue: String
+    var startDate: Date
+    var endDate: Date
+    var tags: String
+    var includeIncomes: Bool
+    var includeExpenses: Bool
+    var includeTransfers: Bool
+    var includeSplits: Bool
+    var fixtureName: String
+    var alert: AlertContent?
+    private(set) var isWorking = false
 
     var availableFixtures: [String] { FixtureLoader.availableFixtureNames() }
 

@@ -12,7 +12,6 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../CombineCompat"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
         .package(path: "../../Support/TestSupport")
     ],
@@ -20,7 +19,6 @@ let package = Package(
         .target(
             name: "CoreUtilities",
             dependencies: [
-                "CombineCompat",
                 .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [
@@ -29,7 +27,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CoreUtilitiesTests",
-            dependencies: ["CombineCompat", "CoreUtilities", "TestSupport"]
+            dependencies: ["CoreUtilities", "TestSupport"]
         )
     ],
     swiftLanguageModes: [.v5]

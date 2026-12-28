@@ -1,9 +1,9 @@
 import Analytics
 import AppLockApi
 import Assets
-import Combine
 import CoreUtilities
 import Foundation
+import Observation
 
 /// What App lock currently hides.
 public enum AppLockState: Equatable, Sendable {
@@ -35,23 +35,27 @@ public protocol AppLockControllerDeps {
 /// - Back from the background after `delay` or longer: locked, and Face ID starts once by itself.
 ///   Earlier than that, the cover just goes away.
 @MainActor
-public final class AppLockController: ObservableObject {
+@Observable
+public final class AppLockController {
     public typealias Deps = AppLockControllerDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var state: AppLockState = .unlocked {
+    public private(set) var state: AppLockState = .unlocked {
         didSet {
-            if state != oldValue {
-                Logger.shared.info("[AppLock] \(oldValue) → \(state)")
-            }
+            guard state != oldValue else { return }
+            Logger.shared.info("[AppLock] \(oldValue) → \(state)")
+            onStateChange?(state)
         }
     }
-    @Published public private(set) var isEnabled = false
-    @Published public private(set) var delay: AppLockDelay = .immediately
-    @Published public private(set) var availability: AppLockAvailability = .unavailable
+    public private(set) var isEnabled = false
+    public private(set) var delay: AppLockDelay = .immediately
+    public private(set) var availability: AppLockAvailability = .unavailable
     /// A system authentication prompt is on screen (it makes the app inactive).
-    @Published public private(set) var isAuthenticating = false
+    public private(set) var isAuthenticating = false
+    /// Called synchronously after every state change, before the setter returns: the privacy cover
+    /// must be up before the app switcher snapshot takes one. ``AppLockWindowPresenter`` sets it.
+    @ObservationIgnored public var onStateChange: ((AppLockState) -> Void)?
 
     // MARK: - Constructors
 

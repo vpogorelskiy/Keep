@@ -1,5 +1,6 @@
 import CoreUI
 import FactoryKit
+import Observation
 import SettingsApi
 import SwiftUI
 
@@ -33,14 +34,15 @@ struct SettingsSheet: View {
     ///
     /// The content closure above runs again on every redraw of the sheet, and building the list there gave
     /// each redraw a new view model.
-    @StateObject private var settingsList = SettingsListHolder()
+    @State private var settingsList = SettingsListHolder()
 }
 
 // MARK: - SettingsListHolder
 
 /// Keeps the factory-built Settings list (view and view model) for the life of the sheet.
 @MainActor
-private final class SettingsListHolder: ObservableObject {
+@Observable
+private final class SettingsListHolder {
     // MARK: - Public Variables
 
     let result: SettingsViewResult

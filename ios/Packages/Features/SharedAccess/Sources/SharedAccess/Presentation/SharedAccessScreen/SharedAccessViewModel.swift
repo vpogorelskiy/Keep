@@ -1,8 +1,8 @@
 import Analytics
 import Assets
-import CombineCompat
 import CoreUtilities
 import Foundation
+import Observation
 import SettingsApi
 import StorageApi
 
@@ -33,10 +33,11 @@ public protocol SharedAccessViewModelDeps {
     var cloudSharing: CloudSharingConfigurable { get }
     var documentRecovery: DocumentRecovering { get }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { get }
-    var syncStatusPublisher: AnyPublisher<SyncStatus, Never> { get }
+    /// Streams the sync status: the current one first, then it after every change.
+    func syncStatusUpdates() -> AsyncStream<SyncStatus>
     var analytics: any AnalyticsService { get }
-    /// Whether the device is online; emits the current value on subscription.
-    var isOnlinePublisher: AnyPublisher<Bool, Never> { get }
+    /// Streams whether the device is online: the current value first, then it after every change.
+    func isOnlineUpdates() -> AsyncStream<Bool>
     /// The app's own iCloud Drive folder, where Share Space creates the file; nil when iCloud Drive is off.
     func iCloudFolderURL() async -> URL?
     /// A `.keep` file the user picked with Join a Shared Space…: it goes through the same
@@ -46,24 +47,25 @@ public protocol SharedAccessViewModelDeps {
 
 /// Settings › Shared access: set up sharing, see its status, invite people, leave.
 @MainActor
-public final class SharedAccessViewModel: ObservableObject {
+@Observable
+public final class SharedAccessViewModel {
     public typealias Deps = SharedAccessViewModelDeps
 
     // MARK: - Public Variables
 
     /// nil while not set up.
-    @Published public private(set) var status: SharedAccessStatus?
-    @Published public private(set) var syncLine: SharedAccessSyncLine = .synced(at: nil)
-    @Published public private(set) var isWorking = false
-    @Published public var isSharing = false
-    @Published public var isShowingShareSpace = false
-    @Published public var isConfirmingStop = false
-    @Published public var isPickingFile = false
+    public private(set) var status: SharedAccessStatus?
+    public private(set) var syncLine: SharedAccessSyncLine = .synced(at: nil)
+    public private(set) var isWorking = false
+    public var isSharing = false
+    public var isShowingShareSpace = false
+    public var isConfirmingStop = false
+    public var isPickingFile = false
     /// The file name Share Space would replace, waiting for the user to confirm.
-    @Published public var fileToReplace: String?
+    public var fileToReplace: String?
     /// A new space file waiting for the system "save to a location" picker (Choose Another Location).
-    @Published public var exportFileURL: URL?
-    @Published public var error: SharedAccessError?
+    public var exportFileURL: URL?
+    public var error: SharedAccessError?
 
     /// Name for a new shared space: prefilled in the Share Space sheet, its placeholder, and the name used when
     /// the field is left empty. One English name in every language, so a space shared between people with
@@ -85,27 +87,14 @@ public final class SharedAccessViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Loads the status and starts watching sync and the network. Call when the screen appears.
-    public func start() {
+    /// Loads the status and follows sync, the network and the linked document, until the calling
+    /// task is cancelled. The screen calls it from `.task`.
+    public func start() async {
         refresh()
-        guard cancellables.isEmpty else { return }
-        deps.syncStatusPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.syncDidChange($0) }
-            .store(in: &cancellables)
-        deps.isOnlinePublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.networkDidChange(isOnline: $0) }
-            .store(in: &cancellables)
-        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
-        AnyPublisher.following { [cloudSharing = deps.cloudSharing] in cloudSharing.documentAvailabilityUpdates() }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refresh() }
-            .store(in: &cancellables)
-    }
-
-    public func stop() {
-        cancellables.removeAll()
+        async let syncFollowed: Void = followSyncStatus()
+        async let networkFollowed: Void = followConnectivity()
+        async let availabilityFollowed: Void = followDocumentAvailability()
+        _ = await (syncFollowed, networkFollowed, availabilityFollowed)
     }
 
     public func refresh() {
@@ -193,7 +182,6 @@ public final class SharedAccessViewModel: ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables = Set<AnyCancellable>()
     private var isOnline = true
     private var lastSync: Date?
     private var sharesWhenSheetCloses = false
@@ -225,6 +213,25 @@ extension SharedAccessError {
 // MARK: - Private Methods
 
 private extension SharedAccessViewModel {
+    func followSyncStatus() async {
+        for await syncStatus in deps.syncStatusUpdates() {
+            syncDidChange(syncStatus)
+        }
+    }
+
+    func followConnectivity() async {
+        for await isOnline in deps.isOnlineUpdates() {
+            networkDidChange(isOnline: isOnline)
+        }
+    }
+
+    /// A change of the linked document's availability means it moved or was replaced: reload.
+    func followDocumentAvailability() async {
+        for await _ in deps.cloudSharing.documentAvailabilityUpdates() {
+            refresh()
+        }
+    }
+
     func run(_ work: @escaping () async throws -> Void) {
         guard !isWorking else {
             Logger.shared.info("SharedAccessViewModel: an action is already running")

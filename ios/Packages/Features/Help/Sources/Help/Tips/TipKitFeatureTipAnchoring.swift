@@ -32,7 +32,7 @@ private struct TipKitPopoverAnchor: ViewModifier {
 
     let id: FeatureTipID
     let arrowEdge: Edge
-    @ObservedObject var previews: FeatureTipPreviews
+    let previews: FeatureTipPreviews
 
     // MARK: - UI Structure
 

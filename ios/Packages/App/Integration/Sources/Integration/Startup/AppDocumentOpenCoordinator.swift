@@ -1,8 +1,8 @@
 import AppUI
 import AutomergeStoreApi
-import CombineCompat
 import CoreUtilities
 import Foundation
+import Observation
 import StorageApi
 import UIKit
 
@@ -18,18 +18,14 @@ protocol AppDocumentOpenCoordinatorDeps {
 /// Owns opening the synced document: automatic retries, the time-limited launch open, automatic local
 /// repair, and when the recovery screen is needed. Nothing moves until the user chooses (ADR 0033).
 @MainActor
-final class AppDocumentOpenCoordinator: ObservableObject, DocumentOpenCoordinating {
+@Observable
+final class AppDocumentOpenCoordinator: DocumentOpenCoordinating {
     typealias Deps = AppDocumentOpenCoordinatorDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var availability: DocumentAvailability = .closed
-    @Published private(set) var recoverySituation: DocumentRecoverySituation?
-
-    var availabilityPublisher: AnyPublisher<DocumentAvailability, Never> { $availability.eraseToAnyPublisher() }
-    var recoverySituationPublisher: AnyPublisher<DocumentRecoverySituation?, Never> {
-        $recoverySituation.eraseToAnyPublisher()
-    }
+    private(set) var availability: DocumentAvailability = .closed
+    private(set) var recoverySituation: DocumentRecoverySituation?
 
     // MARK: - Constructors
 
@@ -47,18 +43,20 @@ final class AppDocumentOpenCoordinator: ObservableObject, DocumentOpenCoordinati
         Logger.shared.info("[AppDocumentOpenCoordinator] start()")
         deps.documentRecovery.deleteExpiredSnapshots()
 
-        // TODO(KEEP-136): read the stream with `for await` when AppUI leaves Combine.
-        AnyPublisher.following { [cloudSharing = deps.cloudSharing] in cloudSharing.documentAvailabilityUpdates() }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in
-                self?.availability = $0
+        // An app-lifetime singleton: the tasks end with the app.
+        availabilityTask = Task { [weak self, cloudSharing = deps.cloudSharing] in
+            for await availability in cloudSharing.documentAvailabilityUpdates() {
+                self?.availability = availability
                 self?.updateSituation()
             }
-            .store(in: &cancellables)
-
-        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
-            .sink { [weak self] _ in self?.appDidEnterForeground() }
-            .store(in: &cancellables)
+        }
+        // Registered here, not in the task: a post right after `start()` must not be missed.
+        let foregroundEvents = NotificationCenter.default.events(named: UIApplication.willEnterForegroundNotification)
+        foregroundTask = Task { [weak self] in
+            for await _ in foregroundEvents {
+                self?.appDidEnterForeground()
+            }
+        }
 
         updateSituation()
         configure()
@@ -86,7 +84,8 @@ final class AppDocumentOpenCoordinator: ObservableObject, DocumentOpenCoordinati
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var cancellables = Set<AnyCancellable>()
+    private var availabilityTask: Task<Void, Never>?
+    private var foregroundTask: Task<Void, Never>?
     private var configureTask: Task<Void, Never>?
     private var isStarted = false
     private var localRepairFailed = false

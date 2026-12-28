@@ -9,3 +9,12 @@ Status: Accepted
 **Why:** Unlike the theme (applied by one root view modifier, so `@AppStorage` is enough), date strings are built in view models (DateSwitcher, transaction section headers, add-transaction sheet), which can't observe `@AppStorage`, and live tabs must re-render when the format changes.
 
 **Rejected alternatives:** `@AppStorage` per view (view models can't observe it); making CoreUI depend on CoreUtilities (breaks the "Core modules have minimal dependencies" rule); a router-pushed picker (the picker is a Settings-internal sheet, so no `SettingsActions`/context plumbing is needed).
+
+## Update (2026-12-28, KEEP-136): streams, and CoreUI depends on CoreUtilities
+
+- `AppDateFormatter` is `@Observable` (ADR 0074). `formatUpdates()` replaces `formatDidChange`, and `DatePeriodFormatter`
+  is the closures alone: observation tracks what they read.
+- CoreUI now depends on CoreUtilities, which this decision had rejected. `SettingsNavigationHandler` sends its requests
+  through `EventBroadcast`, and a second broadcaster in CoreUI would repeat it. Core packages may depend on each other
+  (ADR 0057), and CoreUtilities itself depends only on Factory.
+- The date switcher still gets the format as closures, so it doesn't know where the setting lives.
