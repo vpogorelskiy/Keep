@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T18:00:00Z'
+updated_date: '2026-12-28T18:55:00Z'
 labels:
   - android
   - skip
@@ -39,7 +39,7 @@ The Home, Budget and Overview tabs work on Android against real storage, sharing
 <!-- AC:BEGIN -->
 - [ ] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture
 - [ ] #2 Overview's donut and line charts render on Android from the shared view-model data; the chart library choice is recorded
-- [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards; iOS screenshots and UI suites are unchanged
+- [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable, and the iOS UI suites are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
@@ -53,10 +53,10 @@ The Home, Budget and Overview tabs work on Android against real storage, sharing
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch = origin/skip, task file from main. Status of this plan: waiting for the user's approval (D1 to D3 are the decisions).
+Branch = origin/skip, task file from main. Plan approved by the user on 2026-12-28, with the shared charts on both platforms (D1).
 
 ## Decisions
-- **D1 Charts: no chart library.** Android draws both charts with SwiftUI `Path`/`Shape` in Swift, which SkipUI renders. The donut already has a shared `DonutSectorShape`; the line chart needs one line path, dots, gridlines and labels. iOS keeps Swift Charts. Rejected: Vico and a Compose Canvas behind `ComposeView` (the task's proposal), because both need Kotlin or bridged data, a Gradle dependency or both, and Vico has no donut with our gaps and selection. Cost: we maintain the smoothing and label placement. Recorded in a new ADR (next free number when merging).
+- **D1 Charts: one implementation, no chart library, on both platforms.** Both charts are SwiftUI `Path`/`Shape` views in Swift, which SkipUI renders. iOS drops Swift Charts (its only two uses): the user's decision, instead of keeping two versions of each chart. Built for Android first; iOS switches in this task after a before/after comparison of every Overview state (Russian and the largest text size included), and a visible difference that can't be fixed goes to the user first. Rejected: Swift Charts on iOS next to an Android version (two implementations); Vico or a Compose Canvas behind `ComposeView` (the task's proposal: Kotlin or bridged data, and a dependency). Cost: we maintain smoothing, ticks, label placement, rounded sector corners and the selection animation. Recorded in a new ADR (next free number when merging).
 - **D2 Balance card on Home: included.** iOS Home has three sections and AC #1 asks for the same numbers. Accounts builds for Android with its domain, the card and what they need; its screens stay excluded until KEEP-146 (as Transactions did for its list). A tap opens a placeholder Accounts screen until then.
 - **D3 The favorite form (add, edit) is a follow-up task**, after KEEP-144 brings the keypad form and pickers it shares. It isn't in this task's scope list. Until then New Favorite opens a placeholder sheet.
 - **D4 Quick add** (tap a tile) needs KEEP-144's transaction form. The tap resolves the prefill here. If KEEP-144 is in `skip` first, it opens the real form; if not, the existing placeholder sheet, and KEEP-144 gets a note to connect it.
@@ -75,7 +75,7 @@ Branch = origin/skip, task file from main. Status of this plan: waiting for the 
 
 ## Phases (each: build, unit tests, commit)
 1. **Packages build.** KEEP_ANDROID block, `skip.yml` and umbrella lines for Budgets, Overview, Favorites (without the form) and Accounts (D2); stand-ins above; what the build finds.
-2. **Charts.** Move the line chart's Y range and rounding out of the view into a pure type both platforms use; add ticks, smoothing and tap-to-slice; Android chart views with the same inputs as the iOS ones; ADR.
+2. **Charts.** Pure geometry types (Y range, ticks, smoothing, sectors with gaps and rounded corners, tap-to-slice) with tests; both chart views drawn from them; iOS switched after the screenshot comparison; ADR.
 3. **Wiring.** Deps and factories in `Composition/`; adapters for the category and currency use cases still missing (observe, top-level, subcategories); Accounts' real use cases replace its adapter.
 4. **Screens.** Home, Budget, Overview replace the placeholders in `MainTabView`; All favorites, category drill-down, a category's transactions (the ported list with `selectedCategoryIds`), plan editor sheet with amount keypad and category picker, This month opening the Budget tab. The three `ShellStrings` go.
 5. **Check and docs.** Fixture comparison, screenshots, `android/README.md`, `android/AGENTS.md`, `ios/doc/ARCHITECTURE.md`; then PR with `--base skip`, `cloud_tests` and the Android run.
@@ -92,6 +92,6 @@ Overlap: KEEP-144 and KEEP-142 are in progress and touch `MainTabView`, `Composi
 ## Tests per AC
 - **AC1:** load the `home`, `budget` and `overview` fixtures on the iOS simulator and copy the space file to the emulator the same day (fixture dates are relative). Favorites aren't in the space file, so the local SQLite store is copied for Home. Compare every amount and percentage on the three tabs, for the month and for one drill-down; table in the notes. Then save a plan on Android and restart. Format-only differences are KEEP-201.
 - **AC2:** unit tests for Y range, ticks, smoothing, tap-to-slice and the edge cases above; existing Overview tests stay green; emulator screenshots of donut, selected slice, line chart for month and year; the ADR.
-- **AC3:** Android screenshots in light and dark against the KEEP-143 boards Home, Budget, Overview (Penpot must be connected). Whatever depends on KEEP-144's color scheme is listed if it isn't merged. iOS: `HomeScreenshotTests`, `BudgetScreenshotTests`, `OverviewScreenshotTests`, `FavoritesScreenshotTests` before and after, and the Home, Budget, Overview and Favorites UI tests.
+- **AC3:** Android screenshots in light and dark against the KEEP-143 boards Home, Budget, Overview (Penpot must be connected). Whatever depends on KEEP-144's color scheme is listed if it isn't merged. The Overview board has only the donut, so the line chart is compared with the iOS board; the donut's caption stays "Total" (the board says "Spent"). iOS: `HomeScreenshotTests`, `BudgetScreenshotTests`, `OverviewScreenshotTests`, `FavoritesScreenshotTests` before and after, and the Home, Budget, Overview and Favorites UI tests.
 - **Builds:** `fastlane build`, `lint` and `test_package` for Budgets, Overview, Favorites, Accounts, CoreUI (`test_all` if CoreUI changes reach further); `android/scripts/build-packages.sh` and `build.sh`.
 <!-- SECTION:PLAN:END -->
