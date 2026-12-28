@@ -12,7 +12,7 @@ struct ApplePaySetupScreen: View {
     // MARK: - Constructors
 
     init(viewModel: ApplePaySetupViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -100,7 +100,7 @@ struct ApplePaySetupScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: ApplePaySetupViewModel
+    @State private var viewModel: ApplePaySetupViewModel
     @Environment(\.actionHandler)
     private var actionHandler
     @Environment(\.openURL)

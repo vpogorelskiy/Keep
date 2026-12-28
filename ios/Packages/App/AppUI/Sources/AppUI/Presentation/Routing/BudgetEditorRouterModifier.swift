@@ -1,6 +1,7 @@
 import BudgetsApi
 import CoreUI
 import FactoryKit
+import Observation
 import SwiftUI
 
 /// The budget plan editor sheet: its root and the pushed category picker.
@@ -18,12 +19,13 @@ struct BudgetEditorSheetHost: View {
     // MARK: - Private Variables
 
     /// Built once per presentation (the content closure runs on every redraw).
-    @StateObject private var editor = BudgetEditorHolder()
+    @State private var editor = BudgetEditorHolder()
 }
 
 /// Keeps the factory-built editor (view and its context) for the life of the sheet.
 @MainActor
-private final class BudgetEditorHolder: ObservableObject {
+@Observable
+private final class BudgetEditorHolder {
     // MARK: - Public Variables
 
     let result: BudgetPlanEditorViewResult

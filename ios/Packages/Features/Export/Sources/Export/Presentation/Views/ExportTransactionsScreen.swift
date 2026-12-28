@@ -8,7 +8,7 @@ struct ExportTransactionsScreen: View {
     // MARK: - Constructors
 
     init(viewModel: ExportTransactionsViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -155,7 +155,7 @@ struct ExportTransactionsScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: ExportTransactionsViewModel
+    @State private var viewModel: ExportTransactionsViewModel
 
     // MARK: - Constants
 

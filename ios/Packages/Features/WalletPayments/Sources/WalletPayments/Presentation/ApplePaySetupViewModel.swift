@@ -1,9 +1,9 @@
 import AccountsApi
 import Analytics
-import CombineCompat
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import WalletPaymentsApi
 
 /// A step of the Set up checklist, in screen order.
@@ -68,12 +68,13 @@ public protocol ApplePaySetupViewModelDeps {
 /// happen while this screen is open or while the user is in Shortcuts: the screen follows the
 /// store and reloads when the app becomes active again.
 @MainActor
-public final class ApplePaySetupViewModel: ObservableObject {
+@Observable
+public final class ApplePaySetupViewModel {
     public typealias Deps = ApplePaySetupViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var state = ApplePaySetupViewState()
+    public private(set) var state = ApplePaySetupViewState()
 
     // MARK: - Constructors
 
@@ -87,11 +88,13 @@ public final class ApplePaySetupViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Loads the screen and follows setup progress until the screen goes away. Call from `.task`.
+    /// Loads the screen and follows setup progress and the merchants until the screen goes away.
+    ///
+    /// Call from `.task`.
     public func start() async {
-        observeMerchants()
+        async let merchantsFollowed: Void = followMerchants()
         await reload()
-        for await _ in AsyncPublisher(deps.applePaySetupStore.progressPublisher) {
+        for await _ in deps.applePaySetupStore.progressUpdates() {
             guard !Task.isCancelled else { return }
             await reload()
         }
@@ -166,7 +169,6 @@ public final class ApplePaySetupViewModel: ObservableObject {
     private let now: () -> Date
     /// Counts loads, so only the newest one updates `state` (`reload()`).
     private var loadCount = 0
-    private var merchantsCancellable: AnyCancellable?
 
     // MARK: - Constants
 
@@ -181,16 +183,11 @@ public final class ApplePaySetupViewModel: ObservableObject {
 // MARK: - Private Methods
 
 private extension ApplePaySetupViewModel {
-    /// Keeps the Merchants row's count in step with the store. Once per view model.
-    func observeMerchants() {
-        guard merchantsCancellable == nil else { return }
-        let repository = deps.merchantCategoryRepository
-        // TODO(KEEP-136): read the stream with `for await` once this view model is @Observable.
-        merchantsCancellable = AnyPublisher.following { repository.merchantCategoriesUpdates() }
-            .map(\.count)
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] count in self?.state.merchantCount = count }
+    /// Keeps the Merchants row's count in step with the store.
+    func followMerchants() async {
+        for await merchants in deps.merchantCategoryRepository.merchantCategoriesUpdates() {
+            state.merchantCount = merchants.count
+        }
     }
 
     func apply(

@@ -12,7 +12,8 @@
 # Delete the folder to reclaim the space.
 #
 # Usage (android/scripts/env.sh runs it, so the Android scripts prepare the package on demand):
-#   prepare-grdb.sh   prepare the current key if it's missing, print the package path on stdout
+#   prepare-grdb.sh          prepare the current key if it's missing, print the package path on stdout
+#   prepare-grdb.sh --key    print the current key, prepare nothing (CI caches the folder under it)
 set -euo pipefail
 
 # To update SQLite: the version's row in the product list in the source of https://sqlite.org/download.html.
@@ -58,6 +59,7 @@ print(revision, "%s-%s" % (revision[:12], inputs.hexdigest()[:12]))
 PY
 )" || fail "could not read the GRDB revision from ios/**/Package.resolved"
 read -r REVISION KEY <<< "$KEY_INFO"
+if [[ "${1:-}" == "--key" ]]; then echo "$KEY"; exit 0; fi
 PACKAGE="$CACHE/$KEY/GRDB.swift"    # SwiftPM names a path package after its folder: it has to stay GRDB.swift
 MARKER="$PACKAGE/Sources/GRDBSQLiteAndroid/sqlite3.c"
 

@@ -34,22 +34,58 @@ GROUPS = {
     "PreviewMocks": "Support",
     "TestSupport": "Support",
 }
+# Package → its target that builds for Android.
+ANDROID_TARGETS = {
+    "CoreDomain": "CoreDomain",
+    "CoreUI": "CoreUI",
+    "AccountsApi": "AccountsApi",
+    "SettingsApi": "SettingsApi",
+    "AppLock": "AppLockApi",
+    "SQLiteStore": "SQLiteStore",
+    "AutomergeStore": "AutomergeStore",
+    "StorageApi": "StorageApi",
+}
+ANDROID_BLOCK = """
+if Context.environment["KEEP_ANDROID"] == "1" {
+    package.dependencies += [
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0")
+    ]
+    for target in package.targets where target.name == "TARGET" {
+        target.dependencies += [
+            .product(name: "SkipFuse", package: "skip-fuse")
+        ]
+        target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
+    }
+}
+"""
 
 
 class GraphTestCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name).resolve()
+        self.root = Path(tmp.name).resolve() / "ios"
         for name in GROUPS:
             self.package(name)
-        (self.root / "Packages/Services/AppLock/Sources/AppLockApi").mkdir()
+        (self.root / "Packages/Services/AppLock/Sources/AppLockApi").mkdir(exist_ok=True)
+        for name, target in ANDROID_TARGETS.items():
+            self.source(name, f"Sources/{target}/Skip/skip.yml", "skip:\n  mode: 'native'\n")
+        self.umbrella(ANDROID_TARGETS)
 
     def package(self, name, *dependencies):
         directory = self.root / "Packages" / GROUPS[name] / name
         (directory / "Sources" / name).mkdir(parents=True, exist_ok=True)
         deps = "\n".join(f'        .package(path: "../../{GROUPS[d]}/{d}"),' for d in dependencies)
-        (directory / "Package.swift").write_text(f"let package = Package(\n    dependencies: [\n{deps}\n    ]\n)\n")
+        block = ANDROID_BLOCK.replace("TARGET", ANDROID_TARGETS[name]) if name in ANDROID_TARGETS else ""
+        (directory / "Package.swift").write_text(
+            f"let package = Package(\n    dependencies: [\n{deps}\n    ]\n)\n{block}"
+        )
+
+    def umbrella(self, targets):
+        file = self.root.parent / "android/SharedPackages/Package.swift"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("".join(f'.product(name: "{t}", package: "{p}"),\n' for p, t in targets.items()))
 
     def source(self, package, path, text):
         file = self.root / "Packages" / GROUPS[package] / package / path
@@ -239,15 +275,169 @@ class AppleOnlyImportTests(GraphTestCase):
         self.source("Accounts", "Tests/AccountsTests/Domain/A.swift", "import UserNotifications\n")
         self.assertClean()
 
-    def test_combine_is_not_enforced_until_keep_136(self):
-        self.source("AccountsApi", "Sources/AccountsApi/A.swift", "import Combine\n")
-        self.assertClean()
-        self.assertEqual(len(graph.check(self.root, frozenset(graph.APPLE_ONLY_MODULES | graph.PENDING_APPLE_ONLY_MODULES))), 1)
-
     def test_document_core_reports_a_banned_import_once(self):
         self.package("AutomergeStore", "StorageApi")
         self.source("AutomergeStore", "Sources/AutomergeStore/A.swift", "import os\n")
         self.assertFinding("A.swift:1", "AutomergeStore may not import os (ADR 0073)")
+
+
+class NoCombineTests(GraphTestCase):
+    def test_combine_and_its_stand_ins_fail_in_sources_and_tests(self):
+        imports = (
+            "import Combine",
+            "@preconcurrency import Combine",
+            "public import CombineCompat",
+            "import class Combine.AnyCancellable",
+            "import OpenCombineDispatch",
+        )
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in imports:
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
+    def test_observable_object_and_published_fail_in_sources_and_tests(self):
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in ("final class A: ObservableObject {}", "    @Published private(set) var a = 0"):
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
+    def test_combine_api_without_an_import_fails(self):
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in (
+                "    .onReceive(changes) { _ in }",
+                "let a = NotificationCenter.default.publisher(for: name)",
+                "let a = Timer.publish(every: 1, on: .main, in: .common)",
+            ):
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
+    def test_mentions_in_comments_and_strings_pass(self):
+        self.source(
+            "Accounts",
+            "Sources/Accounts/A.swift",
+            '/// It replaces an `ObservableObject` without Combine.\n// import Combine\nlet a = "@Published"\n',
+        )
+        self.assertClean()
+
+
+class AndroidBuildTests(GraphTestCase):
+    def manifest(self, name):
+        return self.root / "Packages" / GROUPS[name] / name / "Package.swift"
+
+    def targets(self, name, declarations):
+        """Gives the package's manifest these target declarations, in front of its Android block."""
+        self.package(name)
+        file = self.manifest(name)
+        file.write_text(f"let package = Package(\n    targets: [\n{declarations}\n    ]\n)\n" + file.read_text())
+
+    def test_allowed_dependencies_pass(self):
+        self.targets("SQLiteStore", """.target(
+            name: "SQLiteStore",
+            dependencies: [
+                "CoreDomain",
+                .product(name: "StorageApi", package: "StorageApi"),
+                .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "FactoryKit", package: "Factory")
+            ],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "SQLiteStoreTests", dependencies: ["SQLiteStore", "TestSupport"])""")
+        self.assertClean()
+
+    def test_shared_package_without_the_block_is_found(self):
+        for name in ("CoreDomain", "AccountsApi", "SQLiteStore"):
+            with self.subTest(name):
+                self.manifest(name).write_text("let package = Package()\n")
+                self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != name})
+                self.assertFinding(f"{name}/Package.swift", "no KEEP_ANDROID block")
+                self.package(name)
+
+    def test_block_without_the_plugin_does_not_count(self):
+        file = self.manifest("CoreDomain")
+        file.write_text(file.read_text().replace('.plugin(name: "skipstone", package: "skip")', ""))
+        self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != "CoreDomain"})
+        self.assertFinding("CoreDomain/Package.swift", "no KEEP_ANDROID block with the skipstone plugin")
+
+    def test_missing_skip_yml_is_found(self):
+        (self.root / "Packages/Services/AppLock/Sources/AppLockApi/Skip/skip.yml").unlink()
+        self.assertFinding("Sources/AppLockApi/Skip/skip.yml", "missing")
+
+    def test_dependency_without_an_android_part_is_found(self):
+        self.targets("AccountsApi", '.target(name: "AccountsApi", dependencies: ["CoreDomain", "AppleSystemUI"])')
+        self.assertFinding("AccountsApi builds for Android", "may not depend on AppleSystemUI")
+
+    def test_unknown_external_dependency_is_found(self):
+        self.targets(
+            "AccountsApi",
+            '.target(name: "AccountsApi", dependencies: [.product(name: "Lottie", package: "lottie-ios")])',
+        )
+        self.assertFinding("may not depend on lottie-ios", "ANDROID_EXTERNAL")
+
+    def test_dependency_added_in_the_block_is_checked(self):
+        file = self.manifest("AccountsApi")
+        skip_fuse = '.product(name: "SkipFuse", package: "skip-fuse")'
+        file.write_text(file.read_text().replace(skip_fuse, f'{skip_fuse}, .product(name: "Tags", package: "Tags")'))
+        self.assertFinding("AccountsApi builds for Android", "may not depend on Tags")
+
+    def test_ios_only_target_of_an_android_package_may_use_anything(self):
+        self.targets("AppLock", """.target(name: "AppLockApi", dependencies: []),
+        .target(name: "AppLock", dependencies: ["AppLockApi", "AppleSystemUI"])""")
+        self.assertClean()
+
+    def test_android_target_may_not_depend_on_its_packages_ios_only_target(self):
+        self.targets("AppLock", """.target(name: "AppLockApi", dependencies: ["AppLock"]),
+        .target(name: "AppLock", dependencies: [])""")
+        self.assertFinding("AppLockApi builds for Android", "may not depend on AppLock")
+
+    def test_block_that_replaces_the_targets_replaces_their_dependencies(self):
+        """The form of Transactions, a feature that builds a part of itself for Android."""
+        block = """
+if Context.environment["KEEP_ANDROID"] == "1" {
+    let shared = ["Core/CoreDomain"]
+    package.targets = [
+        .target(
+            name: "Tags",
+            dependencies: shared.map { .product(name: $0, package: $0) } + [
+                .product(name: "SkipFuse", package: "skip-fuse")
+            ],
+            plugins: [.plugin(name: "skipstone", package: "skip")]
+        )
+    ]
+}
+"""
+        self.targets("Tags", '.target(name: "Tags", dependencies: ["PreviewMocks"])')
+        self.manifest("Tags").write_text(self.manifest("Tags").read_text() + block)
+        self.source("Tags", "Sources/Tags/Skip/skip.yml", "")
+        self.umbrella({**ANDROID_TARGETS, "Tags": "Tags"})
+        self.assertClean()
+        self.manifest("Tags").write_text(block.replace("Core/CoreDomain", "Services/AppleSystemUI"))
+        self.assertFinding("Tags builds for Android", "may not depend on AppleSystemUI")
+
+    def test_skip_outside_the_block_is_found(self):
+        file = self.manifest("CoreDomain")
+        file.write_text('let skip = Package.Dependency.package(url: "https://github.com/skiptools/skip.git", from: "1.0.0")\n'
+                        + file.read_text())
+        self.assertFinding("CoreDomain/Package.swift:1", "inside the KEEP_ANDROID block")
+
+    def test_skip_in_a_package_without_a_block_is_found(self):
+        self.manifest("Tags").write_text('// skiptools/skip in a comment\nlet plugin = "skipstone"\n')
+        self.assertFinding("Tags/Package.swift:2", "inside the KEEP_ANDROID block")
+
+    def test_umbrella_lists_exactly_the_android_set(self):
+        self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != "AppLock"})
+        self.assertFinding("android/SharedPackages/Package.swift", "add AppLockApi (package AppLock)")
+        self.umbrella({**ANDROID_TARGETS, "Tags": "Tags"})
+        self.assertFinding("android/SharedPackages/Package.swift", "remove Tags")
+
+    def test_missing_umbrella_is_found(self):
+        (self.root.parent / "android/SharedPackages/Package.swift").unlink()
+        self.assertFinding("android/SharedPackages/Package.swift", "missing")
 
 
 class CodebaseTests(unittest.TestCase):

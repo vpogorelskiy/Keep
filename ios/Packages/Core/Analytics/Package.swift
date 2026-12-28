@@ -11,7 +11,6 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../CombineCompat"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
         .package(path: "../CoreUtilities")
     ],
@@ -19,7 +18,6 @@ let package = Package(
         .target(
             name: "Analytics",
             dependencies: [
-                "CombineCompat",
                 .product(name: "FactoryKit", package: "Factory"),
                 .product(name: "CoreUtilities", package: "CoreUtilities")
             ],

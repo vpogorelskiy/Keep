@@ -13,7 +13,7 @@ struct DonationScreen: View {
     // MARK: - Constructors
 
     init(viewModel: @autoclosure @escaping () -> DonationViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel())
+        _viewModel = State(wrappedValue: viewModel())
     }
 
     // MARK: - UI Structure
@@ -168,7 +168,7 @@ struct DonationScreen: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: DonationViewModel
+    @State private var viewModel: DonationViewModel
     @Environment(\.dismiss)
     private var dismiss
     @Environment(\.analyticsService)

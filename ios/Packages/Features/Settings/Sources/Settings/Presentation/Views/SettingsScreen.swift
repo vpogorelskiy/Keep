@@ -3,7 +3,6 @@ import AppLockApi
 import Assets
 import CoreUI
 import CoreUtilities
-import FactoryKit
 import Monetization
 import SettingsApi
 import StorageApi
@@ -15,7 +14,7 @@ import SwiftUI
 /// About (Support Keep, Rate app), and Erase data at the bottom. Rows push their screens through
 /// `SettingsActions`, which the app's router resolves inside the sheet.
 public struct SettingsScreen: View {
-    @ObservedObject private var viewModel: SettingsViewModel
+    @State private var viewModel: SettingsViewModel
 
     @Environment(\.actionHandler) private var actionHandler
     @Environment(\.openURL)
@@ -30,10 +29,11 @@ public struct SettingsScreen: View {
     @State private var failedAction: InPlaceAction?
     @State private var isShowingDonation = false
 
-    @Injected(\.analyticsService) private var analytics: any AnalyticsService
+    @Environment(\.analyticsService)
+    private var analytics: any AnalyticsService
 
     public init(viewModel: SettingsViewModel) {
-        self.viewModel = viewModel
+        _viewModel = State(wrappedValue: viewModel)
     }
 
     public var body: some View {
@@ -74,9 +74,13 @@ public struct SettingsScreen: View {
             viewModel.refreshCurrencyValues()
             viewModel.refreshAppLock()
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-            // The passcode or Face ID may have changed in iOS Settings.
-            viewModel.refreshAppLock()
+        .task { await viewModel.start() }
+        .task {
+            // The passcode or Face ID may have changed in iOS Settings. While a pushed screen covers this
+            // one, nothing is read: `onAppear` refreshes on return.
+            for await _ in NotificationCenter.default.events(named: UIApplication.willEnterForegroundNotification) {
+                viewModel.refreshAppLock()
+            }
         }
         .onChange(of: viewModel.showLanguageRestartAlert) { isShowing in
             if isShowing {

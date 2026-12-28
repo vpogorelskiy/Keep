@@ -1,7 +1,6 @@
 import AccountsApi
 import Analytics
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -407,15 +406,15 @@ final class MockObserveAccountsUseCaseForForm: ObserveAccountsUseCase, @unchecke
 final class MockObserveCategoriesUseCaseForForm: ObserveCategoriesUseCase, @unchecked Sendable {
     // MARK: - Public Variables
 
-    let subject = CurrentValueSubject<[SpendingCategory], Never>([])
+    let broadcast = ValueBroadcast<[SpendingCategory]>([])
 
     // MARK: - Public Methods
 
-    func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        broadcast.updates()
     }
 
     func send(_ categories: [SpendingCategory]) {
-        subject.send(categories)
+        broadcast.send(categories)
     }
 }

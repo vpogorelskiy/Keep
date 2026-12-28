@@ -1,5 +1,4 @@
 import Assets
-import CombineCompat
 import CoreDomain
 import Foundation
 import Observation
@@ -14,7 +13,6 @@ public final class DateSwitcherViewModel {
     /// The currently selected period (reactive).
     public var selectedPeriod: SelectedPeriod {
         didSet {
-            rebuildTitle()
             onPeriodChange?(selectedPeriod)
         }
     }
@@ -23,17 +21,22 @@ public final class DateSwitcherViewModel {
     /// The screen that owns the switcher sets it to reload for the new period.
     @ObservationIgnored public var onPeriodChange: ((SelectedPeriod) -> Void)?
     /// The switcher's title: a day, a month, a year, or a range of days.
-    public private(set) var formattedDate: String = ""
+    ///
+    /// Computed over ``selectedPeriod``, ``allTimeBounds`` and the formatter and calendar passed in,
+    /// so it follows a format or first-weekday change without its own subscription.
+    public var formattedDate: String {
+        title().text
+    }
     /// VoiceOver's reading of the title: a range reads "from X to Y".
-    public private(set) var accessibilityTitle: String = ""
+    public var accessibilityTitle: String {
+        title().accessibility
+    }
     /// Whether the Custom popover is shown. Set by choosing Custom in the menu.
     public var isCustomPickerPresented = false
     /// The dates of the earliest and the latest transaction, for All time; `nil` when there are none.
     ///
     /// Set by the owning screen whenever it loads All time.
-    public var allTimeBounds: DateInterval? {
-        didSet { rebuildTitle() }
-    }
+    public var allTimeBounds: DateInterval?
 
     /// Available period types to choose from.
     public let availablePeriods: [DatePeriod]
@@ -74,7 +77,7 @@ public final class DateSwitcherViewModel {
     /// Creates a DateSwitcherViewModel
     /// - Parameters:
     ///   - selectedPeriod: The initial selected period
-    ///   - periodFormatter: Formats the period title; re-applied whenever it reports a change
+    ///   - periodFormatter: Formats the period title
     ///   - calendar: The calendar weeks follow; a change rebases a selected week onto it
     ///   - availablePeriods: Period kinds offered by the switcher's menu
     ///   - now: The current moment (tests pass a fixed one)
@@ -91,21 +94,6 @@ public final class DateSwitcherViewModel {
         self.periodCalendar = calendar
         self.now = now
         self.lastCalendar = calendar.current()
-        rebuildTitle()
-
-        periodFormatter.changes
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in
-                self?.rebuildTitle()
-            }
-            .store(in: &cancellables)
-
-        calendar.changes
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in
-                self?.calendarDidChange()
-            }
-            .store(in: &cancellables)
     }
 
     // MARK: - Public Methods
@@ -115,6 +103,19 @@ public final class DateSwitcherViewModel {
     public func navigateDate(direction: Int) {
         guard selectedPeriod.isNavigable else { return }
         selectedPeriod = selectedPeriod.shifted(by: direction, calendar: calendar)
+    }
+
+    /// Rebases the selected week onto the current calendar; other periods keep theirs.
+    ///
+    /// The owning screen's view model calls this from its `.task` whenever the calendar changes, and
+    /// once when the screen comes back: the stream it reads starts with the current calendar.
+    public func calendarDidChange() {
+        let newCalendar = calendar
+        let rebased = selectedPeriod.rebased(from: lastCalendar, to: newCalendar, now: now())
+        lastCalendar = newCalendar
+        if rebased != selectedPeriod {
+            selectedPeriod = rebased
+        }
     }
 
     /// Selects a period type.
@@ -143,43 +144,33 @@ public final class DateSwitcherViewModel {
     private let now: () -> Date
     /// The calendar the selected week was computed with, to rebase it when the calendar changes.
     @ObservationIgnored private var lastCalendar: Calendar
-    @ObservationIgnored private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Private Methods
 
 private extension DateSwitcherViewModel {
-    func calendarDidChange() {
-        let newCalendar = calendar
-        let rebased = selectedPeriod.rebased(from: lastCalendar, to: newCalendar, now: now())
-        lastCalendar = newCalendar
-        if rebased != selectedPeriod {
-            selectedPeriod = rebased
-        } else {
-            rebuildTitle()
-        }
-    }
-
-    func rebuildTitle() {
+    /// The title and its VoiceOver reading for the selected period.
+    func title() -> (text: String, accessibility: String) {
         let calendar = calendar
         switch selectedPeriod {
         case .day(let date):
-            formattedDate = periodFormatter.day(date)
-            accessibilityTitle = formattedDate
+            let day = periodFormatter.day(date)
+            return (day, day)
         case let .month(month, year):
-            formattedDate = periodFormatter.month(month, year)
-            accessibilityTitle = formattedDate
+            let month = periodFormatter.month(month, year)
+            return (month, month)
         case .year(let year):
-            formattedDate = String(year)
-            accessibilityTitle = formattedDate
+            let year = String(year)
+            return (year, year)
         case .week, .custom, .allTime:
             guard let range = displayedRange else {
-                formattedDate = Strings.Common.periodAllTime
-                accessibilityTitle = formattedDate
-                return
+                let allTime = Strings.Common.periodAllTime
+                return (allTime, allTime)
             }
-            formattedDate = periodFormatter.range(from: range.0, to: range.1, calendar: calendar)
-            accessibilityTitle = periodFormatter.rangeAccessibilityLabel(from: range.0, to: range.1, calendar: calendar)
+            return (
+                periodFormatter.range(from: range.0, to: range.1, calendar: calendar),
+                periodFormatter.rangeAccessibilityLabel(from: range.0, to: range.1, calendar: calendar)
+            )
         }
     }
 }

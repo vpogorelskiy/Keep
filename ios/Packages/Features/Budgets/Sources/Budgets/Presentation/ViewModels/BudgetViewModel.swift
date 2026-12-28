@@ -43,8 +43,7 @@ final class BudgetViewModel {
             selectedPeriod: selectedPeriod,
             periodFormatter: DatePeriodFormatter(
                 day: appDateFormatter.string(fromDay:),
-                month: appDateFormatter.string(fromMonth:year:),
-                changes: appDateFormatter.formatDidChange
+                month: appDateFormatter.string(fromMonth:year:)
             ),
             availablePeriods: [.month]
         )

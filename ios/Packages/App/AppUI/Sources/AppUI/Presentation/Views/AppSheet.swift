@@ -4,6 +4,7 @@ import CoreDomain
 import CoreUI
 import FactoryKit
 import FavoritesApi
+import Observation
 import SharedAccessApi
 import SwiftUI
 import TransactionsApi
@@ -90,7 +91,7 @@ struct TransactionFormHost: View {
         transactionsViewsFactory: TransactionsViewsFactory
     ) {
         _path = path
-        _form = StateObject(
+        _form = State(
             wrappedValue: TransactionFormHolder {
                 TransactionFormHolder.build(destination: destination, factory: transactionsViewsFactory)
             }
@@ -106,21 +107,32 @@ struct TransactionFormHost: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var form: TransactionFormHolder
+    @State private var form: TransactionFormHolder
     @Binding private var path: NavigationPath
 }
 
-/// The form a sheet presentation was built with; made once, on first use of the `StateObject`.
+/// The form a sheet presentation was built with; made once, when the sheet first shows it.
+///
+/// The host makes a holder on every `init` and `State` keeps the first, so the holder's `init` doesn't
+/// call the factory.
 @MainActor
-final class TransactionFormHolder: ObservableObject {
+@Observable
+final class TransactionFormHolder {
     // MARK: - Public Variables
 
-    let result: TransactionFormViewResult
+    var result: TransactionFormViewResult {
+        if let built {
+            return built
+        }
+        let result = build()
+        built = result
+        return result
+    }
 
     // MARK: - Constructors
 
-    init(build: () -> TransactionFormViewResult) {
-        result = build()
+    init(build: @escaping () -> TransactionFormViewResult) {
+        self.build = build
     }
 
     // MARK: - Public Methods
@@ -142,6 +154,11 @@ final class TransactionFormHolder: ObservableObject {
             factory.buildCopyTransactionView(copyFromTransactionId: id)
         }
     }
+
+    // MARK: - Private Variables
+
+    @ObservationIgnored private var built: TransactionFormViewResult?
+    private let build: () -> TransactionFormViewResult
 }
 
 // MARK: - Voice input

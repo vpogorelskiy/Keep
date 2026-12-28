@@ -1,5 +1,6 @@
 import CoreDomain
 import CoreUI
+import Observation
 import SwiftUI
 import TransactionsApi
 import UIKit
@@ -51,13 +52,15 @@ final class TransactionFormHolderTests: XCTestCase {
 
 // MARK: - Doubles
 
-private final class RenderCounter: ObservableObject {
-    @Published var count = 0
+@MainActor
+@Observable
+private final class RenderCounter {
+    var count = 0
 }
 
 /// A parent that re-renders (its text changes) around the host, like `AppSheet` does.
 private struct HostProbe: View {
-    @ObservedObject var renders: RenderCounter
+    @Bindable var renders: RenderCounter
     let factory: TransactionsViewsFactory
     @State private var path = NavigationPath()
 

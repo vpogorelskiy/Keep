@@ -1,12 +1,14 @@
 import Assets
 import Foundation
+import Observation
 import IconPickerApi
 import Icons
 
 /// State of the icon picker sheet: Suggested, Recently used and the catalogue sections, the ranked
 /// search results, and the selection. Tapping a tile only selects; the sheet applies the selection on ✓.
 @MainActor
-final class IconPickerViewModel: ObservableObject {
+@Observable
+final class IconPickerViewModel {
     /// A group of tiles under a header, laid out in rows of `columns` icons.
     struct Section: Identifiable, Equatable {
         enum Kind: Hashable {
@@ -46,15 +48,15 @@ final class IconPickerViewModel: ObservableObject {
     /// Tiles per row.
     static let columns = 5
 
-    @Published private(set) var selectedIconId: String
-    @Published var searchText = "" {
+    private(set) var selectedIconId: String
+    var searchText = "" {
         didSet { updateSearchResults() }
     }
-    @Published private(set) var sections: [Section] = []
-    @Published private(set) var searchResults: [Row] = []
-    @Published private(set) var searchResultCount = 0
+    private(set) var sections: [Section] = []
+    private(set) var searchResults: [Row] = []
+    private(set) var searchResultCount = 0
     /// The chip of the section the user jumped to last.
-    @Published private(set) var activeChip: Section.Kind?
+    private(set) var activeChip: Section.Kind?
 
     let request: IconPickerRequest
 

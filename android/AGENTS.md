@@ -8,8 +8,11 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Shared code stays in `../ios/Packages` and imports no Apple-only framework: the platform's part sits behind a protocol
   that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`). In UI code guard
   it (`#if canImport(…)`, `#if os(Android)`) so the Apple branch doesn't change. Then run `fastlane test_all` in `../ios`.
-- A package the app uses gets the gated block at the end of its `Package.swift` and
-  `Sources/<Target>/Skip/skip.yml`. It needs `SkipFuse` among its dependencies (skiptools/skip#154).
+- Every Core, `*Api` and shared storage package, and any other the app uses, gets the gated block at the end of its
+  `Package.swift`, `Sources/<Target>/Skip/skip.yml` and two lines in `SharedPackages/Package.swift`. It needs `SkipFuse`
+  among its dependencies (skiptools/skip#154). `fastlane lint` checks all of it, and that its dependencies build too.
+- After changing shared code run `scripts/build-packages.sh`. CI does it on PRs into `skip` for every ABI, with the
+  tests of four packages on an emulator (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
 - `no such module 'SwiftUI'` in a dependency, when a package is built on its own: Skip renamed the module for that
   package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`).
 - AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into
@@ -18,10 +21,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - SQLiteStore builds GRDB with its own SQLite (the NDK ships none). `scripts/prepare-grdb.sh` puts them into
   `~/Library/Caches/Keep-grdb/<key>/`, and the scripts call it (ADR `../ios/doc/decisions/0078`). A GRDB update on
   iOS can need a new `patches/grdb-android.patch`.
-- Write `import CombineCompat`, never `import Combine` or `import OpenCombine`, in a package built for Android: it
-  re-exports Combine on iOS and OpenCombine here, and it is the only manifest that names OpenCombine. OpenCombine lacks
-  `combineLatest`, `AsyncPublisher` and a plain `DispatchQueue` scheduler (`CombineCompat` adds `receive(on:)`): put any
-  other Android stand-in under `#if !canImport(Combine)`. New streams are `AsyncStream`s (ADR `../ios/doc/decisions/0074`).
+- No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
+  (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
+- A file with `@Observable` imports `Observation` (or SwiftUI): on Android `Foundation` alone doesn't bring the macro.
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).

@@ -1,6 +1,6 @@
-import CombineCompat
 import CoreUtilities
 import Foundation
+import Observation
 
 /// Services `AnalyticsConsentController` needs.
 public protocol AnalyticsConsentControllerDeps {
@@ -15,18 +15,19 @@ public protocol AnalyticsConsentControllerDeps {
 ///
 /// Read by the first-launch intro (IntroGuide) and the Share usage statistics switch in About › Support.
 @MainActor
-public final class AnalyticsConsentController: ObservableObject {
+@Observable
+public final class AnalyticsConsentController {
     public typealias Deps = AnalyticsConsentControllerDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var consent: AnalyticsConsent
+    public private(set) var consent: AnalyticsConsent
 
     // MARK: - Constructors
 
     public init(deps: Deps) {
         self.deps = deps
-        consent = Self.storedConsent(in: deps.storage)
+        self.consent = Self.storedConsent(in: deps.storage)
     }
 
     // MARK: - Public Methods

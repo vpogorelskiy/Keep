@@ -1,5 +1,4 @@
 import Analytics
-import FactoryKit
 import MonetizationApi
 import SwiftUI
 
@@ -48,7 +47,7 @@ private struct DonationSheetModifier: ViewModifier {
     private let source: AnalyticsDonationSource
     @Environment(\.analyticsService)
     private var analytics: any AnalyticsService
-    @Injected(\.donationService)
+    @Environment(\.donationService)
     private var donationService: any DonationService
 }
 

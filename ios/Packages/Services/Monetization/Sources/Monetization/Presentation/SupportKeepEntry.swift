@@ -1,4 +1,3 @@
-import FactoryKit
 import MonetizationApi
 import SwiftUI
 
@@ -25,6 +24,6 @@ public struct SupportKeepEntry<Content: View>: View {
     // MARK: - Private Variables
 
     private let content: Content
-    @Injected(\.donationService)
+    @Environment(\.donationService)
     private var donationService: any DonationService
 }

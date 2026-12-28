@@ -20,9 +20,6 @@
       location = "group:Packages/Core/Assets">
    </FileRef>
    <FileRef
-      location = "group:Packages/Core/CombineCompat">
-   </FileRef>
-   <FileRef
       location = "group:Packages/Core/CoreDomain">
    </FileRef>
    <FileRef

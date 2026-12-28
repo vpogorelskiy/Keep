@@ -3,6 +3,19 @@ import XCTest
 
 /// Expected strings use `\u{00A0}` for the no-break spaces Foundation puts between number, word and currency.
 final class CurrencyFormatterTests: XCTestCase {
+    // MARK: - Full amounts
+
+    func testFormatUsesTheCurrencysOwnFractionDigits() {
+        let locale = Locale(identifier: "en_US")
+        let amount = Decimal(string: "1234.5") ?? 0
+        XCTAssertEqual(CurrencyFormatter.format(amount: 1_234, currencyCode: "JPY", locale: locale), "¥1,234")
+        XCTAssertEqual(CurrencyFormatter.format(amount: 1_234, currencyCode: "HUF", locale: locale), "HUF\u{00A0}1,234")
+        XCTAssertEqual(CurrencyFormatter.format(amount: amount, currencyCode: "USD", locale: locale), "$1,234.50")
+        XCTAssertEqual(CurrencyFormatter.format(amount: amount, currencyCode: "KWD", locale: locale), "KWD\u{00A0}1,234.500")
+        // The currency isn't known yet.
+        XCTAssertTrue(CurrencyFormatter.format(amount: amount, currencyCode: "", locale: locale).hasSuffix("1,234.50"))
+    }
+
     // MARK: - Compact: thousands and millions
 
     func testCompactUsesTheLocalesOwnAbbreviationAndCurrencyPlace() {
@@ -91,6 +104,8 @@ final class CurrencyFormatterTests: XCTestCase {
         }
     }
 
+    // The fallback never runs on Android, and Foundation there words some locales differently (es, ro, nb, ar, he).
+    #if !os(Android)
     func testPatternFallbackMatchesFoundationsCompactCurrency() throws {
         guard #available(iOS 18, macOS 15, *) else {
             throw XCTSkip("Foundation's compact currency notation needs iOS 18")
@@ -115,6 +130,7 @@ final class CurrencyFormatterTests: XCTestCase {
             }
         }
     }
+    #endif
 }
 
 // MARK: - Case

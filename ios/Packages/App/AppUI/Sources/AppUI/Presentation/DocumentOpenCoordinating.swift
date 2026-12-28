@@ -1,4 +1,3 @@
-import Combine
 import StorageApi
 
 /// Which recovery screen the app needs, if any.
@@ -10,8 +9,10 @@ public enum DocumentRecoverySituation: Equatable, Sendable {
 /// Opens the synced document and decides when the recovery screen is needed.
 @MainActor
 public protocol DocumentOpenCoordinating: AnyObject {
-    var availabilityPublisher: AnyPublisher<DocumentAvailability, Never> { get }
-    var recoverySituationPublisher: AnyPublisher<DocumentRecoverySituation?, Never> { get }
+    /// Whether the synced document is open, opening, or unavailable (and why).
+    var availability: DocumentAvailability { get }
+    /// Which recovery screen the app needs, if any.
+    var recoverySituation: DocumentRecoverySituation? { get }
 
     func start()
     /// Tries the open again and returns whether the document is available afterwards.

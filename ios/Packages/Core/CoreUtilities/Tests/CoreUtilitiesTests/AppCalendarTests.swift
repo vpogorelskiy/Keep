@@ -1,25 +1,26 @@
-import CombineCompat
 @testable import CoreUtilities
+import Observation
+import TestSupport
 import XCTest
 
 @MainActor
 final class AppCalendarTests: XCTestCase {
-    private var defaults: UserDefaults!
+    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
-    private var cancellables = Set<AnyCancellable>()
 
-    override func setUp() {
-        super.setUp()
+    // `async`, so that they run on the main actor on Android too.
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "AppCalendarTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-        cancellables.removeAll()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Persistence
@@ -56,20 +57,51 @@ final class AppCalendarTests: XCTestCase {
 
     // MARK: - Notifications
 
-    func testCalendarDidChangeEmitsAfterTheNewCalendarIsApplied() {
+    func testCalendarUpdatesSendTheNewCalendarAfterItIsApplied() async {
         let sut = AppCalendar(storage: storage)
-        var firstWeekdaysOnChange: [Int] = []
-        sut.calendarDidChange
-            .sink { firstWeekdaysOnChange.append(sut.calendar.firstWeekday) }
-            .store(in: &cancellables)
+        let calendars = StreamRecorder(sut.calendarUpdates())
+        await waitUntil { calendars.values.count == 1 }
 
         sut.setFirstWeekday(.wednesday)
         sut.setFirstWeekday(.wednesday)
 
-        XCTAssertEqual(firstWeekdaysOnChange, [4], "emits once, after the change, not for the same value")
+        await waitUntil { calendars.values.count == 2 }
+        calendars.stop()
+        XCTAssertEqual(calendars.values.map(\.firstWeekday), [
+            Calendar.current.firstWeekday,
+            4
+        ], "sends once, after the change, not for the same value")
+    }
+
+    func testTimeZoneChangePostedOffTheMainThread_SendsTheCalendarAgain() async {
+        let sut = AppCalendar(storage: storage)
+        let calendars = StreamRecorder(sut.calendarUpdates())
+        await waitUntil { calendars.values.count == 1 }
+
+        DispatchQueue.global().async {
+            NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        }
+
+        await waitUntil { calendars.values.count == 2 }
+        calendars.stop()
     }
 
     // MARK: - Weekday Order
+
+    func testSetFirstWeekday_InvalidatesWhatReadTheCalendar() {
+        let sut = AppCalendar(storage: storage)
+        let invalidated = expectation(description: "the calendar read was invalidated")
+        withObservationTracking {
+            _ = sut.calendar
+        } onChange: {
+            invalidated.fulfill()
+        }
+
+        sut.setFirstWeekday(.monday)
+
+        wait(for: [invalidated], timeout: 1)
+        XCTAssertEqual(sut.calendar.firstWeekday, 2)
+    }
 
     func testWeekdaysStartWithTheCalendarFirstWeekday() {
         var calendar = Calendar(identifier: .gregorian)

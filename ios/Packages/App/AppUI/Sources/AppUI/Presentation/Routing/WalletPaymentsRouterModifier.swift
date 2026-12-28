@@ -2,6 +2,7 @@ import Assets
 import CoreDomain
 import CoreUI
 import FactoryKit
+import Observation
 import SwiftUI
 import WalletPaymentsApi
 
@@ -70,7 +71,7 @@ private struct MerchantCategoriesHost: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var holder = MerchantCategoriesHolder()
+    @State private var holder = MerchantCategoriesHolder()
     @Binding private var path: NavigationPath
 
     private var pickerScreens: FormPickerScreens { FormPickerScreens(path: $path) }
@@ -78,7 +79,8 @@ private struct MerchantCategoriesHost: View {
 
 /// The screen built once per push.
 @MainActor
-private final class MerchantCategoriesHolder: ObservableObject {
+@Observable
+private final class MerchantCategoriesHolder {
     // MARK: - Public Variables
 
     let result: MerchantCategoriesViewResult

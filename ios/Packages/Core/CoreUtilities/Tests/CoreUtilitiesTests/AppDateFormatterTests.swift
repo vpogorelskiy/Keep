@@ -1,24 +1,25 @@
-import CombineCompat
 @testable import CoreUtilities
+import TestSupport
 import XCTest
 
+@MainActor
 final class AppDateFormatterTests: XCTestCase {
-    private var defaults: UserDefaults!
+    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
-    private var cancellables = Set<AnyCancellable>()
 
-    override func setUp() {
-        super.setUp()
+    // `async`, so that they run on the main actor on Android too.
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "AppDateFormatterTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-        cancellables.removeAll()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Day
@@ -142,32 +143,54 @@ final class AppDateFormatterTests: XCTestCase {
         XCTAssertEqual(makeSUT(locale: "en_US").format, .monthDayNumeric)
     }
 
-    func testFormatDidChangeEmitsAfterNewFormatIsApplied() {
+    func testFormatUpdatesSendTheNewFormatAfterItIsApplied() async {
         let sut = makeSUT(locale: "en_US")
-        var formattedOnChange: [String] = []
-        sut.formatDidChange
-            .sink { formattedOnChange.append(sut.string(fromDay: Self.date)) }
-            .store(in: &cancellables)
+        let formats = StreamRecorder(sut.formatUpdates())
+        await waitUntil { formats.values == [.systemShort] }
 
         sut.setFormat(.iso)
         sut.setFormat(.iso)
 
-        XCTAssertEqual(formattedOnChange, ["2026-10-30"])
+        await waitUntil { formats.values == [.systemShort, .iso] }
+        formats.stop()
     }
 
-    func testFormatDidChangeEmitsOnSystemLocaleAndTimeZoneChange() {
+    func testFormatUpdatesResendTheCurrentFormatOnSystemLocaleAndTimeZoneChange() async {
         let sut = makeSUT(locale: "en_US")
-        let changed = expectation(description: "formatDidChange")
-        changed.expectedFulfillmentCount = 2
-        sut.formatDidChange
-            .sink { changed.fulfill() }
-            .store(in: &cancellables)
+        let formats = StreamRecorder(sut.formatUpdates())
+        await waitUntil { formats.values.count == 1 }
 
         NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
         NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
 
-        wait(for: [changed], timeout: 1)
+        // Each notification re-sends the current format: the formatter cache is rebuilt, so readers
+        // re-format even though the value is the same.
+        await waitUntil { formats.values.count == 3 }
+        formats.stop()
+        XCTAssertEqual(formats.values, [.systemShort, .systemShort, .systemShort])
         XCTAssertEqual(sut.string(fromDay: Self.date), "Oct 30, 2026")
+    }
+
+    /// The format keeps its value, so only the formatter's own revision redraws the views that show dates.
+    func testSystemLocaleChange_InvalidatesWhatFormattedADate() async {
+        let sut = makeSUT(locale: "en_US")
+        let invalidated = invalidation(of: "a formatted day") { _ = sut.string(fromDay: Self.date) }
+
+        NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+
+        await fulfillment(of: [invalidated], timeout: 2)
+    }
+
+    /// Views fill the formatter cache while they draw: observing it would redraw the others each time.
+    func testFormattingWithAnotherFormat_DoesNotInvalidateWhatFormattedADate() async {
+        let sut = makeSUT(locale: "en_US")
+        let invalidated = invalidation(of: "a formatted day") { _ = sut.string(fromDay: Self.date) }
+        invalidated.isInverted = true
+
+        _ = sut.string(fromDay: Self.date, format: .iso)
+
+        // Observation reports a change synchronously, so there is nothing to wait for.
+        await fulfillment(of: [invalidated], timeout: 0)
     }
 
     // MARK: - Helpers
