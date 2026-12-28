@@ -1,4 +1,4 @@
-# The shared packages' Android build and unit tests, and the app's debug APK (ADR 0083, ADR 0084). iOS tests run in Xcode Cloud (ADR 0054).
+# The shared packages' Android build and unit tests (ADR 0083). iOS tests run in Xcode Cloud (ADR 0054).
 name: Android
 
 on:
@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [build, test, apk]
+        job: [build, test]
     env:
       # The runner sets it to its own NDK; the scripts take the one inside the Swift Android SDK.
       ANDROID_NDK_HOME: ""
@@ -77,29 +77,6 @@ jobs:
       - name: Build every shared package for the emulator
         if: matrix.job == 'test'
         run: android/scripts/build-packages.sh x86_64
-
-      - name: Set up Java
-        if: matrix.job == 'apk'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Set up Gradle
-        if: matrix.job == 'apk'
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-version: "9.9.4"
-
-      - name: Show why the Skip prebuild fails
-        if: matrix.job == 'apk'
-        run: |
-          source android/scripts/env.sh
-          skip plugin --prebuild --package-path android --plugin-ref "$RUNNER_TEMP/plugin-ref" 2>&1 | tail -60
-
-      - name: Build the app's debug APK
-        if: matrix.job == 'apk'
-        run: android/scripts/build.sh
 
       - name: Let the runner use KVM
         if: matrix.job == 'test'

@@ -76,9 +76,9 @@ Transactions build for Android; `SharedPackages/Package.swift` is the list, and 
 | The other feature implementations | They follow with their screens (milestone m-8) |
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
-free for a public repository. One job builds arm64-v8a and armeabi-v7a; a second builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and LocalFileStorage on an API 34 emulator. A third job builds
-the app's debug APK. `scripts/ci-setup.sh` installs the tools;
+free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and LocalFileStorage on an API 34 emulator.
+The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
 (here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.
 

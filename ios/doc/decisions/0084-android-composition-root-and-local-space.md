@@ -26,6 +26,8 @@ is added. The app module already is the only place that knows the platform.
 **Consequence:**
 - A new storage key is registered twice: `Container+StorageRegistration` (Integration) and `Container+Storage`
   (Android). A missing Android one fails when something first resolves it.
-- The GitHub workflow builds the debug APK (ADR 0083 left that to KEEP-140).
+- **CI still doesn't build the APK**, though ADR 0083 expected this task to add it. Gradle runs `skip plugin --prebuild`,
+  which builds for iOS and stops on a Linux runner with "An executable tool named 'xcrun' could not be found". It needs a
+  macOS runner with the project's Xcode; until then the APK is built locally.
 - `Locale.current` is `en_001` in native Swift on Android, whatever the device or app language. The default currency is
   read from Java (`DeviceLocale`); month names and number formats stay English until the shared formatters take a locale.
