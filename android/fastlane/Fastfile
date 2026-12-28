@@ -1,0 +1,142 @@
+# frozen_string_literal: true
+
+# Lanes of the Android app; run from android/: bundle exec fastlane <lane>. Release decisions: ADR 0084.
+
+require "json"
+require "open3"
+require_relative "android_release"
+require_relative "../../ios/fastlane/release_flow" # Git and tag_and_push
+
+default_platform(:android)
+
+ANDROID_ROOT = File.expand_path("..", __dir__)
+REPO_ROOT = File.expand_path("..", ANDROID_ROOT)
+SKIP_ENV = File.join(ANDROID_ROOT, "Skip.env")
+# KEEP_ANDROID_SECRETS points the lanes and create-upload-key.sh at another folder.
+SECRETS_DIR = ENV["KEEP_ANDROID_SECRETS"] || File.expand_path("~/.config/keep/android")
+# Next to the iOS build number reservations (ADR 0043).
+RESERVATIONS_DIR = File.expand_path("~/Library/Caches/Keep-fastlane")
+SYMBOLS_DIR = File.expand_path("~/Library/Application Support/Keep/android-symbols")
+OUTPUTS_DIR = File.join(ANDROID_ROOT, ".build", "Android", "app", "outputs")
+BUNDLE = File.join(OUTPUTS_DIR, "bundle", "release", "app-release.aab")
+SYMBOLS = File.join(OUTPUTS_DIR, "native-debug-symbols", "release", "native-debug-symbols.zip")
+# The packages CI tests on an emulator (.github/workflows/android.yml).
+TESTED_PACKAGES = %w[Core/CoreDomain Core/CoreUtilities Services/SQLiteStore Services/AutomergeStore].freeze
+
+platform :android do
+  desc "Build the signed App Bundle and check it; uploads nothing"
+  lane :build do
+    release_step do
+      key = AndroidRelease.upload_key(SECRETS_DIR)
+      build_bundle(key, committed_version_code)
+    end
+  end
+
+  desc "Run the shared packages' tests on the running emulator or device"
+  lane :test do
+    ensure_device
+    sh(File.join(ANDROID_ROOT, "scripts", "test.sh"), *TESTED_PACKAGES)
+  end
+
+  desc "Build, check and upload to Play's internal testing track. status:draft while the app itself is a draft in Play"
+  lane :beta do |options|
+    release_step do
+      git = ReleaseFlow::Git.new(REPO_ROOT)
+      AndroidRelease.ensure_clean(git)
+      commit = git.output("rev-parse", "HEAD").strip
+      key = AndroidRelease.upload_key(SECRETS_DIR)
+      service_account = AndroidRelease.service_account(SECRETS_DIR)
+      version = AndroidRelease.skip_env(SKIP_ENV, "MARKETING_VERSION")
+
+      code = AndroidRelease.reserve_version_code(
+        dir: RESERVATIONS_DIR, package_name: package_name, floor: committed_version_code
+      ) { highest_play_version_code(service_account) }
+      UI.success("Reserved version code #{code}")
+
+      build_bundle(key, code)
+      # Before the upload: symbols of a shipped build can't be made again.
+      keep_symbols(version, code)
+      upload_to_play_store(
+        package_name: package_name, json_key: service_account, track: "internal", aab: BUNDLE,
+        release_status: options.fetch(:status, "completed").to_s,
+        skip_upload_apk: true, skip_upload_metadata: true, skip_upload_changelogs: true,
+        skip_upload_images: true, skip_upload_screenshots: true
+      )
+      tag = AndroidRelease.tag(version, code)
+      ReleaseFlow.tag_and_push(git: git, tag: tag, commit: commit, message: "Keep for Android #{version} (#{code})")
+      UI.success("Uploaded #{version} (#{code}) to internal testing, tagged #{tag}")
+    end
+  end
+end
+
+# Turns the helpers' errors into a lane failure without a stack trace.
+def release_step
+  yield
+rescue AndroidRelease::Error, ReleaseFlow::Error => e
+  UI.user_error!(e.message)
+end
+
+def package_name
+  CredentialsManager::AppfileConfig.try_fetch_value(:package_name)
+end
+
+def committed_version_code
+  AndroidRelease.whole_number(
+    AndroidRelease.skip_env(SKIP_ENV, "CURRENT_PROJECT_VERSION"), "CURRENT_PROJECT_VERSION in Skip.env"
+  )
+end
+
+def build_bundle(key, code)
+  # A failed build must not leave an older bundle to check or upload.
+  FileUtils.rm_f([BUNDLE, SYMBOLS])
+  run_with(key.environment.merge("KEEP_VERSION_CODE" => code.to_s),
+           File.join(ANDROID_ROOT, "scripts", "build.sh"), "bundleRelease")
+  run_with(key.environment,
+           "python3", "-I", File.join(ANDROID_ROOT, "scripts", "check_bundle.py"), BUNDLE,
+           "--package", package_name, "--version-code", code.to_s)
+end
+
+# Not `sh`: it has no per-command environment, and the keystore password must not stay in Fastlane's own.
+def run_with(environment, *command)
+  UI.command(command.join(" "))
+  return if system(environment, *command)
+
+  UI.user_error!("#{File.basename(command.find { |part| part.include?('/') })} failed; see its output above")
+end
+
+# The highest version code Play knows: every uploaded bundle and every track, custom ones included.
+def highest_play_version_code(service_account)
+  require "supply"
+  require "supply/options"
+  Supply.config = FastlaneCore::Configuration.create(
+    Supply::Options.available_options, { package_name: package_name, json_key: service_account }
+  )
+  client = Supply::Client.make_from_config
+  client.begin_edit(package_name: package_name)
+  codes = client.aab_version_codes + client.tracks.flat_map { |track| track.releases || [] }
+                                           .flat_map { |release| release.version_codes || [] }
+  client.abort_current_edit
+  codes.map(&:to_i).max || 0
+rescue StandardError => e
+  UI.user_error!("Couldn't read the version codes from Google Play: #{e.message}. Nothing was reserved or built. " \
+                 "The app must exist in Play Console, with a first bundle uploaded by hand and access for the " \
+                 "service account (android/README.md)")
+end
+
+def keep_symbols(version, code)
+  UI.user_error!("The build left no native symbols at #{SYMBOLS}") unless File.file?(SYMBOLS)
+  target = File.join(SYMBOLS_DIR, "#{version}+#{code}.zip")
+  FileUtils.mkdir_p(SYMBOLS_DIR)
+  FileUtils.cp(SYMBOLS, target)
+  UI.message("Native symbols: #{target}")
+end
+
+def ensure_device
+  sdk = ENV["ANDROID_HOME"] || "/opt/homebrew/share/android-commandlinetools"
+  out, status = Open3.capture2(File.join(sdk, "platform-tools", "adb"), "devices")
+  return if status.success? && out.lines.drop(1).any? { |line| line.match?(/\tdevice$/) }
+
+  UI.user_error!("No emulator or device is connected. Start one:\n  #{sdk}/emulator/emulator -avd emulator-34-medium_phone")
+rescue Errno::ENOENT
+  UI.user_error!("No adb in #{sdk}: install the Android SDK (android/README.md, Setup)")
+end

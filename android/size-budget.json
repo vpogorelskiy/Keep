@@ -1,0 +1,4 @@
+{
+  "arm64-v8a": { "install_mb": 119, "download_mb": 44 },
+  "armeabi-v7a": { "install_mb": 112, "download_mb": 44 }
+}

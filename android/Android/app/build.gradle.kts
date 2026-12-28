@@ -46,6 +46,8 @@ android {
         // applicationId = ANDROID_APPLICATION_ID ?? PRODUCT_BUNDLE_IDENTIFIER
         // versionCode = CURRENT_PROJECT_VERSION
         // versionName = MARKETING_VERSION
+        // `fastlane beta` reserves a version code per upload and passes it here (ADR 0084).
+        System.getenv("KEEP_VERSION_CODE")?.takeIf { it.isNotEmpty() }?.let { versionCode = it.toInt() }
     }
 
     buildFeatures {
@@ -69,7 +71,14 @@ android {
     signingConfigs {
         val keystorePropertiesFile = file("keystore.properties")
         create("release") {
-            if (keystorePropertiesFile.isFile) {
+            val uploadKeystore = System.getenv("KEEP_UPLOAD_KEYSTORE")?.takeIf { it.isNotEmpty() }
+            if (uploadKeystore != null) {
+                // The Play upload key, from the Fastlane lanes (ADR 0084). Its PKCS12 store has one password for both.
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("KEEP_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEEP_UPLOAD_KEY_ALIAS")
+                keyPassword = storePassword
+            } else if (keystorePropertiesFile.isFile) {
                 val keystoreProperties = Properties()
                 keystoreProperties.load(keystorePropertiesFile.inputStream())
                 keyAlias = keystoreProperties.getProperty("keyAlias")
