@@ -1,11 +1,11 @@
 ---
 id: KEEP-139
 title: Foundation packages build under Skip, with Android build and tests in CI
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T11:41:00Z'
+updated_date: '2026-12-28T12:01:00Z'
 labels:
   - tech
   - android
@@ -22,6 +22,7 @@ dependencies:
 references:
   - https://skip.dev/docs/dependencies/
   - https://skip.dev/docs/platformcustomization/
+  - https://github.com/vpogorelskiy/Keep/pull/26
 type: chore
 project: android
 ordinal: 17000
@@ -49,16 +50,16 @@ The foundation packages have the skipstone plugin and `Skip/skip.yml` (Fuse) and
 <!-- AC:BEGIN -->
 - [x] #1 Core, StorageApi, SQLiteStore, the sync-document core and every *Api package have skip.yml and the skipstone plugin and build with skip android build; the iOS-only packages are listed in android/README.md with the reason
 - [x] #2 skip android test passes for CoreDomain, SQLiteStore and the sync-document core; exclusions are listed with a reason
-- [ ] #3 CI runs the Android build and those tests on PRs into skip
+- [x] #3 CI runs the Android build and those tests on PRs into skip
 - [x] #4 fastlane build, test_all and lint stay green and Package.resolved for iOS is unchanged apart from the Skip packages
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -87,12 +88,12 @@ One PR into `skip`, one commit per phase. KEEP-136 merges first; the phases befo
   If the packages can't be built on Linux, stop and ask. The likely fallback is compiling on a macOS runner and running the tests on Linux.
 - **Phase 2, Api packages without Combine:** the gated block and `Skip/skip.yml` for AutomergeStoreApi, the `AppLockApi` target only, and 10 `*Api` packages; add them to the umbrella. Compile fixes stay behind the existing patterns (`android/AGENTS.md`), so the Apple branch doesn't change. SkipFuseUI is declared only where no dependency brings it.
 - **Phase 3, merge `origin/skip` once KEEP-136 is merged:** `git merge origin/skip`, no rebase. Its manifest changes win; CombineCompat leaves the umbrella. Then IntroGuideApi and SharedAccessApi. If KEEP-136 isn't merged by then, the task waits here.
-- **Phase 4, CoreUtilities on Android:** its tests compile (`Foundation.UserDefaults`), and `CurrencyFormatter` shows the right fraction digits for JPY and KWD there (expected cause: `NumberFormatter` always uses 2 there). The digits come from `Amount.fractionDigits`, so CoreUtilities gets a dependency on CoreDomain, which has none itself; a second table would drift. The iOS output doesn't change.
+- **Phase 4, CoreUtilities on Android:** its tests compile (`Foundation.UserDefaults`, async set-up) and run in CI. Changed while working: Foundation there already formats JPY and KWD correctly and only HUF differs, so `CurrencyFormatter` takes the digits from `Amount.fractionDigits` on Android only. CoreUtilities depends on CoreDomain for that. The unused `parse` is removed. The iOS output doesn't change.
 - **Phase 5, lint:** `check_module_graph.py` learns the Android set. It fails when
   - a Core, `*Api` or shared storage package lacks the block or `skip.yml`;
   - an Android package's sources depend on a package outside the set, or on an external package that isn't on a short allow-list (Factory, GRDB, automerge-swift);
   - a Skip dependency sits outside the gated block;
-  - the umbrella and the set differ (`TestSupport` is the one exception: it has the block, only test targets use it).
+  - the umbrella and the set differ (`TestSupport` has a block without skipstone, so it isn't in the set).
 - **Phase 6, docs:** ADR 0083 (decisions 1 to 4, 6), an amendment to ADR 0075 (`skip` has Android CI now), the root `AGENTS.md` (The `skip` branch → CI), `android/AGENTS.md`, `android/README.md` (iOS-only packages with reasons, test exclusions, ABI gaps, CI), the module-rules text in ARCHITECTURE. CI duration and cost go into the notes.
 
 **iOS-only, listed in the README:** AppleFileStorage, AppleSystemUI, WalletPayments, AppLock's implementation, Monetization, AppReview, Integration, AppUI, DevTools. The other feature implementations follow in their screen tasks.
@@ -144,4 +145,20 @@ Phase 6 (2026-12-28): ADR 0083, amendment to ADR 0075, AGENTS.md, android/AGENTS
 skip android test returns an error code when a test fails (seen locally with a failing CoreUtilities test), so test.sh catches it.
 
 Broken-test check (2026-12-28): CI run 52285355714 red because of one deliberately failing CoreDomain test (136 run, 1 failed); the other packages still ran and passed (CoreUtilities 67, SQLiteStore 376, AutomergeStore 123). Reverted, and the temporary branch trigger removed. The debug APK builds locally (android/scripts/build.sh).
+
+CI run 52287559203, the first one triggered by the PR (2026-12-28): green in 19 min without caches; CoreDomain 135, CoreUtilities 67, SQLiteStore 376 (1 skipped), AutomergeStore 123 (2 skipped), 0 failures. DoD #2 n/a: no screen changes. No cloud_tests: PRs into skip get no Xcode Cloud run; test_all ran locally.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every shared package builds for Android, and CI checks it on PRs into `skip`.
+
+**What:** the last 14 targets (12 `*Api` packages, AutomergeStoreApi, AppLockApi) got the gated Android block and skip.yml. The umbrella `android/SharedPackages` builds all 30 Android packages in one graph, because some fail on their own (KEEP-196). GitHub Actions (`.github/workflows/android.yml`, Linux) builds them for three ABIs and runs the tests of CoreDomain, CoreUtilities, SQLiteStore and AutomergeStore on an emulator, on PRs into `skip` and on pushes to it. `check_module_graph.py` keeps the set complete and free of iOS-only dependencies. On Android HUF now shows no decimals, as on iOS; the unused `CurrencyFormatter.parse` is gone.
+
+**Why:** Android broke unnoticed when shared code changed on iOS. Decisions and rejected alternatives: ADR 0083; ADR 0075 amended.
+
+**Verified:** fastlane build, lint and test_all; no iOS Package.resolved change. Android: the umbrella and the debug APK locally, green CI on the PR, and a deliberately broken test that turned CI red. A light review of phases 1 and 2 found 3 Important issues, all fixed; phases 3 to 6 had no separate review.
+
+**Limits:** `skip` has no required checks, so a red run doesn't block a merge. armeabi-v7a is only compiled. Nothing checks that the Skip versions in the two Android Package.resolved files and ci-setup.sh agree. The APK joins CI in KEEP-140.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -74,7 +74,7 @@ Transactions build for Android; `SharedPackages/Package.swift` is the list, and 
 | DevTools, PreviewMocks | Developer screens and preview data of the iOS app |
 | The other feature implementations | They follow with their screens (milestone m-8) |
 
-**CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes,
+**CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
 CoreDomain, CoreUtilities, SQLiteStore and AutomergeStore on an API 34 emulator. `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files

@@ -35,7 +35,7 @@ apart and fail together.
 - *Retrying failed tests:* hides a flaky test.
 
 **Consequence:**
-- A run takes 10 to 14 minutes. Nothing requires it to pass: whoever merges looks at it.
+- A run takes 10 to 14 minutes with the caches, up to 19 without them. Nothing requires it to pass: whoever merges looks at it.
 - New shared packages need the Android part from the start. An external dependency of one needs an Android build and an
   entry in `ANDROID_EXTERNAL`.
 - A Skip update changes `android/Package.resolved`, `android/SharedPackages/Package.resolved` and the version in
