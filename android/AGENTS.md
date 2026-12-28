@@ -27,6 +27,10 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).
+- Release: `bundle exec fastlane build` (signed App Bundle and its checks), `test` and `beta` (Play internal testing), run
+  from `android/`; steps in `README.md` → Release to Google Play, decisions in ADR `../ios/doc/decisions/0084`. Only the user
+  starts `beta`. Never commit a keystore, its password or the service account's JSON, and never replace the upload key.
+- Over the size budget: find what grew before raising `size-budget.json`.
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI
   lacks gets a same-name stand-in in `SkipUIFallbacks.swift`; API it marks unavailable or ambiguous gets a named helper in
