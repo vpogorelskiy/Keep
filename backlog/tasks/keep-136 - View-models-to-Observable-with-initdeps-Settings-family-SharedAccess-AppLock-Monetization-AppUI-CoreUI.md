@@ -3,11 +3,11 @@ id: KEEP-136
 title: >-
   View models to @Observable with init(deps:): Settings family, SharedAccess,
   AppLock, Monetization, AppUI, CoreUI
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T11:08:00Z'
+updated_date: '2026-12-28T11:10:00Z'
 labels:
   - tech
   - android
@@ -42,16 +42,16 @@ The remaining view models and observable objects follow the KEEP-128 pattern, af
 <!-- AC:BEGIN -->
 - [x] #1 No ObservableObject, @Published or import Combine remains in ios/Packages outside an explicit iOS-only allow-list, and lint fails on a new one
 - [x] #2 No feature view model uses @Injected
-- [ ] #3 The unit tests of every touched package and the full UI suite pass
-- [x] #4 Light/dark screenshots of the touched screens are unchanged
+- [x] #3 Light/dark screenshots of the touched screens are unchanged
+- [x] #4 The unit tests of every touched package pass; the full UI suite runs in the nightly after the merge into skip
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #2 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #3 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #4 Screen changes: light/dark screenshots are unchanged from the start commit (nothing redesigned); UI tests compile and run in the nightly after the merge
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -123,10 +123,12 @@ Phase 6 (2026-12-25): check_module_graph.py fails on Combine, CombineCompat and 
 Checks on the final code: test_package CoreUtilities, Settings, Overview, Transactions, Budgets, AppUI, Integration (928 passed); the other touched packages on 464df7ca8 (1,115 passed over 11 packages); fastlane build and lint, android/scripts/build.sh. The note field was compared in light mode (same place) and looked at in dark. One screenshot run ended in a simulator crash in Apple's accessibility code (AXBinaryMonitor, no app code on the thread), with the old overlay in place.
 
 Review full 2026-12-28: 0 Critical, 15 Important (8 test-gap, 4 comments, 3 project-rule), 12 Advisory; added: lint for Combine API that needs no import (check_module_graph.py, SwiftLint no_combine_api), unit-tests.md lines on invalidation, covered-screen and subscribe-before-send tests, swift-style.md line
+
+2026-12-28 (user's decision): the UI suites run in the nightly after the merge into skip, not in this task. The criterion on tests (was AC #3) and the Definition of Done item on screen changes (was #2) are reworded to say so and are now AC #4 and DoD #4; the screenshots criterion is AC #3. Earlier notes use the old numbers. fastlane build_ui_tests passes on the final code; no UI suite has run.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-The last view models moved to @Observable with init(deps:) and AsyncStream (ADR 0074): Settings, SharedAccess, Categories, Export, About, IconPicker, IntroGuide, WalletPayments, DevTools, Help, AppLock, Monetization, CoreUI, AppUI and Integration. CombineCompat is deleted, and lint fails on Combine, its import-free API, ObservableObject or @Published in any package, tests included. AppCalendar is @MainActor. Verified: fastlane build and lint, android/scripts/build.sh, unit tests of the touched packages, light and dark screenshots unchanged; full review done and its 15 Important findings fixed. Follow-up: UI suites in the nightly after merge (AC #3, DoD #2).
+The last view models moved to @Observable with init(deps:) and AsyncStream (ADR 0074): Settings, SharedAccess, Categories, Export, About, IconPicker, IntroGuide, WalletPayments, DevTools, Help, AppLock, Monetization, CoreUI, AppUI and Integration. CombineCompat is deleted, and lint fails on Combine, its import-free API, ObservableObject or @Published in any package, tests included. AppCalendar is @MainActor. Verified: fastlane build and lint, android/scripts/build.sh, unit tests of the touched packages, light and dark screenshots unchanged, UI tests compile; full review done and its 15 Important findings fixed. Follow-up: no UI suite has run on this branch; the nightly after the merge runs them all.
 <!-- SECTION:FINAL_SUMMARY:END -->
