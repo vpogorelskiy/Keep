@@ -6,6 +6,7 @@ import CoreUtilities
 import FactoryKit
 import Foundation
 import LocalFileStorage
+import SharedFileStorage
 import SQLiteStore
 import StorageApi
 
@@ -24,9 +25,23 @@ extension Container {
         .singleton
     }
 
-    /// Where the space file lives: the app's own storage, until a shared file can be picked.
-    var spaceFileProvider: Factory<LocalSpaceFileProvider> {
+    /// The space file in the app's own storage.
+    var localSpaceFileProvider: Factory<LocalSpaceFileProvider> {
         self { LocalSpaceFileProvider() }.singleton
+    }
+
+    /// Where the space file lives: a document the user picked, or the app's own storage (ADR 0085).
+    var spaceFileProvider: Factory<DocumentSpaceFileProvider> {
+        self {
+            DocumentSpaceFileProvider(
+                localProvider: self.localSpaceFileProvider(),
+                access: AndroidDocumentAccess(),
+                workingCopyDirectory: URL.applicationSupportDirectory
+                    .appendingPathComponent("SharedDocuments", isDirectory: true),
+                userDefaultsStorage: self.userDefaultsStorage()
+            )
+        }
+        .singleton
     }
 
     /// A file that can't be opened is replaced with an empty store, which the hydration then fills from the

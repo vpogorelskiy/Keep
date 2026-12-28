@@ -1,24 +1,43 @@
 import AutomergeStoreApi
 import CoreUtilities
 import FactoryKit
+import Observation
 import StorageApi
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 
 /// Opens the space file: at launch, and again when the app resumes after a failed open.
 ///
-/// It is the part of iOS's `AppDocumentOpenCoordinator` a local file needs: a file that can't be read is
-/// rebuilt from the local store (ADR 0033). Android has no recovery screen yet, so when that fails too the
-/// error is logged, the local store is still shown and `SyncWriteGate` refuses writes.
+/// Android's counterpart of iOS's `AppDocumentOpenCoordinator` (ADR 0033). A local file that can't be read is
+/// rebuilt from the local store. A shared one is never replaced without asking: ``needsRecovery`` is true until
+/// it opens or the user chooses something else.
 @MainActor
+@Observable
 final class DocumentOpener {
+    // MARK: - Public Variables
+
+    /// Whether the space file can't be used and the user has to decide.
+    private(set) var needsRecovery = false
+
     // MARK: - Public Methods
 
     func start() {
         guard openTask == nil else { return }
         deps.documentRecovery.deleteExpiredSnapshots()
+        let updates = deps.cloudSharing.documentAvailabilityUpdates()
+        // The opener lives as long as the app, and the task with it.
+        availabilityTask = Task { [weak self] in
+            for await availability in updates {
+                self?.availabilityChanged(to: availability)
+            }
+        }
         open()
     }
 
     func appResumed() {
+        isInForeground = true
+        updateMonitor()
         switch deps.cloudSharing.documentAvailability {
         case .available:
             Task { await deps.documentRecovery.recheckOpenDocument() }
@@ -29,9 +48,21 @@ final class DocumentOpener {
         }
     }
 
+    func appPaused() {
+        isInForeground = false
+        updateMonitor()
+    }
+
     // MARK: - Private Variables
 
-    private var openTask: Task<Void, Never>?
+    @ObservationIgnored private var openTask: Task<Void, Never>?
+    @ObservationIgnored private var availabilityTask: Task<Void, Never>?
+    /// The launch starts in the foreground.
+    @ObservationIgnored private var isInForeground = true
+    @ObservationIgnored private var localRepairFailed = false
+    @ObservationIgnored private lazy var monitor = SharedDocumentMonitor {
+        await ContainerDocumentOpenerDeps().documentRecovery.recheckOpenDocument()
+    }
     private var deps: ContainerDocumentOpenerDeps { ContainerDocumentOpenerDeps() }
 }
 
@@ -46,14 +77,50 @@ private extension DocumentOpener {
             do {
                 try await deps.automergeStore.configure()
             } catch {
-                Logger.shared.error("[DocumentOpener] opening the space file failed: \(error)")
-                do {
-                    try await deps.documentRecovery.repairLocalDocument()
-                } catch {
-                    Logger.shared.error("[DocumentOpener] repairing the space file failed: \(error)")
-                }
+                CoreUtilities.Logger.shared.error("[DocumentOpener] opening the space file failed: \(error)")
+                await repairLocalFile()
             }
         }
+    }
+
+    /// Everything in a local file is also in the local store, so there is nothing to ask the user. Repairing
+    /// removes the link to a shared file, so one that is linked stays as it is.
+    func repairLocalFile() async {
+        guard !deps.cloudSharing.hasSharedFileLink else { return }
+        do {
+            try await deps.documentRecovery.repairLocalDocument()
+            localRepairFailed = false
+        } catch {
+            CoreUtilities.Logger.shared.error("[DocumentOpener] repairing the space file failed: \(error)")
+            localRepairFailed = true
+        }
+        updateRecovery(for: deps.cloudSharing.documentAvailability)
+    }
+
+    func availabilityChanged(to availability: DocumentAvailability) {
+        updateRecovery(for: availability)
+        updateMonitor()
+    }
+
+    /// While an open runs the answer stays as it was, so the screen doesn't flicker.
+    func updateRecovery(for availability: DocumentAvailability) {
+        switch availability {
+        case .closed, .opening, .unavailable(.cancelled):
+            break
+        case .available:
+            needsRecovery = false
+        case .unavailable:
+            needsRecovery = deps.cloudSharing.hasSharedFileLink || localRepairFailed
+        }
+    }
+
+    func updateMonitor() {
+        guard isInForeground, deps.cloudSharing.documentAvailability == .available,
+              let url = deps.cloudSharing.sharingFileURL else {
+            monitor.stop()
+            return
+        }
+        monitor.start(url: url)
     }
 }
 

@@ -1,0 +1,27 @@
+#if !os(Android)
+import Foundation
+
+// The Android build also compiles this module for the Mac, where the Kotlin classes of DocumentResolver.swift
+// don't exist. Nothing runs there.
+
+final class DocumentResult: Sendable {
+    let failure: String? = "unavailable"
+    let message = "Only on Android"
+    let contents: Data? = nil
+    let name: String? = nil
+    let modified: Int64 = -1
+    let size: Int64 = -1
+    let isWritable = false
+}
+
+final class DocumentResolver: Sendable {
+    func metadata(_ address: String) -> DocumentResult { DocumentResult() }
+    func read(_ address: String) -> DocumentResult { DocumentResult() }
+    func write(_ address: String, contents: Data) -> DocumentResult { DocumentResult() }
+    func hasPersistedAccess(_ address: String) -> Bool { false }
+    func persistAccess(_ address: String) -> DocumentResult { DocumentResult() }
+    func releaseAccess(_ address: String) -> DocumentResult { DocumentResult() }
+    func observe(_ address: String, onChange: @escaping () -> Void) -> DocumentResult { DocumentResult() }
+    func stopObserving() {}
+}
+#endif

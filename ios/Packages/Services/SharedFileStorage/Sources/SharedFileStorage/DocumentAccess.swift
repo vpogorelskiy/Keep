@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Android implements it with the Storage Access Framework, where the address is a `content://` URI.
 /// Nothing here is atomic or conditional: ``DocumentSpaceFile`` adds what is missing (ADR 0085).
-/// Cancelling the calling task makes the `async` methods return without waiting for the other app.
+/// Cancelling the calling task stops the wait for a read. A write always runs to its end.
 public protocol DocumentAccess: AnyObject, Sendable {
     /// - Throws: ``DocumentAccessError``.
     func metadata(of url: URL) async throws -> DocumentMetadata

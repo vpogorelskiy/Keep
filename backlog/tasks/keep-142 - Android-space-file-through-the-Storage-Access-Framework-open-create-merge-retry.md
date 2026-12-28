@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T18:30:00Z'
+updated_date: '2026-12-28T18:43:00Z'
 labels:
   - android
   - sync
@@ -146,4 +146,11 @@ Phase 1, deviations from the plan:
 Correction to the last phase 1 point: it is the agent's choice, not yet confirmed by the user. Open question: should opening a copy of another file locally keep the changes the old shared file never got?
 
 Phase 1 checks: iOS tests of SharedFileStorage, AutomergeStore, LocalFileStorage, AppleFileStorage and Integration, Android tests of SharedFileStorage, AutomergeStore and LocalFileStorage (emulator), fastlane lint, the iOS app build and the Android build of the shared packages all pass.
+
+Phase 2 (Android side) written: DocumentResolver (Kotlin through Skip) and AndroidDocumentAccess, DocumentSpaceFileProvider registered over the local one, SharedDocumentMonitor (every 30 s and on change reports, only in the foreground), DocumentOpener.needsRecovery.
+- DocumentOpener no longer rebuilds the local file when a shared file is linked: the rebuild would have removed the link.
+- A read waits at most 30 s for the other app; a write always runs to its end, so two writes can't mix.
+- Checked: the Android app builds, fastlane lint passes, and on an emulator the app starts and opens its local space. Not checked yet: anything on a real SAF document, which needs phase 3's picker.
+- For phase 3: creating a shared file sends no availability change, so start the monitor after it.
+- For the emulator runs: a recheck holds the write gate while it reads, so measure how long saves wait with a slow provider.
 <!-- SECTION:NOTES:END -->
