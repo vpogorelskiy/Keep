@@ -2,6 +2,7 @@ import Analytics
 import CoreUtilities
 import Foundation
 import MonetizationApi
+import Observation
 
 @MainActor
 public protocol SupportCardViewModelDeps {
@@ -14,12 +15,13 @@ public protocol SupportCardViewModelDeps {
 /// The one-time support card on Overview. One instance per launch (Integration's container), so a card that
 /// showed stays on screen for the rest of the session even though it's recorded as shown at once.
 @MainActor
-public final class SupportCardViewModel: ObservableObject {
+@Observable
+public final class SupportCardViewModel {
     public typealias Deps = SupportCardViewModelDeps
 
     // MARK: - Public Variables
 
-    @Published public private(set) var isVisible = false
+    public private(set) var isVisible = false
 
     // MARK: - Constructors
 

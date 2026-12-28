@@ -1,7 +1,6 @@
 import AccountsApi
 import Analytics
 import CategoriesApi
-import Combine
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
@@ -185,10 +184,14 @@ final class FakeNotificationAuthorization: NotificationAuthorizing {
 
 @MainActor
 final class FakeObserveCategoriesUseCase: ObserveCategoriesUseCase {
-    let subject = CurrentValueSubject<[SpendingCategory], Never>([])
+    let broadcast = ValueBroadcast<[SpendingCategory]>([])
 
-    func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        broadcast.updates()
+    }
+
+    func send(_ categories: [SpendingCategory]) {
+        broadcast.send(categories)
     }
 }
 

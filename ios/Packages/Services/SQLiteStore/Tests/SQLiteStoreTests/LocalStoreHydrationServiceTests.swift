@@ -55,7 +55,7 @@ final class LocalStoreHydrationServiceTests: XCTestCase {
         await sut.start()
         mockSharing.sendExternalChange()
 
-        // Wait for the async Task launched from the Combine sink.
+        // The service's task reads the external change from its stream.
         await waitUntil { (try? self.count(TransactionRecord.self)) == 1 }
         XCTAssertEqual(try count(TransactionRecord.self), 1)
         XCTAssertEqual(try count(AccountRecord.self), 1)

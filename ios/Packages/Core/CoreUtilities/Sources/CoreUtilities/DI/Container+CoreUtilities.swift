@@ -26,7 +26,7 @@ extension Container {
     ///
     /// Singleton so every screen observes the same setting.
     public var appCalendar: Factory<AppCalendar> {
-        self { AppCalendar(storage: self.userDefaultsStorage()) }
+        self { MainActor.assumeIsolated { AppCalendar(storage: self.userDefaultsStorage()) } }
             .singleton
     }
 }

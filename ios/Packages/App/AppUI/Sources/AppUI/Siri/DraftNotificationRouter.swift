@@ -1,8 +1,8 @@
 import Analytics
-import Combine
 import CoreDomain
 import CoreUtilities
 import Foundation
+import Observation
 import RecurringApi
 import StorageApi
 import TransactionsApi
@@ -71,13 +71,14 @@ public protocol DraftNotificationRouterDeps {
 /// `start()` runs from `KeepApp.init`, not `AppLaunchTasks`: the delegate must be set
 /// before launch finishes, or the tap that launched the app is lost.
 @MainActor
-public final class DraftNotificationRouter: NSObject, ObservableObject {
+@Observable
+public final class DraftNotificationRouter: NSObject {
     public typealias Deps = DraftNotificationRouterDeps
 
     // MARK: - Public Variables
 
     /// The tapped notification's target until `MainTabView` opens it.
-    @Published private(set) var targetToOpen: NotificationTarget?
+    private(set) var targetToOpen: NotificationTarget?
 
     // MARK: - Constructors
 
@@ -150,7 +151,7 @@ public final class DraftNotificationRouter: NSObject, ObservableObject {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private var resolveTask: Task<Void, Never>?
+    @ObservationIgnored private var resolveTask: Task<Void, Never>?
 
     // MARK: - Constants
 

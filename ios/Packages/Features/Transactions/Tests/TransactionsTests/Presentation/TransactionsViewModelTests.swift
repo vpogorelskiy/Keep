@@ -892,6 +892,27 @@ final class TransactionsViewModelTests: XCTestCase {
         XCTAssertTrue(sut.dateSwitcherViewModel.selectedPeriod.dateRange(calendar: appCalendar.calendar).0 <= Date())
     }
 
+    func testFirstWeekdayChangedWhileCovered_RebasesTheWeekOnReturn() async {
+        appCalendar.setFirstWeekday(.monday)
+        let mondayWeek = SelectedPeriod.containing(Date(), kind: .week, calendar: appCalendar.calendar)
+        createSUT(initialSelectedPeriod: mondayWeek)
+        await waitUntil { self.mockGetTransactions.predicatesPassed.count >= 1 && !self.sut.isLoading }
+        XCTAssertEqual(sut.dateSwitcherViewModel.selectedPeriod, mondayWeek)
+        activation?.cancel()
+        await activation?.value
+
+        appCalendar.setFirstWeekday(.saturday)
+        XCTAssertEqual(sut.selectedPeriod, mondayWeek, "nothing follows the calendar while covered")
+        activate()
+
+        let saturdayWeek = SelectedPeriod.containing(Date(), kind: .week, calendar: appCalendar.calendar)
+        await waitUntil { self.sut.selectedPeriod == saturdayWeek }
+        let saturday = weekRange(containing: Date(), firstWeekday: 7)
+        await waitUntil {
+            self.mockGetTransactions.predicatesPassed.last?.contains(.dateInRange(from: saturday.0, to: saturday.1)) ?? false
+        }
+    }
+
     func testOtherPeriodsDontAskForBounds() async {
         createSUT(initialSelectedPeriod: .month(10, year: 2026))
         await waitUntil { self.mockGetTransactions.predicatesPassed.count >= 1 }

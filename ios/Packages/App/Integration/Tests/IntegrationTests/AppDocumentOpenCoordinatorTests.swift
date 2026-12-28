@@ -131,6 +131,31 @@ final class AppDocumentOpenCoordinatorTests: XCTestCase {
         await waitUntil { self.recovery.log.contains("recheck") }
     }
 
+    func testForeground_PostedRightAfterStart_IsNotMissed() async {
+        sharing.hasSharedFileLink = true
+        sharing.availability.send(.available)
+        let sut = makeSUT()
+        sut.start()
+
+        // No suspension in between: the coordinator's tasks haven't run yet.
+        NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        await waitUntil { self.recovery.log.contains("recheck") }
+    }
+
+    /// The app root and the recovery screen follow both through observation.
+    func testFailedOpen_InvalidatesWhatReadTheSituationAndTheAvailability() async {
+        sharing.hasSharedFileLink = true
+        store.failure = .missing
+        let sut = makeSUT()
+        let situation = invalidation(of: "recoverySituation") { _ = sut.recoverySituation }
+        let availability = invalidation(of: "availability") { _ = sut.availability }
+
+        sut.start()
+
+        await fulfillment(of: [situation, availability], timeout: 2)
+    }
+
     func testRetry_ReportsWhetherTheDocumentOpened() async {
         sharing.hasSharedFileLink = true
         store.failure = .missing

@@ -1,7 +1,7 @@
 #if ALLOW_IAP_BYPASS
-import Combine
 import CoreUtilities
 import Foundation
+import Observation
 import StorageApi
 
 /// Services `DocumentRecoveryDevTools` needs, supplied by the composition root.
@@ -18,25 +18,26 @@ protocol DocumentRecoveryDevToolsDeps {
 /// Developer tools that make the recovery screen appear for real (Settings → Developer → Space File
 /// Recovery). A shared file inside the app stands in for the iCloud one, so breaking it is safe.
 @MainActor
-final class DocumentRecoveryDevTools: ObservableObject {
+@Observable
+final class DocumentRecoveryDevTools {
     typealias Deps = DocumentRecoveryDevToolsDeps
 
     // MARK: - Public Variables
 
-    @Published private(set) var isUsingTestFile = false
-    @Published private(set) var hasSharedFileLink = false
-    @Published private(set) var isDocumentOpen = false
-    @Published private(set) var message: String?
-    @Published var keepsFailingTryAgain = false {
+    private(set) var isUsingTestFile = false
+    private(set) var hasSharedFileLink = false
+    private(set) var isDocumentOpen = false
+    private(set) var message: String?
+    var keepsFailingTryAgain = false {
         didSet { deps.failureSimulator?.keepsFailingOpens = keepsFailingTryAgain }
     }
-    @Published var slowsNextOpen = false {
+    var slowsNextOpen = false {
         didSet { deps.failureSimulator?.slowsNextOpen = slowsNextOpen }
     }
 
-    var previewNewFileSavedPublisher: AnyPublisher<URL, Never> {
-        previewNewFileSavedSubject.eraseToAnyPublisher()
-    }
+    /// A file the recovery screen's "new file saved" follow-up shows, saved from the developer
+    /// tools; held until the recovery screen shows it.
+    private(set) var pendingNewFileSavedURL: URL?
 
     /// A real shared space is linked, so what the recovery screen does would affect it.
     var hasRealSharedFileLink: Bool {
@@ -113,8 +114,13 @@ final class DocumentRecoveryDevTools: ObservableObject {
 
     func previewNewFileSaved() async {
         await perform(nil) {
-            self.previewNewFileSavedSubject.send(try await self.deps.documentRecovery.prepareNewSharedFile())
+            self.pendingNewFileSavedURL = try await self.deps.documentRecovery.prepareNewSharedFile()
         }
+    }
+
+    /// Marks the "new file saved" follow-up as shown.
+    func clearPendingNewFileSavedURL() {
+        pendingNewFileSavedURL = nil
     }
 
     /// Ends every simulation and reopens the file, repairing the test file first if it was broken.
@@ -136,7 +142,6 @@ final class DocumentRecoveryDevTools: ObservableObject {
 
     private let deps: Deps
     private let defaults = UserDefaults.standard
-    private let previewNewFileSavedSubject = PassthroughSubject<URL, Never>()
 
     private var isLinkedToTestFile: Bool {
         guard defaults.bool(forKey: Keys.usesTestFile), deps.cloudSharing.hasSharedFileLink else { return false }

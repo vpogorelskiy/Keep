@@ -33,7 +33,7 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | Upload the App Store screenshots in `fastlane/screenshots/` (ADR 0065) | `bundle exec fastlane upload_screenshots dry_run:true` (read-only: lists what App Store Connect holds) / without `dry_run` only when asked: replaces each language's screenshots, never submits, then reads them back (`languages:<a,b>` for some). Test: `ruby fastlane/test/store_screenshot_upload_test.rb` |
 
 - `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, Analytics,
-  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CombineCompat, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
+  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
   Help, IconPicker, Icons, Integration, IntroGuide, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
   StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.)
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
@@ -104,8 +104,8 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
 - Two or more services → `<TypeName>Deps` protocol above the type, `typealias Deps = …` as the type's
   first line, `init(deps: Deps, …)` with `deps` first.
 - An `init` with 2+ parameters: one parameter per line.
-- New ViewModels: `@MainActor @Observable final class`, `init(deps:)`, no Combine; streams are `AsyncStream`s read in
-  `.task` (ADR 0074). Existing ones stay `ObservableObject` + `@Published` until KEEP-136; don't mix the two in one type.
+- ViewModels: `@MainActor @Observable final class`, `init(deps:)`; streams are `AsyncStream`s read in `.task`. No
+  Combine, `ObservableObject` or `@Published` in any package, tests included (ADR 0074; lint fails).
 - Inits only store and bind; launch work goes behind `start()` called from `AppLaunchTasks.run()`.
 - No user-facing string or icon name literal (SF Symbol or glyph) in feature code; magic numbers in `Constants`.
 

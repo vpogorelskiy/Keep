@@ -1,16 +1,16 @@
 import CategoriesApi
-import CombineCompat
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 final class MockObserveCategoriesUseCase: ObserveCategoriesUseCase, @unchecked Sendable {
-    let subject = CurrentValueSubject<[SpendingCategory], Never>([])
+    let broadcast = ValueBroadcast<[SpendingCategory]>([])
 
-    func execute() -> AnyPublisher<[SpendingCategory], Never> {
-        subject.eraseToAnyPublisher()
+    func execute() -> AsyncStream<[SpendingCategory]> {
+        broadcast.updates()
     }
 
     func send(_ categories: [SpendingCategory]) {
-        subject.send(categories)
+        broadcast.send(categories)
     }
 }

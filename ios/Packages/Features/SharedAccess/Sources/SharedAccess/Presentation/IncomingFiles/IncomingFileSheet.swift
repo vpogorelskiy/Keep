@@ -58,7 +58,7 @@ struct IncomingFileSheet: View {
 
     // MARK: - Private Variables
 
-    @ObservedObject private var coordinator: IncomingFileCoordinator
+    private let coordinator: IncomingFileCoordinator
     @State private var isSharing = false
     @Environment(\.openURL)
     private var openURL

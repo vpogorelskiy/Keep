@@ -1,7 +1,6 @@
 import AccountsApi
 import Assets
 import CategoriesApi
-import CombineCompat
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -24,7 +23,7 @@ final class OverviewViewModelTests: XCTestCase {
     var mockGetDateBounds: MockGetTransactionDateBoundsUseCase!
     var mockUserDefaults: MockUserDefaultsStorage!
     var transactions: ValueBroadcast<[Transaction]>!
-    var categories: CurrentValueSubject<[SpendingCategory], Never>!
+    var categories: ValueBroadcast<[SpendingCategory]>!
     var currencies: AsyncStreamStub<[Currency]>!
     var accounts: AsyncStreamStub<[Account]>!
     var appCalendar: AppCalendar!
@@ -43,8 +42,10 @@ final class OverviewViewModelTests: XCTestCase {
         mockGetDateBounds = MockGetTransactionDateBoundsUseCase()
         mockUserDefaults = MockUserDefaultsStorage()
         mockUserDefaults.defaultCurrencyId = "USD"
-        transactions = ValueBroadcast([])
-        categories = CurrentValueSubject([])
+        // Unbounded: a change sent right after the subscription must not replace the unread first value,
+        // which the view model compares it with.
+        transactions = ValueBroadcast([], bufferingPolicy: .unbounded)
+        categories = ValueBroadcast([], bufferingPolicy: .unbounded)
         currencies = AsyncStreamStub([])
         accounts = AsyncStreamStub([])
         appCalendar = AppCalendar(storage: mockUserDefaults)
@@ -488,6 +489,27 @@ final class OverviewViewModelTests: XCTestCase {
         XCTAssertEqual(sut.selectedPeriod, saturdayWeek, "the current week stays the current week")
     }
 
+    func testFirstWeekdayChangedWhileCovered_RebasesTheWeekOnReturn() async {
+        // A Sunday: the last day of its week from Monday, the second day of its week from Saturday.
+        let sunday = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 12))!
+        appCalendar.setFirstWeekday(.monday)
+        let mondayWeek = SelectedPeriod.containing(sunday, kind: .week, calendar: appCalendar.calendar)
+        createSUT(initialSelectedPeriod: mondayWeek, now: { sunday })
+        await waitUntil { self.sut.hasLoaded }
+        XCTAssertEqual(sut.dateSwitcherViewModel.selectedPeriod, mondayWeek)
+        observation?.cancel()
+        await observation?.value
+
+        appCalendar.setFirstWeekday(.saturday)
+        XCTAssertEqual(sut.selectedPeriod, mondayWeek, "nothing follows the calendar while covered")
+        appear()
+
+        let saturdayWeek = SelectedPeriod.containing(sunday, kind: .week, calendar: appCalendar.calendar)
+        await waitUntil { self.sut.selectedPeriod == saturdayWeek }
+        let (start, end) = saturdayWeek.dateRange(calendar: appCalendar.calendar)
+        await waitUntil { self.mockAggregates.predicatesPassed.last?.contains(.dateInRange(from: start, to: end)) ?? false }
+    }
+
     // MARK: - Changes while the screen stays
 
     func testNewTransactionReloads() async throws {
@@ -528,7 +550,9 @@ final class OverviewViewModelTests: XCTestCase {
     }
 
     func testDateFormatChangeRedrawsThePreviousPeriodTitleWithoutReloading() async throws {
-        try await givenLoadedFoodAndHome()
+        // A week's title names days, so it reads the date format; a month's names only the month,
+        // which no format setting changes.
+        try await givenLoadedFoodAndHome(weekPeriod: true)
         let loads = mockAggregates.predicatesPassed.count
         let changed = expectation(description: "the title is redrawn")
         withObservationTracking {
@@ -798,14 +822,23 @@ private extension OverviewViewModelTests {
     }
 
     /// Food 60 and Home 20 this month, loaded.
-    func givenLoadedFoodAndHome() async throws {
+    func givenLoadedFoodAndHome(weekPeriod: Bool = false) async throws {
         givenFoodAndHomeTree()
         mockAggregates.transactionsToReturn = [
             expense("t1", 60, category: "food"),
             expense("t2", 20, category: "home")
         ]
-        createSUT()
+        createSUT(
+            initialSelectedPeriod: weekPeriod
+                ? .containing(Date(), kind: .week, calendar: appCalendar.calendar)
+                : nil
+        )
         await waitUntil { self.sut.hasLoaded }
+        // The load can finish before the streams are open, and a change sent before that is their first value.
+        await waitUntil {
+            self.transactions.readerCount == 1 && self.categories.readerCount == 1
+                && self.currencies.activeStreamCount == 1 && self.accounts.activeStreamCount == 1
+        }
         XCTAssertEqual(sut.breakdown.rows.map(\.id), ["food", "home"])
     }
 
@@ -844,8 +877,8 @@ private extension OverviewViewModelTests {
     }
 
     struct StubObserveCategories: ObserveCategoriesUseCase {
-        let subject: CurrentValueSubject<[SpendingCategory], Never>
-        func execute() -> AnyPublisher<[SpendingCategory], Never> { subject.eraseToAnyPublisher() }
+        let broadcast: ValueBroadcast<[SpendingCategory]>
+        func execute() -> AsyncStream<[SpendingCategory]> { broadcast.updates() }
     }
 
     struct StubObserveCurrencies: ObserveCurrenciesUseCase {
@@ -880,7 +913,7 @@ private extension OverviewViewModelTests {
                 getAccountsUseCase: mockGetAccounts,
                 getTransactionDateBoundsUseCase: mockGetDateBounds,
                 observeTransactionsUseCase: BroadcastObserveTransactions(broadcast: transactions),
-                observeCategoriesUseCase: StubObserveCategories(subject: categories),
+                observeCategoriesUseCase: StubObserveCategories(broadcast: categories),
                 observeCurrenciesUseCase: StubObserveCurrencies(stream: currencies),
                 observeAccountsUseCase: StubObserveAccounts(stream: accounts),
                 userDefaultsStorage: mockUserDefaults,

@@ -39,3 +39,8 @@ doesn't take the bundled one's place. x86_64 and armeabi-v7a build but weren't r
   version. A schema or query must work on the oldest iOS SQLite the app supports (3.43.2).
 - The first Android build needs network access to github.com and sqlite.org.
 - Code using Combine needs an Android stand-in where OpenCombine or GRDB lack the API (`android/AGENTS.md`).
+
+## Update (2026-12-28, KEEP-136): no Combine
+
+No package uses Combine any more (ADR 0074), so no Android stand-in for it is needed. The last consequence above no
+longer applies.

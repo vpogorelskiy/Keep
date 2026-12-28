@@ -1,5 +1,4 @@
 import Analytics
-import Combine
 import SettingsApi
 import StorageApi
 import TestSupport
@@ -11,7 +10,6 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     private var coordinator: FakeCoordinator!
     private var recovery: FakeDocumentRecovery!
     private var openFile: FakeOpenSharedFile!
-    private let newFileSavedPreview = PassthroughSubject<URL, Never>()
     private var sut: DocumentRecoveryViewModel!
 
     override func setUp() async throws {
@@ -25,12 +23,12 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
             openSharedFileUseCase: openFile,
             analytics: NoOpAnalyticsService(),
             previewCase: nil,
-            newFileSavedPreviewPublisher: newFileSavedPreview.eraseToAnyPublisher()
+            newFileSavedPreviewURL: nil
         ))
     }
 
     func testFileProblem_Options() {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
 
         XCTAssertEqual(sut.primaryAction, .tryAgain)
         XCTAssertNil(sut.textAction)
@@ -38,16 +36,16 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testNoSituation_HasNoScreen() {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         XCTAssertEqual(sut.screen, .fileProblem)
 
-        coordinator.situation.send(nil)
+        coordinator.recoverySituation = nil
 
         XCTAssertNil(sut.screen)
     }
 
     func testTryAgain_Failing_SaysSo() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         coordinator.retryResult = false
 
         sut.perform(.tryAgain)
@@ -57,7 +55,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testTryAgain_Succeeding_ShowsNoFeedback() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         coordinator.retryResult = true
 
         sut.perform(.tryAgain)
@@ -67,7 +65,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testUseLocal_RebuildsFromThisDevice() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
 
         sut.perform(.useLocalStorage)
 
@@ -76,7 +74,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testUseLocal_Failing_SaysSoAndKeepsTheScreen() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         recovery.actionError = NSError(domain: "disk", code: 1)
 
         sut.perform(.useLocalStorage)
@@ -85,8 +83,32 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
         XCTAssertEqual(sut.screen, .fileProblem)
     }
 
+    func testDocumentAvailableWhileAnActionRuns_KeepsTheScreenUntilItEnds() async {
+        coordinator.recoverySituation = .fileProblem
+
+        sut.perform(.useLocalStorage)
+        coordinator.recoverySituation = nil
+
+        XCTAssertEqual(sut.screen, .fileProblem)
+        await waitUntil { !self.sut.isWorking }
+        XCTAssertNil(sut.screen)
+    }
+
+    func testClosedScreen_ForgetsItsFeedback() async {
+        coordinator.recoverySituation = .fileProblem
+        recovery.actionError = NSError(domain: "disk", code: 1)
+        sut.perform(.useLocalStorage)
+        await waitUntil { self.sut.feedback == .actionFailed }
+
+        coordinator.recoverySituation = nil
+        sut.screenClosed()
+        coordinator.recoverySituation = .fileProblem
+
+        XCTAssertNil(sut.feedback)
+    }
+
     func testSaveToNewFile_GoesThroughThePickerAndOffersSharing() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
 
         sut.perform(.saveToNewFile)
         await waitUntil { self.sut.exportFileURL == self.recovery.preparedURL }
@@ -94,7 +116,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
         let placed = URL(fileURLWithPath: "/tmp/placed.keep")
         sut.adoptExportedFile(placed)
         // The document becoming available must not close the screen before the follow-up shows.
-        coordinator.situation.send(nil)
+        coordinator.recoverySituation = nil
 
         await waitUntil { self.sut.screen == .newFileSaved(placed) }
         XCTAssertEqual(sut.primaryAction, .shareFile)
@@ -106,7 +128,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testOpenPickedFile_UsesTheUseCaseAndCancellingIsNotAFailure() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         openFile.error = DocumentOpenError.cancelled
         let url = URL(fileURLWithPath: "/tmp/other.keep")
 
@@ -117,7 +139,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testIncomingFile_AsksFirst_ThenOpensOnConfirm() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         let url = URL(fileURLWithPath: "/tmp/Family space.keep")
 
         sut.confirmIncomingFile(url)
@@ -130,7 +152,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testIncomingFile_Cancelled_OpensNothing() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         sut.confirmIncomingFile(URL(fileURLWithPath: "/tmp/Family space.keep"))
 
         sut.incomingFileURL = nil
@@ -146,7 +168,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testOpenPickedFile_Failing_SaysSo() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         openFile.error = DocumentOpenError.unreadable(description: "bad")
 
         sut.openPickedFile(URL(fileURLWithPath: "/tmp/other.keep"))
@@ -156,14 +178,26 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
 
     func testNewFileSavedPreview_ShowsTheFollowUp() {
         let url = URL(fileURLWithPath: "/tmp/preview.keep")
+        let deps = RecoveryDeps(
+            documentOpenCoordinator: coordinator,
+            documentRecovery: recovery,
+            openSharedFileUseCase: openFile,
+            analytics: NoOpAnalyticsService(),
+            previewCase: nil,
+            newFileSavedPreviewURL: url
+        )
+        let previewSUT = DocumentRecoveryViewModel(deps: deps)
 
-        newFileSavedPreview.send(url)
+        XCTAssertEqual(previewSUT.screen, .newFileSaved(url))
 
-        XCTAssertEqual(sut.screen, .newFileSaved(url))
+        previewSUT.perform(.done)
+
+        XCTAssertNil(previewSUT.screen)
+        XCTAssertEqual(deps.clearedNewFileSavedPreviews, 1, "Done clears the preview")
     }
 
     func testActions_AreIgnoredWhileOneRuns() async {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
         coordinator.retryResult = false
 
         sut.perform(.tryAgain)
@@ -176,7 +210,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
     }
 
     func testAutomaticChecks_PauseWhilePicking() {
-        coordinator.situation.send(.fileProblem)
+        coordinator.recoverySituation = .fileProblem
 
         sut.perform(.openAnotherFile)
         XCTAssertEqual(coordinator.pausedValues.last, true)
@@ -189,24 +223,44 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
 // MARK: - Fakes
 
 @MainActor
-private struct RecoveryDeps: DocumentRecoveryViewModelDeps {
+private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
     let documentOpenCoordinator: any DocumentOpenCoordinating
     let documentRecovery: DocumentRecovering
     let openSharedFileUseCase: OpenSharedFileUseCase
     let analytics: any AnalyticsService
     let previewCase: DocumentRecoveryPreviewCase?
-    let newFileSavedPreviewPublisher: AnyPublisher<URL, Never>
+    private(set) var newFileSavedPreviewURL: URL?
+    private(set) var clearedNewFileSavedPreviews = 0
+
+    init(
+        documentOpenCoordinator: any DocumentOpenCoordinating,
+        documentRecovery: DocumentRecovering,
+        openSharedFileUseCase: OpenSharedFileUseCase,
+        analytics: any AnalyticsService,
+        previewCase: DocumentRecoveryPreviewCase?,
+        newFileSavedPreviewURL: URL?
+    ) {
+        self.documentOpenCoordinator = documentOpenCoordinator
+        self.documentRecovery = documentRecovery
+        self.openSharedFileUseCase = openSharedFileUseCase
+        self.analytics = analytics
+        self.previewCase = previewCase
+        self.newFileSavedPreviewURL = newFileSavedPreviewURL
+    }
+
+    func clearNewFileSavedPreview() {
+        newFileSavedPreviewURL = nil
+        clearedNewFileSavedPreviews += 1
+    }
 }
 
 @MainActor
 private final class FakeCoordinator: DocumentOpenCoordinating {
-    let situation = CurrentValueSubject<DocumentRecoverySituation?, Never>(nil)
+    var availability: DocumentAvailability { .available }
+    var recoverySituation: DocumentRecoverySituation?
     var retryResult = false
     private(set) var retryCount = 0
     private(set) var pausedValues: [Bool] = []
-
-    var availabilityPublisher: AnyPublisher<DocumentAvailability, Never> { Just(.available).eraseToAnyPublisher() }
-    var recoverySituationPublisher: AnyPublisher<DocumentRecoverySituation?, Never> { situation.eraseToAnyPublisher() }
 
     func start() {}
     func retry() async -> Bool {

@@ -1,37 +1,50 @@
 import AppLockApi
 import Assets
-import Combine
 import CoreUtilities
 import CurrenciesApi
-import FactoryKit
 import Foundation
 import HelpApi
+import Observation
 import SettingsApi
 import StorageApi
 
-public final class SettingsViewModel: ObservableObject {
-    @Injected(\.userDefaultsStorage) private var userDefaultsStorage: UserDefaultsStorageProtocol
-    @Injected(\.appDateFormatter) private var appDateFormatter: AppDateFormatter
-    @Injected(\.appCalendar)
-    private var appCalendar: AppCalendar
-    private let setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase
-    private let configureCloudSharingUseCase: ConfigureCloudSharingUseCase
-    private let disableCloudSharingUseCase: DisableCloudSharingUseCase
-    private let eraseDataUseCase: EraseDataUseCase
-    private let seedDefaultDataUseCase: SeedDefaultDataUseCase
-    private let appLockSettings: any AppLockSettingsManaging
-    private var recurringRuleCountCancellable: AnyCancellable?
-    private var tagCountCancellable: AnyCancellable?
-    private let featureTipPreviewing: (any FeatureTipPreviewing)?
+/// Services `SettingsViewModel` needs, supplied by its views factory.
+@MainActor
+public protocol SettingsViewModelDeps {
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
+    var appDateFormatter: AppDateFormatter { get }
+    var appCalendar: AppCalendar { get }
+    var setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase { get }
+    var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { get }
+    var disableCloudSharingUseCase: DisableCloudSharingUseCase { get }
+    var eraseDataUseCase: EraseDataUseCase { get }
+    var seedDefaultDataUseCase: SeedDefaultDataUseCase { get }
+    var appLockSettings: any AppLockSettingsManaging { get }
+    /// How many recurring rules there are, after every change (Manage › Recurring's value). The rules
+    /// belong to Recurring, which Settings can't import; Integration provides it.
+    func recurringRuleCounts() -> AsyncStream<Int>
+    /// How many tags there are, after every change (Manage › Tags' value). Tags belong to the Tags
+    /// feature, which Settings can't import; Integration provides it.
+    func tagCounts() -> AsyncStream<Int>
+    /// Developer › Preview Tips: the tips show again at their next trigger (Help, ADR 0062).
+    var featureTipPreviewing: (any FeatureTipPreviewing)? { get }
+}
 
-    @Published public var userName: String = "" {
+@MainActor
+@Observable
+public final class SettingsViewModel {
+    public typealias Deps = SettingsViewModelDeps
+
+    // MARK: - Public Variables
+
+    public var userName: String = "" {
         didSet {
             let trimmed = userName.trimmingCharacters(in: .whitespacesAndNewlines)
             userDefaultsStorage.sharingUserName = trimmed.isEmpty ? nil : trimmed
         }
     }
 
-    @Published public private(set) var cloudSharingStatus: CloudSharingStatus = .disabled
+    public private(set) var cloudSharingStatus: CloudSharingStatus = .disabled
 
     // TODO(KEEP-188): Show the sharing status again, kept live.
     /// The Shared access row's value: Enabled while the app syncs to a linked file, Disabled while it
@@ -41,43 +54,51 @@ public final class SettingsViewModel: ObservableObject {
         if case .disabled = cloudSharingStatus { return Strings.Settings.sharedAccessDisabled }
         return Strings.Settings.sharedAccessEnabled
     }
-    @Published public var currentTheme: AppColorScheme = .system
-    @Published public private(set) var currentDateFormat: AppDateFormat = .systemShort
-    @Published public private(set) var currentFirstWeekday: FirstWeekday = .system
-    @Published public var showLanguageRestartAlert: Bool = false
+    public var currentTheme: AppColorScheme = .system
+    public private(set) var currentDateFormat: AppDateFormat = .systemShort
+    public private(set) var currentFirstWeekday: FirstWeekday = .system
+    public var showLanguageRestartAlert: Bool = false
 
-    @Published public private(set) var isErasingData: Bool = false
-    @Published public private(set) var isAddingDefaultData: Bool = false
+    public private(set) var isErasingData: Bool = false
+    public private(set) var isAddingDefaultData: Bool = false
 
-    /// App lock, copied from `appLockSettings` by `refreshAppLock()` and after every change.
-    @Published public private(set) var appLock: AppLockSettings = .off
+    /// App lock, read live from the controller (its state is observable).
+    public var appLock: AppLockSettings { deps.appLockSettings.settings }
 
     /// The value of Manage › Recurring: how many recurring rules there are; nil until known.
-    @Published public private(set) var recurringRuleCount: Int?
+    public private(set) var recurringRuleCount: Int?
 
     /// The value of Manage › Tags: how many tags there are; nil until known.
-    @Published public private(set) var tagCount: Int?
+    public private(set) var tagCount: Int?
 
     /// Developer › Preview Tips was tapped in this Settings session.
-    @Published public private(set) var isTipPreviewRequested = false
+    public private(set) var isTipPreviewRequested = false
 
     /// The App lock delay, for the Require picker (`SettingsViewContext`).
     public var appLockDelay: AppLockDelay { appLock.delay }
     /// Transactions › Apple Pay: Wallet's transaction trigger needs iOS 27.
     public let showsApplePay: Bool
-    var defaultCurrencyId: String { userDefaultsStorage.defaultCurrencyId }
+
+    var defaultCurrencyId: String {
+        _ = storageRevision
+        return userDefaultsStorage.defaultCurrencyId
+    }
 
     /// Pinned currencies, shown as the value of Manage › Currencies.
     var pinnedCurrenciesCount: Int {
-        Set([defaultCurrencyId] + (userDefaultsStorage.pinnedCurrencyIds ?? [])).count
+        _ = storageRevision
+        let pinned = userDefaultsStorage.pinnedCurrencyIds ?? []
+        return Set([userDefaultsStorage.defaultCurrencyId] + pinned).count
     }
 
     public var voiceRecognitionLanguageIdentifier: String? {
-        userDefaultsStorage.voiceRecognitionLanguage
+        _ = storageRevision
+        return userDefaultsStorage.voiceRecognitionLanguage
     }
 
     /// Human-readable label for the current voice recognition language setting.
     public var voiceRecognitionLanguageLabel: String {
+        _ = storageRevision
         guard let identifier = userDefaultsStorage.voiceRecognitionLanguage,
               !identifier.isEmpty else {
             return Strings.Common.voiceRecognitionLanguageDefault
@@ -85,46 +106,41 @@ public final class SettingsViewModel: ObservableObject {
         return Locale.current.localizedString(forIdentifier: identifier) ?? identifier
     }
 
+    // MARK: - Constructors
+
+    /// Stores the deps and reads the cheap stored values, so the first frame isn't empty.
+    ///
+    /// The counts and streams are read by ``start()``, which the screen calls from `.task`.
     public init(
-        setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase,
-        configureCloudSharingUseCase: ConfigureCloudSharingUseCase,
-        disableCloudSharingUseCase: DisableCloudSharingUseCase,
-        eraseDataUseCase: EraseDataUseCase,
-        seedDefaultDataUseCase: SeedDefaultDataUseCase,
-        appLockSettings: any AppLockSettingsManaging,
-        recurringRuleCount: AnyPublisher<Int, Never> = Empty().eraseToAnyPublisher(),
-        tagCount: AnyPublisher<Int, Never> = Empty().eraseToAnyPublisher(),
-        featureTipPreviewing: (any FeatureTipPreviewing)? = nil,
+        deps: Deps,
         showsApplePay: Bool = SettingsViewModel.isApplePayAvailable
     ) {
-        self.featureTipPreviewing = featureTipPreviewing
+        self.deps = deps
         self.showsApplePay = showsApplePay
-        self.setDefaultCurrencyUseCase = setDefaultCurrencyUseCase
-        self.configureCloudSharingUseCase = configureCloudSharingUseCase
-        self.disableCloudSharingUseCase = disableCloudSharingUseCase
-        self.eraseDataUseCase = eraseDataUseCase
-        self.seedDefaultDataUseCase = seedDefaultDataUseCase
-        self.appLockSettings = appLockSettings
-        self.userName = UserDefaultsStorage().sharingUserName ?? ""
-
-        cloudSharingStatus = Self.resolveCloudSharingStatus(from: userDefaultsStorage)
-        loadTheme()
-        currentDateFormat = appDateFormatter.format
-        currentFirstWeekday = appCalendar.firstWeekday
-        recurringRuleCountCancellable = recurringRuleCount
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] count in self?.recurringRuleCount = count }
-        tagCountCancellable = tagCount
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] count in self?.tagCount = count }
+        self.userDefaultsStorage = deps.userDefaultsStorage
+        self.userName = deps.userDefaultsStorage.sharingUserName ?? ""
+        self.cloudSharingStatus = Self.resolveCloudSharingStatus(from: userDefaultsStorage)
+        self.currentTheme = deps.userDefaultsStorage.appColorScheme
+        self.currentDateFormat = deps.appDateFormatter.format
+        self.currentFirstWeekday = deps.appCalendar.firstWeekday
     }
 
     /// Whether this iOS has Wallet's transaction trigger for Shortcuts automations (iOS 27).
-    public static var isApplePayAvailable: Bool {
+    nonisolated public static var isApplePayAvailable: Bool {
         if #available(iOS 27, *) {
             return true
         }
         return false
+    }
+
+    // MARK: - Start
+
+    /// Follows the rule and tag counts until the calling task is cancelled. The screen calls it from
+    /// `.task`, so it runs again each time Settings reappears.
+    public func start() async {
+        async let rulesFollowed: Void = followRuleCounts()
+        async let tagsFollowed: Void = followTagCounts()
+        _ = await (rulesFollowed, tagsFollowed)
     }
 
     // MARK: - Theme
@@ -141,13 +157,13 @@ public final class SettingsViewModel: ObservableObject {
     // MARK: - Date Format
 
     public func selectDateFormat(_ format: AppDateFormat) {
-        appDateFormatter.setFormat(format)
+        deps.appDateFormatter.setFormat(format)
         currentDateFormat = format
     }
 
     /// `date` (today by default) rendered in `format`, shown as the option's preview.
     public func dateFormatPreview(_ format: AppDateFormat, date: Date = Date()) -> String {
-        appDateFormatter.string(fromDay: date, format: format)
+        deps.appDateFormatter.string(fromDay: date, format: format)
     }
 
     // MARK: - First Day of Week
@@ -164,9 +180,8 @@ public final class SettingsViewModel: ObservableObject {
             : firstWeekdayTitle(currentFirstWeekday)
     }
 
-    @MainActor
     public func selectFirstWeekday(_ firstWeekday: FirstWeekday) {
-        appCalendar.setFirstWeekday(firstWeekday)
+        deps.appCalendar.setFirstWeekday(firstWeekday)
         currentFirstWeekday = firstWeekday
     }
 
@@ -184,10 +199,12 @@ public final class SettingsViewModel: ObservableObject {
     // MARK: - UI Language
 
     public var currentUILanguageIdentifier: String? {
-        userDefaultsStorage.appUILanguage
+        _ = storageRevision
+        return userDefaultsStorage.appUILanguage
     }
 
     public var currentUILanguageLabel: String {
+        _ = storageRevision
         guard let id = userDefaultsStorage.appUILanguage, !id.isEmpty else {
             return Strings.Settings.uiLanguageSystemDefault
         }
@@ -202,53 +219,48 @@ public final class SettingsViewModel: ObservableObject {
             UserDefaults.standard.set([language.id], forKey: "AppleLanguages")
             userDefaultsStorage.appUILanguage = language.id
         }
+        storageRevision &+= 1
         showLanguageRestartAlert = true
     }
 
     // MARK: - Voice Language
 
     public func setVoiceRecognitionLanguage(_ identifier: String?) {
-        objectWillChange.send()
         userDefaultsStorage.voiceRecognitionLanguage = identifier
+        storageRevision &+= 1
     }
 
     public func setDefaultCurrencyId(_ id: String) {
         guard id != defaultCurrencyId else { return }
 
         Task { @MainActor in
-            await setDefaultCurrencyUseCase.execute(currencyId: id)
-            objectWillChange.send()
+            await deps.setDefaultCurrencyUseCase.execute(currencyId: id)
+            storageRevision &+= 1
         }
     }
 
     /// Re-reads the currency values (default, pinned count) after returning from a Currencies screen.
     public func refreshCurrencyValues() {
-        objectWillChange.send()
+        storageRevision &+= 1
     }
 
     // MARK: - App lock
 
     /// Re-reads App lock from the device: the passcode or Face ID may have changed in iOS Settings.
-    @MainActor
     public func refreshAppLock() {
-        appLockSettings.refreshAvailability()
-        copyAppLockState()
+        deps.appLockSettings.refreshAvailability()
     }
 
     /// Turns App lock on or off; the system asks for Face ID, Touch ID or the passcode first.
     ///
     /// A cancelled prompt leaves the toggle as it was.
-    @MainActor
     public func setAppLockEnabled(_ isEnabled: Bool) async {
         let reason = isEnabled ? Strings.Settings.appLockTurnOnReason : Strings.Settings.appLockTurnOffReason
-        _ = await appLockSettings.setEnabled(isEnabled, reason: reason)
-        copyAppLockState()
+        _ = await deps.appLockSettings.setEnabled(isEnabled, reason: reason)
     }
 
-    @MainActor
     public func selectAppLockDelay(_ delay: AppLockDelay) {
-        appLockSettings.setDelay(delay)
-        copyAppLockState()
+        deps.appLockSettings.setDelay(delay)
     }
 
     /// Re-reads the link to the shared file.
@@ -256,20 +268,18 @@ public final class SettingsViewModel: ObservableObject {
         cloudSharingStatus = Self.resolveCloudSharingStatus(from: userDefaultsStorage)
     }
 
-    @MainActor
     public func configureSharing(folderURL: URL, fileName: String) async {
         do {
-            try await configureCloudSharingUseCase.execute(folderURL: folderURL, fileName: fileName)
+            try await deps.configureCloudSharingUseCase.execute(folderURL: folderURL, fileName: fileName)
             refreshCloudSharingStatus()
         } catch {
             Logger.shared.error("Failed to configure sharing: \(error.localizedDescription)")
         }
     }
 
-    @MainActor
     public func disableSharing() async {
         do {
-            try await disableCloudSharingUseCase.execute()
+            try await deps.disableCloudSharingUseCase.execute()
             refreshCloudSharingStatus()
         } catch {
             Logger.shared.error("Failed to disable sharing: \(error.localizedDescription)")
@@ -280,9 +290,8 @@ public final class SettingsViewModel: ObservableObject {
 
     /// Developer › Preview Tips: "Split a receipt" shows the next time Add Transaction opens, "Hold + to
     /// speak" after the next new transaction (ADR 0062).
-    @MainActor
     public func previewTipsOnNextTrigger() {
-        guard let featureTipPreviewing else {
+        guard let featureTipPreviewing = deps.featureTipPreviewing else {
             Logger.shared.error("[SettingsViewModel] Preview Tips tapped without a tip previewer")
             return
         }
@@ -293,14 +302,13 @@ public final class SettingsViewModel: ObservableObject {
     // MARK: - Default Data
 
     /// Adds the default categories and accounts.
-    @MainActor
     @discardableResult
     public func addDefaultData() async -> SettingsActionResult {
         guard !isAddingDefaultData else { return .skipped }
         isAddingDefaultData = true
         defer { isAddingDefaultData = false }
         do {
-            try await seedDefaultDataUseCase.execute()
+            try await deps.seedDefaultDataUseCase.execute()
             return .succeeded
         } catch {
             Logger.shared.error("Seed default data failed: \(error)")
@@ -310,21 +318,30 @@ public final class SettingsViewModel: ObservableObject {
 
     // MARK: - Erase Data
 
-    @MainActor
     public func eraseAllData() async {
         guard !isErasingData else { return }
         isErasingData = true
         defer { isErasingData = false }
         do {
-            try await eraseDataUseCase.execute()
+            try await deps.eraseDataUseCase.execute()
             refreshCloudSharingStatus()
         } catch {
             Logger.shared.error("Erase data failed: \(error.localizedDescription)")
         }
     }
+
+    // MARK: - Private Variables
+
+    private let deps: Deps
+    /// `deps.userDefaultsStorage` as a mutable existential, so its settable members can be written.
+    @ObservationIgnored private var userDefaultsStorage: UserDefaultsStorageProtocol
+    /// Bumped after a change the storage-derived values below must re-read; they read it, so views
+    /// redraw then.
+    private var storageRevision = 0
 }
 
 // MARK: - SettingsViewContext
+
 extension SettingsViewModel: SettingsViewContext {}
 
 /// Outcome of an in-place Settings action (Add default categories).
@@ -337,10 +354,19 @@ public enum SettingsActionResult: Equatable {
     case skipped
 }
 
+// MARK: - Private Methods
+
 private extension SettingsViewModel {
-    @MainActor
-    func copyAppLockState() {
-        appLock = appLockSettings.settings
+    func followRuleCounts() async {
+        for await count in deps.recurringRuleCounts() {
+            recurringRuleCount = count
+        }
+    }
+
+    func followTagCounts() async {
+        for await count in deps.tagCounts() {
+            tagCount = count
+        }
     }
 
     static func resolveCloudSharingStatus(from userDefaultsStorage: UserDefaultsStorageProtocol) -> CloudSharingStatus {

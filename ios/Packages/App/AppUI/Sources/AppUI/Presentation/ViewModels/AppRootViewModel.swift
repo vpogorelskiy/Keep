@@ -1,6 +1,7 @@
-import Combine
-import IntroGuideApi
+import CoreUtilities
 import Foundation
+import IntroGuideApi
+import Observation
 import SharedAccessApi
 import StorageApi
 
@@ -23,39 +24,32 @@ enum IncomingURLRoute: Equatable {
 /// Progress of a file the user chose to open, files handed to the app, and whether the first-launch intro
 /// still covers the tabs.
 @MainActor
-final class AppRootViewModel: ObservableObject {
+@Observable
+final class AppRootViewModel {
     // MARK: - Constructors
 
     init(deps: AppRootViewModelDeps) {
         documentOpenCoordinator = deps.documentOpenCoordinator
         incomingFileCoordinator = deps.incomingFileCoordinator
-        isShowingIntroGuide = deps.introGuideStatus.isPending
-
-        documentOpenCoordinator.availabilityPublisher
-            .removeDuplicates()
-            .sink { [weak self] in self?.availability = $0 }
-            .store(in: &cancellables)
-        incomingFileCoordinator.openErrorPublisher
-            .sink { [weak self] in self?.incomingFileOpenError = $0 }
-            .store(in: &cancellables)
-        // Emits on the main actor: the status provider is `@MainActor`.
-        deps.introGuideStatus.isPendingPublisher
-            .sink { [weak self] in self?.isShowingIntroGuide = $0 }
-            .store(in: &cancellables)
+        introGuideStatus = deps.introGuideStatus
     }
 
     // MARK: - Public Variables
 
     /// Whether the synced document is open, opening, or unavailable (and why).
-    @Published private(set) var availability: DocumentAvailability = .closed
+    var availability: DocumentAvailability {
+        documentOpenCoordinator.availability
+    }
 
     /// The first-launch intro (IntroGuide) has steps left, such as "Share usage statistics" (ADR 0050): it
     /// covers the tabs.
-    @Published private(set) var isShowingIntroGuide: Bool
+    var isShowingIntroGuide: Bool {
+        introGuideStatus.isPending
+    }
 
     /// Why a file handed to the app couldn't be opened.
     var documentOpenError: DocumentOpenError? {
-        incomingFileOpenError
+        incomingFileCoordinator.openError
     }
 
     /// Drives the error alert; dismissing it clears the error.
@@ -67,9 +61,11 @@ final class AppRootViewModel: ObservableObject {
         }
     }
 
-    /// Asks `MainTabView` to close its sheets when the recovery screen takes over.
-    var dismissPresentationsPublisher: AnyPublisher<Void, Never> {
-        dismissPresentationsSubject.eraseToAnyPublisher()
+    /// Streams a request to close everything presented, until the reading task is cancelled.
+    ///
+    /// `MainTabView` reads it from a `.task` at the root, which is never covered.
+    func dismissPresentationsRequests() -> AsyncStream<Void> {
+        dismissPresentations.events()
     }
 
     // MARK: - Public Methods
@@ -81,7 +77,7 @@ final class AppRootViewModel: ObservableObject {
     /// Closes everything presented, discarding unsaved input: the recovery screen is taking over.
     func dismissEverythingPresented() {
         incomingFileCoordinator.dismiss()
-        dismissPresentationsSubject.send()
+        dismissPresentations.send(())
     }
 
     /// A `.keep` file handed to the app. While the recovery screen is up it goes through that screen's
@@ -98,8 +94,6 @@ final class AppRootViewModel: ObservableObject {
 
     private let documentOpenCoordinator: any DocumentOpenCoordinating
     private let incomingFileCoordinator: any IncomingFileHandling
-    private var cancellables = Set<AnyCancellable>()
-    private let dismissPresentationsSubject = PassthroughSubject<Void, Never>()
-
-    @Published private var incomingFileOpenError: DocumentOpenError?
+    private let introGuideStatus: any IntroGuideStatusProviding
+    private let dismissPresentations = EventBroadcast<Void>()
 }

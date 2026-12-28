@@ -1,20 +1,14 @@
-import Combine
 @testable import CoreUI
 import CoreDomain
-import Observation
 import XCTest
 
 @MainActor
 final class DateSwitcherViewModelTests: XCTestCase {
-    private var changes: PassthroughSubject<Void, Never>!
-    private var calendarChanges: PassthroughSubject<Void, Never>!
     private var calendar: Calendar!
     private var prefix: String!
 
     override func setUp() {
         super.setUp()
-        changes = PassthroughSubject()
-        calendarChanges = PassthroughSubject()
         calendar = Self.calendar(firstWeekday: 2)
         prefix = "a"
     }
@@ -73,13 +67,12 @@ final class DateSwitcherViewModelTests: XCTestCase {
         XCTAssertEqual(sut.formattedDate, "a-03.01 – a-24.12", "ends with a transaction dated after today")
     }
 
-    func testRebuildsTitleWhenFormatChanges() {
+    func testTitleFollowsTheFormat() {
         let sut = makeSUT(period: .day(Self.now))
 
         prefix = "b"
-        changes.send()
 
-        waitUntilTitle(sut, is: "b-30.10")
+        XCTAssertEqual(sut.formattedDate, "b-30.10")
     }
 
     // MARK: - Ranges
@@ -223,9 +216,9 @@ final class DateSwitcherViewModelTests: XCTestCase {
         let sut = makeSUT(period: .week(day(2026, 10, 26)), now: sunday)
 
         calendar = Self.calendar(firstWeekday: 1)
-        calendarChanges.send()
+        sut.calendarDidChange()
 
-        waitUntilTitle(sut, is: "a-01.11 – a-07.11")
+        XCTAssertEqual(sut.formattedDate, "a-01.11 – a-07.11")
         XCTAssertEqual(sut.selectedPeriod, .week(day(2026, 11, 1)))
     }
 
@@ -233,9 +226,9 @@ final class DateSwitcherViewModelTests: XCTestCase {
         let sut = makeSUT(period: .week(day(2026, 10, 5)))
 
         calendar = Self.calendar(firstWeekday: 1)
-        calendarChanges.send()
+        sut.calendarDidChange()
 
-        waitUntilTitle(sut, is: "a-04.10 – a-10.10")
+        XCTAssertEqual(sut.formattedDate, "a-04.10 – a-10.10")
         XCTAssertEqual(sut.selectedPeriod, .week(day(2026, 10, 4)))
     }
 
@@ -243,9 +236,9 @@ final class DateSwitcherViewModelTests: XCTestCase {
         let sut = makeSUT(period: .month(10, year: 2026))
 
         calendar = Self.calendar(firstWeekday: 1)
-        calendarChanges.send()
+        sut.calendarDidChange()
 
-        waitUntilTitle(sut, is: "a-10/2026")
+        XCTAssertEqual(sut.formattedDate, "a-10/2026")
         XCTAssertEqual(sut.selectedPeriod, .month(10, year: 2026))
     }
 
@@ -270,26 +263,6 @@ private extension DateSwitcherViewModelTests {
         calendar.date(from: DateComponents(year: year, month: month, day: day))!
     }
 
-    func waitUntilTitle(_ sut: DateSwitcherViewModel, is title: String) {
-        let rebuilt = expectation(description: "title \(title)")
-        fulfill(rebuilt, whenTitleOf: sut, is: title)
-        wait(for: [rebuilt], timeout: 1)
-    }
-
-    /// Observation reports one change, before it is applied, so the check repeats until the title matches.
-    func fulfill(_ expectation: XCTestExpectation, whenTitleOf sut: DateSwitcherViewModel, is title: String) {
-        let current = withObservationTracking {
-            sut.formattedDate
-        } onChange: {
-            Task { @MainActor in
-                self.fulfill(expectation, whenTitleOf: sut, is: title)
-            }
-        }
-        if current == title {
-            expectation.fulfill()
-        }
-    }
-
     func testPeriodChangeIsReported() {
         let sut = makeSUT(period: .day(Self.now))
         var reported: [SelectedPeriod] = []
@@ -311,13 +284,9 @@ private extension DateSwitcherViewModelTests {
             selectedPeriod: period,
             periodFormatter: DatePeriodFormatter(
                 day: { [unowned self] date in "\(prefix!)-\(formatter.string(from: date))" },
-                month: { [unowned self] month, year in "\(prefix!)-\(month)/\(year)" },
-                changes: changes.eraseToAnyPublisher()
+                month: { [unowned self] month, year in "\(prefix!)-\(month)/\(year)" }
             ),
-            calendar: PeriodCalendar(
-                current: { [unowned self] in calendar },
-                changes: calendarChanges.eraseToAnyPublisher()
-            ),
+            calendar: PeriodCalendar(current: { [unowned self] in calendar }),
             now: { now }
         )
     }

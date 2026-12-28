@@ -16,7 +16,7 @@ struct CategoryDeletionSheet: View {
         categoryId: String,
         onDeleted: @escaping () -> Void = {}
     ) {
-        _viewModel = StateObject(wrappedValue: Container.shared.categoryDeletionViewModel(categoryId))
+        _viewModel = State(wrappedValue: Container.shared.categoryDeletionViewModel(categoryId))
         self.onDeleted = onDeleted
     }
 
@@ -160,7 +160,7 @@ struct CategoryDeletionSheet: View {
 
     // MARK: - Private Variables
 
-    @StateObject private var viewModel: CategoryDeletionViewModel
+    @State private var viewModel: CategoryDeletionViewModel
     @State private var showsDestinationPicker = false
     @State private var detent: PresentationDetent = .medium
     @Environment(\.dismiss)

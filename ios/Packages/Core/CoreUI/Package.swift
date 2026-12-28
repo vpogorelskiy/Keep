@@ -11,24 +11,25 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../CombineCompat"),
         .package(path: "../Assets"),
         .package(path: "../CoreDomain"),
-        .package(path: "../Icons")
+        .package(path: "../CoreUtilities"),
+        .package(path: "../Icons"),
+        .package(path: "../../Support/TestSupport")
     ],
     targets: [
         .target(
             name: "CoreUI",
             dependencies: [
-                "CombineCompat",
                 "Assets",
                 "CoreDomain",
+                "CoreUtilities",
                 "Icons"
             ]
         ),
         .testTarget(
             name: "CoreUITests",
-            dependencies: ["CoreUI", "CoreDomain"]
+            dependencies: ["CoreUI", "CoreDomain", "TestSupport"]
         )
     ],
     swiftLanguageModes: [.v5]

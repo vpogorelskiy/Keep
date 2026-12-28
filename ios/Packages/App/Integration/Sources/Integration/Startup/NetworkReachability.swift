@@ -1,4 +1,3 @@
-import Combine
 import CoreUtilities
 import Foundation
 import Network
@@ -7,18 +6,18 @@ import Network
 final class NetworkReachability: ConnectivityService, @unchecked Sendable {
     // MARK: - Public Methods
 
+    /// Streams whether the device is online: the current value first, then it after every change.
+    ///
+    /// Each call makes its own stream, which ends when the reading task is cancelled.
     func onlineUpdates() -> AsyncStream<Bool> {
         startIfNeeded()
-        return AsyncStream { continuation in
-            let subscription = subject.removeDuplicates().sink { continuation.yield($0) }
-            continuation.onTermination = { _ in subscription.cancel() }
-        }
+        return online.updates()
     }
 
     // MARK: - Private Variables
 
     private let monitor = NWPathMonitor()
-    private let subject = CurrentValueSubject<Bool, Never>(true)
+    private let online = ValueBroadcast<Bool>(true)
     private let lock = NSLock()
     private var isStarted = false
 
@@ -35,8 +34,8 @@ private extension NetworkReachability {
         defer { lock.unlock() }
         guard !isStarted else { return }
         isStarted = true
-        monitor.pathUpdateHandler = { [subject] path in
-            subject.send(path.status == .satisfied)
+        monitor.pathUpdateHandler = { [online] path in
+            online.sendIfChanged(path.status == .satisfied)
         }
         monitor.start(queue: DispatchQueue(label: Constants.queueLabel))
     }
