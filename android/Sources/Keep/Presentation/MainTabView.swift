@@ -1,6 +1,8 @@
 import Assets
+import Budgets
 import CoreUI
 import FactoryKit
+import Overview
 import SwiftUI
 import Transactions
 
@@ -15,8 +17,8 @@ enum AppTab: String, Hashable {
 
 /// The tab bar with the sheets it presents: Android's counterpart of AppUI's `MainTabView`.
 ///
-/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). Only Transactions is ported; the other tabs
-/// and the sheets are placeholders until their screens arrive (milestone m-8).
+/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). The Add and Settings sheets are placeholders until their screens
+/// arrive (milestone m-8).
 struct MainTabView: View {
     // MARK: - Constructors
 
@@ -60,9 +62,10 @@ struct MainTabView: View {
 
     private var tabView: some View {
         TabView(selection: tabSelection) {
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.home, icon: Icons.AppUI.Tab.home)
-            }
+            HomeTab(
+                onOpenBudget: { selectedTab = .budget },
+                onAddTransaction: { isAddPresented = true }
+            )
             .tag(AppTab.home)
             .tabItem { tabIcon(.home) }
 
@@ -77,15 +80,11 @@ struct MainTabView: View {
                 .tag(AppTab.add)
                 .tabItem { tabIcon(.add) }
 
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.budget, icon: Icons.AppUI.Tab.budget)
-            }
+            BudgetTab()
             .tag(AppTab.budget)
             .tabItem { tabIcon(.budget) }
 
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.overview, icon: Icons.AppUI.Tab.overview)
-            }
+            OverviewTab()
             .tag(AppTab.overview)
             .tabItem { tabIcon(.overview) }
         }
@@ -94,8 +93,8 @@ struct MainTabView: View {
             ShellStrings.home,
             Strings.Common.transactionsTitle,
             nil,
-            ShellStrings.budget,
-            ShellStrings.overview
+            Strings.Budgets.title,
+            Strings.Overview.title
         ])
     }
 

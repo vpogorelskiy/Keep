@@ -8,14 +8,19 @@ import SwiftUI
 struct AndroidTabScreen<Content: View>: View {
     // MARK: - Constructors
 
-    init(@ViewBuilder content: @escaping () -> Content) {
+    /// - Parameter path: what is pushed on the tab's stack; tabs that push nothing leave it out.
+    init(
+        path: Binding<NavigationPath>? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.path = path
         self.content = content
     }
 
     // MARK: - UI Structure
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: path ?? $ownPath) {
             content()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -34,7 +39,10 @@ struct AndroidTabScreen<Content: View>: View {
 
     // MARK: - Private Variables
 
+    private let path: Binding<NavigationPath>?
     private let content: () -> Content
+
+    @State private var ownPath = NavigationPath()
 
     @Environment(\.settingsNavigationHandler) private var settingsHandler
 }

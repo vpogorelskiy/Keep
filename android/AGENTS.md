@@ -1,6 +1,6 @@
 # Android app
 
-Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. A shell so far (KEEP-140); setup,
+Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. What is ported so far, setup,
 commands and versions are in `README.md`. Work on it goes to the `skip` branch (`../AGENTS.md`).
 
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare

@@ -1,3 +1,4 @@
+import Accounts
 import AccountsApi
 import Analytics
 import CategoriesApi
@@ -13,11 +14,11 @@ import TransactionsApi
 /// The Transactions list's services: Transactions' own use cases, and `FeatureAdapters` for those of the
 /// features that don't build for Android yet.
 struct AndroidTransactionsListDeps: TransactionsViewModelDeps {
-    let getAccountsUseCase: GetAccountsUseCase = AndroidGetAccountsUseCase()
     let getCategoriesUseCase: GetCategoriesUseCase = AndroidGetCategoriesUseCase()
     let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
     let getRecurringRulesUseCase: GetRecurringRulesUseCase = AndroidGetRecurringRulesUseCase()
 
+    var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }
     var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
     var getTransactionSummaryUseCase: GetTransactionSummaryUseCase { Container.shared.getTransactionSummaryUseCase() }
     var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase {
