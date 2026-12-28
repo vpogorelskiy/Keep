@@ -1,14 +1,19 @@
 ---
-id: DRAFT-031
+id: KEEP-201
 title: 'Android: format dates and numbers in the device language'
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-28T17:27:00Z'
+updated_date: '2026-12-28T17:28:00Z'
 labels:
   - android
   - skip
   - skip-branch
-dependencies: []
+milestone: m-8
+dependencies:
+  - KEEP-140
+type: feature
+project: android
 ---
 
 ## Description
@@ -22,6 +27,14 @@ Also check: Calendar in the environment (\.calendar) is unavailable on Android, 
 
 Related: KEEP-140 (PR #28), ios/doc/decisions/0084.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 On an emulator set to German, month names, dates and amounts on the Transactions screen use German formats; screenshot in the notes
+- [ ] #2 A per-app language chosen in Android settings changes the date and number formats too
+- [ ] #3 The first weekday follows the device region wherever a calendar is shown, or the gap is recorded with its fix
+- [ ] #4 Unit tests cover how the locale is derived, and iOS formatting is unchanged
+<!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
