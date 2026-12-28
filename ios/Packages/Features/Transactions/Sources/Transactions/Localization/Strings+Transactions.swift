@@ -441,12 +441,11 @@ extension Strings {
 
         /// "5 results": the summary card caption while searching.
         public static func searchResults(_ count: Int) -> String {
-            let format = String(
+            String(
                 localized: "transactions.search.results",
-                defaultValue: "%lld results",
+                defaultValue: "\(count) results",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         // Summary card
