@@ -1,8 +1,9 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`ios/Packages`. So far one screen: the iOS Transactions list on in-memory demo data (`Sources/Keep/Demo/`), with a
-toolbar button that swaps in 10,000 rows.
+`ios/Packages`. So far a shell (KEEP-140): the tab bar, a space file in the app's storage with its SQLite copy, and the
+iOS Transactions list. The other tabs, Settings and the add sheet are placeholders; in a debug build the sheet adds a
+sample transaction.
 
 ## Setup (Apple Silicon Mac)
 
@@ -60,7 +61,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 
 ## Shared packages on Android
 
-Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, AppLock's `AppLockApi` and the list part of
+Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, AppLock's `AppLockApi` and the list part of
 Transactions build for Android; `SharedPackages/Package.swift` is the list, and `fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
@@ -76,11 +77,12 @@ Transactions build for Android; `SharedPackages/Package.swift` is the list, and 
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore and AutomergeStore on an API 34 emulator. `scripts/ci-setup.sh` installs the tools;
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and LocalFileStorage on an API 34 emulator.
+The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
 (here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.
 
-Tests of those four packages that don't run on Android:
+Tests of those packages that don't run on Android:
 
 | Tests | Why |
 |---|---|
@@ -117,6 +119,10 @@ unstripped ("Unable to strip the following libraries").
 | Path | Contents |
 |---|---|
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
+| `Sources/Keep/Composition/` | The composition root: Factory registrations and adapters for feature packages not built here yet (ADR 0084) |
+| `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
+| `Sources/Keep/Presentation/` | The tab bar, one `NavigationStack` per tab, placeholders |
+| `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
 | `SharedPackages/` | The umbrella package over every shared package with an Android part; no product uses it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
 | `Android/` | The Gradle project, as Skip generates it |
@@ -128,6 +134,12 @@ The generator also writes `Darwin/`, an iOS app for the same code. The Android b
 isn't here: the iOS app is `ios/`.
 
 ## Known limits
+
+- `Locale.current` is `en_001` in native Swift, whatever the device or app language: strings follow the language,
+  month names and number formats don't. `DeviceLocale` reads the device's locale from Java for the default currency.
+- SkipUI announces a symbol image by its asset name (`glyph.gear.bold`) and drops an `accessibilityLabel` on a tab
+  item; `TabBarAccessibility` names the tabs.
+- SwiftUI's `\.calendar` environment value is unavailable, so date pickers follow the device's calendar.
 
 - In a skipstone module `UserDefaults` is Skip's SharedPreferences bridge, which needs the JVM. `skip android test`
   starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.
@@ -145,7 +157,7 @@ isn't here: the iOS app is `ios/`.
   override the `async` form.
 - Incremental builds don't always pick up a new folder of resources in the app module (a new symbol set stays out
   of the APK). Remove `.build/plugins/outputs/android/Keep` and build again.
-- Skip copies the read-only Automerge package into its build folder; `env.sh` makes the copies writable so the next
-  build can replace them.
+- Skip copies the read-only Automerge and GRDB packages into its build folder; `env.sh` makes the copies writable so
+  the next build can replace them.
 - The Android build also compiles the app and packages for iOS (arm64), so Apple-side tools such as `actool` check
   the same sources and resources.

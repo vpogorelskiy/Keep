@@ -1,6 +1,6 @@
 # 0054. PRs run their affected tests in Xcode Cloud, with a local fallback (2026-12-01)
 
-Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11) and KEEP-180 (2026-12-14, ADR 0068)
+Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068) and KEEP-140 (2026-12-28)
 
 **Decision:**
 - An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/`. It runs only the tests
@@ -23,9 +23,11 @@ Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11) and KEEP-180 (2026
   `test_selection.py check` (run by `test_all`, `test_package` and `ci_post_clone.sh`) fails when a package,
   target or suite is missing from a plan, the workspace or the UI map.
 - Agents (`backlog-task` skill, step Work): after each phase, build and run the unit tests of the changed
-  packages locally, then commit. When every phase is implemented: push, open a **draft** PR (its push starts the
-  cloud run), run `fastlane cloud_tests`, fix what it reports, push again. The PR is marked ready (`gh pr ready`)
-  only when the task is finished; the hook checks the task at that point, and only for a plan at the draft.
+  packages locally, then commit. When every phase is implemented: push, open the PR **ready for review**, run
+  `fastlane cloud_tests` (and wait for the Android run of a PR into `skip`, ADR 0083), fix what they report, push
+  again. The agent says the PR is ready to merge only when those runs passed, and `/merge-pr` only merges and
+  cleans up: it runs no tests or checks (KEEP-140). Before, the PR stayed a draft until the tests had passed and
+  `/merge-pr` checked the task and CI itself, so a run started by its own "done" commit held up the merge.
   `affected_tests` lists the selection; `run:true` runs it locally.
 - Xcode Cloud checks the files filter against the whole PR, so every push to a PR with iOS changes starts a run
   (seen on PR #66: a backlog-only push started run 2 and cancelled run 1). A push whose last commit says
@@ -104,7 +106,7 @@ against the 25 included (measured: a full run is 108 min); a one-feature PR with
   no usage endpoint; the private one needs an Apple ID session and can break without notice.
 - *Cloud runs on task-branch pushes before any PR (Branch Changes condition):* Xcode Cloud allows manual branch
   runs only for branches a start condition covers, and that condition would also start a run on every push;
-  opening the PR then tests the same commit again. A draft PR once all phases are done gives one run per push.
+  opening the PR then tests the same commit again. A PR opened once all phases are done gives one run per push.
 - *Two test actions (unit plan + UI plan):* each action builds on its own, two clean builds per run.
 - *Local only:* the CPU contention this task removes.
 - *GitHub Actions macOS runners:* billed minutes on a private repo at a 10× macOS multiplier; reconsider when

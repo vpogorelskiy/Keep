@@ -4,6 +4,7 @@ paths:
   - "ios/Packages/Services/AutomergeStore/**/*.swift"
   - "ios/Packages/Services/AutomergeStoreApi/**/*.swift"
   - "ios/Packages/Services/AppleFileStorage/**/*.swift"
+  - "ios/Packages/Services/LocalFileStorage/**/*.swift"
   - "ios/Packages/Services/StorageApi/**/*.swift"
   - "ios/Packages/App/Integration/Sources/Integration/DI/Container+StorageRegistration.swift"
   - "ios/Packages/Core/CoreDomain/**/*.swift"

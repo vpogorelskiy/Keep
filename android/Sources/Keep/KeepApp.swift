@@ -16,9 +16,9 @@ let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", catego
     }
 
     public var body: some View {
-        ContentView()
+        MainTabView()
             .task {
-                logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")
+                await AndroidLaunchTasks.shared.run()
             }
     }
 }
@@ -43,10 +43,12 @@ let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", catego
 
     /* SKIP @bridge */public func onResume() {
         logger.debug("onResume")
+        Task { @MainActor in AndroidLaunchTasks.shared.appResumed() }
     }
 
     /* SKIP @bridge */public func onPause() {
         logger.debug("onPause")
+        Task { @MainActor in AndroidLaunchTasks.shared.appPaused() }
     }
 
     /* SKIP @bridge */public func onStop() {

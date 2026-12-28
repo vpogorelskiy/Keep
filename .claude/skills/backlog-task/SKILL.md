@@ -23,8 +23,8 @@ resources `backlog://workflow/task-execution` and `backlog://workflow/task-final
 | Status | Meaning | Set by |
 |---|---|---|
 | To Do | Ready to pick up | Planning session on `main` |
-| In Progress | A workspace is working on it (its PR may be open as a draft) | The agent, when work starts |
-| In Review | Its PR is ready for review | The agent, when it marks the PR ready |
+| In Progress | A workspace is working on it | The agent, when work starts |
+| In Review | Its PR is ready for review; its tests may still be running | The agent, after the last phase commit |
 | Done | PR merged | `/merge-pr`, in the PR's last commit |
 
 A status change on the task's own branch also moves its Orca workspace on the board (`onStatusChange` →
@@ -60,31 +60,39 @@ A status change on the task's own branch also moves its Orca workspace on the bo
 
 ## 3. Work
 
-Phase by phase, then the PR and the cloud tests (iOS, ADR 0054):
+Phase by phase, then the PR, then the tests:
 
 1. **After each phase:** build, run the unit tests of the packages the phase changed (and of those that import
    an API it changed), then commit. Locally, under the xcodebuild lock (`ios/AGENTS.md` → Definition of done).
-2. **When every phase is implemented:** lint, push the branch and open a **draft** PR without asking:
-   `gh pr create --draft` (the hook allows it once the task is In Progress and has a plan). A branch that
-   started from `release/ios-<x.y.z>` (a review fix) opens it with `--base release/ios-<x.y.z>`; after it's merged,
-   the user runs `/ios-release merge-back`. A `skip-branch` task opens it with `--base skip` (the hook blocks any
-   other base, and `--base skip` for every other task). `lint`, `cloud_tests` and `affected_tests` diff against
-   the PR's base, or the task's base while there's no PR. Add the PR URL to
-   the task (`addReferences` / `--add-ref`). Opening the PR starts its Xcode Cloud run (not for a PR into a release
-   branch: `cloud_tests` runs its tests locally, ADR 0068).
-3. **Run `fastlane cloud_tests`** (in the background, up to ~60 min). It waits for the PR's run of the affected
-   unit and UI tests and prints failing tests; when the cloud gives no result (usage limit, outage) it runs the
-   same tests locally.
-4. **Fix what it reports**, test the fix locally (`test_package`, `ui_test_suite … test:…`), commit, push and run
-   `cloud_tests` again. Every push to the open PR starts a cloud run (Xcode Cloud checks its file filter against
-   the whole PR), so push a batch of fixes, not each one.
+2. **Right after the last phase commit,** open the PR **ready for review**, without asking: finish the task
+   (step 4), push, then `gh pr create` (a draft that is already open: `gh pr ready`). A branch that started from
+   `release/ios-<x.y.z>` (a review fix) opens it with `--base release/ios-<x.y.z>`; after it's merged, the user
+   runs `/ios-release merge-back`. A `skip-branch` task opens it with `--base skip` (the hook blocks any other
+   base, and `--base skip` for every other task). `lint`, `cloud_tests` and `affected_tests` diff against the
+   PR's base, or the task's base while there's no PR. Add the PR URL to the task (`addReferences` / `--add-ref`).
+   The commit at the head of the PR when it opens has no `[ci skip]`, or no test run starts.
+3. **Run the required tests,** iOS and Android side by side, in the background. They're part of the
+   implementation, never left for `/merge-pr`:
+   - **iOS:** `fastlane cloud_tests` (up to ~60 min). It waits for the PR's Xcode Cloud run of the affected unit
+     and UI tests and prints failing tests; when the cloud gives no result (a PR into `skip` or a release branch,
+     a usage limit, an outage) it runs the same tests locally.
+   - **Android** (PR into `skip`): wait for the PR's "Android" run on GitHub (`gh pr checks --watch`). No run
+     starts when the PR changes nothing in the workflow's `paths`. A watch that stops on a network error says
+     nothing about the run: check it again.
+4. **Fix what they report,** test the fix locally (`test_package`, `ui_test_suite … test:…`,
+   `android/scripts/build-packages.sh`), commit, push and run step 3 again. Every push to the open PR can start a
+   run, so push a batch of fixes, not each one.
 5. **While the PR is open, a commit that changes no tested code** (`backlog/`, docs, `ios/fastlane/`) gets
-   `[ci skip]` in its message when it's the last one you push, so the push starts no cloud run. `cloud_tests` then
-   reuses the run of the last tested commit. Never put `[ci skip]` on a commit that changes app, package or
-   test code.
+   `[ci skip]` in its message when it's the last one you push, so the push starts no run (both platforms check
+   their file filter against the whole PR). Never put `[ci skip]` on a commit that changes app, package or test
+   code, and don't push such a commit together with a `[ci skip]` commit on top: it skips the code's run too.
 6. **A PR whose iOS changes are only Markdown** (package READMEs, `ios/doc/`): give every commit you push
    `[ci skip]` and don't run `cloud_tests`. The workflow's file filter matches folders, not file types, so a
    README in `ios/Packages/` would otherwise start a run that only re-tests unchanged code.
+7. **Tell the user the PR is ready to merge** only when nothing is left to run: the iOS tests passed, the Android
+   run of the last commit that changed tested code passed, everything is committed and pushed, the PR is
+   mergeable and `check_backlog_task.py --require review` passes. `/merge-pr` relies on that and checks nothing.
+   Until then, say what is still running.
 
 - Check off an acceptance criterion as soon as it's verified (`acceptanceCriteriaCheck` / `--check-ac N`).
 - Record deviations, decisions and findings with notes (`notesAppend` / `--append-notes`).
@@ -127,20 +135,20 @@ After `ios-review-pr` (or any review) on the task's changes:
    privacy, comments, project-rule, other. Example:
    `Review full 2026-11-20: 0 Critical, 3 Important (2 concurrency, 1 test-gap), 4 Advisory; added: lint onappear_task, rule line on load cancellation`
 
-## 4. Finish (mark the PR ready for review)
+## 4. Finish (before the PR is marked ready)
 
-1. Run the platform's definition of done (`ios/AGENTS.md`; for iOS it includes a passing `cloud_tests`), then
-   check the task's Definition of Done items (`definitionOfDoneCheck` / `--check-dod N`). An item that doesn't
-   apply: check it and say why in the notes.
+1. Run the local part of the platform's definition of done (`ios/AGENTS.md`), then check the task's Definition of
+   Done items (`definitionOfDoneCheck` / `--check-dod N`). An item that doesn't apply: check it and say why in
+   the notes. The PR's test runs come after (step Work, 3).
 2. All ACs checked; update the plan if the solution changed.
-3. Write the final summary: what changed, why, how it was verified, follow-ups.
-4. Set **In Review**, commit `backlog/` and push, then mark the PR ready: `gh pr ready` (no need to wait for the
-   user to ask). `python3 -I scripts/check_backlog_task.py --require review` must pass; Claude Code's hook blocks
-   `gh pr ready` (and a non-draft `gh pr create`) on a `KEEP-` branch until it does. A task without iOS changes
-   may skip the draft and open the PR here directly. The In Review commit changes only `backlog/`: give it
-   `[ci skip]` (step Work, 5).
-5. Merging is `/merge-pr` (the user runs it): it sets Done, merges into the PR's base and cleans up the
-   workspace. For a PR into `skip` it also copies the task's `backlog/` changes to `main`.
+3. Write the final summary: what changed, why, how it was verified, follow-ups. Update it if the test runs lead
+   to changes.
+4. Set **In Review** and commit `backlog/`; then push and open the PR (step Work, 2).
+   `python3 -I scripts/check_backlog_task.py --require review` must pass; Claude Code's hook blocks
+   `gh pr ready` (and a non-draft `gh pr create`) on a `KEEP-` branch until it does.
+5. Merging is `/merge-pr` (the user runs it, once you've said the PR is ready to merge): it sets Done, merges into
+   the PR's base and cleans up the workspace. For a PR into `skip` it also copies the task's `backlog/` changes to
+   `main`.
 
 ## Committing task files
 

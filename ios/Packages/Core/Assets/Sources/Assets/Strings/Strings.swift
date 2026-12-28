@@ -425,19 +425,19 @@ public enum Strings {
 
         /// "Every 2 days" (2 or more): the header, the drafts row and the start of the summary.
         public static func repeatEveryDays(_ count: Int) -> String {
-            String.localizedStringWithFormat(String(localized: "common.repeat.everyN.days", defaultValue: "Every %lld days", bundle: .module), count)
+            String(localized: "common.repeat.everyN.days", defaultValue: "Every \(count) days", bundle: .module)
         }
 
         public static func repeatEveryWeeks(_ count: Int) -> String {
-            String.localizedStringWithFormat(String(localized: "common.repeat.everyN.weeks", defaultValue: "Every %lld weeks", bundle: .module), count)
+            String(localized: "common.repeat.everyN.weeks", defaultValue: "Every \(count) weeks", bundle: .module)
         }
 
         public static func repeatEveryMonths(_ count: Int) -> String {
-            String.localizedStringWithFormat(String(localized: "common.repeat.everyN.months", defaultValue: "Every %lld months", bundle: .module), count)
+            String(localized: "common.repeat.everyN.months", defaultValue: "Every \(count) months", bundle: .module)
         }
 
         public static func repeatEveryYears(_ count: Int) -> String {
-            String.localizedStringWithFormat(String(localized: "common.repeat.everyN.years", defaultValue: "Every %lld years", bundle: .module), count)
+            String(localized: "common.repeat.everyN.years", defaultValue: "Every \(count) years", bundle: .module)
         }
 
         public static let addAccount = String(

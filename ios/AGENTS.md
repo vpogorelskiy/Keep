@@ -34,7 +34,7 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 
 - `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, Analytics,
   AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
-  Help, IconPicker, Icons, Integration, IntroGuide, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
+  Help, IconPicker, Icons, Integration, IntroGuide, LocalFileStorage, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
   StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.)
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
   use `agvtool` or fastlane actions that read or edit the project: they don't know the format.
@@ -78,10 +78,11 @@ Steps 1–3 run locally after each phase of a task, before its commit; step 4 on
    UI-test helper changes, and asks before anything broader (ADR 0063); a task checklist that still says
    "the UI suite passes" means this too.
 3. `fastlane lint` reports nothing on your changes.
-4. All phases done: push, open the draft PR (`backlog-task` skill, step Work), then run `fastlane cloud_tests`
-   in the background (up to ~60 min). It waits for the PR's Xcode Cloud run of the affected unit and UI tests
-   and must pass, or its local fallback must. Fix what it reports, push, run it again. Don't run `ui_test_all`
-   for this. Changes outside `ios/` (backlog, docs) need no cloud run (ADR 0054).
+4. All phases done: push, open the PR ready for review (`backlog-task` skill, step Work), then run
+   `fastlane cloud_tests` in the background (up to ~60 min). It waits for the PR's Xcode Cloud run of the affected
+   unit and UI tests and must pass, or its local fallback must. A PR into `skip` also needs its "Android" run on
+   GitHub to pass. Fix what they report, push, run them again. Don't run `ui_test_all` for this. Changes outside
+   `ios/` (backlog, docs) need no cloud run (ADR 0054).
 5. Self-check: walk your diff against `../.claude/rules/ios/swift-correctness.md` (failure paths, async,
    accessibility, tests) and grep comments, `///` docs and `doc/` for text the change made stale.
 6. Docs change with the code: `doc/UI_STRUCTURE.md` (screens, navigation), `doc/ARCHITECTURE.md`
@@ -90,7 +91,8 @@ Steps 1–3 run locally after each phase of a task, before its commit; step 4 on
    `README.md` if it has one (AppUI, Integration, Transactions, Recurring, SQLiteStore, AutomergeStore, AppleFileStorage, StorageApi, Icons).
 7. The backlog task is finished as in the `backlog-task` skill: ACs and Definition of Done checked, final
    summary written, `python3 -I scripts/check_backlog_task.py --require review` passes (from the repo root).
-   The user merges with `/merge-pr`.
+   Say the PR is ready to merge only after item 4's runs passed: the user merges with `/merge-pr`, which runs
+   no tests or checks.
 
 ## Swift rules (every change)
 
@@ -124,7 +126,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   read it before changing that package.
 - Use cases `{Verb}{Entity}UseCase` (+`Impl`); repository protocols in CoreDomain, implementations
   `*RepositorySQLiteImpl` in SQLiteStore. Features resolve repositories through the keys in `StorageApi`
-  and never depend on SQLiteStore, AutomergeStore or AppleFileStorage; Integration registers the implementations
+  and never depend on SQLiteStore, AutomergeStore, AppleFileStorage or LocalFileStorage; Integration registers the implementations
   (`Container+StorageRegistration.swift`). Feature tests register mocks for the keys they use.
 
 ## Localization and icons
@@ -170,7 +172,7 @@ editing such files.
 | `../.claude/rules/ios/analytics.md` | Presentation code, screens, AppUI, Analytics, app target |
 | `../.claude/rules/ios/ui-tests.md` | `*Screen.swift`, `*Sheet.swift`, UI tests |
 | `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`) |
-| `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, StorageApi, CoreDomain |
+| `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage, StorageApi, CoreDomain |
 | `../.claude/rules/design.md` | Design tokens, `CoreUI/DesignSystem`, `Colors.xcassets` |
 
 ## Skills
