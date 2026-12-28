@@ -91,6 +91,12 @@ jobs:
         with:
           gradle-version: "9.9.4"
 
+      - name: Show why the Skip prebuild fails
+        if: matrix.job == 'apk'
+        run: |
+          source android/scripts/env.sh
+          skip plugin --prebuild --package-path android --plugin-ref "$RUNNER_TEMP/plugin-ref" 2>&1 | tail -60
+
       - name: Build the app's debug APK
         if: matrix.job == 'apk'
         run: android/scripts/build.sh
