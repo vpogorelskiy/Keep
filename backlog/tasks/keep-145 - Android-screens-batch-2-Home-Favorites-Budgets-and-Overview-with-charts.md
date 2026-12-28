@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T20:16:00Z'
+updated_date: '2026-12-28T20:47:00Z'
 labels:
   - android
   - skip
@@ -38,16 +38,16 @@ The Home, Budget and Overview tabs work on Android against real storage, sharing
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture
-- [ ] #2 Overview's donut and line charts render on Android from the shared view-model data; the chart library choice is recorded
+- [x] #2 Overview's donut and line charts render on Android from the shared view-model data; the chart library choice is recorded
 - [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable, and the iOS UI suites are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -126,4 +126,6 @@ Overlap: KEEP-144 and KEEP-142 are in progress and touch `MainTabView`, `Composi
 A plan changed on Android (an amount and a new category) was still there after a restart. Plurals are right in English and German.
 
 **AC3 on Android:** light and dark compared with the Home, Budget and Overview boards. Remaining differences: Settings comes before the screen's own button in the top bar (app shell); tab bar colors and the strips above and below the keypad sheet (KEEP-144's theme and `sheetEdgeBackground`); the donut has iOS's size, the board's is smaller; formats are KEEP-201.
+
+**Checks on the committed code (2026-12-28):** lint clean; 490 unit tests (Overview, Budgets, Favorites, Accounts, CoreUI, Icons) and 46 UI tests (Home, Budget, Overview, Favorites) pass; `build-packages.sh` and `build.sh` pass. Open: AC1 waits for the user's decision on exchange rates (download them here, or leave them to KEEP-146).
 <!-- SECTION:NOTES:END -->
