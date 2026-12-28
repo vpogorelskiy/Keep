@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T17:55:00Z'
+updated_date: '2026-12-28T17:59:00Z'
 labels:
   - android
   - sync
@@ -63,3 +63,70 @@ Permission revoked, file deleted or moved, provider offline, a write lost to a c
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch = origin/skip, PR into `skip`. Status: waiting for the user's approval of D1-D9. The file extension is `.keep` (the ACs still say `.wg`).
+
+## What exists already
+- The merge-and-retry loop (`AutomergeStoreImpl.saveDocument`, 3 retries) and `ConditionalWriteTests`: AC3's core. No SAF provider, picker, sharing screen or recovery screen on Android.
+- Found while planning: when a write fails, the edit is only in memory and SQLite. If the app is then killed, the next open finds reflected heads the file doesn't have, rebuilds SQLite from the file and the edit is lost. On iOS iCloud's local copy hides this; SAF has none.
+
+## Decisions
+- **D1 Package `Services/SharedFileStorage`** (new, Foundation only, never imports Automerge): `DocumentSpaceFileProvider` and `DocumentSpaceFile`, written against a small protocol `DocumentAccess` (metadata, read, write, take/release/has permission, observe). It delegates the local file to `LocalSpaceFileProvider`. All logic is tested on iOS and Android with a fake; `skip android test` starts no JVM, so JNI code can't be unit-tested.
+- **D2 Android calls in one small Kotlin class** in the app module (`#if SKIP`, bridged, as skip-android-bridge's `UserDefaultsAccess`), over `ContentResolver` and `DocumentsContract`; Swift `AndroidDocumentAccess` maps its results. Fallback if bridging bytes fails: `AnyDynamicObject`, as `DeviceLocale`. Rejected: everything through `AnyDynamicObject` (untyped, checked only at run time).
+- **D3 Pickers** are Android's `PlatformPresenters` (ADR 0082), set at the root. Export = `ACTION_CREATE_DOCUMENT`, then copy the temporary file into the new document; open = `ACTION_OPEN_DOCUMENT`. CoreUI gets open-picker variants without `UTType`. MIME type: create with `application/octet-stream`, open with `*/*`, then check the content (providers don't know `.keep`). Share sheet: KEEP-146.
+- **D4 Version = SHA-256 of the bytes** (`SHA256Hasher`). Last-modified and size may be missing or too coarse; they are only the cheap check while polling. Reads are repeated when the metadata changed during the read, so another app's half-written file isn't taken as corrupt.
+- **D5 A working copy per linked file in app storage**, written atomically *before* every write to the shared file and kept until unlink. It covers a failed write, an exhausted retry, a crash in the middle of a write (SAF writes truncate first, they aren't atomic) and another writer overwriting ours.
+  - On open it is offered through the existing `conflictCopies()`, so the store merges it and saves; no new merge code. It is merged only when it shares history with the file.
+  - A shared file that is unreadable *and* a strict prefix of the working copy is our own torn write: it is written again. Any other unreadable file is never touched (ADR 0033).
+  - Not the journal ADR 0033 rejected: it is the same document's history, for the same file, merged by the CRDT.
+- **D6 A write that can't reach the shared file is not a failed save.** `SpaceFile` gets `keepsUnwrittenChanges` (false on iOS). When true, the store tracks the error, sends `SyncStatus.error` and returns normally; today's `saveFailed` would make the form say it didn't save, and saving again would duplicate the transaction. Retried on resume, on the timer, on the next save and on close.
+- **D7 Remote changes:** check on resume, every 30 s while in the foreground, and on `ContentObserver` events. `recheck` delivers the new bytes for merging (iOS gets that from UIDocument). After a merge the file is written back only if it lacks something of ours, otherwise two devices echo each other's writes. This is a change in shared code: iOS also skips that redundant write.
+- **D8 Screens are the shared ones.** Build `SharedAccess` for Android and move `DocumentRecoveryScreen`, its view model and `DocumentOpenCoordinating` from AppUI to SharedAccess/SharedAccessApi (AppUI doesn't build for Android). iOS looks and behaves the same. Entry on Android: a Shared access row in the placeholder Settings sheet until KEEP-146.
+  - Android hides Invite People, Show in Files and the owner rows. A picked file maps to the existing Join / Switch / View only sheets. `isFileURL` guards accept `content://`.
+  - iCloud and iPhone wording gets Android variants (about 15 strings, 21 locales), as `design/android.md` does with "Save to New File".
+  - Rejected: separate Android screens (two flows to keep in step; KEEP-146 would delete them).
+- **D9 Same rules as iOS when the shared file can't be opened:** the blocking recovery screen (ADR 0033), also when the provider is offline at launch. Phase 5 checks how often the Drive app causes that; if it is common, opening from the working copy becomes a follow-up.
+
+Out of scope: opening a `.keep` file from another app (intent filter), sharing the file from Keep (KEEP-146), Drive's API (KEEP-154).
+
+## Phases
+1. **Provider:** `SharedFileStorage` with tests, seam additions (D6, D7), Android block, umbrella, CI test list, module-graph lint.
+2. **Android side:** `DocumentAccess` in Kotlin/Swift, link stored with the persisted permission, provider registered, timer and observer, `DocumentOpener` exposes the recovery situation.
+3. **Pickers and SharedAccess on Android:** presenters, package builds under Skip, create / open / switch / leave, strings.
+4. **Recovery screen** moved and shown on Android; "not saved" line.
+5. **Checks and docs:** emulator runs, Google Drive app, contract, ADR 0085, READMEs, AGENTS.md; then PR, iOS and Android test runs.
+
+## Failure paths
+All are logged; those marked (t) are tracked `layer: automerge`.
+
+| Failure | User sees |
+|---|---|
+| Permission revoked, file deleted or moved (t) | Recovery screen: Try Again, Save to New File, Open Another File, Use Local Storage |
+| Provider offline at launch (t) | Recovery screen; retried on resume |
+| Provider offline while open, read fails | Nothing; the document stays open, next check retries |
+| Write fails or 3 retries used up (t) | The edit is kept; Shared access status card says it isn't in the shared file yet |
+| Working copy can't be written either (t) | `saveFailed`, the form's own error, as today |
+| Corrupt file (t) | Recovery screen; the file isn't touched |
+| File without write access | Existing View only sheet (open a copy) |
+| File from a newer Keep, or not a Keep file | Existing incoming-file sheets |
+| Picker cancelled | Nothing |
+| New document created but copying into it fails | Existing "failed" alert; the empty document is deleted, best effort |
+
+New UI is one state only: the "not saved" line on the status card (text to be approved with the strings).
+
+## Tests per AC
+- **AC1:** provider tests (link survives a new provider instance, permission taken and released); emulator: create, open, force-stop, reopen.
+- **AC2:** provider tests (poll, resume, unchanged file isn't read, no echo write); emulator: change the file with a document written by the iOS app, then resume.
+- **AC3:** existing `ConditionalWriteTests`, plus the SAF file over the real store: race, limit reached keeps the edit, edit survives a restart, torn write repaired, foreign corrupt file untouched.
+- **AC4:** a test per table row with the fake; coordinator tests; emulator: delete, corrupt and revoke; light and dark screenshots against the Space Recovery Android board.
+- **AC5:** the contract gets a "Writers without atomic or conditional writes" section: read-merge-write, whole-file writes, keep a working copy, re-merge on open, what is and isn't guaranteed, MIME type.
+- iOS regression: `SharedAccess`, AppUI, AutomergeStore, AppleFileStorage and Integration tests; the recovery and sharing UI suites and screenshots unchanged.
+
+## Risks
+- `SharedAccess` may hit SkipUI gaps (sheets with fitted height, text fields). Gaps go in the notes; a large one is raised before working around it.
+- How providers report a deleted file or being offline differs; the mapping is settled on the emulator in phase 2.
+- Scope 6 needs an emulator or phone signed in to Google Drive, which the user has to do.
+<!-- SECTION:PLAN:END -->
