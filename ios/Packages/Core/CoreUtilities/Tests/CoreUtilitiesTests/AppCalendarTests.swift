@@ -71,6 +71,19 @@ final class AppCalendarTests: XCTestCase {
         ], "sends once, after the change, not for the same value")
     }
 
+    func testTimeZoneChangePostedOffTheMainThread_SendsTheCalendarAgain() async {
+        let sut = AppCalendar(storage: storage)
+        let calendars = StreamRecorder(sut.calendarUpdates())
+        await waitUntil { calendars.values.count == 1 }
+
+        DispatchQueue.global().async {
+            NotificationCenter.default.post(name: .NSSystemTimeZoneDidChange, object: nil)
+        }
+
+        await waitUntil { calendars.values.count == 2 }
+        calendars.stop()
+    }
+
     // MARK: - Weekday Order
 
     func testSetFirstWeekday_InvalidatesWhatReadTheCalendar() {

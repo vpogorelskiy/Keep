@@ -9,10 +9,10 @@ import Observation
 /// recompute stored state. Code that groups by weeks takes `calendar` from here instead of
 /// `Calendar.current`.
 ///
-/// Thread safety: `calendar` (it reads a lock-protected copy of the setting) and ``calendarUpdates()``
-/// may be read from any thread; ``firstWeekday`` and writing belong to the main actor.
+/// Main-actor isolated: work in the background takes a `Calendar` value from its caller.
+@MainActor
 @Observable
-public final class AppCalendar: @unchecked Sendable {
+public final class AppCalendar {
     // MARK: - Public Variables
 
     public private(set) var firstWeekday: FirstWeekday
@@ -20,9 +20,7 @@ public final class AppCalendar: @unchecked Sendable {
     /// `Calendar.current` with `firstWeekday` applied. Read it each time: it follows locale and
     /// time zone changes.
     public var calendar: Calendar {
-        // Registers the read with observation, although the value comes from the locked copy.
-        access(keyPath: \.firstWeekday)
-        return Self.calendar(firstWeekday: lock.withLock { storedFirstWeekday })
+        Self.calendar(firstWeekday: firstWeekday)
     }
 
     // MARK: - Constructors
@@ -36,21 +34,24 @@ public final class AppCalendar: @unchecked Sendable {
         }
         let firstWeekday = storage.firstWeekday
         self.firstWeekday = firstWeekday
-        self.storedFirstWeekday = firstWeekday
         self.calendarBroadcast = ValueBroadcast(Self.calendar(firstWeekday: firstWeekday))
 
-        environmentObservers = [
+        environmentReaders = [
             NSLocale.currentLocaleDidChangeNotification,
             .NSSystemTimeZoneDidChange
         ].map { name in
-            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                self?.environmentDidChange()
+            // The stream exists before the task runs, so no change posted after `init` is missed.
+            let changes = NotificationCenter.default.events(named: name)
+            return Task { [weak self] in
+                for await _ in changes {
+                    self?.environmentDidChange()
+                }
             }
         }
     }
 
     deinit {
-        environmentObservers.forEach(NotificationCenter.default.removeObserver)
+        environmentReaders.forEach { $0.cancel() }
     }
 
     // MARK: - Public Methods
@@ -64,11 +65,9 @@ public final class AppCalendar: @unchecked Sendable {
     /// Saves the first weekday and announces the calendar change.
     ///
     /// Setting the current value does nothing.
-    @MainActor
     public func setFirstWeekday(_ newValue: FirstWeekday) {
         guard newValue != firstWeekday else { return }
         storage.firstWeekday = newValue
-        lock.withLock { storedFirstWeekday = newValue }
         firstWeekday = newValue
         calendarBroadcast.send(Self.calendar(firstWeekday: newValue))
     }
@@ -86,10 +85,7 @@ public final class AppCalendar: @unchecked Sendable {
 
     private let storage: UserDefaultsStorageProtocol
     private let calendarBroadcast: ValueBroadcast<Calendar>
-    private let lock = NSLock()
-    /// ``firstWeekday`` behind `lock`, for ``calendar`` readers off the main thread.
-    @ObservationIgnored private var storedFirstWeekday: FirstWeekday
-    private var environmentObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var environmentReaders: [Task<Void, Never>] = []
 }
 
 // MARK: - Private Methods

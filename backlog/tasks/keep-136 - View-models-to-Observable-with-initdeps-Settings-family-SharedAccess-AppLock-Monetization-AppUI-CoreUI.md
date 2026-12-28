@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-26T11:34:00Z'
+updated_date: '2026-12-28T09:37:00Z'
 labels:
   - tech
   - android
@@ -115,6 +115,8 @@ Phase 6 (2026-12-25): check_module_graph.py fails on Combine, CombineCompat and 
 2026-12-26: android/scripts/build.sh failed on this branch: AppCalendar and AppDateFormatter (@Observable since phase 1) didn't import Observation. Fixed, and noted in android/AGENTS.md; the build passes, and android/Package.resolved no longer pins OpenCombine. Self-check: phase 1 had also dropped AppCalendar's lock although calendar is documented as readable from any thread (@unchecked Sendable; no off-main reader found today). Lock restored, with a test that a calendar read is still observed. CoreUtilities tests green (64).
 
 2026-12-26, AC #4: 14 screenshot suites (164 images per side) at the start commit 1d0e9b7c and on the branch; the intro guide's one screen is the AnalyticsConsent suite. 141 identical. The other 23: scroll offset in the Settings and App Lock shots (a second run of those two suites gave both offsets on the branch), home and scroll indicator tint, the fixture's last-change clock time, the text cursor, and a sliver of the screen behind a sheet. No visual change from the task. Not captured against Penpot: nothing was redesigned. fastlane build green. AC #3 and DoD #2 stay unchecked: no UI suite was run (user's decision 2026-12-25, left to the nightly after merge); the UI test target compiled with the screenshot runs.
+
+2026-12-28 (user's decision): AppCalendar is @MainActor in place of the restored lock and @unchecked Sendable; every reader was already on the main actor. Its locale and time-zone observers became reader tasks over NotificationCenter.events(named:), cancelled in deinit, since a nonisolated deinit can't read observer tokens. ADR 0044 has the update. test_package CoreUtilities, Settings, Overview, Transactions, AppUI, Integration (830 passed), fastlane build and lint, and the Android build pass.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

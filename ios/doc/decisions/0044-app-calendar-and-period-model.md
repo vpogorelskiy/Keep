@@ -41,3 +41,12 @@ synchronous and `Hashable` for navigation (drill-downs carry it in destinations)
 - *`.allTime(DateInterval)` carrying its bounds:* the bounds change with every add, delete or sync, so the
   period value would go stale in navigation destinations and need re-resolving anyway.
 - *Loading every transaction to find the bounds (as Export does):* reads the whole table for two dates.
+
+## Update (2026-12-28, KEEP-136): a main-actor calendar
+
+`AppCalendar` is `@MainActor @Observable` (ADR 0074). It streams the calendar through `calendarUpdates()`
+in place of `calendarDidChange`, and `PeriodCalendar` is the `current` closure alone: the screen's view model
+follows the stream and tells its switcher. Work off the main actor takes a `Calendar` value from its caller.
+
+Rejected: keeping `calendar` readable from any thread. It took `@unchecked Sendable`, a lock and a second
+copy of the setting, and nothing reads it off the main actor.
