@@ -4,15 +4,20 @@ name: Android
 on:
   pull_request:
     branches: [skip]
-    paths:
+    paths: &paths
       - "ios/Packages/**"
+      # The GRDB and Automerge scripts read the workspace's and the project's pins too.
+      - "ios/**/Package.resolved"
       - "android/**"
       - "scripts/merge_icons.py"
       - ".github/workflows/android.yml"
       - "!**/*.md"
-  # TODO: remove before the pull request (KEEP-139): it only tries the workflow on the task branch.
+  # On skip itself: a pull request can only restore caches of its own or of its base branch, and two pull requests can
+  # pass apart and fail together.
   push:
-    branches: [KEEP-139-Foundation-Packages-Skip-CI]
+    # TODO: remove the task branch before the pull request (KEEP-139): it only tries the workflow there.
+    branches: [skip, KEEP-139-Foundation-Packages-Skip-CI]
+    paths: *paths
 
 permissions:
   contents: read

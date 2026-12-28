@@ -1,7 +1,8 @@
 // swift-tools-version: 6.1
 // Builds every shared package that has an Android part, in one graph: android/scripts/build-packages.sh, locally and in
-// CI. No product uses it. A package that gets the KEEP_ANDROID block is added here. Building the packages one by one
-// fails with "no such module 'SwiftUI'" for some of them (Icons, CategoriesApi), so the umbrella is what proves they build.
+// CI. No product uses it. A package that gets the KEEP_ANDROID block is added here, except TestSupport: only test targets
+// use it, and its block only drops a linker flag. Building the packages one by one fails with "no such module 'SwiftUI'"
+// for some of them (Icons, CategoriesApi), so the umbrella is what proves they build.
 import PackageDescription
 
 let package = Package(
