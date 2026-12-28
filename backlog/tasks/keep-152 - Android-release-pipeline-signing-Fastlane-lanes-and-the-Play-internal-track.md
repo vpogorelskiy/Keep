@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-28T12:56:00Z'
+updated_date: '2026-12-28T13:00:00Z'
 labels:
   - android
   - skip
@@ -16,6 +16,7 @@ dependencies: []
 references:
   - https://docs.fastlane.tools/actions/supply/
   - https://support.google.com/googleplay/android-developer/answer/9842756
+  - https://github.com/vpogorelskiy/Keep/pull/27
 type: task
 project: android
 ordinal: 30000
@@ -111,4 +112,6 @@ Deviations from the plan:
 Verified: `fastlane build` signs with the upload key and passes all checks; a KEEP_VERSION_CODE of 7 reached the manifest; the checker rejects the debug-signed baseline, a wrong version code and a lowered budget; the keystore password is in no log; missing key, dirty tree and no device stop with their messages; the app from the signed bundle starts on an API 34 emulator (bundletool signs those APKs with the debug key).
 
 Open until the Play developer account is ready (AC 1): create the app, give the service account access, upload the first bundle by hand, run `beta`, install from Play. Steps: android/README.md → Play Console setup. The PR stays a draft until then.
+
+`fastlane test` passes for all four packages. `beta` with the real service account: authentication works, Play answers "Package not found", nothing is reserved.
 <!-- SECTION:NOTES:END -->
