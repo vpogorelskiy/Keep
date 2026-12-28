@@ -41,7 +41,7 @@ struct BudgetCategoryPickerScreen: View {
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.xl)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.BudgetEditor.pickerTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

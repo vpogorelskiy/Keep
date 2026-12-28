@@ -37,11 +37,11 @@ struct BudgetAmountSheet: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.md)
         .padding(.bottom, Spacing.sm)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .presentationDetents([.height(max(contentHeight, Constants.minimumHeight))])
         .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(CornerRadius.sheet)
+        .sheetCornerRadius(CornerRadius.sheet)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(UITestIdentifiers.BudgetEditor.amountSheet)
     }

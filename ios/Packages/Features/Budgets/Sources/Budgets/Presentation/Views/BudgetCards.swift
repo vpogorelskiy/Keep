@@ -43,7 +43,7 @@ struct BudgetSummaryCardContent: View {
                         .foregroundStyle(card.valueStyle.color)
                         .lineLimit(1)
                         .minimumScaleFactor(Constants.amountMinimumScale)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fillsRowLeading()
                     if let reference = card.reference {
                         Text(reference.value)
                             .font(AppFonts.amountRow)
@@ -58,6 +58,7 @@ struct BudgetSummaryCardContent: View {
                         .font(captionFont)
                         .foregroundStyle(AppColors.Text.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .fillsRowLeading()
                     if let reference = card.reference {
                         Text(reference.caption)
                             .font(captionFont)

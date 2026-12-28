@@ -39,7 +39,7 @@ struct BudgetPlanEditorScreen: View {
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.xl)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.BudgetEditor.editorTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -221,17 +221,14 @@ struct BudgetPlanEditorScreen: View {
     private var actionHandler
     @Environment(\.analyticsService)
     private var analytics: any AnalyticsService
-    @Environment(\.dynamicTypeSize)
-    private var dynamicTypeSize
+
+    /// Read from the scaled glyph: SkipUI has no `dynamicTypeSize`. Body text grows 1.35 times at the largest standard
+    /// size and 1.65 times at the first accessibility one.
+    private var isAccessibilityTextSize: Bool {
+        deleteGlyphWidth > Constants.deleteGlyphWidth * Constants.accessibilityTextScale
+    }
 
     private var deleteColumnWidth: CGFloat { deleteGlyphWidth + Spacing.md + Spacing.sm }
-
-    /// A line's name and amount: side by side, or stacked at accessibility text sizes.
-    private var lineTextLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
-            : AnyLayout(HStackLayout(spacing: Spacing.sm))
-    }
 
     // MARK: - Constants
 
@@ -240,6 +237,7 @@ struct BudgetPlanEditorScreen: View {
         static let segmentGap: CGFloat = 2
         static let legendDot: CGFloat = 8
         static let deleteGlyphWidth: CGFloat = 20
+        static let accessibilityTextScale: CGFloat = 1.5
         static let deleteAlertId = "delete_budget_plan"
     }
 }
@@ -260,8 +258,8 @@ private extension BudgetPlanEditorScreen {
             if let onDelete {
                 Button(action: onDelete) {
                     Image(icon: Icons.Budgets.deleteLine)
+                        .circleSymbolStyle(AppColors.onAccent, on: AppColors.Money.negative)
                         .font(AppFonts.body)
-                        .symbolRenderingMode(.multicolor)
                         .frame(width: deleteGlyphWidth, height: deleteGlyphWidth)
                         .padding(.leading, Spacing.md)
                         .padding(.trailing, Spacing.sm)
@@ -281,27 +279,8 @@ private extension BudgetPlanEditorScreen {
             } label: {
                 HStack(spacing: Spacing.sm) {
                     lineIcon(line)
-                    // At accessibility sizes the amount goes under the name, so neither is squeezed.
-                    lineTextLayout {
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(line.title)
-                                .font(AppFonts.body)
-                                .foregroundStyle(AppColors.Text.primary)
-                            if let subtitle {
-                                Text(subtitle)
-                                    .font(AppFonts.footnote)
-                                    .foregroundStyle(AppColors.Text.secondary)
-                            }
-                        }
-                        if !dynamicTypeSize.isAccessibilitySize {
-                            Spacer(minLength: Spacing.xs)
-                        }
-                        Text(money(line.amount))
-                            .font(AppFonts.amountRow)
-                            .foregroundStyle(AppColors.Text.primary)
-                            .fixedSize()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    lineTexts(line, subtitle: subtitle)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.trailing, Spacing.md)
                 .frame(minHeight: Size.row)
@@ -317,6 +296,50 @@ private extension BudgetPlanEditorScreen {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(UITestIdentifiers.BudgetEditor.line(line.id))
         }
+    }
+
+    /// A line's name and amount: side by side, or the amount under the name at accessibility text sizes, so
+    /// neither is squeezed.
+    @ViewBuilder
+    func lineTexts(
+        _ line: BudgetPlanEditorViewModel.Line,
+        subtitle: String?
+    ) -> some View {
+        if isAccessibilityTextSize {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                lineTitle(line, subtitle: subtitle)
+                lineAmount(line)
+            }
+        } else {
+            HStack(spacing: Spacing.sm) {
+                lineTitle(line, subtitle: subtitle)
+                Spacer(minLength: Spacing.xs)
+                lineAmount(line)
+            }
+        }
+    }
+
+    func lineTitle(
+        _ line: BudgetPlanEditorViewModel.Line,
+        subtitle: String?
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(line.title)
+                .font(AppFonts.body)
+                .foregroundStyle(AppColors.Text.primary)
+            if let subtitle {
+                Text(subtitle)
+                    .font(AppFonts.footnote)
+                    .foregroundStyle(AppColors.Text.secondary)
+            }
+        }
+    }
+
+    func lineAmount(_ line: BudgetPlanEditorViewModel.Line) -> some View {
+        Text(money(line.amount))
+            .font(AppFonts.amountRow)
+            .foregroundStyle(AppColors.Text.primary)
+            .fixedSize()
     }
 
     @ViewBuilder

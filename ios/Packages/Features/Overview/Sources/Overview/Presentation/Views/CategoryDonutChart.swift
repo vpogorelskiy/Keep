@@ -1,5 +1,4 @@
 import Assets
-import Charts
 import CoreUI
 import CoreUtilities
 import SwiftUI
@@ -65,20 +64,14 @@ struct CategoryDonutChart: View {
             .accessibilityIdentifier(UITestIdentifiers.Overview.donutChart)
     }
 
-    /// The marks only: the center and the slice targets carry the accessibility.
+    /// The slices only: the center and the slice targets carry the accessibility.
     private var chart: some View {
-        Chart(items) { item in
-            SectorMark(
-                angle: .value("Amount", item.slice.magnitude.doubleValue),
-                innerRadius: .ratio(innerRadiusRatio(for: item.id)),
-                outerRadius: .ratio(outerRadiusRatio(for: item.id)),
-                angularInset: Constants.angularInset
-            )
-            .cornerRadius(Constants.cornerRadius)
-            .foregroundStyle(OverviewChartColors.slice(colorIndex: item.slice.colorIndex))
-            .accessibilityHidden(true)
+        ZStack {
+            ForEach(items) { item in
+                sector(for: item, outerRadiusRatio: isShrunk(item.id) ? Constants.unselectedOuterRadiusRatio : 1)
+                    .fill(OverviewChartColors.slice(colorIndex: item.slice.colorIndex))
+            }
         }
-        .chartLegend(.hidden)
         .accessibilityHidden(true)
     }
 
@@ -155,10 +148,10 @@ struct CategoryDonutChart: View {
         /// Ring thickness is 0.38 × the outer radius.
         static let innerRadiusRatio: CGFloat = 0.62
         /// While a slice is selected the others shrink to this outer radius, so the selected one (1.0) reads
-        /// about 20% larger. Growing it past 1.0 instead would be clipped at the plot's edges.
+        /// about 20% larger.
         static let unselectedOuterRadiusRatio: CGFloat = 1 / 1.2
         /// Half of the 4pt gap on each side of a slice.
-        static let angularInset: CGFloat = 2
+        static let sideInset: CGFloat = 2
         static let cornerRadius: CGFloat = 7
         static let centerSpacing: CGFloat = 2
         static let centerMinimumScale: CGFloat = 0.6
@@ -170,15 +163,20 @@ struct CategoryDonutChart: View {
 // MARK: - Private Methods
 
 private extension CategoryDonutChart {
-    func outerRadiusRatio(for sliceId: String) -> CGFloat {
-        isShrunk(sliceId) ? Constants.unselectedOuterRadiusRatio : 1
-    }
-
-    /// `SectorMark` measures the inner radius against the mark's own outer radius.
-    ///
-    /// A shrunk slice scales it up so the hole stays the same size for every slice.
-    func innerRadiusRatio(for sliceId: String) -> CGFloat {
-        isShrunk(sliceId) ? Constants.innerRadiusRatio / Constants.unselectedOuterRadiusRatio : Constants.innerRadiusRatio
+    /// The slice as drawn, clockwise from 12 o'clock in data order; the hole is the same size for every slice.
+    func sector(
+        for item: Item,
+        outerRadiusRatio: CGFloat
+    ) -> DonutSectorShape {
+        let range = sliceRanges[item.id] ?? 0...0
+        return DonutSectorShape(
+            startFraction: range.lowerBound,
+            endFraction: range.upperBound,
+            innerRadiusRatio: Constants.innerRadiusRatio,
+            outerRadiusRatio: outerRadiusRatio,
+            sideInset: Constants.sideInset,
+            cornerRadius: Constants.cornerRadius
+        )
     }
 
     /// `true` for every slice but the selected one while a slice is selected.
@@ -187,18 +185,25 @@ private extension CategoryDonutChart {
         return selectedSliceId != sliceId
     }
 
-    /// One invisible button per slice, shaped like the full-size ring sector, so a tap lands on the slice
-    /// under the finger. `SectorMark` lays the slices out clockwise from 12 o'clock in data order.
+    #if os(Android)
+    /// One tap area over the whole donut that finds the slice under the finger.
+    ///
+    /// SkipUI hit-tests a button by its frame, not its shape. TalkBack reads the category rows instead.
     func sliceTargets(in rect: CGRect) -> some View {
-        let ranges = sliceRanges
-        return ZStack {
+        Color.clear
+            .frame(width: rect.width, height: rect.height)
+            .onTapGesture { location in
+                guard let item = items.first(where: { ringPart(of: $0).contains(location, in: rect) }) else { return }
+                onSelectSlice(item.id)
+            }
+    }
+    #else
+    /// One invisible button per slice, shaped like the full-size ring sector, so a tap lands on the slice
+    /// under the finger.
+    func sliceTargets(in rect: CGRect) -> some View {
+        ZStack {
             ForEach(items) { item in
-                let range = ranges[item.id] ?? 0...0
-                let sector = DonutSectorShape(
-                    startFraction: range.lowerBound,
-                    endFraction: range.upperBound,
-                    innerRadiusRatio: Constants.innerRadiusRatio
-                )
+                let sector = ringPart(of: item)
                 Button {
                     onSelectSlice(item.id)
                 } label: {
@@ -213,10 +218,21 @@ private extension CategoryDonutChart {
                 .accessibilityValue(item.accessibilityValue)
                 .accessibilityAddTraits(item.id == selectedSliceId ? .isSelected : [])
                 // VoiceOver and UI tests activate the slice in the middle of its ring, not the frame's center.
-                .accessibilityActivationPoint(sector.midPoint(in: rect))
+                .screenReaderTapPoint(sector.midPoint(in: rect))
                 .accessibilityIdentifier(item.accessibilityIdentifier)
             }
         }
+    }
+    #endif
+
+    /// The slice's full-size part of the ring, without the gap: what a tap on the slice can hit.
+    func ringPart(of item: Item) -> DonutSectorShape {
+        let range = sliceRanges[item.id] ?? 0...0
+        return DonutSectorShape(
+            startFraction: range.lowerBound,
+            endFraction: range.upperBound,
+            innerRadiusRatio: Constants.innerRadiusRatio
+        )
     }
 
     func captionText(_ text: String) -> some View {
@@ -244,58 +260,6 @@ private extension CategoryDonutChart {
             .font(font)
             .foregroundStyle(AppColors.Text.primary)
             .lineLimit(1)
-    }
-}
-
-/// A ring sector of the donut.
-///
-/// From `startFraction` to `endFraction` of a full turn, clockwise from 12 o'clock, between the inner radius
-/// and the edge of the square it's drawn in.
-struct DonutSectorShape: Shape {
-    // MARK: - Public Variables
-
-    let startFraction: Double
-    let endFraction: Double
-    /// The hole's radius as a share of the outer radius.
-    let innerRadiusRatio: CGFloat
-
-    // MARK: - Public Methods
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerRadius = min(rect.width, rect.height) / 2
-        let start = Self.angle(atFraction: startFraction)
-        let end = Self.angle(atFraction: endFraction)
-        var path = Path()
-        // Angles grow clockwise on screen (y points down), so `clockwise: false` runs clockwise visually.
-        path.addArc(center: center, radius: outerRadius, startAngle: start, endAngle: end, clockwise: false)
-        path.addArc(center: center, radius: outerRadius * innerRadiusRatio, startAngle: end, endAngle: start, clockwise: true)
-        path.closeSubpath()
-        return path
-    }
-
-    /// The point halfway along the sector and halfway across the ring.
-    func midPoint(in rect: CGRect) -> CGPoint {
-        let outerRadius = min(rect.width, rect.height) / 2
-        let radius = outerRadius * (1 + innerRadiusRatio) / 2
-        let angle = Self.angle(atFraction: (startFraction + endFraction) / 2).radians
-        return CGPoint(x: rect.midX + radius * cos(angle), y: rect.midY + radius * sin(angle))
-    }
-
-    // MARK: - Constants
-
-    private enum Constants {
-        static let degreesPerTurn: Double = 360
-        /// 12 o'clock in SwiftUI's angles (0° is 3 o'clock).
-        static let topDegrees: Double = -90
-    }
-}
-
-// MARK: - Private Methods
-
-private extension DonutSectorShape {
-    static func angle(atFraction fraction: Double) -> Angle {
-        .degrees(Constants.topDegrees + Constants.degreesPerTurn * fraction)
     }
 }
 

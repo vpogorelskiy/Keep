@@ -6,16 +6,16 @@ import SwiftUI
 /// Home's Balance section (Penpot "Home"): net worth on the left, Assets and Liabilities on the right.
 ///
 /// Tapping the card pushes Accounts. Nothing is drawn until the accounts load.
-struct HomeBalanceSection: View {
+public struct HomeBalanceSection: View {
     // MARK: - Constructors
 
-    init(viewModel: AccountsBalanceCardViewModel) {
+    public init(viewModel: AccountsBalanceCardViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
 
-    var body: some View {
+    public var body: some View {
         content
             // Runs while the section is still empty: the zero-height placeholder keeps it on screen.
             .task {
@@ -49,7 +49,9 @@ struct HomeBalanceSection: View {
 
 private extension HomeBalanceSection {
     func card(_ state: HomeBalanceCardState) -> some View {
-        Button {
+        let assets = AmountText(state.assets, kind: .balance(isNegative: false))
+        let liabilities = AmountText(state.liabilities, kind: state.liabilitiesKind)
+        return Button {
             actionHandler.handle(AccountsActions.showAccounts)
         } label: {
             HStack(alignment: .center, spacing: Spacing.sm) {
@@ -61,8 +63,8 @@ private extension HomeBalanceSection {
                 }
                 Spacer(minLength: Spacing.sm)
                 Grid(alignment: .trailing, horizontalSpacing: Spacing.xs, verticalSpacing: Spacing.sm) {
-                    detailRow(Strings.Accounts.assets, amount: state.assets, kind: .balance(isNegative: false))
-                    detailRow(Strings.Accounts.liabilities, amount: state.liabilities, kind: state.liabilitiesKind)
+                    detailRow(Strings.Accounts.assets, amount: assets, sameWidthAs: liabilities)
+                    detailRow(Strings.Accounts.liabilities, amount: liabilities, sameWidthAs: assets)
                 }
                 .fixedSize()
             }
@@ -78,17 +80,25 @@ private extension HomeBalanceSection {
         .accessibilityIdentifier(UITestIdentifiers.Home.balanceCard)
     }
 
+    /// - Parameter otherAmount: the other row's amount, laid out invisibly: `Grid` has no columns on Android, so
+    ///   equally wide amounts are what lines up the labels.
     func detailRow(
         _ label: String,
-        amount: String,
-        kind: MoneyKind
+        amount: AmountText,
+        sameWidthAs otherAmount: AmountText
     ) -> some View {
         GridRow(alignment: .firstTextBaseline) {
             Text(label)
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.Text.secondary)
-            AmountText(amount, kind: kind)
-                .fixedSize()
+            ZStack(alignment: .trailing) {
+                otherAmount
+                    .hidden()
+                    // On Android `hidden()` alone leaves it to TalkBack.
+                    .accessibilityHidden(true)
+                amount
+            }
+            .fixedSize()
         }
     }
 }

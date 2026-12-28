@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import AccountsApi
 import Analytics
 import CoreDomain
@@ -10,8 +13,8 @@ import Observation
 /// kept current with the accounts, the exchange rates and the default currency.
 @MainActor
 @Observable
-final class AccountsBalanceCardViewModel {
-    typealias Deps = AccountsViewModelDeps
+public final class AccountsBalanceCardViewModel {
+    public typealias Deps = AccountsViewModelDeps
 
     // MARK: - Public Variables
 
@@ -23,7 +26,7 @@ final class AccountsBalanceCardViewModel {
 
     // MARK: - Constructors
 
-    init(deps: Deps) {
+    public init(deps: Deps) {
         self.deps = deps
     }
 

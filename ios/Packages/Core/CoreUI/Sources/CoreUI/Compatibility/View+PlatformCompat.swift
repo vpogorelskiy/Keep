@@ -1,3 +1,4 @@
+import Assets
 import SwiftUI
 
 // Helpers for SwiftUI API that SkipUI marks unavailable, declares ambiguously or draws differently. Shared views
@@ -26,6 +27,78 @@ public extension View {
         self
         #else
         environment(\.calendar, calendar)
+        #endif
+    }
+
+    /// Fills a sheet, or a screen pushed in one, with the sheet color.
+    ///
+    /// On Android it also colors the navigation bar, which SkipUI would fill with the color of a full screen.
+    func sheetBackground() -> some View {
+        #if os(Android)
+        background(AppColors.Background.sheet)
+            .toolbarBackground(AppColors.Background.sheet, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+        #else
+        background(AppColors.Background.sheet)
+        #endif
+    }
+
+    /// Sets a sheet's corner radius.
+    ///
+    /// Does nothing on Android, where SkipUI rounds every sheet the same way.
+    func sheetCornerRadius(_ radius: CGFloat) -> some View {
+        #if os(Android)
+        self
+        #else
+        presentationCornerRadius(radius)
+        #endif
+    }
+
+    /// Takes the width a row has left, with the text at its leading edge.
+    ///
+    /// On Android a spacer takes the width: SkipUI loses a text's baseline once a frame wraps it, and the row's
+    /// other texts would no longer line up with it.
+    @ViewBuilder
+    func fillsRowLeading() -> some View {
+        #if os(Android)
+        self
+        Spacer(minLength: 0)
+        #else
+        frame(maxWidth: .infinity, alignment: .leading)
+        #endif
+    }
+
+    /// Offers extra actions to screen readers, as `accessibilityActions(_:)` does.
+    ///
+    /// Does nothing on Android, where SkipUI marks them unavailable: offer the same actions some other way too.
+    func screenReaderActions<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        #if os(Android)
+        self
+        #else
+        accessibilityActions(content)
+        #endif
+    }
+
+    /// Where a screen reader's double tap lands, in the view's own coordinates.
+    ///
+    /// Does nothing on Android, where SkipUI marks `accessibilityActivationPoint(_:)` unavailable.
+    func screenReaderTapPoint(_ point: CGPoint) -> some View {
+        #if os(Android)
+        self
+        #else
+        accessibilityActivationPoint(point)
+        #endif
+    }
+
+    /// Shows a list's delete and reorder controls while `isEditing`.
+    ///
+    /// Does nothing on Android, where SkipUI's lists have no edit mode: rows always delete with a swipe and move
+    /// after a long press.
+    func listEditing(_ isEditing: Bool) -> some View {
+        #if os(Android)
+        self
+        #else
+        environment(\.editMode, .constant(isEditing ? .active : .inactive))
         #endif
     }
 }

@@ -84,13 +84,12 @@ extension Strings {
 
         /// "5 categories", with plural forms per language.
         public static func categoryCount(_ count: Int) -> String {
-            let format = NSLocalizedString(
-                "overview.categoryCount",
+            String(
+                localized: "overview.categoryCount",
+                defaultValue: "\(count) categories",
                 bundle: .module,
-                value: "%lld categories",
                 comment: "By category header trailing text"
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static let trends = String(

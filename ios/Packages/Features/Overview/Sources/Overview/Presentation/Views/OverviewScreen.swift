@@ -40,6 +40,8 @@ public struct OverviewScreen: View {
 
                 content
             }
+            // Also while loading, when nothing in the stack is as wide as the screen.
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.xl)
@@ -324,7 +326,7 @@ private extension OverviewScreen {
                 amount: amountText(viewModel.trends.summary(for: line)?.amount ?? 0, line: line)
             )
         }
-        return ListFormatter.localizedString(byJoining: items)
+        return items.formatted(.list(type: .and))
     }
 
     func formatted(_ magnitude: Decimal) -> String {
@@ -404,7 +406,7 @@ private extension OverviewScreen {
 
 /// The Week / Month / Year / Custom / All time switcher; observes the switcher model so the title
 /// follows navigation.
-private struct OverviewPeriodSwitcher: View {
+struct OverviewPeriodSwitcher: View {
     // MARK: - UI Structure
 
     var body: some View {

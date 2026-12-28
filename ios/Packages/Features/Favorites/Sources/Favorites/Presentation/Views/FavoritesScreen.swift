@@ -107,18 +107,12 @@ public struct FavoritesScreen: View {
     }
 
     private var favoritesGrid: some View {
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: Spacing.sm),
-            count: FavoritesViewModel.gridColumns
+        FavoritesTileGrid(
+            favorites: viewModel.favorites,
+            newFavoriteIdentifier: UITestIdentifiers.Favorites.newFavorite,
+            onAdd: addFavorite,
+            tile: gridItem
         )
-
-        return LazyVGrid(columns: columns, spacing: Spacing.sm) {
-            ForEach(Array(viewModel.favorites.enumerated()), id: \.element.id) { index, favorite in
-                gridItem(for: favorite, at: index)
-            }
-            FavoriteTile(addTitle: Strings.Common.newFavorite, action: addFavorite)
-                .accessibilityIdentifier(UITestIdentifiers.Favorites.newFavorite)
-        }
     }
 
     private var favoritesList: some View {
@@ -145,7 +139,7 @@ public struct FavoritesScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
-        .environment(\.editMode, .constant(viewModel.isEditMode ? .active : .inactive))
+        .listEditing(viewModel.isEditMode)
         .accessibilityIdentifier(UITestIdentifiers.Favorites.list)
     }
 
@@ -177,7 +171,7 @@ private extension FavoritesScreen {
     }
 
     @ViewBuilder
-    func gridItem(for favorite: Favorite, at index: Int) -> some View {
+    func gridItem(for favorite: Favorite) -> some View {
         let item = FavoriteGridItem(
             display: viewModel.display(for: favorite),
             isEditMode: viewModel.isEditMode,
@@ -186,6 +180,10 @@ private extension FavoritesScreen {
             onMoveEarlier: { viewModel.moveFavoriteEarlier(id: favorite.id) },
             onMoveLater: { viewModel.moveFavoriteLater(id: favorite.id) }
         )
+        #if os(Android)
+        // SkipUI has no drag and drop: Android reorders in the list layout.
+        item
+        #else
         // `.draggable` can't be switched off, so edit mode needs its own branch: outside it, a long
         // press would lift tiles that can't be dropped anywhere.
         if viewModel.isEditMode {
@@ -201,6 +199,7 @@ private extension FavoritesScreen {
                     dropTargetFavoriteId = nil
                     guard let id = droppedIds.first,
                           let sourceIndex = viewModel.favorites.firstIndex(where: { $0.id == id }),
+                          let index = viewModel.favorites.firstIndex(where: { $0.id == favorite.id }),
                           sourceIndex != index else { return true }
                     viewModel.moveFavorites(from: IndexSet(integer: sourceIndex), to: index)
                     return true
@@ -214,6 +213,7 @@ private extension FavoritesScreen {
         } else {
             item
         }
+        #endif
     }
 
     func addFavorite() {
