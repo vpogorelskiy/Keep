@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T17:59:00Z'
+updated_date: '2026-12-28T18:01:00Z'
 labels:
   - android
   - skip
@@ -56,7 +56,7 @@ The Transactions tab and the Add Transaction flow work on Android against real s
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch = origin/skip (fast-forward checked), PR into skip. Status: waiting for the user's approval of D1 to D5.
+Branch = origin/skip (fast-forward checked), PR into skip. Approved by the user on 2026-12-28.
 
 ## Research findings
 - The list already runs on Android (KEEP-132, KEEP-140), but its actions go nowhere: no router handles edit, copy, draft or favorite. The form (`UI/Add`, the views factory) is excluded from the Android build.
@@ -110,4 +110,6 @@ Then finish the task, open the PR with `--base skip`, run the iOS tests and wait
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Also: a Material date range picker replaces the custom-period popover (KEEP-132 gap); the app calendar's first weekday must reach it; set a detent on the sheet.
+
+2026-12-28: plan approved by the user with D1 to D5, and running the iOS UI suites TransactionsUITests, AddTransactionUITests and SplitTransactionUITests.
 <!-- SECTION:NOTES:END -->
