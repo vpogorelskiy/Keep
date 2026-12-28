@@ -1,11 +1,11 @@
 ---
 id: KEEP-140
 title: 'Android app shell: composition root, tab navigation, theme, icons and strings'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T13:16:00Z'
+updated_date: '2026-12-28T13:39:00Z'
 labels:
   - android
   - skip
@@ -18,6 +18,7 @@ dependencies:
 references:
   - design/tokens.json
   - ios/doc/decisions/0019-explicit-startup-applaunchtasks.md
+  - https://github.com/vpogorelskiy/Keep/pull/28
 type: feature
 project: android
 ordinal: 18000
@@ -46,15 +47,15 @@ An Android app that starts, opens a local space (SQLite + Automerge file in app 
 - [x] #2 A transaction written through the shared storage on Android survives an app restart (SQLite and the .wg file agree)
 - [x] #3 Colors match the Penpot tokens in light and dark; screenshots are in the notes
 - [x] #4 Localized strings, including plurals, show in English and one other app language, or the gaps are recorded with a fix
-- [ ] #5 fastlane build and test_all stay green
+- [x] #5 fastlane build and test_all stay green
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -114,4 +115,18 @@ Gaps left, with the fix:
 - SkipUI announces symbol images by asset name (glyph.gear.bold) to TalkBack. Fix: patch or upstream SkipUI to honor label/decorative. Needs its own task.
 - SwiftUI \.calendar is unavailable: period pickers follow the device calendar.
 - Settings is a placeholder sheet; design/android.md wants a pushed screen (with the Settings screen). Long press on + is KEEP-147. No recovery screen when the document repair fails.
+
+2026-12-28: the APK job planned in phase 5 was tried and removed. Gradle runs 'skip plugin --prebuild', which needs xcrun (it builds for arm64-apple-ios), so a Linux runner can't build the app. A macOS runner with Xcode 27.2 could; follow-up if wanted. ADR 0084 records it. build and test jobs passed on PR 28.
+
+DoD: #2 no iOS screen changed (only two plural accessors), so no UI suite ran; Android screenshots are in backlog/docs/keep-140 and there is no Android Penpot board for the placeholders. docs/contracts is unchanged: the file format and analytics events are the same.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Android demo list is replaced by a real shell: a composition root in android/ with the launch work (ADR 0084), a new Services/LocalFileStorage package for a space file in app storage, the tab bar with Phosphor glyphs and TalkBack names, the Transactions list on SQLite and Automerge, shell strings in 21 locales, the per-app language setting and plurals that Android formats.
+
+Verified: fastlane build, test_all and lint; LocalFileStorage tests on iOS and Android; build-packages.sh; by hand on an arm64 API 34 emulator (cold start, restart, SQLite rebuilt from the space file, light and dark, English and German). PR 28 is for skip.
+
+Follow-ups (not created): a locale for Foundation formatting (Locale.current is en_001); SkipUI announcing symbol images by asset name; the APK build in CI on a macOS runner; the other plural accessors with their screens.
+<!-- SECTION:FINAL_SUMMARY:END -->
