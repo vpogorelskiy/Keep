@@ -369,6 +369,7 @@ public struct ScreenSearchBar: View {
         .padding(.trailing, text.isEmpty ? Spacing.md : Spacing.xxs)
         .frame(minHeight: Constants.height)
         .background(AppColors.Background.surfaceRaised, in: Capsule())
+        .onSystemBack(perform: onClose)
         #else
         HStack(spacing: Spacing.xs) {
             HStack(spacing: Spacing.xs) {

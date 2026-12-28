@@ -193,6 +193,7 @@ public struct AddTransactionSheet: View {
             Text(viewModel.dateText)
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.Text.primary)
+                .toolbarChip()
                 .voiceFilledOutline(isOutlined(.date), shape: Capsule(), inset: -Spacing.xs)
         }
         .accessibilityIdentifier(UITestIdentifiers.Transactions.dateButton)

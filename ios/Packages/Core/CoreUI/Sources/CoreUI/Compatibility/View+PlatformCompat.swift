@@ -211,6 +211,30 @@ public extension View {
         #endif
     }
 
+    /// Draws a text button of a sheet's toolbar as a tonal chip on Android, where the toolbar has no glass around it.
+    ///
+    /// Does nothing on iOS.
+    func toolbarChip() -> some View {
+        #if os(Android)
+        padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
+            .background(AppColors.Background.surfaceRaised, in: Capsule())
+        #else
+        self
+        #endif
+    }
+
+    /// Runs `action` for Android's Back while this view is shown, instead of leaving the screen.
+    ///
+    /// Does nothing on iOS.
+    func onSystemBack(perform action: @escaping () -> Void) -> some View {
+        #if os(Android)
+        composeModifier { SystemBackModifier(action: action) }
+        #else
+        self
+        #endif
+    }
+
     /// Places a screen's search bar while `isPresented`: above the keyboard, or on Android at the top, instead of
     /// the navigation bar.
     func screenSearchBar<Bar: View>(
@@ -218,11 +242,14 @@ public extension View {
         @ViewBuilder bar: () -> Bar
     ) -> some View {
         #if os(Android)
-        safeAreaInset(edge: .top, spacing: 0) {
+        // Over the content, not above it: a list keeps the height of the hidden navigation bar free above its first row,
+        // and the search bar with its padding is as tall.
+        overlay(alignment: .top) {
             if isPresented {
                 bar()
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.xs)
+                    .background(AppColors.Background.grouped)
             }
         }
         .toolbar(isPresented ? .hidden : .automatic, for: .navigationBar)

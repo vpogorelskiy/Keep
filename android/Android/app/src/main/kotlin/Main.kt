@@ -157,10 +157,11 @@ internal fun SyncSystemBarsWithTheme() {
     }
 }
 
-/// SkipUI derives `Font.title` and `.subheadline` from these two roles and misses the sizes in design/android.md:
-/// title is 2 sp smaller than its role, and subheadline takes the role's medium weight.
+/// SkipUI derives `Font.title`, `.title2` and `.subheadline` from these roles and misses design/android.md: title is
+/// 2 sp smaller than its role, title2 4 sp, and subheadline takes the role's medium weight.
 private fun keepTypography(base: Typography): Typography = base.copy(
     headlineMedium = base.headlineMedium.copy(fontSize = 30.sp, lineHeight = 38.sp),
+    headlineSmall = base.headlineSmall.copy(fontSize = 26.sp, lineHeight = 34.sp),
     titleSmall = base.titleSmall.copy(fontWeight = FontWeight.Normal)
 )
 

@@ -125,8 +125,8 @@ take the Material role one step down from the iOS size, the way Material sizes t
 | `type.caption-emphasized` 12/600 | Roboto 11/500 | `labelSmall` |
 
 SkipUI maps SwiftUI text styles (`.headline`, `.body`, …) to Material roles itself. `keepTypography` in the app's
-`Main.kt` corrects the roles behind `.title` and `.subheadline`. One difference stays: `.title2` is 20, not 22, because
-its role (`headlineSmall`) also sizes dialog titles. Weights that the code sets (`.semibold`) stay as on iOS.
+`Main.kt` corrects the roles behind `.title`, `.title2` and `.subheadline`. The cost: dialog titles share `.title2`'s role
+(`headlineSmall`) and are 26 instead of 24. Weights that the code sets (`.semibold`) stay as on iOS.
 
 ## Shapes and dimensions
 

@@ -130,6 +130,7 @@ struct MainTabView: View {
 
     private func tabIcon(_ tab: AppTab) -> some View {
         Image(icon: icon(for: tab))
+            .foregroundStyle(tab == selectedTab ? AppColors.accent : AppColors.Text.secondary)
     }
 
     // MARK: - Private Variables

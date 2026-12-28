@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -36,11 +37,12 @@ struct TabBarAccessibilityModifier: ContentModifier {
         view.material3NavigationBar { options in
             // The bar draws behind the system's gesture area, which its own height includes.
             let barColor = MaterialTheme.colorScheme.surfaceContainer
+            let itemColors = NavigationBarItemDefaults.colors(indicatorColor: MaterialTheme.colorScheme.secondaryContainer)
             let gestureArea = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             return options.copy(modifier: options.modifier.height(64.dp + gestureArea), containerColor: barColor, itemModifier: { index in
                 let label = labels[index]
                 return label.isEmpty ? Modifier.clearAndSetSemantics {} : Modifier.semantics { contentDescription = label }
-            })
+            }, itemColors: itemColors)
         }
     }
 }

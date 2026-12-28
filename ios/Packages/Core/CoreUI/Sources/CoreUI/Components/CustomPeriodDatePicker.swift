@@ -126,7 +126,9 @@ struct DateRangePickerComposer: ContentComposer {
             showModeToggle: false,
             colors: DatePickerDefaults.colors(
                 containerColor: MaterialTheme.colorScheme.surfaceContainerLow,
-                dayInSelectionRangeContainerColor: MaterialTheme.colorScheme.primaryContainer
+                headlineContentColor: MaterialTheme.colorScheme.onSurface,
+                dayInSelectionRangeContainerColor: MaterialTheme.colorScheme.primaryContainer,
+                dayInSelectionRangeContentColor: MaterialTheme.colorScheme.onSurface
             )
         )
     }

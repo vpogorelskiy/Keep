@@ -32,7 +32,7 @@ public struct Toast: Identifiable, Equatable {
     }
 }
 
-/// The capsule that displays a `Toast`.
+/// Displays a `Toast`: a capsule, on Android a snackbar.
 public struct ToastView: View {
     private let toast: Toast
     private let onAction: () -> Void
@@ -64,13 +64,19 @@ public struct ToastView: View {
         }
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: Constants.height)
-        .background(AppColors.Background.surfaceRaised, in: Capsule())
-        .overlay(Capsule().strokeInside(AppColors.separator, lineWidth: Constants.borderWidth))
+        .background(AppColors.Background.surfaceRaised, in: Constants.shape)
+        .overlay(Constants.shape.strokeInside(AppColors.separator, lineWidth: Constants.borderWidth))
         .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffsetY)
         .snackbarColors()
     }
 
     private enum Constants {
+        /// Material's snackbar has almost square corners.
+        #if os(Android)
+        static let shape = RoundedRectangle(cornerRadius: 4)
+        #else
+        static let shape = Capsule()
+        #endif
         static let height: CGFloat = 52
         static let borderWidth: CGFloat = 1
         static let shadowOpacity: Double = 0.1
