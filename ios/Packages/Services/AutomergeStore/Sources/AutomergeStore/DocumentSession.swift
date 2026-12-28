@@ -58,14 +58,17 @@ final class DocumentSession {
     /// - Parameters:
     ///   - document: a document to merge the file into when it opens, instead of reading it alone.
     ///   - onExternalChange: called with what a merge of another version brought in.
+    ///   - onNeedsWrite: called when the file asks for a write.
     init(
         file: SpaceFile,
         document: SpaceDocument?,
-        onExternalChange: @escaping (DocumentChanges) -> Void
+        onExternalChange: @escaping (DocumentChanges) -> Void,
+        onNeedsWrite: @escaping (DocumentSession) -> Void = { _ in }
     ) {
         self.file = file
         self.storedDocument = document
         self.onExternalChange = onExternalChange
+        self.onNeedsWrite = onNeedsWrite
         file.delegate = self
     }
 
@@ -75,7 +78,7 @@ final class DocumentSession {
     /// version. A copy that can't be read keeps every copy.
     /// - Parameter notify: call `onExternalChange` after a merge. Pass false while the owning store is
     ///   still opening the document; it publishes the change itself once it is ready.
-    /// - Returns: true when at least one conflict copy was merged.
+    /// - Returns: true when the copies brought in something the document didn't have.
     @discardableResult
     func resolveConflictCopies(notify: Bool) -> Bool {
         guard let document else { return false }
@@ -84,11 +87,15 @@ final class DocumentSession {
             let copies = try file.conflictCopies()
             guard !copies.isEmpty else { return false }
             Logger.shared.info("DocumentSession: merging \(copies.count) conflict version(s) of '\(file.url.lastPathComponent)'")
-            try document.mergeConflictCopies(copies.map(\.contents))
+            try document.mergeConflictCopies(copies)
             // Only discard the copies once every one of them merged.
             try file.discardConflictCopies(copies)
         } catch {
             Logger.shared.error("DocumentSession: failed to resolve conflict versions: \(error)")
+            return false
+        }
+        guard document.automerge.heads() != headsBeforeMerge else {
+            Logger.shared.info("DocumentSession: the conflict versions of '\(file.url.lastPathComponent)' had nothing new")
             return false
         }
         file.setNeedsWrite()
@@ -99,9 +106,25 @@ final class DocumentSession {
         return true
     }
 
+    /// Merges the changes this device kept for the file into the document, for a move away from the file.
+    ///
+    /// The file isn't written, and conflict copies of other devices stay with it.
+    func mergeKeptCopies() {
+        guard let document else { return }
+        do {
+            let copies = try file.conflictCopies().filter(\.requiresSharedHistory)
+            guard !copies.isEmpty else { return }
+            try document.mergeConflictCopies(copies)
+            Logger.shared.info("DocumentSession: merged the kept changes of '\(file.url.lastPathComponent)'")
+        } catch {
+            Logger.shared.error("DocumentSession: failed to merge the kept changes: \(error)")
+        }
+    }
+
     // MARK: - Private Variables
 
     private let onExternalChange: (DocumentChanges) -> Void
+    private let onNeedsWrite: (DocumentSession) -> Void
     private let lock = NSLock()
     private var storedDocument: SpaceDocument?
     private var storedVersion: SpaceFileVersion?
@@ -130,6 +153,10 @@ extension DocumentSession: SpaceFileDelegate {
         resolveConflictCopies(notify: true)
     }
 
+    func spaceFileNeedsWrite() {
+        onNeedsWrite(self)
+    }
+
     func spaceFileContentsForWrite() throws -> Data {
         guard let document else { throw AutomergeStoreError.notConfigured }
         return document.contentsForWrite()
@@ -150,9 +177,13 @@ private extension DocumentSession {
             Logger.shared.error("DocumentSession: '\(file.url.lastPathComponent)' sent contents before it opened; ignored")
             return
         }
-        guard let changes = try document.applyRemoteContents(contents) else { return }
-        // Persist the merged result.
-        file.setNeedsWrite()
+        let merge = try document.applyRemoteContents(contents)
+        // A file that already has everything isn't written back: the other device would merge and write it
+        // again, for nothing.
+        if merge.remoteLacksChanges {
+            file.setNeedsWrite()
+        }
+        guard let changes = merge.changes else { return }
         Logger.shared.info("DocumentSession: merged external changes into '\(file.url.lastPathComponent)'")
         onExternalChange(changes)
     }

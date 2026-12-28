@@ -291,6 +291,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:Packages/Services/SharedFileStorage",
+        "identifier" : "SharedFileStorageTests",
+        "name" : "SharedFileStorageTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:Packages/Services/SQLiteStore",
         "identifier" : "SQLiteStoreTests",
         "name" : "SQLiteStoreTests"

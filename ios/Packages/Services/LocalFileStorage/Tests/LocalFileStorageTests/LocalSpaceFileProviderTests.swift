@@ -134,6 +134,8 @@ private final class FakeDelegate: SpaceFileDelegate {
 
     func spaceFileDidDetectConflictCopies() {}
 
+    func spaceFileNeedsWrite() {}
+
     func spaceFileContentsForWrite() throws -> Data {
         guard let contentsForWrite else { throw DocumentOpenError.readFailed(description: "test") }
         return contentsForWrite

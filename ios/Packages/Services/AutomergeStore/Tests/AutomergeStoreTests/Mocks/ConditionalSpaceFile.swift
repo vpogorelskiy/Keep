@@ -21,6 +21,9 @@ final class ConditionalSpaceFile: SpaceFile {
     var beforeWrite: (() -> Void)?
     /// Makes `write` throw.
     var failsWrites = false
+    /// Whether it keeps what it couldn't write, like Android's shared file.
+    var keepsFailedWrites = false
+    private(set) var hasUnwrittenChanges = false
 
     // MARK: - Constructors
 
@@ -47,6 +50,7 @@ final class ConditionalSpaceFile: SpaceFile {
 
     func write(expecting version: SpaceFileVersion?) async throws -> SpaceFileWriteResult {
         beforeWrite?()
+        hasUnwrittenChanges = keepsFailedWrites
         if failsWrites {
             throw DocumentOpenError.readFailed(description: "Simulated write failure")
         }
@@ -58,6 +62,7 @@ final class ConditionalSpaceFile: SpaceFile {
         remoteContents = try delegate.spaceFileContentsForWrite()
         remoteVersion += 1
         writeCount += 1
+        hasUnwrittenChanges = false
         return .written(self.version(remoteVersion))
     }
 

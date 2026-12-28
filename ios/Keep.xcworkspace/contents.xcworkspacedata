@@ -104,6 +104,9 @@
       location = "group:Packages/Services/Monetization">
    </FileRef>
    <FileRef
+      location = "group:Packages/Services/SharedFileStorage">
+   </FileRef>
+   <FileRef
       location = "group:Packages/Services/SQLiteStore">
    </FileRef>
    <FileRef

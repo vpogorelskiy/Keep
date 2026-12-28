@@ -73,6 +73,32 @@ final class ConditionalWriteTests: XCTestCase {
         XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
     }
 
+    @MainActor
+    func testSave_FileKeepsTheChanges_SucceedsAndReportsTheFileBehindOnce() async throws {
+        let file = try makeFile()
+        file.keepsFailedWrites = true
+        let (sut, analytics) = makeStore(file)
+        try await sut.configure()
+        let statuses = StreamRecorder(sut.syncStatusUpdates())
+        defer { statuses.stop() }
+        await waitUntil { statuses.values == [.idle] }
+        file.failsWrites = true
+
+        try await sut.save(makeTransaction(id: "first"), id: "first")
+        try await sut.save(makeTransaction(id: "second"), id: "second")
+
+        await waitUntil { statuses.values.count == 2 }
+        guard case .error = statuses.values.last else { return XCTFail("expected .error, got \(statuses.values)") }
+        XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
+
+        file.failsWrites = false
+        file.delegate?.spaceFileNeedsWrite()
+
+        await waitUntil { statuses.values.last == .synced }
+        let written = try SpaceDocument(contents: file.remoteContents)
+        XCTAssertEqual(try transactionIds(in: written.automerge), ["first", "second"])
+    }
+
     func testSave_NewerRemoteIsUnreadable_FailsWithSaveFailedAndKeepsTheRemote() async throws {
         let file = try makeFile()
         let (sut, analytics) = makeStore(file)

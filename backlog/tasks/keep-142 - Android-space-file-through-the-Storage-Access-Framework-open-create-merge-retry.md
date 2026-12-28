@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T17:59:00Z'
+updated_date: '2026-12-28T18:30:00Z'
 labels:
   - android
   - sync
@@ -130,3 +130,20 @@ New UI is one state only: the "not saved" line on the status card (text to be ap
 - How providers report a deleted file or being offline differs; the mapping is settled on the emulator in phase 2.
 - Scope 6 needs an emulator or phone signed in to Google Drive, which the user has to do.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28: the user approved the plan, D1-D9 as written (shared screens, a write that can't reach the shared file isn't a failed save, recovery screen when offline at launch, no redundant write-back on iOS either).
+
+Phase 1, deviations from the plan:
+- D4: the version is a counter that goes up when the document's bytes differ from the last ones seen, not a SHA-256. The provider keeps those bytes anyway to recognise its own interrupted write, so comparing them is simpler and exact.
+- D4: metadata counts as proof of an unchanged document only when the modification date is more than 3 s old; providers round dates.
+- D5: moving to local storage merges the kept copy before unlinking removes it (AutomergeStore, migrateToLocal). Without it, changes that never reached the shared file were lost when the user chose local storage right after a restart.
+- D6: the seam's property is called hasUnwrittenChanges.
+- Accepted: opening a copy of another file locally removes the old link and with it the changes the old shared file never got; closing it tries to write them once.
+
+Correction to the last phase 1 point: it is the agent's choice, not yet confirmed by the user. Open question: should opening a copy of another file locally keep the changes the old shared file never got?
+
+Phase 1 checks: iOS tests of SharedFileStorage, AutomergeStore, LocalFileStorage, AppleFileStorage and Integration, Android tests of SharedFileStorage, AutomergeStore and LocalFileStorage (emulator), fastlane lint, the iOS app build and the Android build of the shared packages all pass.
+<!-- SECTION:NOTES:END -->

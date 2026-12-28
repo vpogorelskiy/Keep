@@ -8,9 +8,15 @@ import StorageApi
 final class DocumentLifecycle {
     // MARK: - Constructors
 
-    /// - Parameter onExternalChange: called with what a merge of another device's version brought in.
-    init(onExternalChange: @escaping (DocumentChanges) -> Void) {
+    /// - Parameters:
+    ///   - onExternalChange: called with what a merge of another device's version brought in.
+    ///   - onNeedsWrite: called when an open file asks for a write.
+    init(
+        onExternalChange: @escaping (DocumentChanges) -> Void,
+        onNeedsWrite: @escaping (DocumentSession) -> Void
+    ) {
         self.onExternalChange = onExternalChange
+        self.onNeedsWrite = onNeedsWrite
     }
 
     // MARK: - Public Methods
@@ -19,7 +25,7 @@ final class DocumentLifecycle {
     /// cancels the open.
     /// - Throws: `DocumentOpenError` when the open fails.
     func open(_ file: SpaceFile) async throws -> DocumentContext {
-        let session = DocumentSession(file: file, document: nil, onExternalChange: onExternalChange)
+        let session = makeSession(file: file, document: nil)
         Logger.shared.info("DocumentLifecycle: opening '\(file.url.lastPathComponent)'")
         let version = try await file.open()
         guard let document = session.document else {
@@ -41,7 +47,7 @@ final class DocumentLifecycle {
         existing: DocumentContext?
     ) async throws -> DocumentContext {
         let injected = SpaceDocument(document: document)
-        let session = DocumentSession(file: file, document: injected, onExternalChange: onExternalChange)
+        let session = makeSession(file: file, document: injected)
         let version: SpaceFileVersion?
         do {
             version = try await Task { try await file.open() }.value
@@ -69,7 +75,7 @@ final class DocumentLifecycle {
     }
 
     /// Merges the file's conflict copies into the context's document without calling
-    /// `onExternalChange`. Returns true when anything was merged.
+    /// `onExternalChange`. Returns true when they brought in something new.
     func resolveConflicts(in context: DocumentContext) -> Bool {
         context.session.resolveConflictCopies(notify: false)
     }
@@ -77,4 +83,21 @@ final class DocumentLifecycle {
     // MARK: - Private Variables
 
     private let onExternalChange: (DocumentChanges) -> Void
+    private let onNeedsWrite: (DocumentSession) -> Void
+}
+
+// MARK: - Private Methods
+
+private extension DocumentLifecycle {
+    func makeSession(
+        file: SpaceFile,
+        document: SpaceDocument?
+    ) -> DocumentSession {
+        DocumentSession(
+            file: file,
+            document: document,
+            onExternalChange: onExternalChange,
+            onNeedsWrite: onNeedsWrite
+        )
+    }
 }

@@ -47,6 +47,9 @@ public enum UserDefaultsKey: String {
     /// Bookmark data for the user-selected iCloud Drive file (security-scoped).
     case iCloudSharingBookmark = "iCloudSharingBookmark"
 
+    /// Address of the linked shared document on Android (a `content://` URI); iOS keeps a bookmark instead.
+    case sharedDocumentAddress
+
     /// User-visible name used for data sharing identification.
     case sharingUserName = "sharingUserName"
 

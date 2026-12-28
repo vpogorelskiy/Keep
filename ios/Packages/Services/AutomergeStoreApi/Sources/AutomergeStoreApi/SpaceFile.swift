@@ -19,7 +19,8 @@ import StorageApi
 ///   returns ``SpaceFileWriteResult/versionMismatch(contents:version:)``. The store merges those bytes
 ///   and writes again with the new version. Remote changes arrive by polling or push, through
 ///   ``SpaceFileDelegate/spaceFileDidReceiveRemoteContents(_:)``. Such a provider has no conflict
-///   copies.
+///   copies of other devices. It can keep this device's last contents and offer them as one when the file
+///   opens, so changes that never reached the file aren't lost (``hasUnwrittenChanges``, ADR 0085).
 /// - **Coordinated write** (iCloud Drive through `UIDocument`). Writes go through file coordination
 ///   and always succeed against the current file, so the expected version is ignored. When two
 ///   devices saved offline, iCloud keeps the losing version as a conflict copy. The provider then
@@ -37,6 +38,12 @@ public protocol SpaceFile: AnyObject {
     ///
     /// Held weakly. Set it before ``open()``.
     var delegate: SpaceFileDelegate? { get set }
+
+    /// Whether this device keeps changes that aren't in the provider's file yet.
+    ///
+    /// They survive a restart and are written later, so a ``write(expecting:)`` that failed lost nothing. Always
+    /// `false` for a provider that keeps none.
+    var hasUnwrittenChanges: Bool { get }
 
     /// Reads the file and hands its bytes to the delegate.
     ///
@@ -57,8 +64,8 @@ public protocol SpaceFile: AnyObject {
 
     /// Schedules a write of a document that changed without a ``write(expecting:)`` call.
     ///
-    /// A merge changes the document this way. `UIDocument` writes it on autosave, other providers
-    /// soon. Callable from any thread.
+    /// A merge changes the document this way. `UIDocument` writes it on autosave. A conditional-write provider
+    /// asks for the write with ``SpaceFileDelegate/spaceFileNeedsWrite()``. Callable from any thread.
     func setNeedsWrite()
 
     /// Returns the other versions of the file kept after concurrent offline saves, with their bytes.
@@ -87,6 +94,10 @@ public protocol SpaceFile: AnyObject {
     func closeDiscardingChanges() async
 }
 
+public extension SpaceFile {
+    var hasUnwrittenChanges: Bool { false }
+}
+
 // MARK: - SpaceFileDelegate
 
 /// The store that owns the document behind a ``SpaceFile``.
@@ -110,6 +121,12 @@ public protocol SpaceFileDelegate: AnyObject {
     ///
     /// The delegate reads them through ``SpaceFile/conflictCopies()``.
     func spaceFileDidDetectConflictCopies()
+
+    /// Asks the store to write the document now, through ``SpaceFile/write(expecting:)``.
+    ///
+    /// Returns at once. Only a conditional-write provider calls it: the store then merges and retries when the
+    /// file changed in between.
+    func spaceFileNeedsWrite()
 
     /// Returns the bytes to write now.
     func spaceFileContentsForWrite() throws -> Data
@@ -154,15 +171,21 @@ public struct SpaceFileConflictCopy: Sendable {
     /// Identifies the copy within its provider.
     public let id: String
     public let contents: Data
+    /// Whether to merge the copy only when it shares history with the file.
+    ///
+    /// Set for a copy this device kept itself: the file may have been replaced with another space since.
+    public let requiresSharedHistory: Bool
 
     // MARK: - Constructors
 
     public init(
         id: String,
-        contents: Data
+        contents: Data,
+        requiresSharedHistory: Bool = false
     ) {
         self.id = id
         self.contents = contents
+        self.requiresSharedHistory = requiresSharedHistory
     }
 }
 
