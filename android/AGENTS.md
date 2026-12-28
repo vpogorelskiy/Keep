@@ -1,7 +1,7 @@
 # Android app
 
-Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. A shell so far (KEEP-140); setup,
-commands and versions are in `README.md`. Work on it goes to the `skip` branch (`../AGENTS.md`).
+Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. Setup, commands, versions and
+what works so far are in `README.md`. Work on it goes to the `skip` branch (`../AGENTS.md`).
 
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
@@ -27,12 +27,14 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   iOS can need a new `patches/grdb-android.patch`.
 - No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
   (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
-- A file with `@Observable` imports `Observation` (or SwiftUI): on Android `Foundation` alone doesn't bring the macro.
+- A file with `@Observable` imports SwiftUI, or SkipFuse behind `#if canImport(SkipFuse)`. With `Observation` alone it
+  compiles, but views don't redraw: only Skip's registrar tells Compose about a change. `fastlane lint` checks it.
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
 - Never commit changes an Android build makes to `ios/Packages/**/Package.resolved` (the scripts undo them).
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI
   lacks gets a same-name stand-in in `SkipUIFallbacks.swift`; API it marks unavailable or ambiguous gets a named helper in
-  `View+PlatformCompat.swift` whose doc says what Android does. Icons are the shared Phosphor
+  `View+PlatformCompat.swift` whose doc says what Android does. The view right inside `.sheet` gets `sheetEdgeBackground()`,
+  or parts of the sheet are black in dark mode. Icons are the shared Phosphor
   glyphs (`Image(icon:)`); an SF Symbol name needs a symbol set here (ADR `../ios/doc/decisions/0079`).
