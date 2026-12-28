@@ -29,6 +29,8 @@ final class NotificationCenterEventsTests: XCTestCase {
         reader.stop()
     }
 
+    // Android's Foundation declares `removeObserver` in an extension, so no subclass can count the calls there.
+    #if !os(Android)
     func testCancellingTheReaderRemovesTheObserver() async {
         let center = RemovalRecordingCenter()
         let reader = StreamRecorder(center.events(named: Self.name))
@@ -37,6 +39,7 @@ final class NotificationCenterEventsTests: XCTestCase {
 
         await waitUntil { reader.hasFinished && center.removalCount == 1 }
     }
+    #endif
 
     func testValues_ReadsEveryNamedNotificationAndSkipsNil() async {
         let center = NotificationCenter()
@@ -52,6 +55,7 @@ final class NotificationCenterEventsTests: XCTestCase {
         reader.stop()
     }
 
+    #if !os(Android)
     func testValues_CancellingTheReaderRemovesEveryObserver() async {
         let center = RemovalRecordingCenter()
         let names = [Self.name, Notification.Name("NotificationCenterEventsTests.other")]
@@ -61,6 +65,7 @@ final class NotificationCenterEventsTests: XCTestCase {
 
         await waitUntil { reader.hasFinished && center.removalCount == 2 }
     }
+    #endif
 
     // MARK: - Private Variables
 
@@ -69,6 +74,7 @@ final class NotificationCenterEventsTests: XCTestCase {
 
 // MARK: - Doubles
 
+#if !os(Android)
 private final class RemovalRecordingCenter: NotificationCenter, @unchecked Sendable {
     var removalCount: Int { lock.withLock { count } }
 
@@ -80,3 +86,4 @@ private final class RemovalRecordingCenter: NotificationCenter, @unchecked Senda
     private let lock = NSLock()
     private var count = 0
 }
+#endif

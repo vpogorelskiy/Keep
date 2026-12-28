@@ -4,20 +4,22 @@ import XCTest
 
 @MainActor
 final class AppDateFormatterTests: XCTestCase {
-    private var defaults: UserDefaults!
+    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
 
-    override func setUp() {
-        super.setUp()
+    // `async`, so that they run on the main actor on Android too.
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "AppDateFormatterTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Day

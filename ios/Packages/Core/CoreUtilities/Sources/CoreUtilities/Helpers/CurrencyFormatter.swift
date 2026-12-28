@@ -1,3 +1,6 @@
+#if os(Android)
+import CoreDomain
+#endif
 import Foundation
 
 /// Utility for formatting currency amounts.
@@ -41,17 +44,6 @@ public enum CurrencyFormatter {
             return systemCompactNotation(amount: amount, currencyCode: currencyCode, locale: locale)
         }
         return patternCompactNotation(amount: amount, currencyCode: currencyCode, locale: locale)
-    }
-
-    /// Parses currency string to decimal.
-    public static func parse(
-        string: String,
-        currencyCode: String,
-        locale: Locale = .current
-    ) -> Decimal? {
-        let formatter = currencyFormatter(currencyCode: currencyCode, locale: locale)
-        formatter.generatesDecimalNumbers = true
-        return (formatter.number(from: string) as? NSDecimalNumber)?.decimalValue
     }
 
     /// Foundation's compact currency notation (iOS 18+).
@@ -114,6 +106,14 @@ private extension CurrencyFormatter {
         formatter.numberStyle = .currency
         formatter.currencyCode = currencyCode
         formatter.locale = locale
+        #if os(Android)
+        // Foundation there shows 2 digits for HUF, Apple's shows none. An unknown currency keeps Foundation's 2.
+        if !currencyCode.isEmpty {
+            let digits = Amount.fractionDigits(currencyCode: currencyCode)
+            formatter.minimumFractionDigits = digits
+            formatter.maximumFractionDigits = digits
+        }
+        #endif
         return formatter
     }
 
