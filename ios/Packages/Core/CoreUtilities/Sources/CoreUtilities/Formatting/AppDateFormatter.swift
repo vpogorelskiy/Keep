@@ -107,7 +107,7 @@ public final class AppDateFormatter {
 
     // MARK: - Private Variables
 
-    private var storage: UserDefaultsStorageProtocol
+    @ObservationIgnored private var storage: UserDefaultsStorageProtocol
     private let locale: Locale
     private let formatBroadcast: ValueBroadcast<AppDateFormat>
     /// Bumped when the system locale or time zone changed, which rebuilds the formatter cache.
@@ -116,8 +116,9 @@ public final class AppDateFormatter {
     /// ``format`` kept its value.
     private var formattingRevision = 0
     private let lock = NSLock()
-    private var formatters: [String: DateFormatter] = [:]
-    private var environmentObservers: [NSObjectProtocol] = []
+    /// Filled while views draw, so observing it would redraw every view that shows a date.
+    @ObservationIgnored private var formatters: [String: DateFormatter] = [:]
+    @ObservationIgnored private var environmentObservers: [NSObjectProtocol] = []
 
     private enum Constants {
         static let monthTemplate = "LLLLyyyy"

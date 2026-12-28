@@ -179,6 +179,18 @@ final class AppDateFormatterTests: XCTestCase {
         await fulfillment(of: [invalidated], timeout: 2)
     }
 
+    /// Views fill the formatter cache while they draw: observing it would redraw the others each time.
+    func testFormattingWithAnotherFormat_DoesNotInvalidateWhatFormattedADate() async {
+        let sut = makeSUT(locale: "en_US")
+        let invalidated = invalidation(of: "a formatted day") { _ = sut.string(fromDay: Self.date) }
+        invalidated.isInverted = true
+
+        _ = sut.string(fromDay: Self.date, format: .iso)
+
+        // Observation reports a change synchronously, so there is nothing to wait for.
+        await fulfillment(of: [invalidated], timeout: 0)
+    }
+
     // MARK: - Helpers
 
     private static let date: Date = {
