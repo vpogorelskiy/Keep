@@ -1,11 +1,11 @@
 ---
 id: KEEP-140
 title: 'Android app shell: composition root, tab navigation, theme, icons and strings'
-status: Done
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T17:32:00Z'
+updated_date: '2026-12-28T17:48:00Z'
 labels:
   - android
   - skip
@@ -119,6 +119,8 @@ Gaps left, with the fix:
 2026-12-28: the APK job planned in phase 5 was tried and removed. Gradle runs 'skip plugin --prebuild', which needs xcrun (it builds for arm64-apple-ios), so a Linux runner can't build the app. A macOS runner with Xcode 27.2 could; follow-up if wanted. ADR 0084 records it. build and test jobs passed on PR 28.
 
 DoD: #2 no iOS screen changed (only two plural accessors), so no UI suite ran; Android screenshots are in backlog/docs/keep-140 and there is no Android Penpot board for the placeholders. docs/contracts is unchanged: the file format and analytics events are the same.
+
+2026-12-28, at the user's request, outside the ACs: the task workflow changed. The PR opens ready for review after the last phase commit, the iOS and Android test runs end the implementation, and /merge-pr only merges and cleans up (backlog-task and merge-pr skills, AGENTS.md files, ADR 0054).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

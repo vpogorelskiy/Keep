@@ -10,7 +10,7 @@ Repo tooling. Run with `python3 -I scripts/<name>.py`.
 | `merge_icons.py` | Merge the private icon files from `~/.config/keep/icons/` (catalog + manifest) into the Icons package catalog and regenerate `IconCatalog.json`; run by the fastlane build/test/archive lanes and `ci_post_clone.sh`, and by the Keep scheme's pre-action for IDE builds. A missing folder warns; `--require-all` (store archives) fails instead (KEEP-160) |
 | `make_card_icons.py` | Draw Keep's own card icons (`card-<colour>.svg`, shipped as vectors) into `icon_manual/`; no dependencies |
 | `validate_icon_metadata.py` | Check icon names/keywords per locale, default-category coverage and golden queries |
-| `check_backlog_task.py` | Check the branch's Backlog.md task before a PR (`--require review`) or after `/merge-pr` (`--require done`); `--hook` for Claude Code |
+| `check_backlog_task.py` | Check the branch's Backlog.md task before a PR (`--require review`); `--hook` for Claude Code |
 | `task_base_branch.py` | Print a task's base branch: `skip` with the label `skip-branch`, else `main` (ADR 0075); the task hook refuses a PR into another one |
 | `sync_skip.py` | Merge `main` into `skip` in its own worktree, build the iOS app, push when it passes (`--abort`, `--build`; ADR 0075) |
 | `backlog_to_main.py` | After a PR into `skip` was merged, copy its `backlog/` changes to `main` and push (run by `/merge-pr`) |

@@ -1,45 +1,40 @@
 ---
 name: merge-pr
-description: Finish the current workspace's PR - set its Backlog.md task to Done and commit it on the branch, merge the PR, clean up the worktree (simulator, DerivedData, build output) and remove the Orca workspace. Run only when the user asks.
+description: Finish the current workspace's PR - set its Backlog.md task to Done and commit it on the branch, merge the PR, clean up the worktree (simulator, DerivedData, build output) and remove the Orca workspace. Runs no tests or checks. Run only when the user asks.
 argument-hint: "[keep]"
 disable-model-invocation: true
 ---
 
 # /merge-pr
 
-Finishes the PR of the workspace you're in. Run every command from this worktree's root
+Finishes the PR of the workspace you're in. It only merges and cleans up: **no tests, no checks, no waiting for
+CI**. The agent that implemented the task ran them all before it said the PR is ready to merge (`backlog-task`
+skill, step Work, 7), and running `/merge-pr` is the user's go-ahead. Run every command from this worktree's root
 (`git rev-parse --show-toplevel`). **Stop at the first failing step**: report the step, the error and what's
 left. Don't retry the merge, don't force anything, don't fix the task's content on your own.
 
-## 1. Checks (nothing changes yet)
+## 1. Find the PR and the task
 
 ```bash
-git status --porcelain                  # must be empty
-gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName
-gh pr checks                            # "no checks reported" is fine; failing or pending checks stop
-python3 -I scripts/check_backlog_task.py --require review
-python3 -I scripts/task_base_branch.py  # `skip`: baseRefName must be `skip`; `main`: it must not be `skip`
+gh pr view --json number,url,headRefName,baseRefName
 ```
 
-**Release-flow PRs** (`headRefName` `merge/ios-*` or `version/ios-*`, ADR `ios/doc/decisions/0068`) belong to no
-task: skip the task check and step 2, merge as in step 3, then delete the branch. Skip steps 4–5 unless this is an
-Orca workspace of its own.
+The task ID is the `KEEP-<n>` at the start of the branch name; for a branch without it, the task whose references
+contain the PR URL.
 
-Stop if the PR isn't `OPEN`, is a draft, isn't `MERGEABLE`, a check fails, the task check fails, or the base
-doesn't match the task. The task
-check prints the task ID; for a branch without a `KEEP-` prefix it finds the task through the PR URL in its
-references. If it lists unchecked items or a missing summary, show them and ask the user how to proceed.
+**Release-flow PRs** (`headRefName` `merge/ios-*` or `version/ios-*`, ADR `ios/doc/decisions/0068`) belong to no
+task: skip step 2, merge as in step 3, then delete the branch. Skip steps 4–5 unless this is an Orca workspace of
+its own.
 
 ## 2. Close the task on the branch
 
 1. Set the task's status to **Done** and make sure the PR URL is in its references (MCP `task_edit`:
    `status: "Done"`, `addReferences`; CLI: `backlog task edit KEEP-<n> -s Done --add-ref <url>`).
    The status hook moves the Orca workspace to "completed".
-2. Verify and commit only the task file, then push:
+2. Commit only the task file and push. `[ci skip]` keeps the push from starting test runs:
 
    ```bash
-   python3 -I scripts/check_backlog_task.py --require done
-   git commit -m "KEEP-<n>: done" -- backlog/
+   git commit -m "KEEP-<n>: done [ci skip]" -- backlog/
    git push
    ```
 
@@ -80,7 +75,8 @@ cd "$(git rev-parse --show-toplevel)/ios" && rbenv exec bundle exec fastlane cle
 
 Report in a few lines: PR number and merge commit, task ID now Done, what the cleanup removed.
 
-Then, unless the user passed `keep`, remove the workspace. `orca worktree rm` refuses `--worktree current`
+Then, unless the user passed `keep`, remove the workspace. Removing it deletes its files, so if
+`git status --porcelain` lists uncommitted work, leave the workspace and name the files instead. `orca worktree rm` refuses `--worktree current`
 (it needs an explicit selector), so resolve this workspace's id first:
 
 ```bash

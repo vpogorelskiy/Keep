@@ -5,8 +5,8 @@ Check that the current branch's Backlog.md task is ready for review or merge.
 Usage (from the repo root):
   python3 -I scripts/check_backlog_task.py                      # report the branch's task, fail if it has none
   python3 -I scripts/check_backlog_task.py --require draft      # before `gh pr create --draft`
-  python3 -I scripts/check_backlog_task.py --require review     # before `gh pr ready` (or a non-draft PR)
-  python3 -I scripts/check_backlog_task.py --require done       # after /merge-pr set the task to Done
+  python3 -I scripts/check_backlog_task.py --require review     # before opening a PR ready for review (or `gh pr ready`)
+  python3 -I scripts/check_backlog_task.py --require done       # the task is finished and Done
   python3 -I scripts/check_backlog_task.py --id KEEP-012 ...    # check a given task
   python3 -I scripts/check_backlog_task.py --hook               # Claude Code PreToolUse hook (JSON on stdin)
 
@@ -14,8 +14,7 @@ Finding the task: `KEEP-<n>` at the start of the branch name (`KEEP-012-Short-To
 `WAGE-<n>-…` (from before the rename to Keep) finds `KEEP-<n>`. Branches created before
 the backlog have no ID; for those the task whose references contain the branch's PR URL is used.
 
---require draft fails when the task is still To Do or has no implementation plan: the draft PR is opened once
-every phase is implemented, so Xcode Cloud can test it (ADR 0054).
+--require draft fails when the task is still To Do or has no implementation plan (a PR opened as a draft).
 
 --require review|done fails when:
   - the task is still To Do,

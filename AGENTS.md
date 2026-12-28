@@ -62,8 +62,9 @@ Skip is being tried for the Android app (KEEP-113 decides go or no-go against Fl
 - The repo root checkout stays on `main` and is the planning desk: tasks are created and refined there.
 - Commit `backlog/` changes without asking (on the task branch, and new or refined tasks on `main`).
 - On the task's own branch, commit, push and open its PR without asking. Commit after each phase once its build
-  and unit tests pass; push and open the PR as a draft when every phase is done, then fix what the cloud tests
-  report (`backlog-task` skill, step Work). Each push to an open PR can start a CI run, so don't push per
+  and unit tests pass; after the last phase, push and open the PR ready for review, then run the iOS and Android
+  tests and fix what they report. Say it's ready to merge only when they've passed: `/merge-pr` runs no tests or
+  checks (`backlog-task` skill, step Work). Each push to an open PR can start a CI run, so don't push per
   commit. A requested, clean sync of `skip` needs no go-ahead either (below). Ask first for anything else:
   commits on `main` outside `backlog/`, pushes to `main` or another branch, force-pushes, merging
   (`/merge-pr`).
@@ -84,7 +85,7 @@ Integration branch for the Android app built with Skip, until the app is ready (
   planning checkout looks.
 - **CI:** Android only: GitHub Actions builds the shared packages and runs their Android tests on PRs into `skip`
   (ADR 0083). "PR Tests" doesn't run there (ADR 0054), so run the iOS tests locally (`fastlane affected_tests`); a
-  sync only builds the app.
+  sync only builds the app. Wait for the Android run together with the iOS tests, before `/merge-pr`.
 - **Nightly:** until KEEP-141 the nightly TestFlight build comes from `skip` (`ios/doc/NIGHTLY_BETA.md`), so work
   merged into `main` isn't in it until a sync.
 - **Lifetime:** KEEP-141, the milestone's last task, merges `skip` into `main`; until then every m-8 task starts
