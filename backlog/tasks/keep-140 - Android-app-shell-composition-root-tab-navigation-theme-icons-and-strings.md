@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T12:26:00Z'
+updated_date: '2026-12-28T13:16:00Z'
 labels:
   - android
   - skip
@@ -42,10 +42,10 @@ An Android app that starts, opens a local space (SQLite + Automerge file in app 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Android app cold-starts on the emulator, creates or opens a local space and shows the tab bar with the Phosphor glyphs
-- [ ] #2 A transaction written through the shared storage on Android survives an app restart (SQLite and the .wg file agree)
-- [ ] #3 Colors match the Penpot tokens in light and dark; screenshots are in the notes
-- [ ] #4 Localized strings, including plurals, show in English and one other app language, or the gaps are recorded with a fix
+- [x] #1 The Android app cold-starts on the emulator, creates or opens a local space and shows the tab bar with the Phosphor glyphs
+- [x] #2 A transaction written through the shared storage on Android survives an app restart (SQLite and the .wg file agree)
+- [x] #3 Colors match the Penpot tokens in light and dark; screenshots are in the notes
+- [x] #4 Localized strings, including plurals, show in English and one other app language, or the gaps are recorded with a fix
 - [ ] #5 fastlane build and test_all stay green
 <!-- AC:END -->
 
@@ -96,4 +96,22 @@ The other seams of KEEP-137 (badge, background time, reminders, payment notifica
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Also: an Android plural helper over android.icu.text.MessageFormat (plural strings print their ICU format, KEEP-132); check that the catalogue icon license covers Android.
+
+2026-12-28: shell built and checked on an arm64 API 34 emulator.
+- AC1: cold start creates keep.keep, seeds 58 categories and 4 accounts, shows the tab bar with Phosphor glyphs.
+- AC2: a transaction added from the debug sheet survived a restart; after deleting local-store.sqlite* the launch read it back from keep.keep.
+- AC3: backlog/docs/keep-140/{home,transactions}-{light,dark}.png. Content colors are the token colorsets (generate_colorsets.py gives no diff). The top and navigation bar surfaces, and the indicator, are Material defaults until KEEP-144's ColorScheme.
+- AC4: backlog/docs/keep-140/search-plural-{en,de}.png; German tab names and titles; the per-app language setting lists the 21 languages (locales_config.xml).
+
+Deviations from the description and plan:
+- Composition root in android/, not Integration (ADR 0084); tabs use AndroidTabScreen.
+- No ICU plural helper: skip-android-bridge formats plurals when one integer is interpolated, so the Assets and Transactions accessors use String(localized:). Convert the other plural accessors (Budgets, Categories, Currencies, Export, IconPicker, Overview, Recurring, Tags) with their screens; categories.delete.summary_with_subcategories has two substitutions and needs its own check.
+- Connectivity and the other KEEP-137 seams have no consumer in the shell: not registered. No analytics SDK.
+- Icon licence: the catalogue licence allows use inside a built app with attribution, so it covers Android; the Android About screen must carry the icons8 attribution. Phosphor is MIT.
+
+Gaps left, with the fix:
+- Locale.current is en_001 in native Swift: month names, number formats and week start stay English. Fix: give the shared formatters and AppCalendar the device locale from Java (DeviceLocale already reads it for the default currency). Needs its own task.
+- SkipUI announces symbol images by asset name (glyph.gear.bold) to TalkBack. Fix: patch or upstream SkipUI to honor label/decorative. Needs its own task.
+- SwiftUI \.calendar is unavailable: period pickers follow the device calendar.
+- Settings is a placeholder sheet; design/android.md wants a pushed screen (with the Settings screen). Long press on + is KEEP-147. No recovery screen when the document repair fails.
 <!-- SECTION:NOTES:END -->
