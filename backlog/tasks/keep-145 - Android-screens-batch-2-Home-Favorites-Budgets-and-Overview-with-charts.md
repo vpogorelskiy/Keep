@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T18:55:00Z'
+updated_date: '2026-12-28T20:16:00Z'
 labels:
   - android
   - skip
@@ -95,3 +95,35 @@ Overlap: KEEP-144 and KEEP-142 are in progress and touch `MainTabView`, `Composi
 - **AC3:** Android screenshots in light and dark against the KEEP-143 boards Home, Budget, Overview (Penpot must be connected). Whatever depends on KEEP-144's color scheme is listed if it isn't merged. The Overview board has only the donut, so the line chart is compared with the iOS board; the donut's caption stays "Total" (the board says "Spent"). iOS: `HomeScreenshotTests`, `BudgetScreenshotTests`, `OverviewScreenshotTests`, `FavoritesScreenshotTests` before and after, and the Home, Budget, Overview and Favorites UI tests.
 - **Builds:** `fastlane build`, `lint` and `test_package` for Budgets, Overview, Favorites, Accounts, CoreUI (`test_all` if CoreUI changes reach further); `android/scripts/build-packages.sh` and `build.sh`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Findings and deviations (2026-12-28)**
+
+- **D5 changed:** the Favorites and Accounts views factories stay out of the Android build, because they also build the forms and lists that aren't ported. The app builds `HomeFavoritesSection`, `FavoritesScreen` and `HomeBalanceSection` directly, as it does `TransactionsScreen`. `ShellStrings.home` stays, since AppUI's strings don't build for Android.
+- **D4 quick add:** KEEP-144 isn't in `skip` yet, so a tapped favorite opens the add sheet without its values (`TODO(KEEP-144)` in `HomeTab`).
+- **Exchange rates on Android are all 1.** `currencies.json` holds placeholder rates that iOS replaces by a download, and the Currencies package is KEEP-146. Until then other currencies are added up 1:1 on Home and in Overview's trends (`TODO(KEEP-146)` in `FeatureAdapters.swift`).
+- **iOS regression from KEEP-126, fixed here on both platforms:** Trends' check marks and the delete badges in Favorites were invisible, and the plan editor's delete buttons black, because a Phosphor glyph has one color and ignores palette rendering. `circleSymbolStyle` draws the circle behind the glyph. `main` still has SF Symbols and isn't affected.
+- **iOS line chart:** the date labels are now centered under their points; Swift Charts drew them about 7 pt to the right.
+- **Existing iOS difference, not changed:** a budget bar with a pace marker is drawn 16 pt high on iOS instead of its 8 pt, because the marker stretches the capsules. Android draws 8 pt, as the Penpot board does.
+- **Default category icon:** Android knew only the glyphs of a transaction row; `Icons.Categories.default` is added.
+
+**SkipUI gaps on these screens**
+- A text loses its baseline in a row once a frame wraps it: `fillsRowLeading()` uses a spacer on Android.
+- No drag and drop and no edit mode: favorites are reordered in the list layout and deleted with a full swipe or, in the grid, with the badge.
+- A selected donut slice changes size without animation; TalkBack reads the category rows, not the slices, and gets no custom actions.
+- Strings are static constants, so after a language change some stay in the old language until the app restarts (the whole app, not only these screens).
+
+**AC1, checked on an emulator against iOS with the `home`, `budget`, `overview`/`demo` fixtures, same day.** The fixtures were loaded through the repositories by a temporary loader (not committed) instead of copying the space file.
+| | iOS | Android |
+|---|---|---|
+| Home: left / a day | 760 / 190 | 760 / 190 |
+| Home: net worth, assets, liabilities | 10,792.64 / 11,242.84 / −450.20 | the same with iOS's EUR rate; 10,729.80 / 11,180.00 / −450.20 with the bundled one |
+| Budget: spent, plan, income, savings | 2,340 / 3,100 / 3,900 / 1,560 | same |
+| Overview: total | 3,169.62 | same |
+| Trends vs November | +33.3 %, +21.4 %, +47.5 %, +31.5 % | the same with iOS's EUR rate |
+A plan changed on Android (an amount and a new category) was still there after a restart. Plurals are right in English and German.
+
+**AC3 on Android:** light and dark compared with the Home, Budget and Overview boards. Remaining differences: Settings comes before the screen's own button in the top bar (app shell); tab bar colors and the strips above and below the keypad sheet (KEEP-144's theme and `sheetEdgeBackground`); the donut has iOS's size, the board's is smaller; formats are KEEP-201.
+<!-- SECTION:NOTES:END -->
