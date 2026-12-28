@@ -40,6 +40,37 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         XCTAssertNil(sut.pendingUpToDateSpaceName)
     }
 
+    /// The tab view follows the sheet and the toast, and the app root the error, through observation.
+    func testAFile_InvalidatesWhatReadTheSheetState() async {
+        deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
+        let invalidated = invalidation(of: "isActive") { _ = sut.isActive }
+
+        sut.handle(url: url("Family"))
+
+        await fulfillment(of: [invalidated], timeout: 2)
+    }
+
+    func testTheLinkedFile_InvalidatesWhatReadThePendingToast() async {
+        deps.inspector.results[url("Family")] = facts("Family", isActiveFile: true, isShared: true)
+        let invalidated = invalidation(of: "pendingUpToDateSpaceName") { _ = sut.pendingUpToDateSpaceName }
+
+        sut.handle(url: url("Family"))
+
+        await fulfillment(of: [invalidated], timeout: 2)
+    }
+
+    func testFailedOpen_InvalidatesWhatReadTheError() async {
+        deps.openShared.error = DocumentOpenError.accessDenied
+        deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
+        sut.handle(url: url("Family"))
+        await waitUntil { self.sut.state != nil }
+        let invalidated = invalidation(of: "openError") { _ = sut.openError }
+
+        sut.perform(.confirm)
+
+        await fulfillment(of: [invalidated], timeout: 2)
+    }
+
     func testSeveralFiles_TheLastOneWins() async {
         deps.inspector.blocked.insert(url("First"))
         deps.inspector.results[url("First")] = facts("First")

@@ -54,6 +54,12 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
   return before the data you sent arrives. Wait on the data itself (`sut.state.accounts.count == 2`).
 - **Every stream a type follows gets a test that sends a value through it** and waits for the effect. A stub
   that never emits passes with the loop deleted (KEEP-134: favorites, a scheduler's triggers).
+- **State a view follows gets an invalidation test** (`invalidation(of:)` from `TestSupport`): polling the property
+  passes with `@ObservationIgnored` on it, when no view would redraw (KEEP-136).
+- **A change made while the screen is covered gets a test:** cancel the task that stands in for `.task` and await it,
+  make the change, start again, and assert what the screen shows (KEEP-136).
+- **Send only once the reader is there:** a load can finish before the streams next to it are open, and a value sent
+  before that is the stream's first one, not a change. Wait for `readerCount` / `activeStreamCount` (KEEP-136).
 - **A one-time load run from `.task` gets two tests:** a cancelled first call loads on the next one, and a call after a
   finished load changes nothing the user entered (KEEP-134).
 - **Exactly N events:** `waitUntil { recorder.values == [x] }` returns as soon as the first event matches, while a

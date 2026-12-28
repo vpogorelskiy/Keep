@@ -78,7 +78,8 @@ read with `.onChange(of:initial:)` and cleared once consumed. A one-time event g
 read in `.task`, only where the reader can't be covered or gone when it is sent.
 
 No `Combine`, `CombineCompat` or `OpenCombine` import, `ObservableObject` or `@Published` in any package, tests
-included **(checked)**.
+included, and no Combine API that needs no import (`onReceive`, `publisher(for:)`): read
+`NotificationCenter.events(named:)` or `values(named:)` in `.task` **(checked)**.
 
 ## Comments and documentation
 

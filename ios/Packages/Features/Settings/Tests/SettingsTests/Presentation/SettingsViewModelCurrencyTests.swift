@@ -71,6 +71,27 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
         wait(for: [invalidated], timeout: 1)
     }
 
+    func testChangingTheVoiceLanguage_InvalidatesItsLabel() async {
+        let invalidated = invalidation(of: "voiceRecognitionLanguageLabel") { _ = sut.voiceRecognitionLanguageLabel }
+
+        sut.setVoiceRecognitionLanguage("de-DE")
+
+        await fulfillment(of: [invalidated], timeout: 1)
+        XCTAssertEqual(sut.voiceRecognitionLanguageIdentifier, "de-DE")
+    }
+
+    func testChangingTheAppLanguage_InvalidatesItsLabel() async {
+        // Back to the system language: that removes `AppleLanguages` from the standard defaults, where
+        // another language would stay for the tests that follow.
+        storage.appUILanguage = "de"
+        let invalidated = invalidation(of: "currentUILanguageLabel") { _ = sut.currentUILanguageLabel }
+
+        sut.selectUILanguage(.system)
+
+        await fulfillment(of: [invalidated], timeout: 1)
+        XCTAssertNil(sut.currentUILanguageIdentifier)
+    }
+
     func testChoosingTheCurrentDefaultDoesNothing() async throws {
         sut.setDefaultCurrencyId("USD")
 

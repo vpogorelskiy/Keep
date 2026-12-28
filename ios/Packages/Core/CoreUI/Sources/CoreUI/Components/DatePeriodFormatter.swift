@@ -4,8 +4,8 @@ import Foundation
 /// Formatting functions for the `DateSwitcher` title. Years are always shown as plain numbers, and
 /// ranges of days (a week, a custom range, all time) as two days in the `day` format.
 ///
-/// CoreUI has no dependency on CoreUtilities, so the app's date format setting is passed in
-/// as closures by the feature that owns the switcher. The closures are called for every title, so
+/// The feature that owns the switcher passes the app's date format setting in as closures, so the
+/// switcher doesn't depend on where the setting lives. The closures are called for every title, so
 /// observation tracks them: the title follows a format change without its own subscription.
 public struct DatePeriodFormatter {
     // MARK: - Public Variables

@@ -117,7 +117,7 @@ mark:
 
 custom_rules:
   # No Combine anywhere in the packages: view models are @Observable and streams are AsyncStreams
-  # (ADR 0074). The allow-list is empty; iOS-only code converts too. These two flag it while editing;
+  # (ADR 0074). The allow-list is empty; iOS-only code converts too. These three flag it while editing;
   # scripts/check_module_graph.py checks the whole of every package, Tests/ included.
   no_combine_import:
     name: "Combine import"
@@ -131,6 +131,13 @@ custom_rules:
     included: ".*/Packages/.*\\.swift"
     excluded_match_kinds: [comment, doccomment, string]
     message: "No ObservableObject or @Published in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
+    severity: error
+  no_combine_api:
+    name: "Combine API without an import"
+    regex: '\.(?:onReceive|publisher)\s*\(|\bTimer\.publish\s*\('
+    included: ".*/Packages/.*\\.swift"
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "This is Combine: read `NotificationCenter.events(named:)` or another AsyncStream in `.task` (ADR 0074)."
     severity: error
 
   account_type_raw_value_init:

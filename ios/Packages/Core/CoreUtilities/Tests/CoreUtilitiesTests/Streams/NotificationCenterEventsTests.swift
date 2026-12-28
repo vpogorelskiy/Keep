@@ -38,6 +38,30 @@ final class NotificationCenterEventsTests: XCTestCase {
         await waitUntil { reader.hasFinished && center.removalCount == 1 }
     }
 
+    func testValues_ReadsEveryNamedNotificationAndSkipsNil() async {
+        let center = NotificationCenter()
+        let other = Notification.Name("NotificationCenterEventsTests.other")
+        let reader = StreamRecorder(center.values(named: [Self.name, other]) { $0.userInfo?["height"] as? Int })
+
+        center.post(name: Self.name, object: nil, userInfo: ["height": 1])
+        await waitUntil { reader.values == [1] }
+        center.post(name: Self.name, object: nil)
+        center.post(name: other, object: nil, userInfo: ["height": 2])
+
+        await waitUntil { reader.values == [1, 2] }
+        reader.stop()
+    }
+
+    func testValues_CancellingTheReaderRemovesEveryObserver() async {
+        let center = RemovalRecordingCenter()
+        let names = [Self.name, Notification.Name("NotificationCenterEventsTests.other")]
+        let reader = StreamRecorder(center.values(named: names) { _ in 0 })
+
+        reader.stop()
+
+        await waitUntil { reader.hasFinished && center.removalCount == 2 }
+    }
+
     // MARK: - Private Variables
 
     private static let name = Notification.Name("NotificationCenterEventsTests")

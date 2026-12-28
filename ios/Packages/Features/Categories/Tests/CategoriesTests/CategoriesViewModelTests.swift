@@ -42,7 +42,7 @@ final class CategoriesViewModelTests: XCTestCase {
     // MARK: - Initial State Tests
 
     func testInitialStateIsIdleUntilStarted() async {
-        // The init only stores; the screen's `.task` loads.
+        // The init only stores; the screen's `.task` loads. Nothing to wait for: let a stray load run.
         try? await Task.sleep(nanoseconds: 50_000_000)
         XCTAssertEqual(sut.state, CategoriesViewState.idle)
     }
@@ -53,18 +53,54 @@ final class CategoriesViewModelTests: XCTestCase {
         // Given
         mockRepository.categories = []
         followCategories()
-        try? await Task.sleep(nanoseconds: 150_000_000)
 
         // Then - the first value has loaded
-        if case .loaded = sut.state {} else {
-            XCTFail("Should complete loading, got: \(sut.state)")
-        }
+        await waitUntil { if case .loaded = self.sut.state { true } else { false } }
     }
 
     /// Runs a screen's `.task`, which loads and follows the categories.
     func followCategories(in viewModel: CategoriesViewModel? = nil) {
         let followed: CategoriesViewModel = viewModel ?? sut
         followingTasks.append(Task { await followed.start() })
+    }
+
+    /// Waits until the list shows exactly these root categories, in any order.
+    func waitUntilLoaded(roots: Set<String>, file: StaticString = #filePath, line: UInt = #line) async {
+        await waitUntil(file: file, line: line) {
+            guard case .loaded(let sections) = self.sut.state else { return false }
+            return Set(sections.map(\.id)) == roots
+        }
+    }
+
+    func testStartAgainAfterALoad_KeepsTheListAndBringsTheMissedChange() async {
+        let categories = AsyncStreamStub<[SpendingCategory]>()
+        let viewModel = CategoriesViewModel(
+            observeCategoriesUseCase: StubbedCategoryList(categories: categories),
+            deleteCategoryUseCase: DeleteCategoryUseCaseImpl(repository: mockRepository),
+            userDefaultsStorage: UserDefaultsStorage(defaults: userDefaults)
+        )
+        let food = SpendingCategory(id: "food", name: "Food")
+        let transport = SpendingCategory(id: "transport", name: "Transport")
+        let shown = Task { await viewModel.start() }
+        categories.send([food, transport])
+        await waitUntil { if case .loaded(let sections) = viewModel.state { sections.count == 2 } else { false } }
+        viewModel.toggleCollapsed(id: "food")
+        viewModel.moveCategory(id: "transport", before: "food")
+        shown.cancel()
+        await shown.value
+        let covered = viewModel.state
+
+        // Back on the list, before the stream delivers: no flash of loading.
+        viewModel.loadCategories()
+        XCTAssertEqual(viewModel.state, covered)
+
+        categories.send([food, transport, SpendingCategory(id: "home", name: "Home")])
+        followCategories(in: viewModel)
+
+        await waitUntil { if case .loaded(let sections) = viewModel.state { sections.count == 3 } else { false } }
+        guard case .loaded(let sections) = viewModel.state else { return XCTFail("Not loaded") }
+        XCTAssertEqual(sections.map(\.id).filter { $0 != "home" }, ["transport", "food"], "the user's order stays")
+        XCTAssertTrue(viewModel.isCollapsed(id: "food"))
     }
 
     func testStartCancelledBeforeTheFirstValue_LoadsOnTheNextOne() async {
@@ -95,9 +131,7 @@ final class CategoriesViewModelTests: XCTestCase {
 
         // When
         followCategories()
-
-        // Wait for async operation
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["1", "2"])
 
         // Then - island sections, one per root
         if case .loaded(let sections) = sut.state {
@@ -119,9 +153,7 @@ final class CategoriesViewModelTests: XCTestCase {
 
         // When
         followCategories()
-
-        // Wait for async operation
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["parent-1", "parent-2"])
 
         // Then - two sections; first contains root + subcategory + grandchild, always visible.
         // With the 2-level hierarchy, descendants are re-leveled to level 1 (no category hidden).
@@ -145,9 +177,7 @@ final class CategoriesViewModelTests: XCTestCase {
 
         // When
         followCategories()
-
-        // Wait for async operation
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["1"])
 
         // Then
         if case .loaded(let sections) = sut.state {
@@ -165,7 +195,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let category2 = SpendingCategory(id: "2", name: "Transport")
         mockRepository.categories = [category1, category2]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["1", "2"])
 
         // When - move "Food" (id 1) before "Transport" (id 2)
         sut.moveCategory(id: "1", before: "2")
@@ -187,7 +217,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let child = SpendingCategory(id: "sub-1", name: "Groceries", parentCategoryId: "parent-1")
         mockRepository.categories = [parent1, parent2, child]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["parent-1", "parent-2"])
 
         // When - move "parent-2" before "parent-1" (whole section reorder)
         sut.moveCategory(id: "parent-2", before: "parent-1")
@@ -209,7 +239,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let childB = SpendingCategory(id: "sub-b", name: "Restaurants", parentCategoryId: "parent-1")
         mockRepository.categories = [parent, childA, childB]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["parent-1"])
 
         // When - move "sub-b" before "sub-a"
         sut.moveCategory(id: "sub-b", before: "sub-a")
@@ -231,7 +261,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let childB = SpendingCategory(id: "sub-b", name: "Trains", parentCategoryId: "parent-b")
         mockRepository.categories = [parentA, parentB, childA, childB]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["parent-a", "parent-b"])
 
         // When - attempt to move a child out of its parent
         sut.moveCategory(id: "sub-a", before: "sub-b")
@@ -253,7 +283,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let category2 = SpendingCategory(id: "2", name: "Transport")
         mockRepository.categories = [category1, category2]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["1", "2"])
 
         // When - move "Transport" before "Food", then reload
         sut.moveCategory(id: "2", before: "1")
@@ -280,7 +310,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let c = SpendingCategory(id: "c", name: "Utilities")
         mockRepository.categories = [a, b, c]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["a", "b", "c"])
 
         // When - move the first section to the end (index 0 -> 2)
         sut.moveSection(from: 0, to: 2)
@@ -302,7 +332,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let c3 = SpendingCategory(id: "c3", name: "Cherries", parentCategoryId: "p")
         mockRepository.categories = [parent, c1, c2, c3]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["p"])
 
         // When - move the first child to the end (child index 0 -> 2)
         sut.moveChild(sectionId: "p", from: 0, to: 2)
@@ -326,7 +356,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let a2 = SpendingCategory(id: "A2", name: "A2-Bananas", parentCategoryId: "A")
         mockRepository.categories = [p, a, b, a1, a2]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["p"])
 
         // When - drag A2 (displayed index 2) up between A and A1 (displayed index 1)
         sut.moveChild(sectionId: "p", from: 2, to: 1)
@@ -348,7 +378,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let a1 = SpendingCategory(id: "A1", name: "A1-Apples", parentCategoryId: "A")
         mockRepository.categories = [p, a, b, a1]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["p"])
 
         // When - drag direct child B (displayed index 2) to the front
         sut.moveChild(sectionId: "p", from: 2, to: 0)
@@ -370,7 +400,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let w = SpendingCategory(id: "w", name: "W-Keep", type: .income)
         mockRepository.categories = [a, b, s, w]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["a", "b"])
 
         // When - with the expense filter active, swap the two visible (expense) sections
         sut.moveSection(from: 0, to: 1)
@@ -396,7 +426,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let b = SpendingCategory(id: "b", name: "B-Transport")
         mockRepository.categories = [a, b]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["a", "b"])
 
         // When - an out-of-range source index
         sut.moveSection(from: 5, to: 0)
@@ -417,7 +447,7 @@ final class CategoriesViewModelTests: XCTestCase {
         let c = SpendingCategory(id: "c", name: "C-Utilities")
         mockRepository.categories = [a, b, c]
         followCategories()
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        await waitUntilLoaded(roots: ["a", "b", "c"])
 
         // When - move the first section to the end, then reload from the persisted order
         sut.moveSection(from: 0, to: 2)

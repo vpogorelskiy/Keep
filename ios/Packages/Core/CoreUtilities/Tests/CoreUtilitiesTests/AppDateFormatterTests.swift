@@ -169,6 +169,16 @@ final class AppDateFormatterTests: XCTestCase {
         XCTAssertEqual(sut.string(fromDay: Self.date), "Oct 30, 2026")
     }
 
+    /// The format keeps its value, so only the formatter's own revision redraws the views that show dates.
+    func testSystemLocaleChange_InvalidatesWhatFormattedADate() async {
+        let sut = makeSUT(locale: "en_US")
+        let invalidated = invalidation(of: "a formatted day") { _ = sut.string(fromDay: Self.date) }
+
+        NotificationCenter.default.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+
+        await fulfillment(of: [invalidated], timeout: 2)
+    }
+
     // MARK: - Helpers
 
     private static let date: Date = {

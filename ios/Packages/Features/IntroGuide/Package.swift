@@ -16,6 +16,7 @@ let package = Package(
         .package(path: "../../Core/Assets"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Support/TestSupport"),
         .package(path: "../IntroGuideApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
@@ -37,6 +38,7 @@ let package = Package(
                 "IntroGuide",
                 "Analytics",
                 "CoreUtilities",
+                "TestSupport",
                 .product(name: "IntroGuideApi", package: "IntroGuideApi")
             ]
         )

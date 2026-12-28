@@ -9,8 +9,9 @@ Runs on the whole codebase, as part of `fastlane lint`:
      Automerge in AppleFileStorage, and Apple file APIs in AutomergeStore's sources (FORBIDDEN_APIS).
   5. An Apple-only framework (APPLE_ONLY_MODULES) imported by shared code, which also builds for Android
      (ADR 0081): see is_shared_source for what counts as shared.
-  6. Combine, `ObservableObject` or `@Published` anywhere in a package, tests included (ADR 0074): view models
-     are `@Observable` and streams are `AsyncStream`s. There is no allow-list.
+  6. Combine (its import, `onReceive`, `publisher(…)`, `Timer.publish`), `ObservableObject` or `@Published`
+     anywhere in a package, tests included (ADR 0074): view models are `@Observable` and streams are
+     `AsyncStream`s. There is no allow-list.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -65,6 +66,8 @@ APPLE_ONLY_MODULES = {
 COMBINE_MODULE = re.compile(r"Combine|CombineCompat|OpenCombine\w*")
 OBSERVABLE_OBJECT = re.compile(r"\bObservableObject\b|@Published\b")
 STRING_LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
+# Combine API that SwiftUI and Foundation offer without `import Combine`.
+COMBINE_API = re.compile(r"\.(onReceive|publisher)\s*\(|\bTimer\.(publish)\s*\(")
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
 SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore"}
 NOT_SHARED_CORE = {"CoreUI"}
@@ -210,7 +213,14 @@ def check_sources(
                         f"{path.relative_to(root)}:{number}: {package.name} may not use {api.group(1)}; "
                         "file access belongs to a storage provider (ADR 0073)"
                     )
-            observable = OBSERVABLE_OBJECT.search(STRING_LITERAL.sub('""', line).split("//", 1)[0])
+            code = STRING_LITERAL.sub('""', line).split("//", 1)[0]
+            combine_api = COMBINE_API.search(code)
+            if combine_api is not None:
+                findings.append(
+                    f"{path.relative_to(root)}:{number}: no {next(filter(None, combine_api.groups()))}(…) in packages, "
+                    "it is Combine; read `NotificationCenter.events(named:)` or another AsyncStream in `.task` (ADR 0074)"
+                )
+            observable = OBSERVABLE_OBJECT.search(code)
             if observable is not None:
                 findings.append(
                     f"{path.relative_to(root)}:{number}: no {observable.group(0)} in packages; "

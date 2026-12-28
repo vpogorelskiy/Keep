@@ -11,18 +11,15 @@ import Observation
 final class IntroGuideCoordinator {
     // MARK: - Public Variables
 
-    /// Steps still to show, in `IntroGuideStep` order.
-    private(set) var pendingSteps: [IntroGuideStep]
+    /// Steps still to show, in `IntroGuideStep` order. Computed, so an answered step leaves with its answer.
+    var pendingSteps: [IntroGuideStep] {
+        Self.pendingSteps(consent: analyticsConsent.consent)
+    }
 
     // MARK: - Constructors
 
     init(analyticsConsent: AnalyticsConsentController) {
         self.analyticsConsent = analyticsConsent
-        pendingSteps = Self.pendingSteps(consent: analyticsConsent.consent)
-        // Synchronous, so the answered step leaves with the answer.
-        analyticsConsent.onConsentChange = { [weak self] consent in
-            self?.pendingSteps = Self.pendingSteps(consent: consent)
-        }
     }
 
     // MARK: - Public Methods

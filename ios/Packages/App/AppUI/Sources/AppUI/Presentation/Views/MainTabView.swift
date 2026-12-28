@@ -149,8 +149,7 @@ struct MainTabView: View {
         .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
             updateIncomingFileSheet(isActive: isActive)
         }
-        .onChange(of: incomingFiles.pendingUpToDateSpaceName, initial: true) { _, spaceName in
-            guard let spaceName else { return }
+        .onPending(incomingFiles.pendingUpToDateSpaceName) { spaceName in
             toast = Toast(message: Strings.AppUI.incomingFileUpToDate(spaceName), icon: Icons.Settings.toastDone)
             incomingFiles.clearPendingUpToDateSpaceName()
         }
@@ -172,8 +171,7 @@ struct MainTabView: View {
             applyNotificationPresentation(notificationNavigator.appeared(current: notificationPresentation))
         }
         // A tapped Siri draft notification (ADR 0036) or recurring reminder.
-        .onChange(of: deps.draftNotificationRouter.targetToOpen, initial: true) { _, target in
-            guard let target else { return }
+        .onPending(deps.draftNotificationRouter.targetToOpen) { target in
             deps.draftNotificationRouter.targetOpened()
             applyNotificationPresentation(notificationNavigator.receive(target, current: notificationPresentation))
         }

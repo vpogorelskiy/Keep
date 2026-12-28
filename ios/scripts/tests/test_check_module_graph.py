@@ -269,6 +269,18 @@ class NoCombineTests(GraphTestCase):
                     self.assertFinding("A.swift:1", "ADR 0074")
                     (self.root / "Packages/Features/Accounts" / path).unlink()
 
+    def test_combine_api_without_an_import_fails(self):
+        for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
+            for line in (
+                "    .onReceive(changes) { _ in }",
+                "let a = NotificationCenter.default.publisher(for: name)",
+                "let a = Timer.publish(every: 1, on: .main, in: .common)",
+            ):
+                with self.subTest(path=path, line=line):
+                    self.source("Accounts", path, f"{line}\n")
+                    self.assertFinding("A.swift:1", "ADR 0074")
+                    (self.root / "Packages/Features/Accounts" / path).unlink()
+
     def test_mentions_in_comments_and_strings_pass(self):
         self.source(
             "Accounts",

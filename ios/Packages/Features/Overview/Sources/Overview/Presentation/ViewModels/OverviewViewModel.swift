@@ -276,7 +276,8 @@ private extension OverviewViewModel {
         }
     }
 
-    /// Reloads and rebases the selected week when the first weekday changes.
+    /// Reloads and rebases the selected week when the calendar changes: the first weekday, the system
+    /// locale or the time zone.
     ///
     /// The first day of the week moves the line chart's week buckets, the previous week's title and
     /// the selected week, which the switcher rebases onto it. The current calendar, which the stream

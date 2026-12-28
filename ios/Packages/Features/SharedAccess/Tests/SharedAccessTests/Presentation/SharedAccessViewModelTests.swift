@@ -26,6 +26,21 @@ final class SharedAccessViewModelTests: XCTestCase {
         XCTAssertNil(sut.status)
     }
 
+    /// The linked file moved or was replaced while the screen is up.
+    func testDocumentAvailabilityChange_ReloadsTheStatus() async {
+        deps.inspector.linked = facts(role: .owner, owner: nil)
+        let following = Task { await sut.start() }
+        await waitUntil { self.sut.status?.role == .owner && self.deps.sharing.availability.readerCount == 1 }
+        // The stream's first value reloads too: let it finish before the file changes.
+        try? await Task.sleep(for: .milliseconds(50))
+        deps.inspector.linked = facts(role: .participant, owner: "Alex")
+
+        deps.sharing.availability.send(.opening(isDownloading: false))
+
+        await waitUntil { self.sut.status?.role == .participant }
+        following.cancel()
+    }
+
     func testLinkedFileOfSomeoneElse_ShowsParticipantAndOwner() async {
         deps.inspector.linked = facts(role: .participant, owner: "Alex")
 

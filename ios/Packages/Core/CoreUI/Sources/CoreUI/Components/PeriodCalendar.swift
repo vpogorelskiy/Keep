@@ -2,8 +2,8 @@ import Foundation
 
 /// The calendar a `DateSwitcherViewModel` computes weeks with.
 ///
-/// CoreUI has no dependency on CoreUtilities, so the app's First day of week setting (`AppCalendar`)
-/// is passed in as a closure by the feature that owns the switcher. The owning screen's view model
+/// The feature that owns the switcher passes the app's First day of week setting (`AppCalendar`) in as a
+/// closure, so the switcher doesn't depend on where the setting lives. The owning screen's view model
 /// follows the setting's stream and calls ``DateSwitcherViewModel/calendarDidChange()``.
 public struct PeriodCalendar {
     // MARK: - Public Variables

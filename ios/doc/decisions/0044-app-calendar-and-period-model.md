@@ -47,6 +47,7 @@ synchronous and `Hashable` for navigation (drill-downs carry it in destinations)
 `AppCalendar` is `@MainActor @Observable` (ADR 0074). It streams the calendar through `calendarUpdates()`
 in place of `calendarDidChange`, and `PeriodCalendar` is the `current` closure alone: the screen's view model
 follows the stream and tells its switcher. Work off the main actor takes a `Calendar` value from its caller.
+CoreUI does depend on CoreUtilities now (ADR 0016's update), but the switcher still gets the calendar as a closure.
 
 Rejected: keeping `calendar` readable from any thread. It took `@unchecked Sendable`, a lock and a second
 copy of the setting, and nothing reads it off the main actor.

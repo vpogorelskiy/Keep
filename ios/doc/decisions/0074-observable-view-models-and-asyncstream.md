@@ -141,15 +141,17 @@ Monetization, CoreUI, AppUI and Integration moved. The CombineCompat package is 
 and `updates()` bridges of the updates above are gone, and so is `TODO(KEEP-136)`.
 
 - **Banned everywhere in `ios/Packages`, tests included, with no allow-list:** `Combine`, `CombineCompat` and
-  `OpenCombine*` imports, `ObservableObject` and `@Published`. `check_module_graph.py` reads every source and test file
-  (`fastlane lint`); two SwiftLint rules flag the same while a source file is edited.
+  `OpenCombine*` imports, `ObservableObject` and `@Published`, and the Combine API that SwiftUI and Foundation offer
+  without an import: `onReceive` and `publisher(for:)`. `check_module_graph.py` reads every source and test file
+  (`fastlane lint`); SwiftLint rules flag the same while a source file is edited.
 - **State is an observed property, events are streams.** What a view still has to show when it gets there is state:
   the view reads it with `.onChange(of:initial:)`, and it stays until it is consumed (the tapped notification, the
   up-to-date toast, an open error). A one-time event goes through `EventBroadcast` and is read in `.task`, only where the
   reader can't be covered or gone when it is sent: `MainTabView`, the root, reads the requests to open Settings.
 - **The app lock keeps synchronous delivery.** `AppLockController` calls `onStateChange` from `state`'s `didSet`, and
   `AppLockWindowPresenter` sets it, so the privacy cover is up before the app switcher takes its snapshot.
-  `AnalyticsConsentController` hands the answer to the intro guide the same way, in the same run-loop turn.
+  The intro guide needs no handler: its pending steps are computed from the observed consent, so the last step
+  leaves with the answer.
 - **`@Injected` left the feature view models and their screens.** `SettingsViewModel` takes `init(deps:)`, and the
   donation views read `\.donationService` from the environment. AppUI's router modifiers keep `@Injected(\.appUIDeps)`:
   they aren't view models, and the key is their module's own.

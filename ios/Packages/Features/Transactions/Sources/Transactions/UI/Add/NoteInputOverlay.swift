@@ -1,5 +1,6 @@
 import Assets
 import CoreUI
+import CoreUtilities
 import SwiftUI
 
 struct NoteInputOverlay: View {
@@ -28,7 +29,6 @@ struct NoteInputOverlay: View {
         TextField(Strings.Transactions.formNotesPlaceholder, text: $draft, axis: .vertical)
             .lineLimit(1...)
             .focused($isFocused)
-            .onAppear { isFocused = true }
             .submitLabel(.done)
             .onChange(of: draft) { newValue in
                 if newValue.hasSuffix("\n") {
@@ -47,13 +47,26 @@ struct NoteInputOverlay: View {
             .accessibilityIdentifier(UITestIdentifiers.Transactions.notesField)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, keyboardHeight + Spacing.md)
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
-                guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-                keyboardHeight = frame.height
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                keyboardHeight = 0
-            }
+            .task { await focusAndFollowKeyboard() }
             .shadowOverlay(onClose: onClose)
+    }
+}
+
+// MARK: - Private Methods
+
+private extension NoteInputOverlay {
+    /// Keeps the field above the keyboard until the calling task is cancelled.
+    func focusAndFollowKeyboard() async {
+        let heights = NotificationCenter.default.values(
+            named: [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillHideNotification]
+        ) { notification -> CGFloat? in
+            guard notification.name == UIResponder.keyboardWillShowNotification else { return 0 }
+            return (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.height
+        }
+        // Focused only now, so the keyboard it brings up is already followed.
+        isFocused = true
+        for await height in heights {
+            keyboardHeight = height
+        }
     }
 }

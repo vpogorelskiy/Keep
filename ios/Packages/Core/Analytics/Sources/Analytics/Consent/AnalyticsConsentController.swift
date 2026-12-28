@@ -22,9 +22,6 @@ public final class AnalyticsConsentController {
     // MARK: - Public Variables
 
     public private(set) var consent: AnalyticsConsent
-    /// Called synchronously after the consent changed. `IntroGuideCoordinator` sets it; the last
-    /// pending step must leave with the answer, in the same run-loop turn.
-    @ObservationIgnored public var onConsentChange: ((AnalyticsConsent) -> Void)?
 
     // MARK: - Constructors
 
@@ -53,7 +50,6 @@ public final class AnalyticsConsentController {
         consent = newConsent
         Logger.shared.info("[Analytics] consent: \(newConsent.rawValue)")
         deps.analyticsService.setCollectionEnabled(newConsent.allowsCollection)
-        onConsentChange?(newConsent)
     }
 
     // MARK: - Private Variables

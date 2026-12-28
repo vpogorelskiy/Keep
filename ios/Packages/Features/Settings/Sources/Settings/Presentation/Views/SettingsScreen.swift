@@ -75,9 +75,12 @@ public struct SettingsScreen: View {
             viewModel.refreshAppLock()
         }
         .task { await viewModel.start() }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-            // The passcode or Face ID may have changed in iOS Settings.
-            viewModel.refreshAppLock()
+        .task {
+            // The passcode or Face ID may have changed in iOS Settings. While a pushed screen covers this
+            // one, nothing is read: `onAppear` refreshes on return.
+            for await _ in NotificationCenter.default.events(named: UIApplication.willEnterForegroundNotification) {
+                viewModel.refreshAppLock()
+            }
         }
         .onChange(of: viewModel.showLanguageRestartAlert) { isShowing in
             if isShowing {
