@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T11:27:00Z'
+updated_date: '2026-12-28T11:41:00Z'
 labels:
   - tech
   - android
@@ -47,10 +47,10 @@ The foundation packages have the skipstone plugin and `Skip/skip.yml` (Fuse) and
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Core, StorageApi, SQLiteStore, the sync-document core and every *Api package have skip.yml and the skipstone plugin and build with skip android build; the iOS-only packages are listed in android/README.md with the reason
-- [ ] #2 skip android test passes for CoreDomain, SQLiteStore and the sync-document core; exclusions are listed with a reason
+- [x] #1 Core, StorageApi, SQLiteStore, the sync-document core and every *Api package have skip.yml and the skipstone plugin and build with skip android build; the iOS-only packages are listed in android/README.md with the reason
+- [x] #2 skip android test passes for CoreDomain, SQLiteStore and the sync-document core; exclusions are listed with a reason
 - [ ] #3 CI runs the Android build and those tests on PRs into skip
-- [ ] #4 fastlane build, test_all and lint stay green and Package.resolved for iOS is unchanged apart from the Skip packages
+- [x] #4 fastlane build, test_all and lint stay green and Package.resolved for iOS is unchanged apart from the Skip packages
 <!-- AC:END -->
 
 ## Definition of Done
@@ -142,4 +142,6 @@ Phase 5 (2026-12-28): the Android rules in check_module_graph.py with one test p
 Phase 6 (2026-12-28): ADR 0083, amendment to ADR 0075, AGENTS.md, android/AGENTS.md, android/README.md (iOS-only packages, test exclusions, CI), ARCHITECTURE. iOS: fastlane build, lint and test_all pass; no iOS Package.resolved change against origin/skip.
 
 skip android test returns an error code when a test fails (seen locally with a failing CoreUtilities test), so test.sh catches it.
+
+Broken-test check (2026-12-28): CI run 52285355714 red because of one deliberately failing CoreDomain test (136 run, 1 failed); the other packages still ran and passed (CoreUtilities 67, SQLiteStore 376, AutomergeStore 123). Reverted, and the temporary branch trigger removed. The debug APK builds locally (android/scripts/build.sh).
 <!-- SECTION:NOTES:END -->
