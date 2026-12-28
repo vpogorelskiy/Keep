@@ -1,7 +1,7 @@
 ---
 id: KEEP-139
 title: Foundation packages build under Skip, with Android build and tests in CI
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
