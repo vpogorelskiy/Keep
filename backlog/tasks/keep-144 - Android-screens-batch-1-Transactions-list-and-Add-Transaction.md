@@ -1,10 +1,11 @@
 ---
 id: KEEP-144
 title: 'Android screens, batch 1: Transactions list and Add Transaction'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:56:00Z'
+updated_date: '2026-12-28T17:55:00Z'
 labels:
   - android
   - skip
@@ -14,6 +15,7 @@ milestone: m-8
 dependencies:
   - KEEP-134
   - KEEP-143
+  - KEEP-140
 type: feature
 project: android
 ordinal: 21000
