@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-25T16:35:00Z'
+updated_date: '2026-12-28T12:56:00Z'
 labels:
   - android
   - skip
@@ -40,9 +40,9 @@ One command builds a signed Android App Bundle and uploads it to the Google Play
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A Fastlane lane builds a signed AAB and uploads it to the Play internal track; a tester installs it from Play
-- [ ] #2 No signing secret is committed; where the keys live is documented
-- [ ] #3 The notes record the AAB and per-ABI install sizes, and the lane checks a size budget
-- [ ] #4 android/README.md and android/AGENTS.md describe the release steps
+- [x] #2 No signing secret is committed; where the keys live is documented
+- [x] #3 The notes record the AAB and per-ABI install sizes, and the lane checks a size budget
+- [x] #4 android/README.md and android/AGENTS.md describe the release steps
 <!-- AC:END -->
 
 ## Definition of Done
@@ -97,4 +97,18 @@ Smaller ICU data file (follow-up draft, needs approval), real launcher icon (tod
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): Size budget starts from KEEP-132/191: about 109 MB arm64, 181 MB for two ABIs; try a smaller ICU data file (lib_FoundationICU.so 40 MB per ABI); upload native-debug-symbols.zip with the bundle.
+
+2026-12-28: plan approved by the user; everything that needs no Play Console app is implemented (ADR 0084). Merged origin/skip first (KEEP-139).
+
+Sizes of the signed release bundle (MB = 1,000,000 bytes): arm64-v8a 108.2 install / 39.9 download, armeabi-v7a 101.8 / 39.6; the .aab is 117 MB with symbols. Budget in android/size-budget.json: +10% (119/44 and 112/44).
+
+Deviations from the plan:
+- The native symbols aren't uploaded separately: they are in the bundle (BUNDLE-METADATA, checked). The zip is copied to ~/Library/Application Support/Keep/android-symbols/ before the upload.
+- `beta` pushes its tag, as the iOS release does.
+- `test` runs CI's four packages (KEEP-139), CoreUtilities included.
+- The version code floor reads every bundle and track of the app in Play, custom tracks too.
+
+Verified: `fastlane build` signs with the upload key and passes all checks; a KEEP_VERSION_CODE of 7 reached the manifest; the checker rejects the debug-signed baseline, a wrong version code and a lowered budget; the keystore password is in no log; missing key, dirty tree and no device stop with their messages; the app from the signed bundle starts on an API 34 emulator (bundletool signs those APKs with the debug key).
+
+Open until the Play developer account is ready (AC 1): create the app, give the service account access, upload the first bundle by hand, run `beta`, install from Play. Steps: android/README.md → Play Console setup. The PR stays a draft until then.
 <!-- SECTION:NOTES:END -->

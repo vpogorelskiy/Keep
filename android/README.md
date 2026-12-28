@@ -124,6 +124,7 @@ Decisions and rejected alternatives: ADR `ios/doc/decisions/0084`. Run the lanes
 | Reserve a version code, build, check, upload to internal testing, tag `android/<version>+<code>` | `bundle exec fastlane beta` (`status:draft` while the app is a draft in Play) |
 | Tests of the lanes' helpers and the bundle check | `ruby fastlane/test/android_release_test.rb`, `python3 -m unittest discover -s scripts/tests` |
 
+With several emulators connected, name one for `test`: `ANDROID_SERIAL=emulator-5554 bundle exec fastlane test`.
 `beta` needs a clean worktree. The version is `MARKETING_VERSION` in `Skip.env`. The bundle is
 `.build/Android/app/outputs/bundle/release/app-release.aab`.
 
