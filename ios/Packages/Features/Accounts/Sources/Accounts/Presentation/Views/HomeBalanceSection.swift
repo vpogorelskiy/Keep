@@ -1,3 +1,5 @@
+// TODO(KEEP-145): build it for Android with Home; SkipUI has no `Grid`.
+#if !os(Android)
 import AccountsApi
 import Assets
 import CoreUI
@@ -92,3 +94,4 @@ private extension HomeBalanceSection {
         }
     }
 }
+#endif
