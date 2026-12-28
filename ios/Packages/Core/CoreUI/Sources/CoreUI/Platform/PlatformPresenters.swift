@@ -161,7 +161,8 @@ private struct MissingPlatformPresenters: PlatformPresenters {
         AnyView(
             Color.clear.sheet(isPresented: isPresented) {
                 content()
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.large])
+                    .sheetEdgeBackground()
             }
         )
         #else

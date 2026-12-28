@@ -17,15 +17,223 @@ public extension InsettableShape {
     }
 }
 
+/// Runs `body` with animations off for the changes it makes.
+///
+/// On Android it only runs `body`: SkipUI has no `withTransaction`, and animates a change only when asked to.
+public func withoutAnimation<Result>(_ body: () throws -> Result) rethrows -> Result {
+    #if os(Android)
+    try body()
+    #else
+    try withTransaction(Transaction(animation: nil), body)
+    #endif
+}
+
 public extension View {
     /// Sets the calendar that date pickers and formatters in this view read.
     ///
-    /// Does nothing on Android, where SkipUI's environment has no calendar: pickers follow the device's.
+    /// On Android, where SkipUI's environment has no calendar, only ``GraphicalDayPicker`` reads it.
     func environmentCalendar(_ calendar: Calendar) -> some View {
+        #if os(Android)
+        environment(\.pickerCalendar, calendar)
+        #else
+        environment(\.calendar, calendar)
+        #endif
+    }
+
+    /// Fills a sheet, or a screen pushed in one, with the sheet color.
+    ///
+    /// On Android it also colors the navigation bar, which SkipUI would fill with the color of a full screen.
+    func sheetBackground() -> some View {
+        #if os(Android)
+        background(AppColors.Background.sheet)
+            .toolbarBackground(AppColors.Background.sheet, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+        #else
+        background(AppColors.Background.sheet)
+        #endif
+    }
+
+    /// Gives everything SkipUI draws in a sheet the sheet color: navigation stacks, bars and the edge below them.
+    ///
+    /// Apply it to the view right inside `.sheet`: SkipUI looks for the edge color only there. Does nothing on iOS.
+    func sheetEdgeBackground() -> some View {
+        #if os(Android)
+        composeModifier { MaterialSheetSurface() }
+            .presentationBackground(AppColors.Background.sheet)
+        #else
+        self
+        #endif
+    }
+
+    /// Sets the heights a sheet can rest at, with the current one in `selection`.
+    ///
+    /// On Android the sheet stays at `androidDetent`, whatever `selection` is.
+    func sheetDetents(
+        _ detents: Set<PresentationDetent>,
+        selection: Binding<PresentationDetent>,
+        androidDetent: PresentationDetent
+    ) -> some View {
+        #if os(Android)
+        presentationDetents([androidDetent])
+        #else
+        presentationDetents(detents, selection: selection)
+        #endif
+    }
+
+    /// Sets the heights a sheet can rest at.
+    ///
+    /// On Android the sheet stays at `androidDetent`: SkipUI can't resize a sheet, and would take any one of `detents`.
+    func sheetDetents(
+        _ detents: Set<PresentationDetent>,
+        androidDetent: PresentationDetent
+    ) -> some View {
+        #if os(Android)
+        presentationDetents([androidDetent])
+        #else
+        presentationDetents(detents)
+        #endif
+    }
+
+    /// Sets a sheet's corner radius.
+    ///
+    /// Does nothing on Android, where SkipUI rounds every sheet the same way.
+    func sheetCornerRadius(_ radius: CGFloat) -> some View {
         #if os(Android)
         self
         #else
-        environment(\.calendar, calendar)
+        presentationCornerRadius(radius)
+        #endif
+    }
+
+    /// Sets the space between a list's sections.
+    ///
+    /// Does nothing on Android, where SkipUI's spacing is fixed.
+    func sectionSpacing(_ spacing: CGFloat) -> some View {
+        #if os(Android)
+        self
+        #else
+        listSectionSpacing(spacing)
+        #endif
+    }
+
+    /// Sets the color of a list row's separators.
+    ///
+    /// Does nothing on Android, where SkipUI draws every separator in the Material theme's color.
+    func rowSeparatorTint(_ color: Color) -> some View {
+        #if os(Android)
+        self
+        #else
+        listRowSeparatorTint(color)
+        #endif
+    }
+
+    /// Sets the smallest height of a list's rows.
+    ///
+    /// Does nothing on Android, where SkipUI's minimum is fixed.
+    func minListRowHeight(_ height: CGFloat) -> some View {
+        #if os(Android)
+        self
+        #else
+        environment(\.defaultMinListRowHeight, height)
+        #endif
+    }
+
+    /// Adds a search field under the navigation bar that stays visible while the content scrolls.
+    ///
+    /// On Android SkipUI places the field itself, also under the bar.
+    func pinnedSearchField(
+        text: Binding<String>,
+        isPresented: Binding<Bool>,
+        prompt: String
+    ) -> some View {
+        #if os(Android)
+        searchable(text: text, isPresented: isPresented, prompt: prompt)
+        #else
+        searchable(
+            text: text,
+            isPresented: isPresented,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: prompt
+        )
+        #endif
+    }
+
+    /// Leaves a text field's box to the view around it, as SwiftUI does by default.
+    ///
+    /// On Android this removes Material's outline and padding, which SkipUI draws around every field.
+    func plainTextField() -> some View {
+        #if os(Android)
+        textFieldStyle(.plain)
+            .textFieldContentPadding(top: 0, leading: 0, bottom: 0, trailing: 0)
+        #else
+        self
+        #endif
+    }
+
+    /// Shows or hides the separators above and below a list row.
+    ///
+    /// On Android a row draws only the separator below it, so `above` has no effect: SkipUI ignores the edge and
+    /// would hide the lower one too.
+    func rowSeparators(
+        above: Visibility,
+        below: Visibility
+    ) -> some View {
+        #if os(Android)
+        listRowSeparator(below)
+        #else
+        listRowSeparator(below, edges: .bottom)
+            .listRowSeparator(above, edges: .top)
+        #endif
+    }
+
+    /// Lets a list whose rows draw their own cards use its full width.
+    ///
+    /// On Android the grouped style insets the rows whatever the content margins are, so the list is plain there.
+    func cardListStyle() -> some View {
+        #if os(Android)
+        listStyle(.plain)
+        #else
+        listStyle(.insetGrouped)
+            .contentMargins(.horizontal, 0, for: .scrollContent)
+            .contentMargins(.top, 0, for: .scrollContent)
+        #endif
+    }
+
+    /// Opens a menu with `content` on a long press, on Android only.
+    ///
+    /// Material shows a row's swipe actions there too, where TalkBack finds them. On iOS the swipes are enough.
+    @ViewBuilder
+    func longPressMenu<MenuContent: View>(@ViewBuilder _ content: () -> MenuContent) -> some View {
+        #if os(Android)
+        contextMenu { content() }
+        #else
+        self
+        #endif
+    }
+
+    /// Places a screen's search bar while `isPresented`: above the keyboard, or on Android at the top, instead of
+    /// the navigation bar.
+    func screenSearchBar<Bar: View>(
+        isPresented: Bool,
+        @ViewBuilder bar: () -> Bar
+    ) -> some View {
+        #if os(Android)
+        safeAreaInset(edge: .top, spacing: 0) {
+            if isPresented {
+                bar()
+                    .padding(.horizontal, Spacing.md)
+                    .padding(.vertical, Spacing.xs)
+            }
+        }
+        .toolbar(isPresented ? .hidden : .automatic, for: .navigationBar)
+        #else
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isPresented {
+                bar()
+                    .padding(.horizontal, Spacing.md)
+                    .padding(.bottom, Spacing.xs)
+            }
+        }
         #endif
     }
 }
@@ -69,6 +277,29 @@ extension Font {
     }
 }
 
+extension View {
+    /// Draws a toast in the opposite color scheme on Android, as Material does for a snackbar (`design/android.md`).
+    func snackbarColors() -> some View {
+        #if os(Android)
+        modifier(SnackbarColorsModifier())
+        #else
+        self
+        #endif
+    }
+}
+
+#if os(Android)
+/// The opposite scheme's surface, text and accent are Material's inverse roles.
+struct SnackbarColorsModifier: ViewModifier {
+    @Environment(\.colorScheme)
+    var colorScheme
+
+    func body(content: Content) -> some View {
+        content.colorScheme(colorScheme == .dark ? .light : .dark)
+    }
+}
+#endif
+
 /// Spoken announcements for screen readers.
 public enum AccessibilityAnnouncement {
     /// Asks VoiceOver to read `message` now.
@@ -81,3 +312,19 @@ public enum AccessibilityAnnouncement {
         #endif
     }
 }
+
+#if os(Android)
+extension EnvironmentValues {
+    /// The calendar set with `environmentCalendar(_:)`; the device's otherwise.
+    var pickerCalendar: Calendar {
+        get { self[PickerCalendarKey.self] }
+        set { self[PickerCalendarKey.self] = newValue }
+    }
+}
+
+private struct PickerCalendarKey: EnvironmentKey {
+    static var defaultValue: Calendar {
+        .current
+    }
+}
+#endif

@@ -121,6 +121,8 @@ public enum UITestIdentifiers {
         public static let navigationTitle = "transactions.navigationTitle"
         public static let swipeFavorite = "transactions.swipeFavorite"
         public static let rowPrefix = "transactions.row"
+        /// Undo in the message shown after a delete.
+        public static let undoButton = "transactions.undoButton"
 
         // MARK: - Add Transaction
         public static let dateButton = "transactions.dateButton"

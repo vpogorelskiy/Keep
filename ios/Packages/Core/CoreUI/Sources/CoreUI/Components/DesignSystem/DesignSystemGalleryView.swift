@@ -136,7 +136,7 @@ public struct DesignSystemGalleryView: View {
             PeriodSwitcher(title: "October 2026", previousLabel: "Previous", nextLabel: "Next", canGoNext: false, onPrevious: {}, onNext: {})
                 .listRowBackground(AppColors.Background.grouped)
             InlineSearchField(text: $query, placeholder: "Search", clearLabel: "Clear")
-            BottomSearchBar(text: $query, placeholder: "Search", clearLabel: "Clear", closeLabel: "Close search", onClose: {})
+            ScreenSearchBar(text: $query, placeholder: "Search", clearLabel: "Clear", closeLabel: "Close search") {}
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     ChipButton("October 2026", isSelected: true) {}

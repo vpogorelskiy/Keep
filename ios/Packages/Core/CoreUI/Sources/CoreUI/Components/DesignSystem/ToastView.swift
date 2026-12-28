@@ -1,4 +1,3 @@
-#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -66,8 +65,9 @@ public struct ToastView: View {
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: Constants.height)
         .background(AppColors.Background.surfaceRaised, in: Capsule())
-        .overlay(Capsule().strokeBorder(AppColors.separator, lineWidth: Constants.borderWidth))
+        .overlay(Capsule().strokeInside(AppColors.separator, lineWidth: Constants.borderWidth))
         .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffsetY)
+        .snackbarColors()
     }
 
     private enum Constants {
@@ -100,7 +100,7 @@ struct ToastModifier: ViewModifier {
                 .padding(.bottom, Spacing.md)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: current.id) {
-                    AccessibilityNotification.Announcement(current.message).post()
+                    AccessibilityAnnouncement.post(current.message)
                     try? await Task.sleep(for: .seconds(current.duration))
                     guard !Task.isCancelled, toast?.id == current.id else { return }
                     withAnimation { toast = nil }
@@ -110,4 +110,3 @@ struct ToastModifier: ViewModifier {
         .animation(.snappy, value: toast)
     }
 }
-#endif
