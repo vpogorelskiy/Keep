@@ -125,7 +125,7 @@ struct AddTransactionPlainForm: View {
             outlinesSelected: isOutlined(.tags),
             onOpenPicker: onOpenTags
         ) { tag in
-            withTransaction(Transaction(animation: nil)) {
+            withoutAnimation {
                 viewModel.details.toggleTag(tag)
             }
         }

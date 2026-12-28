@@ -41,7 +41,7 @@ private struct ContainerTransactionsViewsFactoryDeps: TransactionsViewsFactoryIm
     var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase {
         Container.shared.saveTransactionWithRepeatUseCase()
     }
-    var recurringViewsFactory: any RecurringViewsFactory { Container.shared.recurringViewsFactory() }
+    var recurringViewsFactory: (any RecurringViewsFactory)? { Container.shared.recurringViewsFactory() }
     var walletCardStore: any WalletCardStoring { Container.shared.walletCardStore() }
     var featureTipEvents: any FeatureTipEventReporting { Container.shared.featureTipEvents() }
 }

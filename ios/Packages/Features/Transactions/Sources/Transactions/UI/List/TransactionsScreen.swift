@@ -11,8 +11,8 @@ import TransactionsApi
 /// The transactions of a period: period switcher, summary card and day sections.
 ///
 /// The summary card collapses into a two-line navigation title (period and total) as it scrolls
-/// under the navigation bar. Search filters the current period live from a bar above the keyboard;
-/// while it is open the tab bar is hidden and the summary shows the result count.
+/// under the navigation bar. Search filters the current period live from a bar above the keyboard
+/// (at the top on Android); while it is open the tab bar is hidden and the summary shows the result count.
 public struct TransactionsScreen: View {
     // MARK: - Public Variables
 
@@ -61,11 +61,8 @@ public struct TransactionsScreen: View {
                 }
         }
         .background(AppColors.Background.grouped)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if viewModel.isSearchActive {
-                searchBar
-            }
-        }
+        .screenSearchBar(isPresented: viewModel.isSearchActive) { searchBar }
+        .toast(Bindable(viewModel).toast)
         .tabBarHidden(viewModel.isSearchActive)
         .task {
             await viewModel.activate()
@@ -231,13 +228,13 @@ public struct TransactionsScreen: View {
     // MARK: - Search
 
     private var searchBar: some View {
-        BottomSearchBar(
+        ScreenSearchBar(
             text: Bindable(viewModel).searchQuery,
             placeholder: Strings.Transactions.searchPlaceholder,
             clearLabel: Strings.Transactions.searchClear,
             closeLabel: Strings.Transactions.searchClose,
             isFocused: $isSearchFieldFocused,
-            identifiers: BottomSearchBar.Identifiers(
+            identifiers: ScreenSearchBar.Identifiers(
                 field: UITestIdentifiers.Transactions.searchField,
                 clear: UITestIdentifiers.Transactions.searchClearButton,
                 close: UITestIdentifiers.Transactions.searchCloseButton
@@ -246,8 +243,6 @@ public struct TransactionsScreen: View {
             isSearchFieldFocused = false
             withAnimation { viewModel.endSearch() }
         }
-        .padding(.horizontal, Spacing.md)
-        .padding(.bottom, Spacing.xs)
         .onAppear { isSearchFieldFocused = true }
     }
 

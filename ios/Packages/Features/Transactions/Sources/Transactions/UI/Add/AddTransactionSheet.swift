@@ -35,7 +35,7 @@ public struct AddTransactionSheet: View {
     public init(
         viewModel: AddTransactionSheetViewModel,
         tagsViewsFactory: any TagsViewsFactory,
-        recurringViewsFactory: any RecurringViewsFactory,
+        recurringViewsFactory: (any RecurringViewsFactory)?,
         categoryPicker: any SplitCategoryPickerProviding
     ) {
         _viewModel = State(wrappedValue: viewModel)
@@ -47,20 +47,13 @@ public struct AddTransactionSheet: View {
     // MARK: - UI Structure
 
     public var body: some View {
-        // The form as it is, or in a ScrollView when it is taller than the screen allows (iPhone SE):
-        // `ViewThatFits` measures, so no screen size is hard-coded. A few points of overflow don't scroll.
-        ViewThatFits(in: .vertical) {
-            FitTolerance(tolerance: Constants.overflowTolerance) {
-                formStack
-            }
-            ScrollView {
-                formStack
-            }
+        FittingForm(scrollsItself: isSplit, tolerance: Constants.overflowTolerance) {
+            formStack
         }
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.sm)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .animation(.smooth, value: isSplit)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .navigationTitle(isSplit ? Strings.Transactions.splitTitle : "")
@@ -72,7 +65,7 @@ public struct AddTransactionSheet: View {
         }
         .onChange(of: isSplit) { _, isSplit in
             if isSplit {
-                AccessibilityNotification.Announcement(Strings.Transactions.splitAnnouncement).post()
+                AccessibilityAnnouncement.post(Strings.Transactions.splitAnnouncement)
             }
         }
         .sheet(item: splitInputBinding) { inputState in
@@ -84,6 +77,7 @@ public struct AddTransactionSheet: View {
                 onConfirm: { viewModel.split?.confirmInput() },
                 onClose: { viewModel.split?.cancelInput() }
             )
+            .sheetEdgeBackground()
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -100,14 +94,17 @@ public struct AddTransactionSheet: View {
                     set: { viewModel.details.setTags($0) }
                 )
             )
+            .sheetEdgeBackground()
         }
         .sheet(isPresented: $isDatePickerPresented) {
             datePickerSheet
+                .sheetEdgeBackground()
         }
         .sheet(item: $activeFormSheet) { sheet in
             switch sheet {
             case .favorites(let favoriteSelectionViewModel):
                 FavoriteSelectionSheet(viewModel: favoriteSelectionViewModel)
+                    .sheetEdgeBackground()
             case .repeatSettings(let repeatSheet):
                 repeatSheet
             }
@@ -203,12 +200,10 @@ public struct AddTransactionSheet: View {
 
     private var datePickerSheet: some View {
         NavigationStack {
-            DatePicker(
+            GraphicalDayPicker(
                 Strings.Transactions.formDate,
-                selection: Binding(get: { viewModel.details.fields.date }, set: { viewModel.setDate($0) }),
-                displayedComponents: [.date]
+                selection: Binding(get: { viewModel.details.fields.date }, set: { viewModel.setDate($0) })
             )
-            .datePickerStyle(.graphical)
             .padding(.horizontal, Spacing.md)
             .navigationTitle(Strings.Transactions.formDate)
             .navigationBarTitleDisplayMode(.inline)
@@ -220,7 +215,7 @@ public struct AddTransactionSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .sheetDetents([.medium, .large], androidDetent: .large)
         .presentationDragIndicator(.visible)
     }
 
@@ -294,7 +289,8 @@ public struct AddTransactionSheet: View {
     @Environment(\.analyticsService)
     private var analytics
     private let tagsViewsFactory: any TagsViewsFactory
-    private let recurringViewsFactory: any RecurringViewsFactory
+    /// Without it the header has no ↻ (`PlainFormViewModelDeps.offersRepeat`).
+    private let recurringViewsFactory: (any RecurringViewsFactory)?
     private let categoryPicker: any SplitCategoryPickerProviding
 
     private var isSplit: Bool {
@@ -378,6 +374,7 @@ private extension AddTransactionSheet {
     /// ↻ in the header: the symbol alone while off, accent-tinted with the frequency while on.
     func repeatHeaderButton(_ state: PlainFormState.RepeatButton) -> some View {
         Button {
+            guard let recurringViewsFactory else { return }
             let start = viewModel.plain.repeatSheetStart
             activeFormSheet = .repeatSettings(
                 recurringViewsFactory.buildRepeatSheet(

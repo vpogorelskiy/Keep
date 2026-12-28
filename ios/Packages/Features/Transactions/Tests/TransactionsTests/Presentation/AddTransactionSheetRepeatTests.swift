@@ -58,6 +58,14 @@ final class AddTransactionSheetRepeatTests: XCTestCase {
         XCTAssertEqual(sut.state.repeatButton, .init(isOn: false, title: nil))
     }
 
+    func testWithoutTheRecurringScreens_HidesRepeat() async {
+        deps.offersRepeat = false
+
+        let sut = await makeLoadedSut()
+
+        XCTAssertNil(sut.state.repeatButton)
+    }
+
     func testIncome_ShowsRepeat() async {
         let sut = await makeLoadedSut()
 

@@ -35,7 +35,7 @@ struct SplitAmountSheet: View {
                 }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.hidden)
-                .presentationCornerRadius(CornerRadius.sheet)
+                .sheetCornerRadius(CornerRadius.sheet)
             } else {
                 amountContent
             }

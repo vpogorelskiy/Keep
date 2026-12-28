@@ -56,12 +56,10 @@ struct AddTransactionSplitForm: View {
                 noteRow.splitListPlainRow()
             }
         }
-        .listStyle(.insetGrouped)
+        .cardListStyle()
         .scrollContentBackground(.hidden)
-        .contentMargins(.horizontal, 0, for: .scrollContent)
-        .contentMargins(.top, 0, for: .scrollContent)
-        .listSectionSpacing(Spacing.sm)
-        .environment(\.defaultMinListRowHeight, 0)
+        .sectionSpacing(Spacing.sm)
+        .minListRowHeight(0)
     }
 
     private var totalCard: some View {
@@ -78,7 +76,7 @@ struct AddTransactionSplitForm: View {
             outlinesSelected: isOutlined(.tags),
             onOpenPicker: onOpenTags
         ) { tag in
-            withTransaction(Transaction(animation: nil)) {
+            withoutAnimation {
                 viewModel.details.toggleTag(tag)
             }
         }

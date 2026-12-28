@@ -21,10 +21,10 @@ Transactions:     TransactionsApi, CoreDomain, CoreUI, CoreUtilities, Assets,
 
 **Note:** other features are imported as **Api products only** (`AccountsApi`, `CategoriesApi`, `CurrenciesApi`, `RecurringApi`, …). The concrete use cases are injected from Integration via `TransactionsViewsFactoryImplDeps`.
 
-**Android (ADR 0076):** with `KEEP_ANDROID=1` the manifest builds the list only (no `UI/Add`, no views factory, no
-tests) and leaves out the packages only they need. A new file the list
-doesn't need must compile for Android or join `exclude`; one with a `private` View or ViewModifier also needs
-`#if !os(Android)`, because the Skip plugin reads excluded files too.
+**Android (ADR 0076):** with `KEEP_ANDROID=1` the manifest builds the same sources without the tests, so every new file
+must compile there. What differs: deleting offers Undo (`RestoreTransactionsUseCase`, `RestoreTransactionsUseCaseImpl`),
+a row has a long-press menu with the swipe actions (`TransactionRowAction`) and no Favorite, and the form gets no
+`recurringViewsFactory`, which hides ↻. Workarounds for SkipUI are helpers in `CoreUI/Compatibility`.
 
 ## Public API (`TransactionsApi`)
 
@@ -41,6 +41,7 @@ doesn't need must compile for Android or join `exclude`; one with a `private` Vi
 | `UpdateTransactionUseCase` | `execute(transaction:) async throws` |
 | `DeleteTransactionUseCase` | `execute(id: String) async throws` (one transaction, or one part of a split); `execute(groupId:) async throws` (every part of a split, one batch) |
 | `SaveGroupTransactionUseCase` | `execute(groupId:parts:isEditing:) async throws`: a split's parts with the `groupId` stamped on each; edit updates, creates and deletes parts in one batch (ADR 0067) |
+| `RestoreTransactionsUseCase` | `execute(_:) async throws`: saves deleted transactions again under new ids; a split's parts keep their `groupId` (Undo, offered on Android only) |
 | Drafts: `GetDraftsUseCase`, `ObserveDraftsUseCase`, `SaveDraftUseCase`, `UpdatePendingDraftUseCase`, `ConfirmDraftUseCase`, `DeleteDraftUseCase` | `ConfirmDraftUseCase` saves under a fresh id when the draft's id was deleted before, and skips the day only after the save (`recordConfirmation(ofDraftId:savedAs:)`, also for a split); `DeleteDraftUseCase.execute(id:)` skips a recurring draft's day first; `execute(confirmedDraftId:)` removes a draft saved another way (a split) without a skip |
 | `DraftBadgeUpdating` | `start()`: keeps the app icon's badge equal to the number of drafts (ADR 0069). `DraftBadgeUpdater` (Domain) follows `ObserveDraftsUseCase`, writes one count at a time through `AppBadgeSetting` (CoreUtilities) and sets it again when the app becomes active; Integration registers it and `AppLaunchTasks` starts it |
 | Apple Pay merchants: `LearnMerchantCategoryUseCase` | `proposal(merchant:categoryId:)` says whether remembering a category would change the merchant's mapping (none yet, or another one); `remember(_:)` saves it (ADR 0053). The form asks after saving an Apple Pay draft (`WalletPaymentQuestions`) |
@@ -105,7 +106,7 @@ Sources are grouped by screen under `UI/`: `List/` (the transactions list), `Add
 | File | What it does |
 |------|-------------|
 | `TransactionsViewModel.swift` | List state, period grouping, draft section, search (in the store), currency conversion. The rows are `listItems`: the fetched transactions with each split's parts merged into one row by `SplitRowMerger` (`SplitRowMerger.swift`; not with a category filter, and in search only when every part matched; ADR 0067). Period totals come from the store's summary of the list's (or the search's) predicates; only the day totals of the shown rows are summed in memory. Loads and searches replace the running one, and a result is dropped when the period, query or a newer load changed meanwhile |
-| `UI/Add/AddTransactionSheet.swift` | The Add Transaction sheet (Calm Native): header, Save and favorite button, every sheet and alert (date, tags, favorites, Repeat, the split input sheet, the Apple Pay questions), the note overlay, the post-save flow and the voice outline timer. It shows `AddTransactionPlainForm` or `AddTransactionSplitForm`, each built with its own view model, in a `ViewThatFits`: as it is, or in a `ScrollView` when the screen is too short (iPhone SE). `FitTolerance` lets a few points of overflow count as fitting. Previews: `AddTransactionSheetPreviews.swift` |
+| `UI/Add/AddTransactionSheet.swift` | The Add Transaction sheet (Calm Native): header, Save and favorite button, every sheet and alert (date, tags, favorites, Repeat, the split input sheet, the Apple Pay questions), the note overlay, the post-save flow and the voice outline timer. It shows `AddTransactionPlainForm` or `AddTransactionSplitForm`, each built with its own view model, in a `ViewThatFits`: as it is, or in a `ScrollView` when the screen is too short (iPhone SE). `FittingForm` lets a few points of overflow count as fitting. Previews: `AddTransactionSheetPreviews.swift` |
 | `AddTransactionSheetViewModel.swift` (+`+Mode`) | The sheet's coordinator: owns the form view models, switches between them, loads what is edited, handles the date, implements `TransactionFormContext` for the router. `start()` runs from the sheet's `.task`: it loads and follows accounts, categories and favorites, and runs again when a pushed picker closes. A load the picker cancelled is repeated, a finished one isn't |
 | `TransactionFormDetails.swift` | The fields both forms share (date, account, tags, note, name) and the accounts, categories and tags they are picked from. One instance, so nothing is copied between the forms, and both derive their `state` from it |
 | `PlainFormViewModel.swift` (+`+Repeat`) | Expense, Income or Transfer: amounts, category, favorites (a favorite picked or named with the star is saved after the transaction, ADR 0066), Repeat, validation, save. Lives as long as the sheet, so an abandoned split returns to it unchanged |

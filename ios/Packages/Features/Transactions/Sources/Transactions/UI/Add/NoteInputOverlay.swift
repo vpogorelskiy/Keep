@@ -27,19 +27,21 @@ struct NoteInputOverlay: View {
 
     var body: some View {
         TextField(Strings.Transactions.formNotesPlaceholder, text: $draft, axis: .vertical)
-            .lineLimit(1...)
+            .lineLimit(nil)
             .focused($isFocused)
             .submitLabel(.done)
+            // Done types a line break on iOS and submits on Android.
+            .onSubmit { commit(draft) }
             .onChange(of: draft) { newValue in
                 if newValue.hasSuffix("\n") {
                     let finalized = String(newValue.dropLast())
                     draft = finalized
                     DispatchQueue.main.async {
-                        onCommit(finalized)
-                        onClose()
+                        commit(finalized)
                     }
                 }
             }
+            .plainTextField()
             .font(AppFonts.body)
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
@@ -55,6 +57,17 @@ struct NoteInputOverlay: View {
 // MARK: - Private Methods
 
 private extension NoteInputOverlay {
+    func commit(_ notes: String) {
+        onCommit(notes)
+        onClose()
+    }
+
+    #if os(Android)
+    /// The screen itself shrinks above the keyboard, so there is no height to follow.
+    func focusAndFollowKeyboard() async {
+        isFocused = true
+    }
+    #else
     /// Keeps the field above the keyboard until the calling task is cancelled.
     func focusAndFollowKeyboard() async {
         let heights = NotificationCenter.default.values(
@@ -69,4 +82,5 @@ private extension NoteInputOverlay {
             keyboardHeight = height
         }
     }
+    #endif
 }

@@ -157,13 +157,13 @@ struct TransactionsNavigationTitle: View {
     }
 
     private var content: some View {
-        ZStack {
+        ZStack(alignment: Constants.alignment) {
             Text(title)
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.Text.primary)
                 .opacity(1 - progress)
                 .offset(y: -Constants.titleSlideDistance * progress)
-            VStack(spacing: 0) {
+            VStack(alignment: Constants.alignment.horizontal, spacing: 0) {
                 Text(dateSwitcherViewModel.formattedDate)
                     .font(AppFonts.caption)
                     .foregroundStyle(AppColors.Text.secondary)
@@ -181,6 +181,12 @@ struct TransactionsNavigationTitle: View {
 
     private enum Constants {
         static let titleSlideDistance: CGFloat = 8
+        /// Material's bar starts its title at the leading edge.
+        #if os(Android)
+        static let alignment: Alignment = .leading
+        #else
+        static let alignment: Alignment = .center
+        #endif
         static let collapsedTitleTappableProgress: CGFloat = 0.5
     }
 }
