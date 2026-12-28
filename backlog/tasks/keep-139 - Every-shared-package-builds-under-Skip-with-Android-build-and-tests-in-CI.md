@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:27:00Z'
-updated_date: '2026-12-28T11:18:00Z'
+updated_date: '2026-12-28T11:27:00Z'
 labels:
   - tech
   - android
@@ -134,4 +134,12 @@ Review light 2026-12-28: 0 Critical, 3 Important (2 other, 1 comments), 3 Adviso
 All three fixed: android.yml also watches ios/**/Package.resolved and runs on pushes to skip (approved by the user), and the umbrella's comment names TestSupport as the exception. The first two need judgment; the third becomes part of the phase 5 umbrella check. Still to prove with the broken-test check: skip android test returns an error code when a test fails, which test.sh relies on.
 
 Phase 3 (2026-12-28): origin/skip with KEEP-136 merged in, no conflicts; CombineCompat left the umbrella, IntroGuideApi and SharedAccessApi joined it (30 packages). Both declare SkipFuseUI themselves: nothing they depend on brings it. Umbrella pins seeded from android/Package.resolved again (OpenCombine gone). Android aarch64 build, fastlane build, lint and test_package IntroGuide,SharedAccess,CoreUtilities pass.
+
+Phase 4 (2026-12-28): CoreUtilities' tests run on Android (67, 0 failures) and are in CI. The expected cause was wrong: Android's Foundation already formats JPY and KWD with the right digits; of the 63 currencies checked (every special one in Amount's table plus 8 common) only HUF differed (2 digits, iOS 0). CurrencyFormatter takes the digits from Amount.fractionDigits on Android only. CurrencyFormatter.parse removed: no caller, and it always returned nil on Android. Excluded there: two NotificationCenter tests (removeObserver can't be overridden) and the comparison with the iOS 17 compact fallback.
+
+Phase 5 (2026-12-28): the Android rules in check_module_graph.py with one test per rule; it reads 30 packages. TestSupport needs no exception: its block doesn't add skipstone.
+
+Phase 6 (2026-12-28): ADR 0083, amendment to ADR 0075, AGENTS.md, android/AGENTS.md, android/README.md (iOS-only packages, test exclusions, CI), ARCHITECTURE. iOS: fastlane build, lint and test_all pass; no iOS Package.resolved change against origin/skip.
+
+skip android test returns an error code when a test fails (seen locally with a failing CoreUtilities test), so test.sh catches it.
 <!-- SECTION:NOTES:END -->

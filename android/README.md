@@ -48,7 +48,7 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Shared packages' tests on the device | `android/scripts/test.sh [Core/CoreDomain …]` |
 | Build every shared package through `SharedPackages/` (a package alone can fail with "no such module 'SwiftUI'") | `android/scripts/build-packages.sh [aarch64 armv7 x86_64]` |
 | Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
-| Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` |
+| Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` (`--key` prints the key only) |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
 | Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
 | Add an icon: a line in the script's table, then run it (ADR 0079; needs network) | `python3 -I android/scripts/material_symbols.py` |
@@ -57,6 +57,38 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
 back the `Package.resolved` files an Android build rewrites. They also merge the git-ignored catalogue icons
 (`scripts/merge_icons.py`).
+
+## Shared packages on Android
+
+Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, AppLock's `AppLockApi` and the list part of
+Transactions build for Android; `SharedPackages/Package.swift` is the list, and `fastlane lint` keeps it complete.
+
+| iOS-only package | Why |
+|---|---|
+| AppleFileStorage | The iCloud and file-provider layer; Android gets a storage provider of its own (ADR 0073) |
+| AppleSystemUI | UIKit's side of `PlatformPresenters` (ADR 0082) |
+| AppLock, except `AppLockApi` | Face ID and Touch ID through LocalAuthentication, a cover on a `UIWindow` |
+| WalletPayments | Records Apple Pay payments |
+| Monetization, AppReview | StoreKit |
+| Integration, AppUI | The iOS app's wiring and shell |
+| DevTools, PreviewMocks | Developer screens and preview data of the iOS app |
+| The other feature implementations | They follow with their screens (milestone m-8) |
+
+**CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes,
+free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
+CoreDomain, CoreUtilities, SQLiteStore and AutomergeStore on an API 34 emulator. `scripts/ci-setup.sh` installs the tools;
+its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
+(here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.
+
+Tests of those four packages that don't run on Android:
+
+| Tests | Why |
+|---|---|
+| `HashingTests`: the comparison with CryptoKit | No CryptoKit |
+| `AmountTests.test_fractionDigits_matchFoundationForEveryCurrency` | Android's Foundation reports 2 digits for every currency |
+| `CurrencyFormatterTests.testPatternFallbackMatchesFoundationsCompactCurrency` | The iOS 17 fallback never runs there |
+| `NotificationCenterEventsTests`: the two on removing observers | `removeObserver` can't be overridden there |
+| `LocalStoreRebuildBenchmarkTests`, `DocumentCostBenchmarkTests`, `CrossPlatformRoundTripTests.testRecordFixture` | Opt-in on every platform: benchmarks and the fixture recorder |
 
 ## Release builds
 
@@ -104,11 +136,13 @@ isn't here: the iOS app is `ios/`.
 - Building release over a debug build can fail with "The file “GRDB.swift” (or “automerge-swift”) couldn’t be saved
   in the folder “Packages”": Skip copies those path packages and doesn't replace the copy. Move `android/.build`
   away and build again.
-- `CoreUtilities` builds for Android, but its tests don't compile there yet (`UserDefaults` is ambiguous).
 - `UserDefaults` in a skipstone module is an internal alias backed by SharedPreferences: a public API has to
   say `Foundation.UserDefaults`.
-- `NumberFormatter` outside Apple platforms keeps 2 fraction digits for every currency. `Amount` asks
-  `Decimal.FormatStyle` instead; `CurrencyFormatter` in CoreUtilities hasn't been checked on Android.
+- `NumberFormatter` outside Apple platforms reports 2 fraction digits for every currency, and shows HUF with 2 where
+  iOS shows none. Take the digits from `Amount.fractionDigits`, as `CurrencyFormatter` does on Android. Its
+  `number(from:)` also ignores `generatesDecimalNumbers` and returns a plain `NSNumber`.
+- On Android's XCTest a plain `setUp()` or `tearDown()` isn't on the main actor, even in a `@MainActor` test class:
+  override the `async` form.
 - Incremental builds don't always pick up a new folder of resources in the app module (a new symbol set stays out
   of the APK). Remove `.build/plugins/outputs/android/Keep` and build again.
 - Skip copies the read-only Automerge package into its build folder; `env.sh` makes the copies writable so the next

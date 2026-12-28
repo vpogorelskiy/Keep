@@ -1,6 +1,6 @@
 # 0075. Skip-specific work goes to a `skip` integration branch until the Android app is ready (2026-12-20)
 
-Status: Accepted (KEEP-124). Temporary: ends with KEEP-141. Amended twice on 2026-12-23 (below).
+Status: Accepted (KEEP-124). Temporary: ends with KEEP-141. Amended twice on 2026-12-23 and on 2026-12-28 (below).
 
 **Decision:**
 - A long-lived `skip` branch, cut from `main`, takes the Skip-specific work of the Android plan (milestone m-8).
@@ -55,3 +55,6 @@ nightly TestFlight build comes from `skip` (ADR 0055), and a nightly failure is 
 - *Rejected: the nightly staying on `main`.* `skip` has no CI, so the nightly is its only scheduled full test run.
 - *Cost:* work merged into `main`, a version bump included, isn't in the nightly until a sync; differences pile up,
   so a later sync and KEEP-141 get more conflicts.
+
+**Amendment (2026-12-28, KEEP-139):** `skip` has CI for Android. GitHub Actions builds the shared packages for Android and
+runs their tests on PRs into `skip` and on pushes to it (ADR 0083). The iOS tests of a `skip` PR still run locally.

@@ -82,8 +82,9 @@ Integration branch for the Android app built with Skip, until the app is ready (
   Conflicts are resolved with the user, in the merge commit (`backlog-task` skill → The `skip` branch).
 - **Finished tasks:** `/merge-pr` merges into `skip` and copies the PR's `backlog/` changes to `main`, where the
   planning checkout looks.
-- **CI:** none. "PR Tests" doesn't run on PRs into `skip` (ADR 0054), so test them locally
-  (`fastlane affected_tests`); a sync only builds the app.
+- **CI:** Android only: GitHub Actions builds the shared packages and runs their Android tests on PRs into `skip`
+  (ADR 0083). "PR Tests" doesn't run there (ADR 0054), so run the iOS tests locally (`fastlane affected_tests`); a
+  sync only builds the app.
 - **Nightly:** until KEEP-141 the nightly TestFlight build comes from `skip` (`ios/doc/NIGHTLY_BETA.md`), so work
   merged into `main` isn't in it until a sync.
 - **Lifetime:** KEEP-141, the milestone's last task, merges `skip` into `main`; until then every m-8 task starts
