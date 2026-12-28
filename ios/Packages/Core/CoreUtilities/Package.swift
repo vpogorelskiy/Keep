@@ -13,12 +13,14 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
+        .package(path: "../CoreDomain"),
         .package(path: "../../Support/TestSupport")
     ],
     targets: [
         .target(
             name: "CoreUtilities",
             dependencies: [
+                "CoreDomain",
                 .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [

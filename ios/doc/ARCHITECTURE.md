@@ -54,6 +54,9 @@ Keep (app target)
   included, imports Combine or declares an `ObservableObject` or `@Published` (ADR 0074). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
+- Every Core and `*Api` package, `StorageApi`, `SQLiteStore` and `AutomergeStore` also builds for Android (the
+  `KEEP_ANDROID` block and `Skip/skip.yml`). The same script checks that, and that they depend only on packages that do
+  (ADR 0083).
 - Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
   lemmas (`WordLemmatizing`), connectivity (`ConnectivityService`), notifications, the badge and background time.
   `OSLogBackend.install()` makes the unified log `Logger.shared`'s backend first thing at launch and from every intent
@@ -72,7 +75,7 @@ Keep (app target)
   keys they use (KEEP-120).
 - `CoreDomain` and `Assets` have no dependencies; `Icons` depends only on `Assets` (section titles) and
   `CoreUtilities`, plus Factory; `CoreUI` depends only on `Assets`, `CoreDomain`, `CoreUtilities` and `Icons`;
-  `CoreUtilities` only on Factory.
+  `CoreUtilities` only on `CoreDomain` and Factory.
 
 ## Feature anatomy
 

@@ -56,9 +56,7 @@ case "$MODE" in
     *) fail "usage: $(basename "$SCRIPT") [--key | --local | --prune]" ;;
 esac
 
-if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
-    ANDROID_NDK_HOME="$(ls -d "$HOME"/Library/org.swift.swiftpm/swift-sdks/swift-*_android.artifactbundle/swift-android/android-ndk-* 2>/dev/null | sort | tail -1 || true)"
-fi
+source "$ANDROID_DIR/scripts/find-ndk.sh"
 [[ -d "${ANDROID_NDK_HOME:-}" ]] || fail "no Android NDK: install the Swift Android SDK (android/README.md) or set ANDROID_NDK_HOME"
 export ANDROID_NDK_HOME
 NDK_REVISION="$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK_HOME/source.properties" 2>/dev/null || true)"
