@@ -1,18 +1,20 @@
 # Android app
 
-Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. A shell so far (KEEP-129); setup,
+Skip Fuse app: native Swift on Android, SwiftUI rendered as Compose. A shell so far (KEEP-140); setup,
 commands and versions are in `README.md`. Work on it goes to the `skip` branch (`../AGENTS.md`).
 
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
 - Shared code stays in `../ios/Packages` and imports no Apple-only framework: the platform's part sits behind a protocol
-  that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`). In UI code guard
+  that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`).
+- The composition root is `Sources/Keep/Composition` (ADR `../ios/doc/decisions/0084`). A new storage key is registered
+  there as well as in Integration. In UI code guard
   it (`#if canImport(…)`, `#if os(Android)`) so the Apple branch doesn't change. Then run `fastlane test_all` in `../ios`.
 - Every Core, `*Api` and shared storage package, and any other the app uses, gets the gated block at the end of its
   `Package.swift`, `Sources/<Target>/Skip/skip.yml` and two lines in `SharedPackages/Package.swift`. It needs `SkipFuse`
   among its dependencies (skiptools/skip#154). `fastlane lint` checks all of it, and that its dependencies build too.
 - After changing shared code run `scripts/build-packages.sh`. CI does it on PRs into `skip` for every ABI, with the
-  tests of four packages on an emulator (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
+  tests of five packages on an emulator and a debug APK (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
 - `no such module 'SwiftUI'` in a dependency, when a package is built on its own: Skip renamed the module for that
   package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`).
 - AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into

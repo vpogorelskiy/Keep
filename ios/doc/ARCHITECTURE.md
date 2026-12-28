@@ -20,7 +20,7 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 | App | `Integration` | Composition root: cross-module and storage registrations, Deps conformances, launch (`AppLaunchTasks`), entry points of the App Intents |
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
-| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview`, `AppleSystemUI` | Repositories, sync document, the Apple space-file provider (iCloud Drive, ADR 0073), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
+| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `LocalFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi` product), `AppReview`, `AppleSystemUI` | Repositories, sync document, the space-file providers (iCloud Drive, ADR 0073; Android's local file, ADR 0084), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
 | Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
@@ -35,7 +35,7 @@ Keep (app target)
   App/Integration            the only package that imports implementations
   |-- App/AppUI              -> *Api + Core
   |-- Features/* (impl)      -> *Api + Core
-  `-- SQLiteStore, AutomergeStore, AppleFileStorage -> StorageApi, AutomergeStoreApi + Core
+  `-- SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage -> StorageApi, AutomergeStoreApi + Core
 ```
 
 | Package kind | May depend on |
@@ -43,7 +43,7 @@ Keep (app target)
 | App target | `Integration`, `*Api`, Core (plus Firebase, App Intents) |
 | `App/Integration` | everything |
 | `App/AppUI`, feature implementations | `*Api`, Core, the platform services (`AppLock`, `AppReview`, `Monetization`) |
-| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. AppleFileStorage never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
+| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. The file providers never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
 | `AppleSystemUI` (imported by `App/Integration` only) | Core |
 | `*Api` packages | other `*Api`, Core |
 | Core | Core |
@@ -54,7 +54,7 @@ Keep (app target)
   included, imports Combine or declares an `ObservableObject` or `@Published` (ADR 0074). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
-- Every Core and `*Api` package, `StorageApi`, `SQLiteStore` and `AutomergeStore` also builds for Android (the
+- Every Core and `*Api` package, `StorageApi`, `SQLiteStore`, `AutomergeStore` and `LocalFileStorage` also builds for Android (the
   `KEEP_ANDROID` block and `Skip/skip.yml`). The same script checks that, and that they depend only on packages that do
   (ADR 0083).
 - Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
@@ -64,7 +64,7 @@ Keep (app target)
   CoreDomain, so every platform computes the same ids.
 - Anything that needs types from two modules is registered in Integration (`Container+<Feature>.swift`), and the
   consumer receives it through a Deps protocol.
-- Features depend on `StorageApi`, never on `SQLiteStore`, `AutomergeStore` or `AppleFileStorage`. The repository and document
+- Features depend on `StorageApi`, never on `SQLiteStore`, `AutomergeStore`, `AppleFileStorage` or `LocalFileStorage`. The repository and document
   keys (`accountRepository`, …, `syncableStorage`, `cloudSharingStorage`, `spaceFileInspector`,
   `documentRecovery`) are declared in `StorageApi` with a placeholder that stops on an unregistered key.
   Integration's `Container+StorageRegistration.swift` registers the implementations in `registerStorage()`, called
