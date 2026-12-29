@@ -34,8 +34,13 @@ public enum AutomergeDocumentFileNaming {
     /// The type identifier the app exports for `.keep` documents, or `nil` when the bundle has none.
     ///
     /// It is `KEEP_DOCUMENT_TYPE` in `Config/Shared.xcconfig`, which Info.plist passes on as `KeepDocumentType`.
+    /// Always `nil` on Android, where apps don't declare document types.
     public static func typeIdentifier(in bundle: Bundle) -> String? {
+        #if os(Android)
+        nil
+        #else
         bundle.buildSettingValue(forKey: Constants.typeIdentifierKey)
+        #endif
     }
 
     // MARK: - Constants
