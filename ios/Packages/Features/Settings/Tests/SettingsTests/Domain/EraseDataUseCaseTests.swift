@@ -1,4 +1,3 @@
-import Analytics
 import CoreDomain
 import Foundation
 @testable import Settings
@@ -6,16 +5,15 @@ import StorageApi
 import TestSupport
 import XCTest
 
-/// Snapshots around the use cases that replace or erase the data.
+/// Erasing the data: what goes with it, and in which order.
 @MainActor
-final class DocumentReplaceUseCaseTests: XCTestCase {
+final class EraseDataUseCaseTests: XCTestCase {
     private var log: EventLog!
     private var recovery: FakeRecovery!
     private var sharing: FakeSharing!
     private var drafts: FakeDrafts!
     private var rules: FakeRecurringRules!
     private var reminders: FakeReminders!
-    private var analytics: ErrorRecorder!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -25,72 +23,6 @@ final class DocumentReplaceUseCaseTests: XCTestCase {
         drafts = FakeDrafts(log: log)
         rules = FakeRecurringRules(log: log)
         reminders = FakeReminders(log: log)
-        analytics = ErrorRecorder()
-    }
-
-    func testOpenSharedFile_SnapshotsBeforeOpening() async throws {
-        let sut = makeOpenSharedFile()
-
-        try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-
-        // Drafts belong to the previous file (ADR 0037), and so do private rules and reminders.
-        // Rules go first, so a generator run between the deletes can't draft them again.
-        XCTAssertEqual(log.events, ["snapshot", "open", "deleteAllPrivateRules", "deleteAllReminders", "deleteAllDrafts"])
-        XCTAssertTrue(analytics.errors.isEmpty)
-    }
-
-    func testOpenSharedFile_FailedOpen_KeepsDrafts() async {
-        sharing.openError = NSError(domain: "icloud", code: 1)
-        let sut = makeOpenSharedFile()
-
-        do {
-            try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-            XCTFail("expected the open to fail")
-        } catch {}
-
-        XCTAssertEqual(log.events, ["snapshot"])
-    }
-
-    func testOpenSharedFile_FailedSnapshot_StopsTheOpen() async {
-        recovery.snapshotError = NSError(domain: "disk", code: 1)
-        let sut = makeOpenSharedFile()
-
-        do {
-            try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-            XCTFail("expected the snapshot to fail")
-        } catch {}
-
-        XCTAssertEqual(log.events, [])
-    }
-
-    func testOpenSharedFile_DraftDeleteFails_OpenStillSucceeds() async throws {
-        drafts.deleteError = NSError(domain: "store", code: 1)
-        let sut = makeOpenSharedFile()
-
-        try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-
-        XCTAssertEqual(log.events, ["snapshot", "open", "deleteAllPrivateRules", "deleteAllReminders"])
-        XCTAssertEqual(analytics.metadata, [["layer": "local_store", "entity_type": "transaction", "operation": "delete"]])
-    }
-
-    func testOpenSharedFile_RuleDeleteFails_OpenStillSucceedsAndRemindersGo() async throws {
-        rules.deleteError = NSError(domain: "store", code: 1)
-        let sut = makeOpenSharedFile()
-
-        try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-
-        XCTAssertEqual(log.events, ["snapshot", "open", "deleteAllReminders", "deleteAllDrafts"])
-        XCTAssertEqual(analytics.metadata, [["layer": "local_store", "entity_type": "recurring_rule", "operation": "delete"]])
-    }
-
-    func testOpenSharedFile_ReminderDeleteFails_OpenStillSucceeds_AndTracksIt() async throws {
-        reminders.deleteError = NSError(domain: "store", code: 1)
-        let sut = makeOpenSharedFile()
-
-        try await sut.execute(url: URL(fileURLWithPath: "/tmp/other.keep"))
-
-        XCTAssertEqual(log.events, ["snapshot", "open", "deleteAllPrivateRules", "deleteAllDrafts"])
-        XCTAssertEqual(analytics.metadata, [["layer": "local_store", "entity_type": "recurring_rule", "operation": "delete"]])
     }
 
     func testErase_DraftDeleteFails_StopsBeforeDeletingSnapshots() async {
@@ -131,18 +63,7 @@ final class DocumentReplaceUseCaseTests: XCTestCase {
 
 // MARK: - Private Methods
 
-private extension DocumentReplaceUseCaseTests {
-    func makeOpenSharedFile() -> OpenSharedFileUseCaseImpl {
-        OpenSharedFileUseCaseImpl(
-            cloudSharing: sharing,
-            documentRecovery: recovery,
-            draftRepository: drafts,
-            recurringRuleRepository: rules,
-            recurringReminderRepository: reminders,
-            analytics: analytics
-        )
-    }
-
+private extension EraseDataUseCaseTests {
     func makeErase() -> EraseDataUseCaseImpl {
         EraseDataUseCaseImpl(
             cloudSharing: sharing,
@@ -157,27 +78,12 @@ private extension DocumentReplaceUseCaseTests {
 
 // MARK: - Fakes
 
-private final class ErrorRecorder: AnalyticsService, @unchecked Sendable {
-    private(set) var errors: [Error] = []
-    private(set) var metadata: [[String: String]] = []
-
-    func track(_ event: AnalyticsEvent) {}
-
-    func recordError(_ error: Error, metadata: [String: String]) {
-        errors.append(error)
-        self.metadata.append(metadata)
-    }
-
-    func setCollectionEnabled(_ enabled: Bool) {}
-}
-
 private final class EventLog {
     var events: [String] = []
 }
 
 @MainActor
 private final class FakeRecovery: DocumentRecovering {
-    var snapshotError: Error?
     private let log: EventLog
 
     init(log: EventLog) {
@@ -185,7 +91,6 @@ private final class FakeRecovery: DocumentRecovering {
     }
 
     func snapshotCurrentData() async throws {
-        if let snapshotError { throw snapshotError }
         log.events.append("snapshot")
     }
 
@@ -213,9 +118,7 @@ private final class FakeSharing: CloudSharingConfigurable {
     func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { AsyncStream { $0.finish() } }
     func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
 
-    var openError: Error?
     func openExistingSharedFile(url: URL) async throws {
-        if let openError { throw openError }
         log.events.append("open")
     }
     func resetToNewDocument() async throws { log.events.append("reset") }

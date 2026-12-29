@@ -10,6 +10,9 @@ final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {
     var writeFailure: DocumentAccessError?
     /// How many bytes a failing write still puts into the document; nil leaves it as it was.
     var bytesOfAFailingWrite: Int?
+    var isWritable = true
+    /// How long a read takes.
+    var readDelay: Duration?
     /// Called after a read took its bytes, before it returns them.
     var onRead: (() -> Void)?
     private(set) var readCount = 0
@@ -47,11 +50,16 @@ final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {
             name: url.lastPathComponent,
             modificationDate: document.modificationDate,
             size: document.contents.count,
-            isWritable: true
+            isWritable: isWritable
         )
     }
 
     func read(_ url: URL) async throws -> Data {
+        if let readDelay {
+            // The delay itself is what the test needs.
+            // swiftlint:disable:next test_fixed_sleep
+            try await Task.sleep(for: readDelay)
+        }
         let contents = try document(at: url).contents
         readCount += 1
         onRead?()

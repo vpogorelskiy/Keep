@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:42:00Z'
+updated_date: '2026-12-29T12:42:00Z'
 labels:
   - android
   - sync
@@ -167,4 +167,7 @@ Checks of the replace change: iOS tests of AutomergeStore, DocumentFileStorage, 
 Asked, not answered yet: does the 30-day snapshot taken before a replace (ADR 0033, KEEP-071) stay, and should opening a copy also delete the old space's favorites and unused tags? Both stay for now.
 
 2026-12-29, the user answered: the 30-day snapshot stays; opening a copy also deletes the old space's favorites and unused tags; phase 3 may start.
+
+Phase 3: The pickers are AndroidPlatformPresenters over the activity result API; CoreUI's picker modifiers take a DocumentType instead of UTTypes. SharedAccess builds under Skip, and SharedSpaceStorage (.iCloudDrive / .pickedFile) decides which rows and texts its screens show. OpenSharedFileUseCaseImpl and ConfigureCloudSharingUseCaseImpl moved from Settings to SharedAccess. A failed switch to a newly linked file now restores the link from before (both platforms): otherwise the next launch opened the broken file. Android text variants (keys *.picked_file.*) are English drafts until the user approves them; then they get all 21 locales.
+Found, not changed: Erase all data keeps unused tags and recent tags (EraseDataUseCaseImpl).
 <!-- SECTION:NOTES:END -->

@@ -6,7 +6,6 @@ import FactoryKit
 #endif
 import StorageApi
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Blocks the app until it has a valid space file: full-screen, with no way to dismiss it.
 ///
@@ -43,7 +42,7 @@ struct DocumentRecoveryScreen: View {
         .trackScreen(.documentRecovery)
         .documentBrowserSheet(
             isPresented: $viewModel.isPickingFile,
-            contentTypes: [keepDocumentType],
+            type: keepDocumentType,
             confirmation: DocumentOpenConfirmation(
                 title: Strings.AppUI.openFileWarningTitle,
                 message: Strings.AppUI.openFileWarningMessage,
@@ -52,7 +51,11 @@ struct DocumentRecoveryScreen: View {
             ),
             onOpen: viewModel.openPickedFile
         )
-        .exportFileSheet(item: $viewModel.exportFileURL, onExported: viewModel.adoptExportedFile)
+        .exportFileSheet(
+            item: $viewModel.exportFileURL,
+            onExported: viewModel.adoptExportedFile,
+            onFailed: viewModel.exportFailed
+        )
         .shareFileSheet(fileURL: newFileURL, isPresented: $viewModel.isSharingFile)
         .alert(
             Strings.AppUI.openFileWarningTitle,
@@ -190,8 +193,8 @@ struct DocumentRecoveryScreen: View {
         Copy(viewModel.screen)
     }
 
-    private var keepDocumentType: UTType {
-        .document(
+    private var keepDocumentType: DocumentType {
+        DocumentType(
             identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
             fileExtension: AutomergeDocumentFileNaming.fileExtension
         )

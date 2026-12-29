@@ -128,7 +128,9 @@ app is swiped away in the app switcher (KEEP-088).
 classified before anything is shown (`SharedAccess`, ADR 0038): `SpaceFileInspector` reads what iCloud
 reports and whether the bytes are readable, `IncomingFileClassifier` picks the case, and one sheet per case
 offers Join / Use / Switch / Open a Copy. Replacing the data always takes a snapshot first; opening never
-merges.
+merges. On Android the file is one the user picks in another app's storage, read by `DocumentSpaceFileInspector`,
+and it always counts as shared. `SharedSpaceStorage` (`.iCloudDrive` / `.pickedFile`) decides which rows and texts the
+Shared access screens show.
 
 ## Storage
 

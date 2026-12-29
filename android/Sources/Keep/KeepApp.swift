@@ -1,3 +1,4 @@
+import CoreUI
 import Foundation
 import SkipFuse
 import SwiftUI
@@ -17,6 +18,7 @@ let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", catego
 
     public var body: some View {
         MainTabView()
+            .environment(\.platformPresenters, AndroidPlatformPresenters())
             .task {
                 await AndroidLaunchTasks.shared.run()
             }

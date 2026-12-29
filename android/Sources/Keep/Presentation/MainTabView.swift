@@ -1,6 +1,8 @@
 import Assets
 import CoreUI
 import FactoryKit
+import SharedAccess
+import SharedAccessApi
 import SwiftUI
 import Transactions
 
@@ -46,7 +48,34 @@ struct MainTabView: View {
             AddPlaceholderScreen()
         }
         .sheet(isPresented: $isSettingsPresented) {
-            PlaceholderScreen(title: Strings.Common.settings, icon: Icons.AppUI.settings)
+            SettingsPlaceholderScreen()
+        }
+        .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
+            Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()
+        }
+        .toast($toast)
+        .alert(
+            Strings.Common.documentOpenFailedTitle,
+            isPresented: isShowingOpenError,
+            presenting: incomingFiles.openError
+        ) { _ in
+            Button(Strings.Common.ok, role: .cancel) {}
+        } message: { error in
+            Text(error.alertMessage)
+        }
+        .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
+            if isActive {
+                // The file was picked in the Settings sheet, and one sheet shows at a time.
+                isSettingsPresented = false
+                isAddPresented = false
+            }
+            isIncomingFilePresented = isActive
+        }
+        .onChange(of: incomingFiles.pendingUpToDateSpaceName, initial: true) { _, spaceName in
+            guard let spaceName else { return }
+            isSettingsPresented = false
+            toast = Toast(message: ShellStrings.spaceUpToDate(spaceName), icon: Icons.Settings.toastDone)
+            incomingFiles.clearPendingUpToDateSpaceName()
         }
         .task {
             for await _ in settingsHandler.openSettingsRequests() {
@@ -126,7 +155,18 @@ struct MainTabView: View {
     @State private var selectedTab: AppTab
     @State private var isAddPresented = false
     @State private var isSettingsPresented = false
+    @State private var isIncomingFilePresented = false
+    @State private var toast: Toast?
     @State private var settingsHandler = SettingsNavigationHandler()
+
+    private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }
+
+    private var isShowingOpenError: Binding<Bool> {
+        Binding(
+            get: { incomingFiles.openError != nil },
+            set: { if !$0 { incomingFiles.clearOpenError() } }
+        )
+    }
 
     // MARK: - Constants
 
@@ -140,6 +180,13 @@ struct MainTabView: View {
 // MARK: - Private Methods
 
 private extension MainTabView {
+    /// Swiping the sheet away is a decision too: nothing changes.
+    func incomingFileSheetDidClose() {
+        if incomingFiles.isActive {
+            incomingFiles.dismiss()
+        }
+    }
+
     /// The tab used last, Home on the first launch.
     static func launchTab(storedRawValue: String?) -> AppTab {
         guard let storedRawValue, let tab = AppTab(rawValue: storedRawValue), tab != .add else { return .home }

@@ -40,6 +40,37 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         XCTAssertNil(sut.pendingUpToDateSpaceName)
     }
 
+    func testADocumentOfAnotherApp_ShowsTheJoinSheetWithItsReportedName() async throws {
+        deps.storage = .pickedFile
+        let document = try XCTUnwrap(URL(string: "content://documents/42"))
+        deps.inspector.results[document] = facts("Family", url: document, isShared: true)
+
+        sut.handle(url: document)
+
+        await waitUntil {
+            guard case .decision(.join(let space, _))? = self.sut.state else { return false }
+            return space.name == "Family" && space.url == document
+        }
+    }
+
+    /// The address of such a document isn't a name to show in the sheet.
+    func testADocumentOfAnotherAppThatCantBeRead_ShowsWhyInTheAlert() async throws {
+        deps.storage = .pickedFile
+        let document = try XCTUnwrap(URL(string: "content://documents/42"))
+        deps.inspector.errors[document] = .accessDenied
+
+        sut.handle(url: document)
+
+        await waitUntil { self.sut.openError == .accessDenied }
+        XCTAssertNil(sut.state)
+    }
+
+    func testAWebAddress_IsIgnored() throws {
+        sut.handle(url: try XCTUnwrap(URL(string: "https://example.com/Family.keep")))
+
+        XCTAssertNil(sut.inspectionTask)
+    }
+
     /// The tab view follows the sheet and the toast, and the app root the error, through observation.
     func testAFile_InvalidatesWhatReadTheSheetState() async {
         deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
@@ -266,6 +297,7 @@ private extension IncomingFileCoordinatorTests {
 
     func facts(
         _ name: String,
+        url documentURL: URL? = nil,
         isActiveFile: Bool = false,
         isInICloud: Bool = false,
         isShared: Bool = false,
@@ -273,7 +305,7 @@ private extension IncomingFileCoordinatorTests {
         permission: SharedFilePermission? = nil
     ) -> SpaceFileFacts {
         SpaceFileFacts(
-            url: url(name),
+            url: documentURL ?? url(name),
             spaceName: name,
             isActiveFile: isActiveFile,
             isInICloud: isInICloud || isShared,
@@ -291,6 +323,8 @@ private extension IncomingFileCoordinatorTests {
 
 @MainActor
 private final class FakeDeps: IncomingFileCoordinatorDeps {
+    var storage = SharedSpaceStorage.iCloudDrive
+    let appStoreURL = URL(fileURLWithPath: "/store")
     let inspector = FakeInspector()
     let openShared = FakeOpen()
     let openCopy = FakeOpen()

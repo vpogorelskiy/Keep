@@ -112,10 +112,13 @@ public final class SpaceFileInspector {
 // MARK: - SpaceFileInspecting
 
 extension SpaceFileInspector: SpaceFileInspecting {
-    public func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts {
+    public func inspect(
+        url: URL,
+        onDownloading: @escaping @Sendable (String) -> Void
+    ) async throws -> SpaceFileFacts {
         let access = SecurityScopedAccess(url: url)
         defer { withExtendedLifetime(access) {} }
-        _ = try await fileAccessor.prepare(url: url, isShared: false, onDownloading: onDownloading)
+        _ = try await fileAccessor.prepare(url: url, isShared: false) { onDownloading(Self.spaceName(of: url)) }
         try Task.checkCancellation()
 
         let resources = resources
@@ -163,7 +166,7 @@ extension SpaceFileInspector {
     ) -> SpaceFileFacts {
         SpaceFileFacts(
             url: url,
-            spaceName: url.deletingPathExtension().lastPathComponent,
+            spaceName: spaceName(of: url),
             isActiveFile: isActiveFile,
             isInICloud: snapshot.isUbiquitous,
             isShared: snapshot.isShared,
@@ -195,6 +198,10 @@ private extension SpaceFileInspector {
             Logger.shared.warning("SpaceFileInspector: can't compare with the linked file: \(error)")
             return false
         }
+    }
+
+    static func spaceName(of url: URL) -> String {
+        url.deletingPathExtension().lastPathComponent
     }
 
     static func normalizedPath(_ url: URL) -> String {

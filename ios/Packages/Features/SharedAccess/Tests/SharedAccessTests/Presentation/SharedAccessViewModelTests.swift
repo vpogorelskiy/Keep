@@ -215,6 +215,64 @@ final class SharedAccessViewModelTests: XCTestCase {
         await waitUntil { self.sut.syncLine == .syncing }
         following.cancel()
     }
+
+    // MARK: - A picked file
+
+    func testPickedFile_HasNoRole() async {
+        deps.storage = .pickedFile
+        deps.inspector.linked = facts(role: nil, owner: nil, isInICloud: false, isShared: true)
+
+        sut.refresh()
+
+        await waitUntil { self.sut.status?.spaceName == "Family space" }
+        XCTAssertNil(sut.status?.role)
+    }
+
+    /// People are invited in the app that stores the file, so no share sheet follows.
+    func testPickedFile_AfterSaving_ClosesTheSheetWithoutTheShareSheet() async {
+        deps.storage = .pickedFile
+        sut.isShowingShareSpace = true
+
+        sut.adoptExportedFile(URL(fileURLWithPath: "/tmp/Budget.keep"))
+        await waitUntil { !self.sut.isWorking && !self.sut.isShowingShareSpace }
+        sut.shareSpaceSheetDidClose()
+
+        XCTAssertEqual(deps.configured, ["Budget.keep"])
+        XCTAssertFalse(sut.isSharing)
+    }
+
+    func testPickedFile_TheNewFileCantBeUsed_SaysItWasNotSaved() async {
+        deps.storage = .pickedFile
+        deps.configure.error = NSError(domain: "drive", code: 1)
+        sut.isShowingShareSpace = true
+
+        sut.adoptExportedFile(URL(fileURLWithPath: "/tmp/Budget.keep"))
+
+        await waitUntil { self.sut.error == .fileNotSaved }
+        XCTAssertTrue(sut.isShowingShareSpace)
+    }
+
+    func testExportFailed_SaysItWasNotSaved() {
+        sut.exportFileURL = URL(fileURLWithPath: "/tmp/Budget.keep")
+
+        sut.exportFailed(NSError(domain: "drive", code: 1))
+
+        XCTAssertEqual(sut.error, .fileNotSaved)
+        XCTAssertNil(sut.exportFileURL)
+    }
+
+    func testPickedFile_Leaving_ReportsAnUnknownRole() async {
+        deps.storage = .pickedFile
+        deps.inspector.linked = facts(role: nil, owner: nil, isInICloud: false, isShared: true)
+        sut.refresh()
+        await waitUntil { self.sut.status != nil }
+
+        sut.stopUsingSharedSpace()
+
+        await waitUntil { !self.deps.recorder.events.isEmpty }
+        XCTAssertEqual(deps.recorder.events.first?.name, "shared_budget_left")
+        XCTAssertEqual(deps.recorder.events.first?.parameters["role"], "unknown")
+    }
 }
 
 // MARK: - Private Methods
@@ -254,6 +312,8 @@ private extension SharedAccessViewModelTests {
 
 @MainActor
 private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
+    var storage = SharedSpaceStorage.iCloudDrive
+    let recorder = EventRecorder()
     let inspector = FakeInspector()
     let sharing = FakeSharing()
     let sync = AsyncStreamStub<SyncStatus>()
@@ -267,13 +327,13 @@ private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
         didSet { recovery.moveError = failMove ? NSError(domain: "disk", code: 1) : nil }
     }
     private lazy var recovery = FakeRecovery { [weak self] in self?.recoveryLog.append($0) }
-    private lazy var configure = FakeConfigure { [weak self] in self?.configured.append($0) }
+    private(set) lazy var configure = FakeConfigure { [weak self] in self?.configured.append($0) }
 
     var spaceFileInspector: SpaceFileInspecting { inspector }
     var cloudSharing: CloudSharingConfigurable { sharing }
     var documentRecovery: DocumentRecovering { recovery }
     var configureCloudSharingUseCase: ConfigureCloudSharingUseCase { configure }
-    var analytics: any AnalyticsService { NoOpAnalyticsService() }
+    var analytics: any AnalyticsService { recorder }
 
     func syncStatusUpdates() -> AsyncStream<SyncStatus> { sync.makeStream() }
     func isOnlineUpdates() -> AsyncStream<Bool> { online.makeStream() }
@@ -285,7 +345,19 @@ private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
     func openIncomingFile(_ url: URL) { openedFiles.append(url) }
 }
 
+private final class EventRecorder: AnalyticsService, @unchecked Sendable {
+    private(set) var events: [AnalyticsEvent] = []
+
+    func track(_ event: AnalyticsEvent) { events.append(event) }
+    func recordError(_ error: Error, metadata: [String: String]) {}
+    func setCollectionEnabled(_ enabled: Bool) {}
+}
+
 private final class FakeConfigure: ConfigureCloudSharingUseCase {
+    // MARK: - Public Variables
+
+    var error: Error?
+
     // MARK: - Constructors
 
     init(log: @escaping (String) -> Void) {
@@ -295,7 +367,10 @@ private final class FakeConfigure: ConfigureCloudSharingUseCase {
     // MARK: - Public Methods
 
     func execute(folderURL: URL, fileName: String) async throws { log(fileName) }
-    func execute(folderURL: URL) async throws { log(folderURL.lastPathComponent) }
+    func execute(folderURL: URL) async throws {
+        if let error { throw error }
+        log(folderURL.lastPathComponent)
+    }
 
     // MARK: - Private Variables
 

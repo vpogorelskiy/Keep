@@ -32,6 +32,13 @@ final class DocumentOpener {
                 self?.availabilityChanged(to: availability)
             }
         }
+        let statuses = deps.syncStatusUpdates()
+        // Sharing or leaving a space changes the file while the document stays available. Both report a sync.
+        syncStatusTask = Task { [weak self] in
+            for await _ in statuses {
+                self?.updateMonitor()
+            }
+        }
         open()
     }
 
@@ -57,6 +64,7 @@ final class DocumentOpener {
 
     @ObservationIgnored private var openTask: Task<Void, Never>?
     @ObservationIgnored private var availabilityTask: Task<Void, Never>?
+    @ObservationIgnored private var syncStatusTask: Task<Void, Never>?
     /// The launch starts in the foreground.
     @ObservationIgnored private var isInForeground = true
     @ObservationIgnored private var localRepairFailed = false
@@ -130,4 +138,8 @@ private struct ContainerDocumentOpenerDeps {
     var automergeStore: any AutomergeStoreApi.AutomergeStore { Container.shared.automergeStoreImpl() }
     var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
+
+    func syncStatusUpdates() -> AsyncStream<SyncStatus> {
+        Container.shared.syncableStorage().syncStatusUpdates()
+    }
 }

@@ -20,7 +20,7 @@ public protocol OpenSpaceCopyUseCaseImplDeps {
 /// Replaces the data on this device with a copy of a space file.
 ///
 /// All local-only data of the previous space goes: also its favorites, unused tags and recent tags, which opening another
-/// shared file (`OpenSharedFileUseCaseImpl` in Settings) keeps.
+/// shared file (``OpenSharedFileUseCaseImpl``) keeps.
 public final class OpenSpaceCopyUseCaseImpl: OpenSpaceCopyUseCase {
     public typealias Deps = OpenSpaceCopyUseCaseImplDeps
 

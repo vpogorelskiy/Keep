@@ -50,6 +50,9 @@ public enum UserDefaultsKey: String {
     /// Address of the linked shared document on Android (a `content://` URI); iOS keeps a bookmark instead.
     case sharedDocumentAddress
 
+    /// Last known name of the linked shared document on Android, for when its storage can't be asked.
+    case sharedDocumentName
+
     /// User-visible name used for data sharing identification.
     case sharingUserName = "sharingUserName"
 

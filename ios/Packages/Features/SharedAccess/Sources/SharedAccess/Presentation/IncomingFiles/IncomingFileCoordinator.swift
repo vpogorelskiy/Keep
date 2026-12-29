@@ -2,13 +2,16 @@ import Analytics
 import CoreUtilities
 import Foundation
 import Observation
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import SettingsApi
 import SharedAccessApi
 import StorageApi
 
 /// What the incoming-file sheet shows.
 enum IncomingFileState: Equatable {
-    /// iCloud is downloading the file before the app can tell what it is.
+    /// The file is downloaded before the app can tell what it is.
     case downloading(spaceName: String)
     case decision(IncomingFileCase)
     /// After Use This File: offer to invite people to the file the app now uses.
@@ -29,6 +32,9 @@ enum IncomingFileAction: Equatable {
 /// Services `IncomingFileCoordinator` needs, supplied by the composition root (Integration).
 @MainActor
 public protocol IncomingFileCoordinatorDeps {
+    var storage: SharedSpaceStorage { get }
+    /// Where the user updates the app.
+    var appStoreURL: URL { get }
     var spaceFileInspector: SpaceFileInspecting { get }
     var openSharedFileUseCase: OpenSharedFileUseCase { get }
     var openSpaceCopyUseCase: OpenSpaceCopyUseCase { get }
@@ -48,6 +54,8 @@ public final class IncomingFileCoordinator {
 
     // MARK: - Public Variables
 
+    var storage: SharedSpaceStorage { deps.storage }
+    var appStoreURL: URL { deps.appStoreURL }
     private(set) var state: IncomingFileState?
     /// Why opening the chosen file failed; held until the alert is dismissed.
     public private(set) var openError: DocumentOpenError?
@@ -68,8 +76,8 @@ public final class IncomingFileCoordinator {
     // MARK: - Public Methods
 
     public func handle(url: URL) {
-        guard url.isFileURL else {
-            Logger.shared.warning("IncomingFileCoordinator: ignoring a URL that isn't a file: \(url.scheme ?? "")")
+        guard url.isFileURL || url.scheme == Constants.documentScheme else {
+            CoreUtilities.Logger.shared.warning("IncomingFileCoordinator: ignoring a URL that isn't a file: \(url.scheme ?? "")")
             return
         }
         inspectionTask?.cancel()
@@ -95,9 +103,9 @@ public final class IncomingFileCoordinator {
             state = nil
         case (.openCopy, .decision(.viewOnlyShare(let space, _))):
             state = nil
-            open(space.url, asCopy: true, inviteAfterwards: false)
+            open(space, asCopy: true, inviteAfterwards: false)
         default:
-            Logger.shared.warning("IncomingFileCoordinator: \(action) doesn't apply to \(String(describing: state))")
+            CoreUtilities.Logger.shared.warning("IncomingFileCoordinator: \(action) doesn't apply to \(String(describing: state))")
         }
     }
 
@@ -106,6 +114,13 @@ public final class IncomingFileCoordinator {
     private let deps: Deps
     /// Bumped by every new file and dismissal, so a stale inspection can't change the state.
     private var generation = 0
+
+    // MARK: - Constants
+
+    private enum Constants {
+        /// Documents of other apps on Android.
+        static let documentScheme = "content"
+    }
 }
 
 // MARK: - IncomingFileHandling
@@ -130,9 +145,8 @@ extension IncomingFileCoordinator: IncomingFileHandling {
 
 private extension IncomingFileCoordinator {
     func inspect(_ url: URL, generation current: Int) async {
-        let name = url.deletingPathExtension().lastPathComponent
         do {
-            let facts = try await deps.spaceFileInspector.inspect(url: url) { [weak self] in
+            let facts = try await deps.spaceFileInspector.inspect(url: url) { [weak self] name in
                 Task { @MainActor in
                     // The hop can land after the decision is already shown: never go back from it.
                     guard let self, self.generation == current, self.state == nil else { return }
@@ -144,18 +158,25 @@ private extension IncomingFileCoordinator {
             guard generation == current, !Task.isCancelled else { return }
             show(IncomingFileClassifier.classify(facts, linkedSpaceName: linkedSpaceName, localData: localData))
         } catch DocumentOpenError.cancelled {
-            Logger.shared.info("IncomingFileCoordinator: inspecting '\(url.lastPathComponent)' was cancelled")
+            CoreUtilities.Logger.shared.info("IncomingFileCoordinator: inspecting '\(url.lastPathComponent)' was cancelled")
         } catch is CancellationError {
-            Logger.shared.info("IncomingFileCoordinator: inspecting '\(url.lastPathComponent)' was cancelled")
+            CoreUtilities.Logger.shared.info("IncomingFileCoordinator: inspecting '\(url.lastPathComponent)' was cancelled")
         } catch {
             guard generation == current else { return }
-            Logger.shared.error("IncomingFileCoordinator: can't inspect '\(url.lastPathComponent)': \(error)")
-            state = .decision(.unreadable(spaceName: name))
+            CoreUtilities.Logger.shared.error("IncomingFileCoordinator: can't inspect '\(url.lastPathComponent)': \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .read)
+            guard url.isFileURL else {
+                // Its address holds no name for the sheet. The alert also tells why.
+                state = nil
+                openError = error as? DocumentOpenError ?? .readFailed(description: error.localizedDescription)
+                return
+            }
+            state = .decision(.unreadable(spaceName: url.deletingPathExtension().lastPathComponent))
         }
     }
 
     func show(_ decision: IncomingFileCase) {
-        Logger.shared.info("IncomingFileCoordinator: \(decision)")
+        CoreUtilities.Logger.shared.info("IncomingFileCoordinator: \(decision)")
         deps.analytics.track(.incomingFileClassified(decision.analyticsCase))
         if case .alreadyActive(let spaceName) = decision {
             state = nil
@@ -169,17 +190,18 @@ private extension IncomingFileCoordinator {
     func confirm(_ decision: IncomingFileCase) {
         switch decision {
         case .switchShared(let space, _), .join(let space, _), .useSharedAsOwner(let space, _):
-            open(space.url, asCopy: false, inviteAfterwards: false)
+            open(space, asCopy: false, inviteAfterwards: false)
         case .useOwnFile(let space, _):
-            open(space.url, asCopy: false, inviteAfterwards: true)
+            open(space, asCopy: false, inviteAfterwards: true)
         case .copy(let space, _, _):
-            open(space.url, asCopy: true, inviteAfterwards: false)
+            open(space, asCopy: true, inviteAfterwards: false)
         case .alreadyActive, .viewOnlyShare, .unreadable, .newerFormat:
             break
         }
     }
 
-    func open(_ url: URL, asCopy: Bool, inviteAfterwards: Bool) {
+    func open(_ space: IncomingSpace, asCopy: Bool, inviteAfterwards: Bool) {
+        let url = space.url
         let previous = openTask
         let current = generation
         openTask = Task { [weak self] in
@@ -193,12 +215,13 @@ private extension IncomingFileCoordinator {
                 }
                 // A newer file took over meanwhile: its sheet wins.
                 if inviteAfterwards, generation == current {
-                    state = .inviteOffer(spaceName: url.deletingPathExtension().lastPathComponent, fileURL: url)
+                    state = .inviteOffer(spaceName: space.name, fileURL: url)
                 }
             } catch DocumentOpenError.cancelled {
-                Logger.shared.info("IncomingFileCoordinator: opening '\(url.lastPathComponent)' was cancelled")
+                CoreUtilities.Logger.shared.info("IncomingFileCoordinator: opening '\(url.lastPathComponent)' was cancelled")
             } catch {
-                Logger.shared.error("IncomingFileCoordinator: opening '\(url.lastPathComponent)' failed: \(error)")
+                CoreUtilities.Logger.shared.error("IncomingFileCoordinator: opening '\(url.lastPathComponent)' failed: \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error, operation: .open)
                 openError = error as? DocumentOpenError ?? .readFailed(description: error.localizedDescription)
             }
         }

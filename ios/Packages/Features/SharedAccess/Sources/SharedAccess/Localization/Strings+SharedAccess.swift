@@ -212,5 +212,74 @@ public extension Strings {
             defaultValue: "Couldn’t Finish",
             bundle: .module
         )
+
+        // MARK: - A picked file
+
+        /// The texts where a shared space is a file in another app's storage (Android).
+        public enum PickedFile {
+            public static let notSetUpMessage = String(
+                localized: "sharedaccess.screen.picked_file.not_set_up.message",
+                defaultValue: "Your expenses and accounts move to a file that you can share, for example in Google Drive. Everyone you share it with edits the same data, and changes sync automatically.",
+                bundle: .module
+            )
+
+            public static let joinHint = String(
+                localized: "sharedaccess.screen.picked_file.join_hint",
+                defaultValue: "Invited to a space? Choose the file that was shared with you.",
+                bundle: .module
+            )
+
+            public static let requiresStorageApp = String(
+                localized: "sharedaccess.screen.picked_file.requires_storage_app",
+                defaultValue: "Requires a cloud storage app, such as Google Drive.",
+                bundle: .module
+            )
+
+            public static let shareSheetMessage = String(
+                localized: "sharedaccess.screen.picked_file.share_sheet.message",
+                defaultValue: "Choose where to save your space, for example in Google Drive. Then share the file in that app and let people edit it.",
+                bundle: .module
+            )
+
+            public static let chooseLocation = String(
+                localized: "sharedaccess.screen.picked_file.choose_location",
+                defaultValue: "Choose Location…",
+                bundle: .module
+            )
+
+            public static let inviteFooter = String(
+                localized: "sharedaccess.screen.picked_file.invite_footer",
+                defaultValue: "To invite people, share this file in the app where you saved it and let them edit it.",
+                bundle: .module
+            )
+
+            public static func leaveFooter(_ space: String) -> String {
+                String(
+                    format: String(
+                        localized: "sharedaccess.screen.picked_file.leave_footer",
+                        defaultValue: "A copy stays on this device. The file “%@” stays where it is for everyone else.",
+                        bundle: .module
+                    ),
+                    space
+                )
+            }
+
+            public static func leaveConfirmMessage(_ space: String) -> String {
+                String(
+                    format: String(
+                        localized: "sharedaccess.screen.picked_file.leave_confirm.message",
+                        defaultValue: "A copy stays on this device and won’t sync. The file “%@” stays where it is for everyone else.",
+                        bundle: .module
+                    ),
+                    space
+                )
+            }
+
+            public static let notSaved = String(
+                localized: "sharedaccess.screen.picked_file.not_saved",
+                defaultValue: "Your space couldn’t be saved there. Your data on this device hasn’t changed. Try again, or choose another location.",
+                bundle: .module
+            )
+        }
     }
 }

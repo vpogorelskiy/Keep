@@ -30,12 +30,16 @@ extension Container {
         self { LocalSpaceFileProvider() }.singleton
     }
 
+    var documentAccess: Factory<DocumentAccess> {
+        self { AndroidDocumentAccess() }.singleton
+    }
+
     /// Where the space file lives: a document the user picked, or the app's own storage (ADR 0085).
     var spaceFileProvider: Factory<DocumentSpaceFileProvider> {
         self {
             DocumentSpaceFileProvider(
                 localProvider: self.localSpaceFileProvider(),
-                access: AndroidDocumentAccess(),
+                access: self.documentAccess(),
                 workingCopyDirectory: URL.applicationSupportDirectory
                     .appendingPathComponent("SharedDocuments", isDirectory: true),
                 userDefaultsStorage: self.userDefaultsStorage()
@@ -108,6 +112,13 @@ private extension Container {
     func registerDocumentStorage() {
         syncableStorage.register { self.automergeStoreImpl() }
         cloudSharingStorage.register { self.automergeStoreImpl() }
+        spaceFileInspector.register {
+            DocumentSpaceFileInspector(
+                fileProvider: self.spaceFileProvider(),
+                access: self.documentAccess(),
+                userDefaultsStorage: self.userDefaultsStorage()
+            ) { AutomergeStoreImpl.spaceFileContent(of: $0) }
+        }
         documentRecovery.register {
             MainActor.assumeIsolated {
                 DocumentRecoveryService(

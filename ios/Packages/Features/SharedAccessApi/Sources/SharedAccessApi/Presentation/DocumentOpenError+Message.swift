@@ -1,7 +1,7 @@
 import Assets
 import StorageApi
 
-extension DocumentOpenError {
+public extension DocumentOpenError {
     /// The alert message telling the user why the synced file couldn't be opened.
     var alertMessage: String {
         switch self {

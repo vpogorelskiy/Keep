@@ -82,9 +82,12 @@ private final class PreviewSpaceFileInspector: SpaceFileInspecting, @unchecked S
 
     // MARK: - Public Methods
 
-    func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts {
+    func inspect(
+        url: URL,
+        onDownloading: @escaping @Sendable (String) -> Void
+    ) async throws -> SpaceFileFacts {
         if previewCase == .downloading {
-            onDownloading()
+            onDownloading(url.deletingPathExtension().lastPathComponent)
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
             }

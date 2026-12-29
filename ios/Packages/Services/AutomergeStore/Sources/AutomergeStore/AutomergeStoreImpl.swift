@@ -318,12 +318,13 @@ extension AutomergeStoreImpl: SyncableStorageProtocol {
 extension AutomergeStoreImpl: CloudSharingConfigurable {
     public func configureSharedFile(folderURL: URL, fileName: String) async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
+        let previousLink = fileProvider.linkedFileURL
         let file = try fileProvider.createLinkedFile(
             in: folderURL,
             fileName: fileName,
             contents: ctx.automergeDoc.save()
         )
-        context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
+        context = try await switchToLinkedFile(file, from: ctx, previousLink: previousLink)
         Logger.shared.info("Configured shared file: \(file.url.path)")
         analytics.track(.documentCreated(storage: .shared))
         syncStatus.send(.synced)
@@ -331,8 +332,9 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
 
     public func configureSharedFile(destinationURL: URL) async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
+        let previousLink = fileProvider.linkedFileURL
         let file = try fileProvider.linkFile(at: destinationURL)
-        context = try await lifecycle.switch(to: file, injecting: ctx.automergeDoc, existing: ctx)
+        context = try await switchToLinkedFile(file, from: ctx, previousLink: previousLink)
         Logger.shared.info("Configured shared file: \(destinationURL.path)")
         analytics.track(.documentOpened(storage: .shared))
         syncStatus.send(.synced)
@@ -561,6 +563,31 @@ extension AutomergeStoreImpl: DocumentRebuilding {
 // MARK: - Private Methods
 
 private extension AutomergeStoreImpl {
+    /// Switches from `current` to `file`, which was just linked.
+    ///
+    /// When `file` can't be opened, the link goes back to what it was: the app keeps using `current`, and the next
+    /// launch must not open the broken file.
+    func switchToLinkedFile(
+        _ file: SpaceFile,
+        from current: DocumentContext,
+        previousLink: URL?
+    ) async throws -> DocumentContext {
+        do {
+            return try await lifecycle.switch(to: file, injecting: current.automergeDoc, existing: current)
+        } catch {
+            if let previousLink {
+                do {
+                    try fileProvider.link(previousLink)
+                } catch {
+                    Logger.shared.error("[AutomergeStore] linking the previous shared file again failed: \(error)")
+                }
+            } else {
+                fileProvider.unlink()
+            }
+            throw error
+        }
+    }
+
     /// Opens a rebuilt document for observers and records the local store as up to date.
     ///
     /// The local store is what the document was built from, so nothing needs to be re-read when the

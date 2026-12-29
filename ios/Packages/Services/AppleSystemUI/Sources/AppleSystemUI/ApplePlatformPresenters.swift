@@ -25,7 +25,8 @@ public struct ApplePlatformPresenters: PlatformPresenters {
 
     public func exportPicker(
         item: Binding<URL?>,
-        onExported: @escaping (URL) -> Void
+        onExported: @escaping (URL) -> Void,
+        onFailed: @escaping (Error) -> Void
     ) -> AnyView {
         let isPresented = Binding(
             get: { item.wrappedValue != nil },
@@ -41,20 +42,20 @@ public struct ApplePlatformPresenters: PlatformPresenters {
     }
 
     public func openPicker(
-        contentTypes: [UTType],
+        type: DocumentType,
         isPresented: Binding<Bool>,
         onPick: @escaping (URL) -> Void
     ) -> AnyView {
         AnyView(
             Color.clear.sheet(isPresented: isPresented) {
-                DocumentOpenPicker(contentTypes: contentTypes, onPick: onPick)
+                DocumentOpenPicker(contentTypes: [type.uniformType], onPick: onPick)
                     .ignoresSafeArea()
             }
         )
     }
 
     public func documentBrowser(
-        contentTypes: [UTType],
+        type: DocumentType,
         confirmation: DocumentOpenConfirmation,
         isPresented: Binding<Bool>,
         onOpen: @escaping (URL) -> Void
@@ -62,7 +63,7 @@ public struct ApplePlatformPresenters: PlatformPresenters {
         AnyView(
             Color.clear.sheet(isPresented: isPresented) {
                 DocumentBrowser(
-                    contentTypes: contentTypes,
+                    contentTypes: [type.uniformType],
                     confirmation: confirmation,
                     onOpen: onOpen,
                     isPresented: isPresented
@@ -85,5 +86,13 @@ public struct ApplePlatformPresenters: PlatformPresenters {
                 content: content
             )
         )
+    }
+}
+
+// MARK: - DocumentType
+
+private extension DocumentType {
+    var uniformType: UTType {
+        .document(identifier: identifier, fileExtension: fileExtension)
     }
 }

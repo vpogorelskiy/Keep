@@ -221,13 +221,68 @@ public extension Strings {
             defaultValue: "It stays in iCloud for everyone else",
             bundle: .module
         )
+
+        // MARK: - A picked file
+
+        /// The texts where a shared space is a file in another app's storage (Android).
+        public enum PickedFile {
+            public static let joinMessage = String(
+                localized: "sharedaccess.incoming.picked_file.join.message",
+                defaultValue: "Everyone who uses this file edits the same data, and changes sync automatically.",
+                bundle: .module
+            )
+
+            public static func switchMessage(current: String) -> String {
+                format(
+                    "sharedaccess.incoming.picked_file.switch.message",
+                    "The file “%@” stays where it is. You can switch back any time from Shared access.",
+                    current
+                )
+            }
+
+            public static let viewOnlyMessage = String(
+                localized: "sharedaccess.incoming.picked_file.view_only.message",
+                defaultValue: "You can only view this file. {appName} can’t join it, because everyone in a shared space edits it. Ask the owner to let you edit, or open a copy that won’t sync.",
+                bundle: .module
+            ).resolvingAppName()
+
+            public static let downloadingMessage = String(
+                localized: "sharedaccess.incoming.picked_file.downloading.message",
+                defaultValue: "{appName} opens it as soon as the download finishes. Your data on this device hasn’t changed.",
+                bundle: .module
+            ).resolvingAppName()
+
+            public static let unreadableMessage = String(
+                localized: "sharedaccess.incoming.picked_file.unreadable.message",
+                defaultValue: "The file is damaged or isn’t a {appName} space. Your data on this device hasn’t changed.",
+                bundle: .module
+            ).resolvingAppName()
+
+            public static func updateMessage(_ space: String) -> String {
+                format(
+                    "sharedaccess.incoming.picked_file.update.message",
+                    "“%@” was saved by a newer version of {appName}. Update the app, then open the file again. Your data on this device hasn’t changed.",
+                    space
+                )
+            }
+
+            public static let openStore = String(
+                localized: "sharedaccess.incoming.picked_file.update.open_store",
+                defaultValue: "Open Google Play",
+                bundle: .module
+            )
+
+            public static let replacesData = String(
+                localized: "sharedaccess.incoming.picked_file.detail.replaces_data",
+                defaultValue: "Replaces data on this device",
+                bundle: .module
+            )
+        }
     }
 }
 
 // MARK: - Private Methods
 
-private extension Strings.IncomingFile {
-    static func format(_ key: StaticString, _ defaultValue: String.LocalizationValue, _ arguments: CVarArg...) -> String {
-        String(format: String(localized: key, defaultValue: defaultValue, bundle: .module).resolvingAppName(), arguments: arguments)
-    }
+private func format(_ key: StaticString, _ defaultValue: String.LocalizationValue, _ arguments: CVarArg...) -> String {
+    String(format: String(localized: key, defaultValue: defaultValue, bundle: .module).resolvingAppName(), arguments: arguments)
 }

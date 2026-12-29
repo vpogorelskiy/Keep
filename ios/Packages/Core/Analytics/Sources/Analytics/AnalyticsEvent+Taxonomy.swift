@@ -89,6 +89,8 @@ public enum AnalyticsSharedSpaceLocation: String, Sendable {
 public enum AnalyticsSharedSpaceRole: String, Sendable {
     case owner
     case participant
+    /// The file's storage reports no roles, as on Android.
+    case unknown
 }
 
 /// What an incoming `.keep` file was classified as.

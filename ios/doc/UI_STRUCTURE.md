@@ -621,6 +621,13 @@ Sheets over the Settings sheet (short decisions about the screen underneath, lik
 | Share Space | File name (prefilled "Budget", the same in every language; also the placeholder and the name used when left empty; clear button), hint "choose Collaborate, keep Can make changes" | **Share** → file in the app's iCloud Drive folder (a name already there asks "Replace “Name”?" first: replacing overwrites that file, also for everyone it's shared with; Cancel keeps the sheet) → system share sheet once the sheet closes; **Choose Another Location…** → system export picker |
 | Leave Shared Space | What happens: this iPhone switches to its own copy; the file stays in iCloud. Owner: the people invited keep editing it; to remove their access, stop sharing in Files | Confirm (red); owner also **Show in Files**; ✕ |
 
+**Android** (`SharedSpaceStorage.pickedFile`): the space is a file the user picks in another app's storage, such as
+Google Drive. Share Space has one action, **Choose Location…**, which opens the system's "save to" picker, and no share
+sheet follows: people are invited in the app that stores the file. The active screen has the status card, a hint about
+inviting, and Leave Shared Space, without the owner, access, Invite People and Show in Files rows. A picked file gets the
+Join, Switch, View only, Downloading, Couldn't Open or Update sheet, with texts that don't mention iCloud; one that can't
+be read shows an alert with the reason. The way in is a row in the placeholder Settings sheet until Settings is on Android.
+
 ### Incoming-file sheet (`SheetDestination.incomingFile`, from `onOpenURL` or Join a Shared Space…)
 
 `IncomingFileCoordinator` classifies the file first (ADR 0038), then `MainTabView` shows one sheet in place

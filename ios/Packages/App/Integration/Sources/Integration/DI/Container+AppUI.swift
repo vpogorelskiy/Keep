@@ -15,6 +15,7 @@ import Recurring
 import RecurringApi
 import Settings
 import SettingsApi
+import SharedAccess
 import SharedAccessApi
 import StorageApi
 import Transactions

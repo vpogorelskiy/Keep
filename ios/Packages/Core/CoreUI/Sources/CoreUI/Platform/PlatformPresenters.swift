@@ -2,9 +2,6 @@
 import os
 #endif
 import SwiftUI
-#if canImport(UniformTypeIdentifiers)
-import UniformTypeIdentifiers
-#endif
 
 /// System presentations that each platform builds from its own UI toolkit.
 ///
@@ -27,16 +24,19 @@ public protocol PlatformPresenters {
     /// Returns a view that presents the system picker for saving `item`'s file to a location the user chooses.
     ///
     /// The file is moved, not copied. `onExported` receives the file's new URL, and the view sets `item` to
-    /// `nil` when the picker closes.
+    /// `nil` when the picker closes. `onFailed` runs when the file couldn't be saved to the chosen location; iOS's
+    /// picker saves it itself and reports nothing.
     func exportPicker(
         item: Binding<URL?>,
-        onExported: @escaping (URL) -> Void
+        onExported: @escaping (URL) -> Void,
+        onFailed: @escaping (Error) -> Void
     ) -> AnyView
 
-    #if canImport(UniformTypeIdentifiers)
     /// Returns a view that presents the system picker for opening one document in place.
+    ///
+    /// Android's picker offers every file, not only those of `type`.
     func openPicker(
-        contentTypes: [UTType],
+        type: DocumentType,
         isPresented: Binding<Bool>,
         onPick: @escaping (URL) -> Void
     ) -> AnyView
@@ -45,12 +45,11 @@ public protocol PlatformPresenters {
     ///
     /// A tap on a document asks `confirmation` first; `onOpen` runs only after the user confirms.
     func documentBrowser(
-        contentTypes: [UTType],
+        type: DocumentType,
         confirmation: DocumentOpenConfirmation,
         isPresented: Binding<Bool>,
         onOpen: @escaping (URL) -> Void
     ) -> AnyView
-    #endif
 
     /// Returns a view that presents `content` as a popover anchored to the view it is the background of.
     ///
@@ -62,6 +61,65 @@ public protocol PlatformPresenters {
         onDismissAttempt: @escaping () -> Void,
         content: @escaping () -> AnyView
     ) -> AnyView
+}
+
+/// What a platform without an implementation of its own shows. Android uses both; iOS has its own.
+public extension PlatformPresenters {
+    /// Logs a fault and closes at once: Android has no share sheet yet.
+    func shareSheet(
+        fileURL: URL,
+        isPresented: Binding<Bool>,
+        onComplete: @escaping (Bool) -> Void
+    ) -> AnyView {
+        AnyView(MissingPresenterView(name: "share sheet", isPresented: isPresented))
+    }
+
+    /// SwiftUI's own popover, or a sheet on Android, where SkipUI offers popovers only on tab content.
+    ///
+    /// Neither can take over a tap outside it: `onDismissAttempt` never runs here.
+    func anchoredPopover(
+        isPresented: Binding<Bool>,
+        canDismiss: @escaping () -> Bool,
+        onDismissAttempt: @escaping () -> Void,
+        content: @escaping () -> AnyView
+    ) -> AnyView {
+        #if os(Android)
+        AnyView(
+            Color.clear.sheet(isPresented: isPresented) {
+                content()
+                    .interactiveDismissDisabled(!canDismiss())
+                    .presentationDetents([.medium, .large])
+            }
+        )
+        #else
+        AnyView(
+            Color.clear.popover(isPresented: isPresented) {
+                content()
+                    .interactiveDismissDisabled(!canDismiss())
+                    .presentationCompactAdaptation(.popover)
+            }
+        )
+        #endif
+    }
+}
+
+/// The kind of document a picker opens.
+public struct DocumentType: Equatable, Sendable {
+    // MARK: - Public Variables
+
+    /// The uniform type identifier the app declares for the documents; `nil` when it declares none.
+    public let identifier: String?
+    public let fileExtension: String
+
+    // MARK: - Constructors
+
+    public init(
+        identifier: String?,
+        fileExtension: String
+    ) {
+        self.identifier = identifier
+        self.fileExtension = fileExtension
+    }
 }
 
 /// The texts of the question a document browser asks before it opens the tapped document.
@@ -112,17 +170,10 @@ private struct PlatformPresentersKey: EnvironmentKey {
 
 /// Stands in until the root sets the platform's presenters.
 private struct MissingPlatformPresenters: PlatformPresenters {
-    func shareSheet(
-        fileURL: URL,
-        isPresented: Binding<Bool>,
-        onComplete: @escaping (Bool) -> Void
-    ) -> AnyView {
-        AnyView(MissingPresenterView(name: "share sheet", isPresented: isPresented))
-    }
-
     func exportPicker(
         item: Binding<URL?>,
-        onExported: @escaping (URL) -> Void
+        onExported: @escaping (URL) -> Void,
+        onFailed: @escaping (Error) -> Void
     ) -> AnyView {
         let isPresented = Binding(
             get: { item.wrappedValue != nil },
@@ -131,9 +182,8 @@ private struct MissingPlatformPresenters: PlatformPresenters {
         return AnyView(MissingPresenterView(name: "export picker", isPresented: isPresented))
     }
 
-    #if canImport(UniformTypeIdentifiers)
     func openPicker(
-        contentTypes: [UTType],
+        type: DocumentType,
         isPresented: Binding<Bool>,
         onPick: @escaping (URL) -> Void
     ) -> AnyView {
@@ -141,39 +191,12 @@ private struct MissingPlatformPresenters: PlatformPresenters {
     }
 
     func documentBrowser(
-        contentTypes: [UTType],
+        type: DocumentType,
         confirmation: DocumentOpenConfirmation,
         isPresented: Binding<Bool>,
         onOpen: @escaping (URL) -> Void
     ) -> AnyView {
         AnyView(MissingPresenterView(name: "document browser", isPresented: isPresented))
-    }
-    #endif
-
-    func anchoredPopover(
-        isPresented: Binding<Bool>,
-        canDismiss: @escaping () -> Bool,
-        onDismissAttempt: @escaping () -> Void,
-        content: @escaping () -> AnyView
-    ) -> AnyView {
-        #if os(Android)
-        // SkipUI offers popovers only on tab content.
-        AnyView(
-            Color.clear.sheet(isPresented: isPresented) {
-                content()
-                    .presentationDetents([.medium, .large])
-            }
-        )
-        #else
-        // SwiftUI's popover can't take over a tap outside it: `onDismissAttempt` never runs here.
-        AnyView(
-            Color.clear.popover(isPresented: isPresented) {
-                content()
-                    .interactiveDismissDisabled(!canDismiss())
-                    .presentationCompactAdaptation(.popover)
-            }
-        )
-        #endif
     }
 }
 

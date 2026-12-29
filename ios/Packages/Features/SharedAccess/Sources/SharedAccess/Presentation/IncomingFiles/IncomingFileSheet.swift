@@ -37,7 +37,7 @@ struct IncomingFileSheet: View {
             sheet(
                 hero: Icons.SharedAccess.downloading,
                 title: Strings.IncomingFile.downloadingTitle(spaceName),
-                message: Strings.IncomingFile.downloadingMessage,
+                message: isPickedFile ? Strings.IncomingFile.PickedFile.downloadingMessage : Strings.IncomingFile.downloadingMessage,
                 primary: nil,
                 secondary: action(Strings.Common.cancel, role: .neutral) { coordinator.perform(.dismiss) }
             )
@@ -62,6 +62,8 @@ struct IncomingFileSheet: View {
     @State private var isSharing = false
     @Environment(\.openURL)
     private var openURL
+
+    private var isPickedFile: Bool { coordinator.storage == .pickedFile }
 }
 
 // MARK: - Private Methods
@@ -78,16 +80,18 @@ private extension IncomingFileSheet {
             sheet(
                 hero: Icons.SharedAccess.unreadable,
                 title: Strings.IncomingFile.unreadableTitle(spaceName),
-                message: Strings.IncomingFile.unreadableMessage,
+                message: isPickedFile ? Strings.IncomingFile.PickedFile.unreadableMessage : Strings.IncomingFile.unreadableMessage,
                 primary: action(Strings.Common.ok) { coordinator.perform(.dismiss) }
             )
         case .newerFormat(let spaceName):
             sheet(
                 hero: Icons.SharedAccess.updateApp,
                 title: Strings.IncomingFile.updateTitle,
-                message: Strings.IncomingFile.updateMessage(spaceName),
-                primary: action(Strings.IncomingFile.openAppStore) {
-                    openURL(AppLinks.appStore)
+                message: isPickedFile
+                    ? Strings.IncomingFile.PickedFile.updateMessage(spaceName)
+                    : Strings.IncomingFile.updateMessage(spaceName),
+                primary: action(isPickedFile ? Strings.IncomingFile.PickedFile.openStore : Strings.IncomingFile.openAppStore) {
+                    openURL(coordinator.appStoreURL)
                     coordinator.perform(.dismiss)
                 },
                 secondary: action(Strings.IncomingFile.notNow, role: .neutral) { coordinator.perform(.dismiss) }
@@ -117,7 +121,7 @@ private extension IncomingFileSheet {
             sheet(
                 hero: Icons.SharedAccess.sharedSpace,
                 title: Strings.IncomingFile.joinTitle(space.name),
-                message: ownerName(space).map { Strings.IncomingFile.joinMessage(owner: $0) } ?? Strings.IncomingFile.joinMessageNoOwner,
+                message: joinMessage(space),
                 details: [sharedByDetail(space), accessDetail(viewOnly: false), replacesDetail(impact)].compactMap { $0 },
                 primary: action(Strings.IncomingFile.join) { coordinator.perform(.confirm) }
             )
@@ -125,7 +129,9 @@ private extension IncomingFileSheet {
             sheet(
                 hero: Icons.SharedAccess.switchSpace,
                 title: Strings.IncomingFile.switchTitle(space.name),
-                message: Strings.IncomingFile.switchMessage(current: current),
+                message: isPickedFile
+                    ? Strings.IncomingFile.PickedFile.switchMessage(current: current)
+                    : Strings.IncomingFile.switchMessage(current: current),
                 details: [
                     ConfirmationDetail(icon: Icons.SharedAccess.sharedSpace, title: Strings.IncomingFile.currentSpace, value: current),
                     sharedByDetail(space),
@@ -145,7 +151,7 @@ private extension IncomingFileSheet {
         sheet(
             hero: Icons.SharedAccess.viewOnly,
             title: Strings.IncomingFile.viewOnlyTitle(space.name),
-            message: ownerName(space).map { Strings.IncomingFile.viewOnlyMessage(owner: $0) } ?? Strings.IncomingFile.viewOnlyMessageNoOwner,
+            message: viewOnlyMessage(space),
             details: [sharedByDetail(space), accessDetail(viewOnly: true), replacesDetail(impact)].compactMap { $0 },
             primary: action(Strings.IncomingFile.openCopy, role: .destructive) { coordinator.perform(.openCopy) }
         )
@@ -239,13 +245,20 @@ private extension IncomingFileSheet {
         )
     }
 
-    func ownerName(_ space: IncomingSpace) -> String? {
-        space.ownerName.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .default) }
-            .flatMap { $0.isEmpty ? nil : $0 }
+    func joinMessage(_ space: IncomingSpace) -> String {
+        if isPickedFile { return Strings.IncomingFile.PickedFile.joinMessage }
+        return space.ownerName?.displayName.map { Strings.IncomingFile.joinMessage(owner: $0) }
+            ?? Strings.IncomingFile.joinMessageNoOwner
+    }
+
+    func viewOnlyMessage(_ space: IncomingSpace) -> String {
+        if isPickedFile { return Strings.IncomingFile.PickedFile.viewOnlyMessage }
+        return space.ownerName?.displayName.map { Strings.IncomingFile.viewOnlyMessage(owner: $0) }
+            ?? Strings.IncomingFile.viewOnlyMessageNoOwner
     }
 
     func sharedByDetail(_ space: IncomingSpace) -> ConfirmationDetail? {
-        ownerName(space).map {
+        space.ownerName?.displayName.map {
             ConfirmationDetail(icon: Icons.SharedAccess.owner, title: Strings.IncomingFile.sharedBy, value: $0)
         }
     }
@@ -266,7 +279,7 @@ private extension IncomingFileSheet {
             }
             return ConfirmationDetail(
                 icon: Icons.SharedAccess.replacesData,
-                title: Strings.IncomingFile.replacesData,
+                title: isPickedFile ? Strings.IncomingFile.PickedFile.replacesData : Strings.IncomingFile.replacesData,
                 subtitle: counts,
                 isWarning: true
             )

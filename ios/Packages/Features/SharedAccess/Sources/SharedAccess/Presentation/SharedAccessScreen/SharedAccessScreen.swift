@@ -3,7 +3,6 @@ import Assets
 import CoreUI
 import StorageApi
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Settings › Shared access (Penpot page "Shared Access", second row): set up sharing, or see the
 /// shared space's status, invite people, and stop or leave.
@@ -41,7 +40,7 @@ struct SharedAccessScreen: View {
                 LeaveSharedSpaceSheet(status: status, viewModel: viewModel)
             }
         }
-        .openDocumentSheet(isPresented: $viewModel.isPickingFile, contentTypes: [keepDocumentType]) { url in
+        .openDocumentSheet(isPresented: $viewModel.isPickingFile, type: keepDocumentType) { url in
             viewModel.openPickedFile(url)
         }
         .shareFileSheet(fileURL: viewModel.status?.fileURL, isPresented: $viewModel.isSharing)
@@ -70,7 +69,7 @@ struct SharedAccessScreen: View {
                     .font(AppFonts.title1Emphasized)
                     .foregroundStyle(AppColors.Text.primary)
                     .accessibilityAddTraits(.isHeader)
-                Text(Strings.SharedAccess.notSetUpMessage)
+                Text(isPickedFile ? Strings.SharedAccess.PickedFile.notSetUpMessage : Strings.SharedAccess.notSetUpMessage)
                     .font(AppFonts.subheadline)
                     .foregroundStyle(AppColors.Text.secondary)
             }
@@ -93,8 +92,8 @@ struct SharedAccessScreen: View {
                 .accessibilityIdentifier(UITestIdentifiers.SharedAccess.joinSpace)
             }
             VStack(spacing: Spacing.xs) {
-                Text(Strings.SharedAccess.joinHint)
-                Text(Strings.SharedAccess.requiresICloud)
+                Text(isPickedFile ? Strings.SharedAccess.PickedFile.joinHint : Strings.SharedAccess.joinHint)
+                Text(isPickedFile ? Strings.SharedAccess.PickedFile.requiresStorageApp : Strings.SharedAccess.requiresICloud)
             }
             .font(AppFonts.footnote)
             .foregroundStyle(AppColors.Text.secondary)
@@ -118,8 +117,10 @@ struct SharedAccessScreen: View {
         )
     }
 
-    private var keepDocumentType: UTType {
-        .document(
+    private var isPickedFile: Bool { viewModel.storage == .pickedFile }
+
+    private var keepDocumentType: DocumentType {
+        DocumentType(
             identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
             fileExtension: AutomergeDocumentFileNaming.fileExtension
         )
@@ -139,6 +140,17 @@ private extension SharedAccessScreen {
     func activeContent(_ status: SharedAccessStatus) -> some View {
         statusCard(status)
             .padding(.bottom, Spacing.md)
+        if isPickedFile {
+            footer(Strings.SharedAccess.PickedFile.inviteFooter)
+        } else {
+            iCloudSections(status)
+        }
+        leaveSection(status)
+    }
+
+    /// Who owns the space, and the ways into the share sheet and Files.
+    @ViewBuilder
+    func iCloudSections(_ status: SharedAccessStatus) -> some View {
         section(Strings.SharedAccess.sectionSpace) {
             spaceRows(status)
         }
@@ -155,7 +167,6 @@ private extension SharedAccessScreen {
             .accessibilityIdentifier(UITestIdentifiers.SharedAccess.showInFiles)
         }
         footer(Strings.SharedAccess.inviteFooter)
-        leaveSection(status)
     }
 
     /// Owner · You, or Shared by and Your access.
@@ -169,7 +180,7 @@ private extension SharedAccessScreen {
                 accessory: .none
             )
         } else {
-            if let owner = ownerName(status) {
+            if let owner = status.ownerName?.displayName {
                 FormRow(Strings.SharedAccess.sharedBy, value: owner, icon: Icons.SharedAccess.owner, accessory: .none, showsSeparator: true)
             }
             FormRow(Strings.SharedAccess.yourAccess, value: Strings.SharedAccess.canEdit, icon: Icons.SharedAccess.canEdit, accessory: .none)
@@ -192,7 +203,12 @@ private extension SharedAccessScreen {
     }
 
     func leaveFooter(_ status: SharedAccessStatus) -> String {
-        status.role == .owner ? Strings.SharedAccess.leaveFooterOwner : Strings.SharedAccess.leaveFooter(status.spaceName)
+        switch viewModel.storage {
+        case .pickedFile:
+            Strings.SharedAccess.PickedFile.leaveFooter(status.spaceName)
+        case .iCloudDrive:
+            status.role == .owner ? Strings.SharedAccess.leaveFooterOwner : Strings.SharedAccess.leaveFooter(status.spaceName)
+        }
     }
 
     func statusCard(_ status: SharedAccessStatus) -> some View {
@@ -227,7 +243,7 @@ private extension SharedAccessScreen {
             return Strings.SharedAccess.offline
         case .synced(let date):
             guard let date, Date().timeIntervalSince(date) > Constants.justNow else { return Strings.SharedAccess.syncedJustNow }
-            return Strings.SharedAccess.synced(RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date()))
+            return Strings.SharedAccess.synced(date.formatted(.relative(presentation: .numeric, unitsStyle: .wide)))
         }
     }
 
@@ -252,11 +268,6 @@ private extension SharedAccessScreen {
             .foregroundStyle(AppColors.Text.secondary)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.sm)
-    }
-
-    func ownerName(_ status: SharedAccessStatus) -> String? {
-        status.ownerName.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .default) }
-            .flatMap { $0.isEmpty ? nil : $0 }
     }
 
     func showInFiles() {

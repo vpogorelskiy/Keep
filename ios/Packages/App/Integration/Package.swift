@@ -14,6 +14,7 @@ let package = Package(
     dependencies: [
         .package(path: "../../App/AppUI"),
         .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
         .package(path: "../../Core/CoreDomain"),
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
@@ -79,6 +80,7 @@ let package = Package(
                 "Accounts",
                 "AccountsApi",
                 "Analytics",
+                "Assets",
                 "AppleFileStorage",
                 "AppleSystemUI",
                 "AppLock",

@@ -191,6 +191,12 @@ final class DocumentRecoveryViewModel {
         }
     }
 
+    /// The new file couldn't be saved to the location the user chose.
+    func exportFailed(_ error: Error) {
+        exportFileURL = nil
+        run { throw error }
+    }
+
     // MARK: - Private Variables
 
     private let deps: Deps

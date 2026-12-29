@@ -1,8 +1,8 @@
 #if !os(Android)
 import Foundation
 
-// The Android build also compiles this module for the Mac, where the Kotlin classes of DocumentResolver.swift
-// don't exist. Nothing runs there.
+// The Android build also compiles this module for iOS, where the Kotlin classes (`#if SKIP`) don't
+// exist. Nothing runs there.
 
 final class DocumentResult: Sendable {
     let failure: String? = "unavailable"
@@ -23,5 +23,15 @@ final class DocumentResolver: Sendable {
     func releaseAccess(_ address: String) -> DocumentResult { DocumentResult() }
     func observe(_ address: String, onChange: @escaping () -> Void) -> DocumentResult { DocumentResult() }
     func stopObserving() {}
+}
+
+final class NetworkMonitor: Sendable {
+    func start(onChange: @escaping (Bool) -> Void) -> String? { "Only on Android" }
+}
+
+final class DocumentPicker: Sendable {
+    func open(onResult: @escaping (String?) -> Void) -> String? { "Only on Android" }
+    func create(_ name: String, onResult: @escaping (String?) -> Void) -> String? { "Only on Android" }
+    func delete(_ address: String) -> String? { "Only on Android" }
 }
 #endif

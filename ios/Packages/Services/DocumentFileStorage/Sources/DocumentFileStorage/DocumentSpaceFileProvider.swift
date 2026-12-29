@@ -119,6 +119,9 @@ extension DocumentSpaceFileProvider: SpaceFileProvider {
         try access.persistAccess(to: url)
         let previous = linkedFileURL
         userDefaultsStorage.set(url.absoluteString, forKey: .sharedDocumentAddress)
+        if previous != url {
+            userDefaultsStorage.remove(forKey: .sharedDocumentName)
+        }
         if let previous, previous != url {
             // Changes the old document never got stay in its copy, for when the user opens it again.
             retire(previous) { [workingCopies] wasWritten in
@@ -133,6 +136,7 @@ extension DocumentSpaceFileProvider: SpaceFileProvider {
     public func unlink() {
         let previous = linkedFileURL
         userDefaultsStorage.remove(forKey: .sharedDocumentAddress)
+        userDefaultsStorage.remove(forKey: .sharedDocumentName)
         workingCopies.removeAll()
         if let previous {
             retire(previous) { [workingCopies] _ in workingCopies.remove(for: previous) }

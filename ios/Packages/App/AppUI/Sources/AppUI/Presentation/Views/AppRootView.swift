@@ -3,6 +3,7 @@ import Assets
 import CoreUI
 import CoreUtilities
 import FactoryKit
+import SharedAccessApi
 import SwiftUI
 
 /// The app root: installs the environment and hosts the tab bar (`MainTabView`).
