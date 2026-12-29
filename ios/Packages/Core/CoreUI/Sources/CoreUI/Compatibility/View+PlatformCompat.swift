@@ -1,8 +1,22 @@
+import Assets
 import SwiftUI
 
 // Helpers for SwiftUI API that SkipUI marks unavailable, declares ambiguously or draws differently. Shared views
 // call these instead of checking the platform; each doc says what Android does. Same-name stand-ins for API
 // SkipUI lacks entirely are in SkipUIFallbacks.swift.
+
+public extension VerticalAlignment {
+    /// The first text baseline, for a row with a cell that stacks texts.
+    ///
+    /// On Android the center: SkipUI loses a text's baseline inside a `ZStack` and would align the tops.
+    static var stackedTextBaseline: VerticalAlignment {
+        #if os(Android)
+        .center
+        #else
+        .firstTextBaseline
+        #endif
+    }
+}
 
 public extension InsettableShape {
     /// Strokes the outline inside the shape's bounds, as `strokeBorder(_:lineWidth:)` does.
@@ -91,6 +105,18 @@ public extension View {
         presentationDetents([androidDetent])
         #else
         presentationDetents(detents)
+        #endif
+    }
+
+    /// Keeps a sheet's content at its full height while the sheet is still shorter. Apply it after measuring the content.
+    ///
+    /// Only Android needs it: SkipUI squeezes the content into the first height, and measuring that would keep the
+    /// sheet too short.
+    func keepsHeightInSheet() -> some View {
+        #if os(Android)
+        fixedSize(horizontal: false, vertical: true)
+        #else
+        self
         #endif
     }
 
@@ -263,9 +289,75 @@ public extension View {
         }
         #endif
     }
+
+    /// Takes the width a row has left, with the text at its leading edge.
+    ///
+    /// On Android a spacer takes the width: SkipUI loses a text's baseline once a frame wraps it, and the row's
+    /// other texts would no longer line up with it.
+    @ViewBuilder
+    func fillsRowLeading() -> some View {
+        #if os(Android)
+        self
+        Spacer(minLength: 0)
+        #else
+        frame(maxWidth: .infinity, alignment: .leading)
+        #endif
+    }
+
+    /// Centres a title drawn in a `.principal` toolbar item.
+    ///
+    /// iOS does it itself. SkipUI puts the item after the leading button, so on Android it takes the bar's width
+    /// and leaves as much room on its right as that button takes on its left.
+    func centeredInTopBar() -> some View {
+        #if os(Android)
+        frame(maxWidth: .infinity)
+            .padding(.trailing, TopBarMetrics.buttonWidth)
+        #else
+        self
+        #endif
+    }
+
+    /// Offers extra actions to screen readers, as `accessibilityActions(_:)` does.
+    ///
+    /// Does nothing on Android, where SkipUI marks them unavailable: offer the same actions some other way too.
+    func screenReaderActions<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        #if os(Android)
+        self
+        #else
+        accessibilityActions(content)
+        #endif
+    }
+
+    /// Where a screen reader's double tap lands, in the view's own coordinates.
+    ///
+    /// Does nothing on Android, where SkipUI marks `accessibilityActivationPoint(_:)` unavailable.
+    func screenReaderTapPoint(_ point: CGPoint) -> some View {
+        #if os(Android)
+        self
+        #else
+        accessibilityActivationPoint(point)
+        #endif
+    }
+
+    /// Shows a list's delete and reorder controls while `isEditing`.
+    ///
+    /// Does nothing on Android, where SkipUI's lists have no edit mode: rows always delete with a swipe and move
+    /// after a long press.
+    func listEditing(_ isEditing: Bool) -> some View {
+        #if os(Android)
+        self
+        #else
+        environment(\.editMode, .constant(isEditing ? .active : .inactive))
+        #endif
+    }
 }
 
 #if os(Android)
+private enum TopBarMetrics {
+    /// What a leading button takes: Material's 4 pt inset and a 16 pt glyph with SkipUI's 12 pt on both sides.
+    static let buttonWidth: CGFloat = 44
+}
+
 /// Stands in for `@Namespace`, whose initializer SkipUI marks unavailable.
 ///
 /// Its only use is `matchedGeometryEffect(id:in:)`, which does nothing on Android.

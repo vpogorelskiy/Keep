@@ -54,16 +54,11 @@ public final class AccountsViewsFactoryImpl: AccountsViewsFactory {
     }
 
     public func buildHomeBalanceCardView() -> AnyView {
-        #if os(Android)
-        // TODO(KEEP-145): Home's Balance section on Android.
-        return AnyView(EmptyView())
-        #else
         let deps = viewModelDeps
         let section = MainActor.assumeIsolated {
             HomeBalanceSection(viewModel: AccountsBalanceCardViewModel(deps: deps))
         }
         return AnyView(section)
-        #endif
     }
 
     public func buildAddAccountView() -> AccountFormViewResult {

@@ -29,7 +29,7 @@ struct BudgetTabViewStateBuilder {
             spending: spendingCard(plan),
             income: incomeCard(expected: plan.expectedIncome),
             savings: savingsCard(plan),
-            categoriesHeaderTrailing: counts.isEmpty ? nil : ListFormatter.localizedString(byJoining: counts),
+            categoriesHeaderTrailing: counts.isEmpty ? nil : counts.formatted(.list(type: .and)),
             lines: plan.lines.map(lineRow)
         )
     }

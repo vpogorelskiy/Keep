@@ -1,6 +1,9 @@
 import Assets
+import Budgets
+import CoreDomain
 import CoreUI
 import FactoryKit
+import Overview
 import SwiftUI
 import Transactions
 import TransactionsApi
@@ -16,8 +19,8 @@ enum AppTab: String, Hashable {
 
 /// The tab bar with the sheets it presents: Android's counterpart of AppUI's `MainTabView`.
 ///
-/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). Only Transactions and its form are ported; the other
-/// tabs and Settings are placeholders until their screens arrive (milestone m-8).
+/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). Settings is a placeholder until its screens arrive
+/// (milestone m-8).
 struct MainTabView: View {
     // MARK: - Constructors
 
@@ -49,6 +52,8 @@ struct MainTabView: View {
         .environment(\.settingsNavigationHandler, settingsHandler)
         .environment(\.toastPresenter, ToastPresenter { toast = $0 })
         .environmentCalendar(Container.shared.appCalendar().calendar)
+        // SkipUI's default cuts a line without "…"; SwiftUI's is a tail ellipsis.
+        .environment(\.truncationMode, .tail)
         .sheet(item: $presentedForm) { presented in
             TransactionFormSheet(form: presented.form)
                 .sheetEdgeBackground()
@@ -56,6 +61,8 @@ struct MainTabView: View {
         .sheet(isPresented: $isSettingsPresented) {
             PlaceholderScreen(title: Strings.Common.settings, icon: Icons.AppUI.settings)
         }
+        // Outside the sheets, so their navigation bars get it too.
+        .centeredTopBarTitles()
         .task {
             for await _ in settingsHandler.openSettingsRequests() {
                 isSettingsPresented = true
@@ -68,9 +75,10 @@ struct MainTabView: View {
 
     private var tabView: some View {
         TabView(selection: tabSelection) {
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.home, icon: Icons.AppUI.Tab.home)
-            }
+            HomeTab(
+                onOpenBudget: { selectedTab = .budget },
+                onAddTransaction: presentAddForm
+            )
             .tag(AppTab.home)
             .tabItem { tabIcon(.home) }
 
@@ -89,25 +97,21 @@ struct MainTabView: View {
                 .tag(AppTab.add)
                 .tabItem { tabIcon(.add) }
 
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.budget, icon: Icons.AppUI.Tab.budget)
-            }
-            .tag(AppTab.budget)
-            .tabItem { tabIcon(.budget) }
+            BudgetTab()
+                .tag(AppTab.budget)
+                .tabItem { tabIcon(.budget) }
 
-            AndroidTabScreen {
-                PlaceholderScreen(title: ShellStrings.overview, icon: Icons.AppUI.Tab.overview)
-            }
-            .tag(AppTab.overview)
-            .tabItem { tabIcon(.overview) }
+            OverviewTab(onTransactionAction: present)
+                .tag(AppTab.overview)
+                .tabItem { tabIcon(.overview) }
         }
         .tint(AppColors.accent)
         .tabBarAccessibility(labels: [
             ShellStrings.home,
             Strings.Common.transactionsTitle,
             nil,
-            ShellStrings.budget,
-            ShellStrings.overview
+            Strings.Budgets.title,
+            Strings.Overview.title
         ])
     }
 
@@ -179,8 +183,10 @@ private extension MainTabView {
         Container.shared.transactionsViewsFactory()
     }
 
-    func presentAddForm() {
-        presentedForm = PresentedTransactionForm(form: forms.buildAddTransactionView())
+    /// - Parameter prefill: The values to start with, such as a favorite's; `nil` opens an empty form.
+    func presentAddForm(prefill: AddTransactionPrefill? = nil) {
+        let form = prefill.map { forms.buildAddTransactionView(prefill: $0) } ?? forms.buildAddTransactionView()
+        presentedForm = PresentedTransactionForm(form: form)
     }
 
     func present(_ action: TransactionsNavigationActions) {
@@ -192,7 +198,7 @@ private extension MainTabView {
         case .copyTransaction(let id):
             presentedForm = PresentedTransactionForm(form: forms.buildCopyTransactionView(copyFromTransactionId: id))
         case .addFavorite:
-            // TODO(KEEP-145): the favorite form; the list doesn't offer it on Android yet.
+            // TODO(KEEP-202): the favorite form; the list doesn't offer it on Android yet.
             break
         }
     }

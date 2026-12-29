@@ -43,6 +43,7 @@ public struct TransactionsScreen: View {
                         ) {
                             withAnimation { proxy.scrollTo(Constants.topRowID, anchor: .top) }
                         }
+                        .centeredInTopBar()
                     }
                     if !viewModel.isSearchActive {
                         ToolbarItem(placement: .topBarTrailing) {

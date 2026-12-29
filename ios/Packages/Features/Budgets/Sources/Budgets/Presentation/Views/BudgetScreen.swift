@@ -21,6 +21,8 @@ struct BudgetScreen: View {
                 BudgetPeriodSwitcher(viewModel: viewModel.dateSwitcherViewModel)
                 content
             }
+            // Also while loading, when nothing in the stack is as wide as the screen.
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.md)
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.xl)
@@ -149,7 +151,7 @@ private extension BudgetScreen {
 }
 
 /// The month switcher (months only); observes its model so the title follows navigation.
-private struct BudgetPeriodSwitcher: View {
+struct BudgetPeriodSwitcher: View {
     // MARK: - UI Structure
 
     var body: some View {

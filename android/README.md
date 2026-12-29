@@ -1,9 +1,9 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`ios/Packages`. So far: the tab bar, a space file in the app's storage with its SQLite copy, the iOS Transactions list
-with search, and the Add Transaction form with split, transfers and its account, category, tag and favorite pickers.
-The other tabs and Settings are placeholders.
+`ios/Packages`. So far: the tab bar, a space file in the app's storage with its SQLite copy, and the iOS screens of Home,
+Transactions with search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and
+its account, category, tag and favorite pickers. Settings, the accounts list and the favorite form are placeholders.
 
 ## Setup (Apple Silicon Mac)
 
@@ -62,7 +62,9 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 ## Shared packages on Android
 
 Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, AppLock's `AppLockApi`, AppReview
-(its review prompt does nothing), Transactions, and the parts of Accounts, Categories, Favorites and Tags the form needs build for Android; `SharedPackages/Package.swift` is the list, and `fastlane lint` keeps it complete.
+(its review prompt does nothing), Accounts, Budgets, Overview and Transactions build for Android, and so do Favorites without
+its form and the parts of Categories and Tags the transaction form needs. `SharedPackages/Package.swift` is the list, and
+`fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
 |---|---|
@@ -121,7 +123,7 @@ unstripped ("Unable to strip the following libraries").
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
-| `Sources/Keep/Presentation/` | The tab bar, one `NavigationStack` per tab, the transaction form's sheet and its routes, placeholders |
+| `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; placeholders |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
 | `SharedPackages/` | The umbrella package over every shared package with an Android part; no product uses it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
@@ -139,6 +141,11 @@ isn't here: the iOS app is `ios/`.
   month names and number formats don't. `DeviceLocale` reads the device's locale from Java for the default currency.
 - SkipUI announces a symbol image by its asset name (`glyph.gear.bold`) and drops an `accessibilityLabel` on a tab
   item; `TabBarAccessibility` names the tabs.
+- Lists have no edit mode and views no drag and drop: favorites are reordered in the list layout, with a long press.
+- SkipUI doesn't animate custom shapes: a selected slice of Overview's donut changes size at once (ADR 0085). TalkBack
+  reads the category rows, not the slices.
+- SkipUI starts a title at the bar's leading edge. `MainTabView` centres every `navigationTitle`, on the tabs, in sheets and on pushed screens; a title in
+  a `.principal` toolbar item is drawn next to the leading button instead and needs `centeredInTopBar()` (CoreUI).
 - SwiftUI's `\.calendar` environment value is unavailable. `environmentCalendar(_:)` (CoreUI) passes the app's calendar to
   `GraphicalDayPicker` and the custom period picker, which are Material's; SkipUI's own `DatePicker` ignores it.
 - A sheet has one height: SkipUI takes one detent and can't resize a sheet. `sheetDetents(_:androidDetent:)` names it.

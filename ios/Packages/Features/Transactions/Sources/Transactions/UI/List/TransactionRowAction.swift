@@ -94,7 +94,7 @@ enum TransactionRowAction: Identifiable, Equatable {
     // MARK: - Constants
 
     enum Constants {
-        // TODO(KEEP-145): offer it on Android once the favorite form is there.
+        // TODO(KEEP-202): offer it on Android once the favorite form is there.
         #if os(Android)
         static let offersFavorite = false
         #else

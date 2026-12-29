@@ -73,6 +73,86 @@ public extension View {
     func monospacedDigit() -> some View {
         self
     }
+
+    /// Does nothing: `Grid`'s stand-in has no columns.
+    func gridColumnAlignment(_ guide: HorizontalAlignment) -> some View {
+        self
+    }
+}
+
+/// Stand-in for SwiftUI's grid: rows under each other, without shared columns.
+///
+/// Columns line up only when the cells take care of it: a first cell that fills the row, or cells of equal width.
+public struct Grid<Content: View>: View {
+    // MARK: - Constructors
+
+    public init(
+        alignment: Alignment = .center,
+        horizontalSpacing: CGFloat? = nil,
+        verticalSpacing: CGFloat? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.alignment = alignment
+        self.horizontalSpacing = horizontalSpacing
+        self.verticalSpacing = verticalSpacing
+        self.content = content()
+    }
+
+    // MARK: - UI Structure
+
+    public var body: some View {
+        VStack(alignment: alignment.horizontal, spacing: verticalSpacing) {
+            content
+        }
+        .environment(\.gridColumnSpacing, horizontalSpacing)
+    }
+
+    // MARK: - Private Variables
+
+    private let alignment: Alignment
+    private let horizontalSpacing: CGFloat?
+    private let verticalSpacing: CGFloat?
+    private let content: Content
+}
+
+/// Stand-in for SwiftUI's grid row: its cells side by side, with the grid's spacing.
+public struct GridRow<Content: View>: View {
+    // MARK: - Constructors
+
+    public init(
+        alignment: VerticalAlignment? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.alignment = alignment ?? .center
+        self.content = content()
+    }
+
+    // MARK: - UI Structure
+
+    public var body: some View {
+        HStack(alignment: alignment, spacing: spacing) {
+            content
+        }
+    }
+
+    // MARK: - Private Variables
+
+    @Environment(\.gridColumnSpacing)
+    private var spacing
+    private let alignment: VerticalAlignment
+    private let content: Content
+}
+
+private struct GridColumnSpacingKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private extension EnvironmentValues {
+    /// The space between the cells of the enclosing `Grid`'s rows.
+    var gridColumnSpacing: CGFloat? {
+        get { self[GridColumnSpacingKey.self] }
+        set { self[GridColumnSpacingKey.self] = newValue }
+    }
 }
 
 /// Stand-in for SwiftUI's empty state: the label's icon over its title and an optional description and actions.

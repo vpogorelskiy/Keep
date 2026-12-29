@@ -10,7 +10,9 @@ import WalletPaymentsApi
 // Stand-ins for the services of the feature packages that don't build for Android yet. Each one goes when its
 // package does, with the screens of that feature (milestone m-8).
 
-/// The bundled currencies, without the device's custom rates: nothing sets them on Android yet.
+/// The bundled currencies, whose rates are all 1.
+///
+/// TODO(KEEP-146): download the rates as iOS does; until then amounts in other currencies are added up 1:1.
 struct AndroidGetCurrenciesUseCase: GetCurrenciesUseCase {
     func execute() async throws -> [Currency] {
         guard let url = AssetsBundle.bundle.url(forResource: "currencies", withExtension: "json") else {

@@ -1,5 +1,4 @@
 import Assets
-import Charts
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -21,41 +20,20 @@ struct TrendsLineChart: View {
     // MARK: - UI Structure
 
     var body: some View {
-        Chart {
-            ForEach(visibleLines) { line in
-                lineMarks(for: line)
-            }
-        }
-        .chartLegend(.hidden)
-        .chartXScale(
-            domain: Constants.firstBucket...max(trends.bucketCount, Constants.firstBucket),
-            range: .plotDimension(padding: Constants.xAxisPadding)
+        LineChart(
+            series: visibleLines.map { line in
+                LineChart.Series(
+                    id: line.id,
+                    color: OverviewChartColors.color(for: line),
+                    values: trends.points(for: line).map(\.value.doubleValue)
+                )
+            },
+            bucketCount: trends.bucketCount,
+            bucketLabels: axis.labeledBuckets.map { LineChart.BucketLabel(bucket: $0, text: axis.label(for: $0)) },
+            // Monthly and yearly buckets are per-period values, daily ones a running total.
+            isSmooth: !trends.granularity.isCumulative,
+            amountText: compactAmount
         )
-        .chartYScale(domain: yDomain)
-        .chartXAxis {
-            AxisMarks(values: axis.labeledBuckets) { value in
-                AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
-                    if let bucket = value.as(Int.self) {
-                        Text(axis.label(for: bucket))
-                    }
-                }
-                .font(AppFonts.captionEmphasized)
-                .foregroundStyle(AppColors.Text.secondary)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: Constants.yAxisTickCount)) { value in
-                AxisGridLine()
-                    .foregroundStyle(AppColors.separator)
-                AxisValueLabel {
-                    if let amount = value.as(Double.self) {
-                        Text(compactAmount(amount))
-                    }
-                }
-                .font(AppFonts.captionEmphasized)
-                .foregroundStyle(AppColors.Text.secondary)
-            }
-        }
         .frame(height: Constants.height)
         .padding(Spacing.md)
         .cardBackground()
@@ -67,78 +45,20 @@ struct TrendsLineChart: View {
 
     // MARK: - Private Variables
 
-    /// Monthly and yearly buckets are per-period values: every point is marked and the line is smooth.
-    private var isPerPeriod: Bool { !trends.granularity.isCumulative }
-
     private var axis: TrendsAxis {
         TrendsAxis(granularity: trends.granularity, bucketStarts: trends.bucketStarts, periodKind: periodKind, calendar: .current)
-    }
-
-    /// Zero up to a rounded top value (like the mockup's $6K), so the highest line sits below the
-    /// top gridline. Goes below zero only for a dip larger than `ignoredDipShare` of the top value.
-    private var yDomain: ClosedRange<Double> {
-        let values = visibleLines.flatMap { trends.points(for: $0) }.map(\.value.doubleValue)
-        let upper = Self.niceCeiling(max(values.max() ?? 0, 0))
-        let lowest = min(values.min() ?? 0, 0)
-        let lower = -lowest > upper * Constants.ignoredDipShare ? -Self.niceCeiling(-lowest) : 0
-        return lower...max(upper, lower + 1)
     }
 
     // MARK: - Constants
 
     private enum Constants {
         static let height: CGFloat = 220
-        /// Room for the first and last x labels, which are centered on their ticks.
-        static let xAxisPadding: CGFloat = 12
-        /// A dip below zero smaller than this share of the top value doesn't extend the axis.
-        static let ignoredDipShare = 0.05
-        /// Rounded steps for the top of the Y axis, times a power of ten.
-        static let niceSteps: [Double] = [1, 2, 2.5, 5, 10]
-        static let lineWidth: CGFloat = 2.5
-        static let monthSymbolSize: CGFloat = 36
-        static let endSymbolSize: CGFloat = 60
-        static let yAxisTickCount = 4
-        static let firstBucket = 1
     }
 }
 
 // MARK: - Private Methods
 
 private extension TrendsLineChart {
-    /// The smallest 1, 2, 2.5 or 5 × 10ⁿ at or above `value`.
-    static func niceCeiling(_ value: Double) -> Double {
-        guard value > 0 else { return 0 }
-        let magnitude = pow(10, floor(log10(value)))
-        let step = Constants.niceSteps.first { $0 * magnitude >= value } ?? Constants.niceSteps.last ?? 1
-        return step * magnitude
-    }
-
-    /// Monthly and yearly buckets show every point; daily ones only the latest.
-    @ChartContentBuilder
-    func lineMarks(for line: TrendLine) -> some ChartContent {
-        let points = trends.points(for: line)
-        let color = OverviewChartColors.color(for: line)
-        ForEach(points) { point in
-            LineMark(
-                x: .value("Bucket", point.bucket),
-                y: .value("Amount", point.value.doubleValue),
-                series: .value("Line", line.rawValue)
-            )
-            .foregroundStyle(color)
-            .interpolationMethod(isPerPeriod ? .catmullRom : .linear)
-            .lineStyle(StrokeStyle(lineWidth: Constants.lineWidth, lineCap: .round, lineJoin: .round))
-
-            if isPerPeriod || point.bucket == points.last?.bucket {
-                PointMark(
-                    x: .value("Bucket", point.bucket),
-                    y: .value("Amount", point.value.doubleValue)
-                )
-                .foregroundStyle(color)
-                .symbolSize(isPerPeriod ? Constants.monthSymbolSize : Constants.endSymbolSize)
-            }
-        }
-    }
-
     /// "$6K", "$2.5K", "$0", "55 тыс. ₽".
     func compactAmount(_ amount: Double) -> String {
         CurrencyFormatter.formatCompactNotation(amount: Decimal(amount), currencyCode: currencyCode)
@@ -192,14 +112,17 @@ struct TrendRow: View {
 
     /// A check in the line's color when on (white check on the color), an empty circle when off.
     private var toggleIcon: some View {
-        Image(icon: isOn ? Icons.Overview.trendOn : Icons.Overview.trendOff)
-            .symbolRenderingMode(isOn ? .palette : .monochrome)
-            .foregroundStyle(
-                isOn ? AnyShapeStyle(AppColors.Background.surface) : AnyShapeStyle(AppColors.Text.tertiary),
-                isOn ? AnyShapeStyle(OverviewChartColors.color(for: line)) : AnyShapeStyle(AppColors.Text.tertiary)
-            )
-            .font(.title2)
-            .frame(width: Size.iconContainer)
+        Group {
+            if isOn {
+                Image(icon: Icons.Overview.trendOn)
+                    .circleSymbolStyle(AppColors.Background.surface, on: OverviewChartColors.color(for: line))
+            } else {
+                Image(icon: Icons.Overview.trendOff)
+                    .foregroundStyle(AppColors.Text.tertiary)
+            }
+        }
+        .font(.title2)
+        .frame(width: Size.iconContainer)
     }
 
     private var amounts: some View {
