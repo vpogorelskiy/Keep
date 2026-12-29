@@ -20,7 +20,8 @@ struct GlassBackgroundModifier<S: Shape>: ViewModifier {
             content.background(AppColors.Background.surfaceRaised, in: shape)
         } else {
             #if os(Android)
-            material(content)
+            // Material's toolbar buttons are flat (design/android.md).
+            content
             #else
             if #available(iOS 26, *) {
                 content.glassEffect(.regular.interactive(), in: shape)

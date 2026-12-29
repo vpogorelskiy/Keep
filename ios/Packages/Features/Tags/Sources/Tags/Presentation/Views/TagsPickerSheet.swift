@@ -23,13 +23,12 @@ struct TagsPickerSheet: View {
     var body: some View {
         NavigationStack {
             content
-                .background(AppColors.Background.sheet)
+                .sheetBackground()
                 .navigationTitle(Strings.Tags.title)
                 .navigationBarTitleDisplayMode(.inline)
-                .searchable(
+                .pinnedSearchField(
                     text: $viewModel.searchText,
                     isPresented: $isSearchPresented,
-                    placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Strings.Tags.searchPlaceholder
                 )
                 .onSubmit(of: .search) {
@@ -61,7 +60,8 @@ struct TagsPickerSheet: View {
                     Button(Strings.Common.ok, role: .cancel) {}
                 }
         }
-        .presentationDetents([.medium, .large])
+        // At medium height Android's keyboard would cover the results: a sheet can't grow there.
+        .sheetDetents([.medium, .large], androidDetent: .large)
         .task {
             await viewModel.observeTags()
         }
@@ -94,7 +94,7 @@ struct TagsPickerSheet: View {
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
         .accessibilityIdentifier(UITestIdentifiers.Tags.pickerList)
     }

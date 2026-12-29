@@ -49,6 +49,7 @@ struct StubFormDeps: AddTransactionSheetViewModelDeps {
     var createTransactionUseCase: CreateTransactionUseCase
     var updateTransactionUseCase: UpdateTransactionUseCase
     var saveGroupTransactionUseCase: SaveGroupTransactionUseCase
+    var offersRepeat = true
     var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase { saveWithRepeat }
     var recurringOccurrences: any RecurringOccurrencesRunning { runner }
     var getDraftsUseCase: GetDraftsUseCase { MockGetDraftsUseCase(store: drafts) }

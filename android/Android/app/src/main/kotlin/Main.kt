@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 
 internal val logger: SkipLogger = SkipLogger(subsystem = "keep.module", category = "Keep")
@@ -154,14 +157,27 @@ internal fun SyncSystemBarsWithTheme() {
     }
 }
 
+/// SkipUI derives `Font.title`, `.title2` and `.subheadline` from these roles and misses design/android.md: title is
+/// 2 sp smaller than its role, title2 4 sp, and subheadline takes the role's medium weight.
+private fun keepTypography(base: Typography): Typography = base.copy(
+    headlineMedium = base.headlineMedium.copy(fontSize = 30.sp, lineHeight = 38.sp),
+    headlineSmall = base.headlineSmall.copy(fontSize = 26.sp, lineHeight = 34.sp),
+    titleSmall = base.titleSmall.copy(fontWeight = FontWeight.Normal)
+)
+
 @Composable
 internal fun PresentationRootView(context: ComposeContext) {
     val colorScheme = if (isSystemInDarkTheme()) ColorScheme.dark else ColorScheme.light
-    PresentationRoot(defaultColorScheme = colorScheme, context = context) { ctx ->
-        SyncSystemBarsWithTheme()
-        val contentContext = ctx.content()
-        Box(modifier = ctx.modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            AppRootView().Compose(context = contentContext)
+    // Around the root, so every sheet and Material control inherits the app's colors and type.
+    MaterialTheme(typography = keepTypography(MaterialTheme.typography)) {
+        Material3ColorScheme({ scheme, isDark -> keepColorScheme(scheme, isDark) }) {
+            PresentationRoot(defaultColorScheme = colorScheme, context = context) { ctx ->
+                SyncSystemBarsWithTheme()
+                val contentContext = ctx.content()
+                Box(modifier = ctx.modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    AppRootView().Compose(context = contentContext)
+                }
+            }
         }
     }
 }

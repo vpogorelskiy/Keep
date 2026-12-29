@@ -21,7 +21,7 @@ struct TagRowLabel: View {
 
     var body: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if stacksTrailing {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     nameText
                     trailing
@@ -61,8 +61,14 @@ struct TagRowLabel: View {
 
     // MARK: - Private Variables
 
+    #if os(Android)
+    /// SkipUI has no `dynamicTypeSize`; the name wraps next to the trailing part instead.
+    private let stacksTrailing = false
+    #else
     @Environment(\.dynamicTypeSize)
     private var dynamicTypeSize
+    private var stacksTrailing: Bool { dynamicTypeSize.isAccessibilitySize }
+    #endif
     private let name: String
     private let value: String?
     private let isSelected: Bool

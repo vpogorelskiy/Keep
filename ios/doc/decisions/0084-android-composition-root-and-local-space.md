@@ -12,6 +12,10 @@ Status: Accepted (KEEP-140). Part of the Android plan (ADR 0080, milestone m-8).
 - **Use cases of feature packages that don't build for Android are adapted in the app** (`Composition/FeatureAdapters`)
   until their screens arrive. A ported screen replaces its adapter with the package's implementation.
 
+- **Navigation is there too** (`Presentation/`, added with the transaction form, KEEP-144): the tab view builds a form
+  once, when its action arrives, and keeps the view and its context in the sheet's item. AppUI's routers and their
+  `*FormHost` views aren't ported.
+
 **Why:** Integration imports every feature package, UIKit, Firebase and the Apple provider. An Android branch in it would
 be a second file behind `#if os(Android)` in each of its parts, and would stop building whenever an iOS-only dependency
 is added. The app module already is the only place that knows the platform.

@@ -13,7 +13,9 @@ public enum CategoriesScreenMode {
     case select
 }
 
-/// The UIKit collection view owns all row and section dragging.
+/// The categories list, for managing them or for picking one.
+///
+/// On iOS a UIKit collection view owns all row and section dragging. On Android the list only selects for now.
 public struct CategoriesScreen: View {
     // MARK: - Constructors
 
@@ -59,7 +61,7 @@ public struct CategoriesScreen: View {
             categoriesContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarWithoutSystemGlass {
@@ -202,12 +204,25 @@ private extension CategoriesScreen {
             identifiers: identifiers
         )
         #else
-        // TODO(KEEP-146): the Android list, a SwiftUI `List` with `onMove`.
-        EmptyView()
+        // TODO(KEEP-146): reorder and delete on Android.
+        CategoriesListView(
+            sections: sections,
+            searchText: $viewModel.searchText,
+            collapsedIds: Set(sections.filter { viewModel.isCollapsed(id: $0.id) }.map(\.id)),
+            onToggleCollapsed: { viewModel.toggleCollapsed(id: $0) },
+            onSelect: { id in
+                let action = isManaging
+                    ? CategoriesActions.editCategory(id: id)
+                    : CategoriesActions.selectCategory(id: id)
+                actionHandler.handle(action)
+            },
+            identifiers: identifiers
+        )
         #endif
     }
 }
 
+#if !os(Android)
 #Preview {
     let mockRepository = MockCategoryRepository()
     let mockViewModel = CategoriesViewModel(
@@ -251,3 +266,4 @@ private class MockCategoryRepository: CategoryRepository {
         }
     }
 }
+#endif

@@ -174,9 +174,8 @@ extension View {
                 )
                 .fill(AppColors.Background.surfaceRaised)
             )
-            .listRowSeparatorTint(AppColors.separator)
-            .listRowSeparator(isLast ? .hidden : .automatic, edges: .bottom)
-            .listRowSeparator(isFirst ? .hidden : .automatic, edges: .top)
+            .rowSeparatorTint(AppColors.separator)
+            .rowSeparators(above: isFirst ? .hidden : .automatic, below: isLast ? .hidden : .automatic)
     }
 
     /// A row that draws its own background (amount card, tags, note), for the split `List`.

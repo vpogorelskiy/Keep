@@ -99,16 +99,28 @@ private extension PeriodSwitcherControl {
     /// Built in its own hosting controller, so the environment it reads is passed on here.
     func customPopover(state: CustomPeriodPickerState) -> some View {
         let initial = viewModel.customPickerInitialRange
+        let onCancel = { viewModel.isCustomPickerPresented = false }
+        let onApply = { start, end in viewModel.selectCustom(start: start, end: end) }
+        #if os(Android)
+        return CustomPeriodDatePicker(
+            calendar: viewModel.calendar,
+            initialStart: initial.start,
+            initialEnd: initial.end,
+            onCancel: onCancel,
+            onApply: onApply
+        )
+        #else
         return CustomPeriodPopover(
             state: state,
             initialStart: initial.start,
             initialEnd: initial.end,
-            onCancel: { viewModel.isCustomPickerPresented = false },
-            onApply: { start, end in viewModel.selectCustom(start: start, end: end) }
+            onCancel: onCancel,
+            onApply: onApply
         )
         .environmentCalendar(viewModel.calendar)
         .environment(\.locale, locale)
         .environment(\.timeZone, timeZone)
+        #endif
     }
 
     /// A toggle shows the menu's checkmark. Choosing the selected Custom again reopens its popover.
@@ -145,55 +157,7 @@ final class CustomPeriodPickerState {
 
 // MARK: - Custom Period Popover
 
-#if os(Android)
-/// From and To with OK and Cancel.
-///
-/// SkipUI has no graphical or range-limited date picker, so each day is picked in Material's dialog.
-/// A start after the end is swapped when applied.
-struct CustomPeriodPopover: View {
-    // MARK: - Constructors
-
-    init(
-        state: CustomPeriodPickerState,
-        initialStart: Date,
-        initialEnd: Date,
-        onCancel: @escaping () -> Void,
-        onApply: @escaping (_ start: Date, _ end: Date) -> Void
-    ) {
-        _start = State(initialValue: initialStart)
-        _end = State(initialValue: initialEnd)
-        self.onCancel = onCancel
-        self.onApply = onApply
-    }
-
-    // MARK: - UI Structure
-
-    var body: some View {
-        VStack(spacing: Spacing.md) {
-            DatePicker(Strings.Common.periodFrom, selection: $start, displayedComponents: .date)
-            DatePicker(Strings.Common.periodTo, selection: $end, displayedComponents: .date)
-            HStack {
-                Button(Strings.Common.ok) {
-                    onApply(start, end)
-                }
-                .fontWeight(.semibold)
-                Spacer()
-                Button(Strings.Common.cancel, action: onCancel)
-            }
-            .foregroundStyle(AppColors.accent)
-        }
-        .font(AppFonts.body)
-        .padding(Spacing.lg)
-    }
-
-    // MARK: - Private Variables
-
-    @State private var start: Date
-    @State private var end: Date
-    private let onCancel: () -> Void
-    private let onApply: (_ start: Date, _ end: Date) -> Void
-}
-#else
+#if !os(Android)
 /// From and To rows with OK and Cancel. A row's date opens a calendar under it, inside the popover;
 /// each calendar's range ends at the other row's day, so the start can't follow the end, and a single
 /// day is allowed. A tap on the rows outside the calendar closes it.

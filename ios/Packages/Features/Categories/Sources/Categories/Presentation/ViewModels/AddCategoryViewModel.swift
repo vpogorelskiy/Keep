@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Assets
 import CategoriesApi
 import CoreDomain

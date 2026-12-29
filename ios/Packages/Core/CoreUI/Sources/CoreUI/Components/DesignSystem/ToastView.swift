@@ -1,4 +1,3 @@
-#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -33,7 +32,7 @@ public struct Toast: Identifiable, Equatable {
     }
 }
 
-/// The capsule that displays a `Toast`.
+/// Displays a `Toast`: a capsule, on Android a snackbar.
 public struct ToastView: View {
     private let toast: Toast
     private let onAction: () -> Void
@@ -65,12 +64,19 @@ public struct ToastView: View {
         }
         .padding(.horizontal, Spacing.md)
         .frame(minHeight: Constants.height)
-        .background(AppColors.Background.surfaceRaised, in: Capsule())
-        .overlay(Capsule().strokeBorder(AppColors.separator, lineWidth: Constants.borderWidth))
+        .background(AppColors.Background.surfaceRaised, in: Constants.shape)
+        .overlay(Constants.shape.strokeInside(AppColors.separator, lineWidth: Constants.borderWidth))
         .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffsetY)
+        .snackbarColors()
     }
 
     private enum Constants {
+        /// Material's snackbar has almost square corners.
+        #if os(Android)
+        static let shape = RoundedRectangle(cornerRadius: 4)
+        #else
+        static let shape = Capsule()
+        #endif
         static let height: CGFloat = 52
         static let borderWidth: CGFloat = 1
         static let shadowOpacity: Double = 0.1
@@ -100,7 +106,7 @@ struct ToastModifier: ViewModifier {
                 .padding(.bottom, Spacing.md)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: current.id) {
-                    AccessibilityNotification.Announcement(current.message).post()
+                    AccessibilityAnnouncement.post(current.message)
                     try? await Task.sleep(for: .seconds(current.duration))
                     guard !Task.isCancelled, toast?.id == current.id else { return }
                     withAnimation { toast = nil }
@@ -110,4 +116,3 @@ struct ToastModifier: ViewModifier {
         .animation(.snappy, value: toast)
     }
 }
-#endif

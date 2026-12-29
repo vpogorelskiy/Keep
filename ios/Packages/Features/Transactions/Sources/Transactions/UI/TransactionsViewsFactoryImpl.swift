@@ -31,7 +31,8 @@ public protocol TransactionsViewsFactoryImplDeps {
     var recurringOccurrences: any RecurringOccurrencesRunning { get }
     var getRecurringRulesUseCase: GetRecurringRulesUseCase { get }
     var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase { get }
-    var recurringViewsFactory: any RecurringViewsFactory { get }
+    /// Builds the Repeat sheet; without it the form offers no Repeat.
+    var recurringViewsFactory: (any RecurringViewsFactory)? { get }
     var walletCardStore: any WalletCardStoring { get }
     var featureTipEvents: any FeatureTipEventReporting { get }
 }
@@ -123,6 +124,7 @@ private extension TransactionsViewsFactoryImpl {
                 recordTagUsageUseCase: deps.recordTagUsageUseCase,
                 getTagsUseCase: deps.getTagsUseCase,
                 getCurrenciesUseCase: deps.getCurrenciesUseCase,
+                offersRepeat: deps.recurringViewsFactory != nil,
                 saveTransactionWithRepeatUseCase: deps.saveTransactionWithRepeatUseCase,
                 recurringOccurrences: deps.recurringOccurrences,
                 walletCardStore: deps.walletCardStore,
@@ -151,6 +153,9 @@ private struct TransactionsViewModelDepsImpl: TransactionsViewModelDeps {
     let getCategoriesUseCase: GetCategoriesUseCase
     let getCurrenciesUseCase: GetCurrenciesUseCase
     let getRecurringRulesUseCase: GetRecurringRulesUseCase
+
+    /// iOS deletes from a full swipe and offers no Undo.
+    let restoreTransactionsUseCase: RestoreTransactionsUseCase? = nil
 
     // Registered in this module or in Core.
     var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
@@ -181,6 +186,7 @@ private struct AddTransactionSheetViewModelDepsImpl: AddTransactionSheetViewMode
     let recordTagUsageUseCase: RecordTagUsageUseCase
     let getTagsUseCase: GetTagsUseCase
     let getCurrenciesUseCase: GetCurrenciesUseCase
+    let offersRepeat: Bool
     let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase
     let recurringOccurrences: any RecurringOccurrencesRunning
     let walletCardStore: any WalletCardStoring

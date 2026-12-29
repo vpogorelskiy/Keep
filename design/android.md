@@ -24,7 +24,7 @@ chrome. The Penpot boards are the reference: the Android row on each journey pag
 | Tab bar with the middle **+** (tap: Add Transaction; hold: voice input) | M3 navigation bar, 64 dp, with five slots: Home, Transactions, **+**, Budget, Overview. **Icons only, no labels**, as on iOS; the selected tab shows the `accent-soft` indicator and its filled icon, and each item keeps its tab name as the TalkBack content description. The + is a 48 dp `accent` circle with an `on-accent` plus, never selected, so it reads as an action and not as a sixth destination; tap opens Add Transaction, long-press opens voice input, as on iOS. The "Hold + to speak" tip points at it. No floating action button | `Android / Navigation Bar` |
 | Glass toolbar: gear left, centred inline title, glass buttons | M3 small top app bar: left-aligned title (`titleLarge`), flat icon buttons on the right (search, settings), no glass. It fills with `surfaceContainer` (`bg.surface-raised`) once the content scrolls under it | `Android / Top App Bar` |
 | Swipe actions (confirm, favorite, copy, delete or skip) | The same swipes, drawn as flat colour blocks. A **long-press** on the row opens an M3 dropdown menu with the same actions, the path TalkBack and first-time users find. A delete without confirmation shows a snackbar with Undo | `Android / Dropdown Menu`, `Android / Snackbar` |
-| Multi-detent sheet (`.medium`, `.large`) | M3 modal bottom sheet: `.medium` → partially expanded, `.large` → expanded. A sheet sized to its content (keypad, pickers) wraps it. Drag handle on top, `radius.sheet` corners | `Android / Bottom Sheet` |
+| Multi-detent sheet (`.medium`, `.large`) | M3 modal bottom sheet with **one height**: SkipUI can't grow a sheet from partially expanded to expanded. Forms, pickers and the date sheets open expanded, the split's keypad sheet at the height of its content. Drag handle on top, `radius.sheet` corners | `Android / Bottom Sheet` |
 | Settings sheet from the gear | A pushed full-screen destination with a back arrow and no navigation bar; a settings tree is a screen on Android, not a sheet | "Settings - Free" › `Settings / Android / <Mode>` |
 | Custom period popover (two date pickers) | M3 full-screen date range picker in the app tint, starting on the app's first weekday | "Transactions" › `Transactions / Android / <Mode> — Custom Period` |
 | Alert, confirmation dialog | M3 dialog (`surfaceContainerHigh`, `radius.sheet`) | `Android / Dialog` |
@@ -35,7 +35,8 @@ Smaller adaptations on the boards:
 
 - Toolbar buttons inside sheets (Add Transaction's close button and date chip) lose the glass: a flat close
   icon, and the date chip as a tonal chip without a shadow.
-- Pickers that open from a form (Favorite Picker) open partially expanded and drag up to expanded; Add
+- Pickers that open from a form (Favorite Picker, Tags) open expanded, though the board shows Favorite Picker
+  partially expanded: a sheet has one height, and at half of it the keyboard would hide the search results. Add
   Transaction opens expanded, because the keypad needs the height.
 - Search moves from the keyboard-anchored bar to the top: the search bar replaces the top app bar, with a
   back arrow and a clear button, and the navigation bar hides while searching.
@@ -63,9 +64,11 @@ page.
 ## Colors → Material roles
 
 Each role takes the token in the matching mode: `light.<token>` for the light scheme, `dark.<token>` for the
-dark one. The Android shell builds both `ColorScheme`s from these. SkipUI's built-in Material controls (date
-pickers, text fields, menus) read the Material theme, not the colorsets, so without this mapping they use
-Material's default blue (KEEP-132). Setting it is KEEP-144's work.
+dark one. The Android app builds both `ColorScheme`s from these. SkipUI's built-in Material controls (date
+pickers, text fields, menus) read the Material theme, not the colorsets. `android/scripts/material_theme.py`
+generates both schemes into `KeepMaterialTheme.kt`; change its table together with this one (`fastlane lint` fails when
+the file is out of date). Inside a sheet `surface` is `bg.sheet`: SkipUI paints navigation stacks with `surface`, which
+would be the screen's color (`sheetEdgeBackground()` in CoreUI).
 
 | Material role | Token | Used by |
 |---|---|---|
@@ -121,8 +124,9 @@ take the Material role one step down from the iOS size, the way Material sizes t
 | `type.footnote-emphasized` 13/600 (section headers) | Roboto 12/500 | `labelMedium` |
 | `type.caption-emphasized` 12/600 | Roboto 11/500 | `labelSmall` |
 
-SkipUI maps SwiftUI text styles (`.headline`, `.body`, …) to Material roles itself; KEEP-144 checks its
-mapping against this table on screenshots and corrects it in the shell's typography where they differ.
+SkipUI maps SwiftUI text styles (`.headline`, `.body`, …) to Material roles itself. `keepTypography` in the app's
+`Main.kt` corrects the roles behind `.title`, `.title2` and `.subheadline`. The cost: dialog titles share `.title2`'s role
+(`headlineSmall`) and are 26 instead of 24. Weights that the code sets (`.semibold`) stay as on iOS.
 
 ## Shapes and dimensions
 

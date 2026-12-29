@@ -123,7 +123,7 @@ final class StubTransactionsViewsFactoryImplDeps: TransactionsViewsFactoryImplDe
     let recurringOccurrences: any RecurringOccurrencesRunning
     let getRecurringRulesUseCase: GetRecurringRulesUseCase = MockGetRecurringRulesUseCase()
     let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase
-    let recurringViewsFactory: any RecurringViewsFactory = StubRecurringViewsFactory()
+    let recurringViewsFactory: (any RecurringViewsFactory)? = StubRecurringViewsFactory()
     let walletCardStore: any WalletCardStoring = FakeWalletCardStore()
     let featureTipEvents: any FeatureTipEventReporting
 

@@ -55,54 +55,16 @@ struct TransactionSectionView: View {
                     .accessibilityIdentifier(UITestIdentifiers.Transactions.row(amount: rowViewModel.amount.magnitude.plainString()))
                     // Drafts: a full swipe right confirms, a full swipe left deletes.
                     .swipeActions(edge: .leading, allowsFullSwipe: viewModel.isDraftSection) {
-                        if viewModel.isDraftSection {
-                            Button {
-                                actionHandler.handle(Action.confirmDraft(id: rowViewModel.id))
-                            } label: {
-                                Image(icon: Icons.Transactions.swipeConfirm)
-                            }
-                            .tint(AppColors.accent)
-                            .accessibilityLabel(Strings.Common.confirm)
-                        } else {
-                            // Not for drafts: the favorite form reads saved transactions only (ADR 0037).
-                            Button {
-                                actionHandler.handle(Action.addFavorite(transactionId: rowViewModel.id))
-                            } label: {
-                                Image(icon: Icons.Transactions.swipeFavorite)
-                            }
-                            .tint(AppColors.accent)
-                            .accessibilityLabel(Strings.Transactions.swipeFavorite)
-                            .accessibilityIdentifier(UITestIdentifiers.Transactions.swipeFavorite)
+                        ForEach(TransactionRowAction.leading(isDraft: viewModel.isDraftSection)) { action in
+                            swipeButton(action, rowId: rowViewModel.id)
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: viewModel.isDraftSection) {
-                        if rowViewModel.isRecurringDraft {
-                            // Deleting a recurring draft skips that occurrence: it isn't made again.
-                            Button(role: .destructive) {
-                                actionHandler.handle(Action.deleteTransaction(id: rowViewModel.id))
-                            } label: {
-                                Text(Strings.Transactions.draftSkip)
-                            }
-                            .accessibilityIdentifier(UITestIdentifiers.Transactions.swipeSkip)
-                        } else {
-                            Button(role: .destructive) {
-                                actionHandler.handle(Action.deleteTransaction(id: rowViewModel.id))
-                            } label: {
-                                Image(icon: Icons.Transactions.swipeDelete)
-                            }
-                            .accessibilityLabel(Strings.Common.delete)
-                        }
-
-                        if !viewModel.isDraftSection {
-                            Button {
-                                actionHandler.handle(Action.copyTransaction(id: rowViewModel.id))
-                            } label: {
-                                Image(icon: Icons.Transactions.swipeCopy)
-                            }
-                            .tint(AppColors.Text.secondary)
-                            .accessibilityLabel(Strings.Transactions.swipeCopy)
+                        ForEach(trailingActions(rowViewModel)) { action in
+                            swipeButton(action, rowId: rowViewModel.id)
                         }
                     }
+                    .longPressMenu { menu(for: rowViewModel) }
                     .listRowInsets(EdgeInsets(top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -122,10 +84,51 @@ struct TransactionSectionView: View {
         }
         .listSectionSeparator(.hidden)
     }
+}
 
-    // MARK: - Private Methods
+// MARK: - Private Methods
 
-    private func open(_ rowViewModel: TransactionRowViewModel) {
+private extension TransactionSectionView {
+    func trailingActions(_ rowViewModel: TransactionRowViewModel) -> [TransactionRowAction] {
+        TransactionRowAction.trailing(
+            isDraft: viewModel.isDraftSection,
+            isRecurringDraft: rowViewModel.isRecurringDraft
+        )
+    }
+
+    @ViewBuilder
+    func swipeButton(_ action: TransactionRowAction, rowId: String) -> some View {
+        let button = Button(role: action.isDestructive ? .destructive : nil) {
+            actionHandler.handle(action.viewAction(rowId: rowId))
+        } label: {
+            if let icon = action.swipeIcon {
+                Image(icon: icon)
+            } else {
+                Text(action.title)
+            }
+        }
+        .accessibilityLabel(action.title)
+        .optionalAccessibilityIdentifier(action.accessibilityIdentifier)
+        if let tint = action.tint {
+            button.tint(tint)
+        } else {
+            button
+        }
+    }
+
+    /// The swipes' actions, the destructive one last.
+    func menu(for rowViewModel: TransactionRowViewModel) -> some View {
+        let actions = TransactionRowAction.leading(isDraft: viewModel.isDraftSection) + trailingActions(rowViewModel).reversed()
+        return ForEach(actions) { action in
+            Button(role: action.isDestructive ? .destructive : nil) {
+                actionHandler.handle(action.viewAction(rowId: rowViewModel.id))
+            } label: {
+                Label(action.title, icon: action.menuIcon)
+            }
+        }
+    }
+
+    func open(_ rowViewModel: TransactionRowViewModel) {
         if viewModel.isDraftSection {
             actionHandler.handle(Action.editDraft(id: rowViewModel.id))
         } else if let groupId = rowViewModel.groupId {
@@ -137,7 +140,7 @@ struct TransactionSectionView: View {
     }
 
     /// The rows of a day form one card: the first row rounds the top corners, the last the bottom.
-    private func cardShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectangle {
+    func cardShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectangle {
         let top = isFirst ? CornerRadius.card : 0
         let bottom = isLast ? CornerRadius.card : 0
         return UnevenRoundedRectangle(

@@ -19,7 +19,7 @@ struct AndroidTabScreen<Content: View>: View {
             content()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: Self.settingsPlacement) {
                         Button {
                             settingsHandler.openSettings()
                         } label: {
@@ -33,6 +33,15 @@ struct AndroidTabScreen<Content: View>: View {
     }
 
     // MARK: - Private Variables
+
+    /// Pinned, so a screen's own buttons, such as search, go before the gear.
+    private static var settingsPlacement: ToolbarItemPlacement {
+        #if os(Android)
+        .topBarPinnedTrailing
+        #else
+        .topBarTrailing
+        #endif
+    }
 
     private let content: () -> Content
 

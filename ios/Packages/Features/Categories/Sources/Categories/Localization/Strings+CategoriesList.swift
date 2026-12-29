@@ -43,10 +43,7 @@ public extension Strings.Categories {
     )
 
     static func subcategoryCount(_ count: Int) -> String {
-        String.localizedStringWithFormat(
-            String(localized: "categories.list.subcategoryCount", defaultValue: "%lld subcategories", bundle: .module),
-            count
-        )
+        String(localized: "categories.list.subcategoryCount", defaultValue: "\(count) subcategories", bundle: .module)
     }
 
     static func deleted(_ name: String) -> String {
@@ -91,26 +88,19 @@ public extension Strings.Categories {
 
     /// For a category with subcategories: what goes with it and how many transactions use them.
     static func deletionSummary(subcategories: Int, transactions: Int) -> String {
-        String.localizedStringWithFormat(
-            String(
-                localized: "categories.delete.summary_with_subcategories",
-                defaultValue: "Its %1$lld subcategories will be deleted too.\n%2$lld transactions use these categories.",
-                bundle: .module
-            ),
-            subcategories,
-            transactions
+        String(
+            localized: "categories.delete.summary_with_subcategories",
+            defaultValue: "Its \(subcategories) subcategories will be deleted too.\n\(transactions) transactions use these categories.",
+            bundle: .module
         )
     }
 
     /// For a category without subcategories.
     static func deletionTransactions(_ count: Int) -> String {
-        String.localizedStringWithFormat(
-            String(
-                localized: "categories.delete.transactions",
-                defaultValue: "%lld transactions use this category.",
-                bundle: .module
-            ),
-            count
+        String(
+            localized: "categories.delete.transactions",
+            defaultValue: "\(count) transactions use this category.",
+            bundle: .module
         )
     }
 

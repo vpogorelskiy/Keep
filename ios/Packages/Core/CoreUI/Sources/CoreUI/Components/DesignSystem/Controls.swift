@@ -278,6 +278,7 @@ public struct InlineSearchField: View {
                 .foregroundStyle(AppColors.Text.secondary)
                 .accessibilityHidden(true)
             TextField(placeholder, text: $text)
+                .plainTextField()
                 .font(AppFonts.body)
                 .autocorrectionDisabled()
                 .focused($isFocused)
@@ -304,11 +305,13 @@ public struct InlineSearchField: View {
     }
 }
 
-// MARK: - Bottom search bar
+// MARK: - Screen search bar
 
-/// Search bar pinned above the keyboard while search is active (Transactions), with a separate
-/// glass ✕ that ends search. The clear button inside the field only empties the query.
-public struct BottomSearchBar: View {
+/// A screen's search bar while search is active (Transactions); place it with `screenSearchBar(isPresented:bar:)`.
+///
+/// On iOS it has a separate glass ✕ that ends search. On Android it is Material's search bar, with a back
+/// button inside the field. The clear button only empties the query.
+public struct ScreenSearchBar: View {
     /// Accessibility identifiers for UI tests.
     public struct Identifiers {
         let field: String?
@@ -350,31 +353,31 @@ public struct BottomSearchBar: View {
     }
 
     public var body: some View {
+        #if os(Android)
+        HStack(spacing: 0) {
+            Button(action: onClose) {
+                Image(icon: Icons.DesignSystem.chevronLeft, weight: .bold)
+                    .foregroundStyle(AppColors.Text.primary)
+                    .frame(width: Constants.height, height: Constants.height)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(closeLabel)
+            .optionalAccessibilityIdentifier(identifiers.close)
+            field
+        }
+        .padding(.trailing, text.isEmpty ? Spacing.md : Spacing.xxs)
+        .frame(minHeight: Constants.height)
+        .background(AppColors.Background.surfaceRaised, in: Capsule())
+        .onSystemBack(perform: onClose)
+        #else
         HStack(spacing: Spacing.xs) {
             HStack(spacing: Spacing.xs) {
                 Image(icon: Icons.DesignSystem.search, weight: .bold)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(AppColors.Text.secondary)
                     .accessibilityHidden(true)
-                TextField(placeholder, text: $text)
-                    .font(AppFonts.body)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .focused(optional: isFocused)
-                    .optionalAccessibilityIdentifier(identifiers.field)
-                if !text.isEmpty {
-                    Button {
-                        text = ""
-                    } label: {
-                        Image(icon: Icons.DesignSystem.clear)
-                            .foregroundStyle(AppColors.Text.tertiary)
-                            .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(clearLabel)
-                    .optionalAccessibilityIdentifier(identifiers.clear)
-                }
+                field
             }
             .padding(.leading, Spacing.md)
             .padding(.trailing, text.isEmpty ? Spacing.md : Spacing.xxs)
@@ -392,6 +395,30 @@ public struct BottomSearchBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel(closeLabel)
             .optionalAccessibilityIdentifier(identifiers.close)
+        }
+        #endif
+    }
+
+    @ViewBuilder private var field: some View {
+        TextField(placeholder, text: $text)
+            .plainTextField()
+            .font(AppFonts.body)
+            .autocorrectionDisabled()
+            .submitLabel(.search)
+            .focused(optional: isFocused)
+            .optionalAccessibilityIdentifier(identifiers.field)
+        if !text.isEmpty {
+            Button {
+                text = ""
+            } label: {
+                Image(icon: Icons.DesignSystem.clear)
+                    .foregroundStyle(AppColors.Text.tertiary)
+                    .frame(minWidth: Size.touchTarget, minHeight: Size.touchTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(clearLabel)
+            .optionalAccessibilityIdentifier(identifiers.clear)
         }
     }
 

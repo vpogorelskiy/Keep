@@ -429,6 +429,17 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         self.manifest("Tags").write_text('// skiptools/skip in a comment\nlet plugin = "skipstone"\n')
         self.assertFinding("Tags/Package.swift:2", "inside the KEEP_ANDROID block")
 
+    def test_observable_without_skips_registrar_is_found(self):
+        code = "import Observation\n\n@MainActor\n@Observable\nfinal class Model {}\n"
+        self.source("CoreDomain", "Sources/CoreDomain/Model.swift", code)
+        self.assertFinding("CoreDomain/Model.swift:4", "@Observable needs")
+        self.source("CoreDomain", "Sources/CoreDomain/Model.swift", "#if canImport(SkipFuse)\nimport SkipFuse\n#endif\n" + code)
+        self.assertClean()
+
+    def test_observable_outside_the_android_set_passes(self):
+        self.source("Tags", "Sources/Tags/Model.swift", "import Observation\n\n@Observable\nfinal class Model {}\n")
+        self.assertClean()
+
     def test_umbrella_lists_exactly_the_android_set(self):
         self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != "AppLock"})
         self.assertFinding("android/SharedPackages/Package.swift", "add AppLockApi (package AppLock)")

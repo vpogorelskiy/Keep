@@ -1,6 +1,8 @@
 import CoreUtilities
+#if canImport(StoreKit) && canImport(UIKit)
 import StoreKit
 import UIKit
+#endif
 
 @MainActor
 public final class AppReviewService {
@@ -40,9 +42,12 @@ public final class AppReviewService {
 
 private extension AppReviewService {
     func requestReview() {
+        // TODO(KEEP-153): ask through Google Play's in-app review on Android.
+        #if canImport(StoreKit) && canImport(UIKit)
         guard let scene = UIApplication.shared.connectedScenes
             .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
         else { return }
         SKStoreReviewController.requestReview(in: scene)
+        #endif
     }
 }
