@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:10:00Z'
+updated_date: '2026-12-29T10:55:00Z'
 labels:
   - android
   - skip
@@ -47,6 +47,7 @@ Everything reachable from Settings works on Android, sharing views and view mode
 - [ ] #2 CSV export writes a file through the system picker, and CSV import reads one back with the same result as on iOS for the same fixture
 - [ ] #3 Accounts, categories (including reorder), currencies, tags and recurring rules can be created, edited and deleted on Android, and the changes reach iOS through the shared file
 - [ ] #4 Android light/dark screenshots match the KEEP-143 boards where they exist; iOS screenshots and UI suites are unchanged
+- [ ] #5 Exchange rates are downloaded at launch on Android, as on iOS, so Home and Overview convert other currencies instead of adding them up 1:1; the TODO(KEEP-146) about rates in FeatureAdapters.swift is gone
 <!-- AC:END -->
 
 ## Definition of Done
