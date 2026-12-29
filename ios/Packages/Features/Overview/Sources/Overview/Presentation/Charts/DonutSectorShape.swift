@@ -131,11 +131,14 @@ private extension DonutSectorShape {
         outer: CGFloat
     ) -> Path {
         var path = Path()
-        // Opposite directions, so the inner circle is a hole under the non-zero fill rule.
-        path.addArc(center: center, radius: outer, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+        // Two half turns each: Android draws nothing for an arc of a full turn.
+        path.addArc(center: center, radius: outer, startAngle: .zero, endAngle: .degrees(180), clockwise: false)
+        path.addArc(center: center, radius: outer, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
         path.closeSubpath()
+        // The other way round, so the inner circle is a hole under the non-zero fill rule.
         path.move(to: CGPoint(x: center.x + inner, y: center.y))
-        path.addArc(center: center, radius: inner, startAngle: .degrees(360), endAngle: .zero, clockwise: true)
+        path.addArc(center: center, radius: inner, startAngle: .degrees(360), endAngle: .degrees(180), clockwise: true)
+        path.addArc(center: center, radius: inner, startAngle: .degrees(180), endAngle: .zero, clockwise: true)
         path.closeSubpath()
         return path
     }

@@ -39,6 +39,7 @@ struct BudgetAmountSheet: View {
         .padding(.bottom, Spacing.sm)
         .sheetBackground()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        .keepsHeightInSheet()
         .presentationDetents([.height(max(contentHeight, Constants.minimumHeight))])
         .presentationDragIndicator(.hidden)
         .sheetCornerRadius(CornerRadius.sheet)

@@ -5,6 +5,19 @@ import SwiftUI
 // call these instead of checking the platform; each doc says what Android does. Same-name stand-ins for API
 // SkipUI lacks entirely are in SkipUIFallbacks.swift.
 
+public extension VerticalAlignment {
+    /// The first text baseline, for a row with a cell that stacks texts.
+    ///
+    /// On Android the center: SkipUI loses a text's baseline inside a `ZStack` and would align the tops.
+    static var stackedTextBaseline: VerticalAlignment {
+        #if os(Android)
+        .center
+        #else
+        .firstTextBaseline
+        #endif
+    }
+}
+
 public extension InsettableShape {
     /// Strokes the outline inside the shape's bounds, as `strokeBorder(_:lineWidth:)` does.
     ///
@@ -92,6 +105,18 @@ public extension View {
         presentationDetents([androidDetent])
         #else
         presentationDetents(detents)
+        #endif
+    }
+
+    /// Keeps a sheet's content at its full height while the sheet is still shorter. Apply it after measuring the content.
+    ///
+    /// Only Android needs it: SkipUI squeezes the content into the first height, and measuring that would keep the
+    /// sheet too short.
+    func keepsHeightInSheet() -> some View {
+        #if os(Android)
+        fixedSize(horizontal: false, vertical: true)
+        #else
+        self
         #endif
     }
 

@@ -87,7 +87,7 @@ private extension HomeBalanceSection {
         amount: AmountText,
         sameWidthAs otherAmount: AmountText
     ) -> some View {
-        GridRow(alignment: .firstTextBaseline) {
+        GridRow(alignment: .stackedTextBaseline) {
             Text(label)
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.Text.secondary)

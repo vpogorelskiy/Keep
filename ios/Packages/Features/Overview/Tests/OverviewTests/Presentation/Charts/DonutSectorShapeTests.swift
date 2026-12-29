@@ -26,6 +26,9 @@ final class DonutSectorShapeTests: XCTestCase {
         XCTAssertEqual(path.boundingRect.width, 200, accuracy: 0.01)
         XCTAssertFalse(path.contains(CGPoint(x: 100, y: 100)))
         XCTAssertTrue(path.contains(CGPoint(x: 100, y: 10)), "no gap at 12 o'clock")
+        for point in [CGPoint(x: 190, y: 100), CGPoint(x: 100, y: 190), CGPoint(x: 10, y: 100)] {
+            XCTAssertTrue(path.contains(point), "the ring is closed at \(point)")
+        }
     }
 
     func testShrunkSliceKeepsTheHole() {

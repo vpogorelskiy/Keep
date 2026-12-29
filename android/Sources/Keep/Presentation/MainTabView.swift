@@ -52,6 +52,8 @@ struct MainTabView: View {
         .environment(\.settingsNavigationHandler, settingsHandler)
         .environment(\.toastPresenter, ToastPresenter { toast = $0 })
         .environmentCalendar(Container.shared.appCalendar().calendar)
+        // SkipUI's default cuts a line without "…"; SwiftUI's is a tail ellipsis.
+        .environment(\.truncationMode, .tail)
         .sheet(item: $presentedForm) { presented in
             TransactionFormSheet(form: presented.form)
                 .sheetEdgeBackground()
