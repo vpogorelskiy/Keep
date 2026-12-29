@@ -39,7 +39,9 @@ private struct ContainerAppRootViewModelDeps: AppRootViewModelDeps {
     var introGuideStatus: any IntroGuideStatusProviding { Container.shared.introGuideStatus() }
 }
 
+@MainActor
 private struct ContainerDocumentRecoveryViewModelDeps: DocumentRecoveryViewModelDeps {
+    let storage = SharedSpaceStorage.iCloudDrive
     var documentOpenCoordinator: any DocumentOpenCoordinating { Container.shared.documentOpenCoordinator() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
     var openSharedFileUseCase: OpenSharedFileUseCase { Container.shared.openSharedFileUseCase() }
@@ -77,12 +79,19 @@ extension Container {
             .singleton
     }
 
+    /// The state of the blocking recovery screen, which the app's root watches.
+    var documentRecoveryViewModel: Factory<DocumentRecoveryViewModel> {
+        self { MainActor.assumeIsolated { DocumentRecoveryViewModel(deps: ContainerDocumentRecoveryViewModelDeps()) } }
+            .singleton
+    }
+
     public var appRootViewFactory: Factory<AppRootViewFactory> {
         self {
             MainActor.assumeIsolated {
                 AppRootViewFactory(
                     deps: ContainerAppRootViewModelDeps(),
-                    recoveryDeps: ContainerDocumentRecoveryViewModelDeps(),
+                    recovery: self.documentRecoveryViewModel(),
+                    sharedAccessViewsFactory: self.sharedAccessViewsFactory(),
                     introGuideViewsFactory: self.introGuideViewsFactory()
                 )
             }

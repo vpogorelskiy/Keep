@@ -112,7 +112,8 @@ private extension ExportPickerView {
     func show(for file: URL) {
         let failure = picker.create(file.lastPathComponent) { address in
             Task { @MainActor in
-                item = nil
+                // `item` stays set while the document is written, so the screen counts as busy.
+                defer { item = nil }
                 // No address: the user closed the picker.
                 guard let address else { return }
                 guard let url = URL(string: address) else {

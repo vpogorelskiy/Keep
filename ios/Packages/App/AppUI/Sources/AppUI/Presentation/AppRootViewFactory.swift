@@ -1,4 +1,5 @@
 import IntroGuideApi
+import SharedAccessApi
 import SwiftUI
 
 /// Builds the app root with its ViewModel. Registered in Integration.
@@ -10,11 +11,13 @@ public final class AppRootViewFactory {
 
     public init(
         deps: Deps,
-        recoveryDeps: DocumentRecoveryViewModelDeps,
+        recovery: any DocumentRecoveryHandling,
+        sharedAccessViewsFactory: any SharedAccessViewsFactory,
         introGuideViewsFactory: any IntroGuideViewsFactory
     ) {
         self.deps = deps
-        self.recoveryDeps = recoveryDeps
+        self.recovery = recovery
+        self.sharedAccessViewsFactory = sharedAccessViewsFactory
         self.introGuideViewsFactory = introGuideViewsFactory
     }
 
@@ -23,7 +26,8 @@ public final class AppRootViewFactory {
     public func makeAppRootView() -> some View {
         AppRootView(
             viewModel: AppRootViewModel(deps: self.deps),
-            recoveryViewModel: DocumentRecoveryViewModel(deps: self.recoveryDeps),
+            recovery: recovery,
+            recoveryScreen: sharedAccessViewsFactory.buildDocumentRecoveryScreen(),
             introGuide: introGuideViewsFactory.makeIntroGuideView()
         )
     }
@@ -31,6 +35,7 @@ public final class AppRootViewFactory {
     // MARK: - Private Variables
 
     private let deps: Deps
-    private let recoveryDeps: DocumentRecoveryViewModelDeps
+    private let recovery: any DocumentRecoveryHandling
+    private let sharedAccessViewsFactory: any SharedAccessViewsFactory
     private let introGuideViewsFactory: any IntroGuideViewsFactory
 }

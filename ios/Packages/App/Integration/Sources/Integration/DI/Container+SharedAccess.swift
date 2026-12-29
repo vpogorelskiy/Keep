@@ -97,7 +97,8 @@ extension Container {
             MainActor.assumeIsolated {
                 SharedAccessViewsFactoryImpl(
                     deps: ContainerSharedAccessViewModelDeps(),
-                    incomingFiles: self.incomingFileCoordinator()
+                    incomingFiles: self.incomingFileCoordinator(),
+                    recovery: self.documentRecoveryViewModel()
                 )
             }
         }

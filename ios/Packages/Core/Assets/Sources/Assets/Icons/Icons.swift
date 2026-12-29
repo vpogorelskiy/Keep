@@ -31,11 +31,6 @@ public enum Icons {
         public static let settings = "glyph.gear"
         public static let add = "glyph.plus"
         public static let checkmark = "glyph.check"
-
-        /// Recovery screen: the space file can't be opened.
-        public static let documentProblem = "glyph.cloud-slash"
-        /// Recovery screen: the new space file was saved.
-        public static let documentSaved = "glyph.check-circle.fill"
     }
 
     /// Common UI icons used across features.

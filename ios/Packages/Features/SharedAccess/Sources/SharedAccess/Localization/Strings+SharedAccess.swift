@@ -275,6 +275,13 @@ public extension Strings {
                 )
             }
 
+            /// The status line while the latest changes aren't in the space's file.
+            public static let notWritten = String(
+                localized: "sharedaccess.screen.picked_file.not_written",
+                defaultValue: "Not saved to the file yet. Trying again.",
+                bundle: .module
+            )
+
             public static let notSaved = String(
                 localized: "sharedaccess.screen.picked_file.not_saved",
                 defaultValue: "Your space couldn’t be saved there. Your data on this device hasn’t changed. Try again, or choose another location.",

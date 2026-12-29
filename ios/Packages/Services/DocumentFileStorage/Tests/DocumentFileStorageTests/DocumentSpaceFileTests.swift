@@ -193,10 +193,27 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertEqual(access.readCount, reads)
     }
 
+    /// Another app wrote the file past its provider, which still reports the old size and date.
+    func test_recheck_whenTheMetadataMissesAChange_readsTheDocumentAfterFiveMinutes() async throws {
+        let written = Date(timeIntervalSince1970: 50_000)
+        let clock = TestClock(now: written.addingTimeInterval(60))
+        access.put(data("a."), at: url, modificationDate: written)
+        let file = makeFile(clock: clock)
+        _ = try await file.open()
+        access.put(data("b."), at: url, modificationDate: written)
+
+        _ = await file.recheck(knownVersion: nil)
+        XCTAssertTrue(delegate.received.isEmpty)
+        clock.now += 5 * 60
+        _ = await file.recheck(knownVersion: nil)
+
+        XCTAssertEqual(delegate.received, [data("b.")])
+    }
+
     func test_recheck_ofADocumentWrittenJustNow_readsItAgain() async throws {
         let now = Date(timeIntervalSince1970: 50_000)
         access.put(data("a."), at: url, modificationDate: now)
-        let file = makeFile(now: now)
+        let file = makeFile(clock: TestClock(now: now))
         _ = try await file.open()
         // Within the resolution of the provider's modification dates.
         access.put(data("b."), at: url, modificationDate: now)
@@ -327,12 +344,12 @@ private extension DocumentSpaceFileTests {
         Data(text.utf8)
     }
 
-    func makeFile(now: Date = Date()) -> DocumentSpaceFile {
+    func makeFile(clock: TestClock = TestClock(now: Date())) -> DocumentSpaceFile {
         let file = DocumentSpaceFile(
             url: url,
             access: access,
             workingCopies: workingCopies,
-            timing: DocumentSpaceFile.Timing(now: { now }, unreadableRetryDelay: .milliseconds(50))
+            timing: DocumentSpaceFile.Timing(now: { clock.now }, unreadableRetryDelay: .milliseconds(50))
         )
         file.delegate = delegate
         return file
@@ -364,5 +381,14 @@ private extension SpaceFileWriteResult {
     var isWritten: Bool {
         if case .written = self { return true }
         return false
+    }
+}
+
+/// A clock the test moves on; read and moved from one test at a time.
+private final class TestClock: @unchecked Sendable {
+    var now: Date
+
+    init(now: Date) {
+        self.now = now
     }
 }

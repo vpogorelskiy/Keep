@@ -1,9 +1,10 @@
 import Analytics
 import SettingsApi
+@testable import SharedAccess
+import SharedAccessApi
 import StorageApi
 import TestSupport
 import XCTest
-@testable import AppUI
 
 @MainActor
 final class DocumentRecoveryViewModelTests: XCTestCase {
@@ -33,6 +34,29 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
         XCTAssertEqual(sut.primaryAction, .tryAgain)
         XCTAssertNil(sut.textAction)
         XCTAssertEqual(sut.cardActions, [.saveToNewFile, .openAnotherFile, .useLocalStorage])
+    }
+
+    func testNewFileSaved_InAPickedFile_IsSharedInItsOwnApp() {
+        let picked = DocumentRecoveryViewModel(deps: RecoveryDeps(
+            storage: .pickedFile,
+            documentOpenCoordinator: coordinator,
+            documentRecovery: recovery,
+            openSharedFileUseCase: openFile,
+            analytics: NoOpAnalyticsService(),
+            previewCase: .newFileSaved,
+            newFileSavedPreviewURL: nil
+        ))
+
+        XCTAssertEqual(picked.primaryAction, .done)
+        XCTAssertNil(picked.textAction)
+    }
+
+    func testIsShowing_FollowsTheScreen() {
+        XCTAssertFalse(sut.isShowing)
+
+        coordinator.recoverySituation = .fileProblem
+
+        XCTAssertTrue(sut.isShowing)
     }
 
     func testNoSituation_HasNoScreen() {
@@ -224,6 +248,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
 
 @MainActor
 private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
+    let storage: SharedSpaceStorage
     let documentOpenCoordinator: any DocumentOpenCoordinating
     let documentRecovery: DocumentRecovering
     let openSharedFileUseCase: OpenSharedFileUseCase
@@ -233,6 +258,7 @@ private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
     private(set) var clearedNewFileSavedPreviews = 0
 
     init(
+        storage: SharedSpaceStorage = .iCloudDrive,
         documentOpenCoordinator: any DocumentOpenCoordinating,
         documentRecovery: DocumentRecovering,
         openSharedFileUseCase: OpenSharedFileUseCase,
@@ -240,6 +266,7 @@ private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
         previewCase: DocumentRecoveryPreviewCase?,
         newFileSavedPreviewURL: URL?
     ) {
+        self.storage = storage
         self.documentOpenCoordinator = documentOpenCoordinator
         self.documentRecovery = documentRecovery
         self.openSharedFileUseCase = openSharedFileUseCase

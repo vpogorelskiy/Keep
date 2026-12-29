@@ -15,6 +15,8 @@ public enum SharedAccessSyncLine: Equatable {
     case synced(at: Date?)
     case syncing
     case offline
+    /// The latest changes are only on this device: writing the space's file failed, and the app tries again.
+    case notWritten
 }
 
 /// The linked shared space, as the status card shows it.
@@ -207,6 +209,7 @@ public final class SharedAccessViewModel {
 
     private let deps: Deps
     private var isOnline = true
+    private var syncStatus = SyncStatus.idle
     private var lastSync: Date?
     private var sharesWhenSheetCloses = false
 
@@ -306,21 +309,24 @@ private extension SharedAccessViewModel {
 
     func syncDidChange(_ syncStatus: SyncStatus) {
         if syncStatus == .synced { lastSync = Date() }
-        updateSyncLine(syncing: syncStatus == .syncing)
+        self.syncStatus = syncStatus
+        updateSyncLine()
     }
 
     func networkDidChange(isOnline: Bool) {
         self.isOnline = isOnline
-        updateSyncLine(syncing: syncLine == .syncing)
+        updateSyncLine()
     }
 
-    func updateSyncLine(syncing: Bool) {
-        if !isOnline {
+    func updateSyncLine() {
+        guard isOnline else {
             syncLine = .offline
-        } else if syncing {
-            syncLine = .syncing
-        } else {
-            syncLine = .synced(at: lastSync)
+            return
+        }
+        switch syncStatus {
+        case .syncing: syncLine = .syncing
+        case .error: syncLine = .notWritten
+        case .idle, .synced: syncLine = .synced(at: lastSync)
         }
     }
 

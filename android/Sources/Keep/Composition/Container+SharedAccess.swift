@@ -9,6 +9,17 @@ import StorageApi
 
 // Shared Access wiring of Android's composition root (ADR 0084); iOS has Integration's `Container+SharedAccess`.
 extension Container {
+    /// Opens the space file and says when the recovery screen is needed.
+    var documentOpener: Factory<DocumentOpener> {
+        self { MainActor.assumeIsolated { DocumentOpener() } }.singleton
+    }
+
+    /// The state of the blocking recovery screen, which `MainTabView` watches.
+    var documentRecoveryViewModel: Factory<DocumentRecoveryViewModel> {
+        self { MainActor.assumeIsolated { DocumentRecoveryViewModel(deps: AndroidDocumentRecoveryViewModelDeps()) } }
+            .singleton
+    }
+
     var connectivityService: Factory<ConnectivityService> {
         self { AndroidConnectivityService() }.singleton
     }
@@ -26,7 +37,8 @@ extension Container {
             MainActor.assumeIsolated {
                 SharedAccessViewsFactoryImpl(
                     deps: AndroidSharedAccessViewModelDeps(),
-                    incomingFiles: self.incomingFileCoordinator()
+                    incomingFiles: self.incomingFileCoordinator(),
+                    recovery: self.documentRecoveryViewModel()
                 )
             }
         }
@@ -88,6 +100,21 @@ private struct AndroidSharedAccessViewModelDeps: SharedAccessViewModelDeps {
     func openIncomingFile(_ url: URL) {
         Container.shared.incomingFileCoordinator().handle(url: url)
     }
+}
+
+@MainActor
+private struct AndroidDocumentRecoveryViewModelDeps: DocumentRecoveryViewModelDeps {
+    let storage = SharedSpaceStorage.pickedFile
+    /// For screenshots of the iOS app only.
+    let previewCase: DocumentRecoveryPreviewCase? = nil
+    /// The developer tools aren't on Android.
+    let newFileSavedPreviewURL: URL? = nil
+    var documentOpenCoordinator: any DocumentOpenCoordinating { Container.shared.documentOpener() }
+    var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
+    var openSharedFileUseCase: OpenSharedFileUseCase { Container.shared.openSharedFileUseCase() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+
+    func clearNewFileSavedPreview() {}
 }
 
 private enum AndroidAppLinks {

@@ -118,7 +118,7 @@ Inits never start work; everything runs from here (decision 0019), except the no
 (`DraftNotificationRouter.start()`), which `KeepApp.init` sets before launch finishes so a tap
 on a notification that launched the app isn't lost (ADR 0036; see Notifications below). `AppRootView` is passive; its state
 lives in `AppRootViewModel` (progress of a file the user chose, incoming files) and
-`DocumentRecoveryViewModel` (the blocking recovery screen).
+`DocumentRecoveryViewModel` (the blocking recovery screen, in SharedAccess; AppUI sees it as `DocumentRecoveryHandling`).
 
 `MainTabView` opens on the tab used last (`UserDefaultsKey.selectedTab`, device-only; Home on the first
 launch, never the + slot; `AppTab.launchTab`). `@SceneStorage` was rejected for it: iOS drops it when the

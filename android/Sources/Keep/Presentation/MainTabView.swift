@@ -42,6 +42,9 @@ struct MainTabView: View {
             if !(selectedTab == .transactions && transactions.isSearchActive) {
                 addButton
             }
+            if recovery.isShowing {
+                Container.shared.sharedAccessViewsFactory().buildDocumentRecoveryScreen()
+            }
         }
         .environment(\.settingsNavigationHandler, settingsHandler)
         .sheet(isPresented: $isAddPresented) {
@@ -62,6 +65,13 @@ struct MainTabView: View {
             Button(Strings.Common.ok, role: .cancel) {}
         } message: { error in
             Text(error.alertMessage)
+        }
+        .onChange(of: recovery.isShowing, initial: true) { _, isShowing in
+            if isShowing {
+                closeEverythingPresented()
+            } else {
+                recovery.screenClosed()
+            }
         }
         .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
             if isActive {
@@ -159,6 +169,7 @@ struct MainTabView: View {
     @State private var toast: Toast?
     @State private var settingsHandler = SettingsNavigationHandler()
 
+    private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
     private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }
 
     private var isShowingOpenError: Binding<Bool> {
@@ -180,6 +191,13 @@ struct MainTabView: View {
 // MARK: - Private Methods
 
 private extension MainTabView {
+    /// The recovery screen is taking over: sheets would cover it.
+    func closeEverythingPresented() {
+        incomingFiles.dismiss()
+        isSettingsPresented = false
+        isAddPresented = false
+    }
+
     /// Swiping the sheet away is a decision too: nothing changes.
     func incomingFileSheetDidClose() {
         if incomingFiles.isActive {

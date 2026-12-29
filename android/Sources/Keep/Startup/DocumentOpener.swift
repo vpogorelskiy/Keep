@@ -2,6 +2,7 @@ import AutomergeStoreApi
 import CoreUtilities
 import FactoryKit
 import Observation
+import SharedAccessApi
 import StorageApi
 #if canImport(SkipFuse)
 import SkipFuse
@@ -10,15 +11,16 @@ import SkipFuse
 /// Opens the space file: at launch, and again when the app resumes after a failed open.
 ///
 /// Android's counterpart of iOS's `AppDocumentOpenCoordinator` (ADR 0033). A local file that can't be read is
-/// rebuilt from the local store. A shared one is never replaced without asking: ``needsRecovery`` is true until
+/// rebuilt from the local store. A shared one is never replaced without asking: ``recoverySituation`` is set until
 /// it opens or the user chooses something else.
 @MainActor
 @Observable
-final class DocumentOpener {
+final class DocumentOpener: DocumentOpenCoordinating {
     // MARK: - Public Variables
 
-    /// Whether the space file can't be used and the user has to decide.
-    private(set) var needsRecovery = false
+    private(set) var availability: DocumentAvailability = .closed
+    /// Set while the space file can't be used and the user has to decide.
+    private(set) var recoverySituation: DocumentRecoverySituation?
 
     // MARK: - Public Methods
 
@@ -45,6 +47,8 @@ final class DocumentOpener {
     func appResumed() {
         isInForeground = true
         updateMonitor()
+        // The system's pickers pause the app too, and it resumes when they close.
+        guard !areAutomaticChecksPaused else { return }
         switch deps.cloudSharing.documentAvailability {
         case .available:
             Task { await deps.documentRecovery.recheckOpenDocument() }
@@ -60,6 +64,25 @@ final class DocumentOpener {
         updateMonitor()
     }
 
+    func retry() async -> Bool {
+        open()
+        await openTask?.value
+        return deps.cloudSharing.documentAvailability == .available
+    }
+
+    /// Cancels the open in progress, which only a file the user chose offers.
+    func cancelOpen() {
+        deps.cloudSharing.cancelOpening()
+    }
+
+    func setAutomaticChecksPaused(_ paused: Bool) {
+        areAutomaticChecksPaused = paused
+    }
+
+    func recheckOpenDocument() async {
+        await deps.documentRecovery.recheckOpenDocument()
+    }
+
     // MARK: - Private Variables
 
     @ObservationIgnored private var openTask: Task<Void, Never>?
@@ -68,6 +91,7 @@ final class DocumentOpener {
     /// The launch starts in the foreground.
     @ObservationIgnored private var isInForeground = true
     @ObservationIgnored private var localRepairFailed = false
+    @ObservationIgnored private var areAutomaticChecksPaused = false
     @ObservationIgnored private lazy var monitor = SharedDocumentMonitor {
         await ContainerDocumentOpenerDeps().documentRecovery.recheckOpenDocument()
     }
@@ -106,6 +130,7 @@ private extension DocumentOpener {
     }
 
     func availabilityChanged(to availability: DocumentAvailability) {
+        self.availability = availability
         updateRecovery(for: availability)
         updateMonitor()
     }
@@ -116,9 +141,9 @@ private extension DocumentOpener {
         case .closed, .opening, .unavailable(.cancelled):
             break
         case .available:
-            needsRecovery = false
+            recoverySituation = nil
         case .unavailable:
-            needsRecovery = deps.cloudSharing.hasSharedFileLink || localRepairFailed
+            recoverySituation = deps.cloudSharing.hasSharedFileLink || localRepairFailed ? .fileProblem : nil
         }
     }
 

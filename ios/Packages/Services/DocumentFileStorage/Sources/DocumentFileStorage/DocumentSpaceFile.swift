@@ -80,6 +80,9 @@ final class DocumentSpaceFile: @unchecked Sendable {
         /// Providers round modification dates, FAT cards to two seconds. A younger one doesn't prove that the
         /// document is unchanged.
         static let settledModificationAge: TimeInterval = 3
+        /// A provider can miss a write that another app made past it, straight into the file. After this long the
+        /// document is read even if its metadata says it is unchanged.
+        static let settledMetadataLifetime: TimeInterval = 5 * 60
     }
 }
 
@@ -91,6 +94,12 @@ extension DocumentSpaceFile {
         var unreadableRetryDelay: Duration = .seconds(1)
     }
 
+    /// Metadata that proves the document unchanged until `expiry`.
+    fileprivate struct SettledMetadata {
+        let metadata: DocumentMetadata
+        let expiry: Date
+    }
+
     private struct State {
         /// The document's bytes as last read or written, and a number that changes with them.
         var knownContents: Data?
@@ -98,7 +107,7 @@ extension DocumentSpaceFile {
         /// The revision the store has merged, or wrote itself.
         var mergedRevision = 0
         /// The metadata `knownContents` was read with; nil when it can't prove the document is unchanged.
-        var settledMetadata: DocumentMetadata?
+        var settledMetadata: SettledMetadata?
         /// The bytes of a write that didn't finish: the document may hold only the start of them.
         var interruptedWrite: Data?
         var offeredCopy: Data?
@@ -111,7 +120,7 @@ extension DocumentSpaceFile {
 
         mutating func setKnown(
             _ contents: Data,
-            metadata: DocumentMetadata?
+            metadata: SettledMetadata?
         ) {
             settledMetadata = metadata
             guard contents != knownContents else { return }
@@ -238,7 +247,7 @@ private extension DocumentSpaceFile {
     struct ReadDocument {
         let contents: Data
         /// Nil when it can't prove later that the document is unchanged.
-        let settledMetadata: DocumentMetadata?
+        let settledMetadata: SettledMetadata?
     }
 
     /// Reads the document, again when it changed meanwhile: another app may be writing it.
@@ -248,16 +257,19 @@ private extension DocumentSpaceFile {
             let contents = try await access.read(url)
             let after = try await access.metadata(of: url)
             if before == after {
-                return ReadDocument(contents: contents, settledMetadata: isSettled(after) ? after : nil)
+                return ReadDocument(contents: contents, settledMetadata: settled(after))
             }
             before = after
         }
         return ReadDocument(contents: try await access.read(url), settledMetadata: nil)
     }
 
-    func isSettled(_ metadata: DocumentMetadata) -> Bool {
-        guard let modificationDate = metadata.modificationDate else { return false }
-        return timing.now().timeIntervalSince(modificationDate) > Constants.settledModificationAge
+    /// Returns `metadata` as a proof for later checks, or `nil` when the document was modified too recently.
+    func settled(_ metadata: DocumentMetadata) -> SettledMetadata? {
+        let now = timing.now()
+        guard let modificationDate = metadata.modificationDate,
+              now.timeIntervalSince(modificationDate) > Constants.settledModificationAge else { return nil }
+        return SettledMetadata(metadata: metadata, expiry: now.addingTimeInterval(Constants.settledMetadataLifetime))
     }
 
     func didOpen(
@@ -322,7 +334,8 @@ private extension DocumentSpaceFile {
 
     func receiveChanges() async throws -> SpaceFileRecheck {
         let metadata = try await access.metadata(of: url)
-        if let settled = lock.withLock({ state.settledMetadata }), settled == metadata {
+        if let settled = lock.withLock({ state.settledMetadata }),
+           settled.metadata == metadata, timing.now() < settled.expiry {
             askForDueWrite()
             return .unchanged
         }

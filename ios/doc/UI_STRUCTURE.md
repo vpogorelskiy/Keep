@@ -175,6 +175,9 @@ Full-screen overlay above the tab bar in `AppRootView`, with no way to dismiss i
 
 A failed Try Again or action says so in a line above the primary button. Failures are retried silently on foreground.
 
+**Android** shows the same screen with **Save to New File**. After saving, **Done** is the only action: the new file is
+shared in the app that stores it.
+
 The "Opening your data…" overlay (`DocumentOpeningOverlay`, with Cancel) shows only for a file the user chose to open.
 
 ---
@@ -624,7 +627,8 @@ Sheets over the Settings sheet (short decisions about the screen underneath, lik
 **Android** (`SharedSpaceStorage.pickedFile`): the space is a file the user picks in another app's storage, such as
 Google Drive. Share Space has one action, **Choose Location…**, which opens the system's "save to" picker, and no share
 sheet follows: people are invited in the app that stores the file. The active screen has the status card, a hint about
-inviting, and Leave Shared Space, without the owner, access, Invite People and Show in Files rows. A picked file gets the
+inviting, and Leave Shared Space ("Not saved to the file yet. Trying again." on the card while a write to the file has
+failed), without the owner, access, Invite People and Show in Files rows. A picked file gets the
 Join, Switch, View only, Downloading, Couldn't Open or Update sheet, with texts that don't mention iCloud; one that can't
 be read shows an alert with the reason. The way in is a row in the placeholder Settings sheet until Settings is on Android.
 

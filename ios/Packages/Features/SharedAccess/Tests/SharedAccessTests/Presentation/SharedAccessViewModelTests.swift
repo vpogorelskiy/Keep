@@ -216,6 +216,23 @@ final class SharedAccessViewModelTests: XCTestCase {
         following.cancel()
     }
 
+    func testFailedWrite_SaysItIsNotSavedUntilItIsWritten() async {
+        let following = Task { await sut.start() }
+
+        deps.sync.send(.error("behind"))
+        await waitUntil { self.sut.syncLine == .notWritten }
+        deps.online.send(false)
+        await waitUntil { self.sut.syncLine == .offline }
+        deps.online.send(true)
+        await waitUntil { self.sut.syncLine == .notWritten }
+        deps.sync.send(.synced)
+
+        await waitUntil {
+            if case .synced(.some) = self.sut.syncLine { true } else { false }
+        }
+        following.cancel()
+    }
+
     // MARK: - A picked file
 
     func testPickedFile_HasNoRole() async {

@@ -48,7 +48,7 @@ final class AndroidLaunchTasks {
     // MARK: - Private Variables
 
     private var isStarted = false
-    private let documentOpener = DocumentOpener()
+    private var documentOpener: DocumentOpener { Container.shared.documentOpener() }
 }
 
 // MARK: - Private Methods
