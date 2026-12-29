@@ -17,6 +17,11 @@ public extension View {
         self
     }
 
+    /// Does nothing: Compose gives the space in a stack to its children in order.
+    func layoutPriority(_ value: Double) -> some View {
+        self
+    }
+
     /// Does nothing: taps reach what Compose draws.
     func contentShape<S: Shape>(_ shape: S) -> some View {
         self
@@ -150,12 +155,33 @@ private extension EnvironmentValues {
     }
 }
 
-/// Stand-in for SwiftUI's empty state: the label's icon over its title.
+/// Stand-in for SwiftUI's empty state: the label's icon over its title and an optional description and actions.
 public struct ContentUnavailableView: View {
     // MARK: - Constructors
 
     public init(@ViewBuilder label: () -> Label<Text, Image>) {
         self.label = label()
+        description = nil
+        actions = nil
+    }
+
+    public init(
+        @ViewBuilder label: () -> Label<Text, Image>,
+        @ViewBuilder description: () -> Text
+    ) {
+        self.label = label()
+        self.description = description()
+        actions = nil
+    }
+
+    public init<Actions: View>(
+        @ViewBuilder label: () -> Label<Text, Image>,
+        @ViewBuilder description: () -> Text,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.label = label()
+        self.description = description()
+        self.actions = AnyView(actions())
     }
 
     // MARK: - UI Structure
@@ -168,6 +194,15 @@ public struct ContentUnavailableView: View {
             label
                 .labelStyle(.titleOnly)
                 .font(.headline)
+            if let description {
+                description
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xl)
+            }
+            if let actions {
+                actions
+            }
         }
         .foregroundStyle(AppColors.Text.secondary)
         .frame(maxWidth: .infinity)
@@ -183,5 +218,7 @@ public struct ContentUnavailableView: View {
     // MARK: - Private Variables
 
     private let label: Label<Text, Image>
+    private let description: Text?
+    private let actions: AnyView?
 }
 #endif

@@ -29,7 +29,7 @@ extension PlainFormViewModel {
     /// It is for Expense and Income on Add, Edit and Copy, and not for a draft being confirmed, which
     /// already comes from Siri or a rule.
     var isRepeatAvailable: Bool {
-        guard type != .transfer else { return false }
+        guard deps.offersRepeat, type != .transfer else { return false }
         switch mode {
         case .create, .copy, .edit: return true
         case .editDraft: return false

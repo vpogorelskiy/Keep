@@ -54,6 +54,7 @@ private extension AccountRow {
     }
 }
 
+#if !os(Android)
 #Preview {
     VStack(spacing: 0) {
         AccountRow(
@@ -80,3 +81,4 @@ private extension AccountRow {
     .padding()
     .background(AppColors.Background.grouped)
 }
+#endif

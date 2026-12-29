@@ -47,7 +47,7 @@ struct FavoriteSelectionSheet: View {
                 .padding(.bottom, Spacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(AppColors.Background.sheet)
+            .sheetBackground()
             .navigationTitle(Strings.Transactions.formSectionFavorites)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

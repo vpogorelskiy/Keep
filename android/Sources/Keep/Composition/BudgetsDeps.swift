@@ -3,6 +3,7 @@ import AccountsApi
 import Analytics
 import Budgets
 import BudgetsApi
+import Categories
 import CategoriesApi
 import CoreUtilities
 import CurrenciesApi
@@ -14,12 +15,12 @@ import TransactionsApi
 /// build for Android yet.
 @MainActor
 private struct AndroidBudgetsDeps: BudgetsViewsFactoryImplDeps {
-    let observeCategoriesUseCase: ObserveCategoriesUseCase = AndroidObserveCategoriesUseCase()
     let observeCurrenciesUseCase: ObserveCurrenciesUseCase = AndroidObserveCurrenciesUseCase()
-    let getCategoriesUseCase: GetCategoriesUseCase = AndroidGetCategoriesUseCase()
-    let getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase = AndroidGetTopLevelCategoriesUseCase()
     let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
 
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
+    var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
+    var getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase { Container.shared.getTopLevelCategoriesUseCase() }
     var observeBudgetPlanUseCase: ObserveBudgetPlanUseCase { Container.shared.observeBudgetPlanUseCase() }
     var getBudgetPlanUseCase: GetBudgetPlanUseCase { Container.shared.getBudgetPlanUseCase() }
     var saveBudgetPlanUseCase: SaveBudgetPlanUseCase { Container.shared.saveBudgetPlanUseCase() }
@@ -33,9 +34,9 @@ private struct AndroidBudgetsDeps: BudgetsViewsFactoryImplDeps {
 }
 
 private struct AndroidBudgetMonthSummaryDeps: GetBudgetMonthSummaryUseCaseImplDeps {
-    let getCategoriesUseCase: GetCategoriesUseCase = AndroidGetCategoriesUseCase()
     let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
 
+    var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var getCategoryTotalsUseCase: GetCategoryTotalsUseCase { Container.shared.getCategoryTotalsUseCase() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }
     var defaultCurrencyCode: String { Container.shared.userDefaultsStorage().defaultCurrencyId }

@@ -1,4 +1,5 @@
 import Analytics
+import Assets
 import TestSupport
 import XCTest
 import CoreDomain
@@ -593,6 +594,72 @@ final class TransactionsViewModelTests: XCTestCase {
 
         await waitUntil { self.mockDeleteTransaction.deletedGroupIds == ["group-1"] }
         XCTAssertTrue(mockDeleteTransaction.deletedIds.isEmpty)
+    }
+
+    func testDeleteTransaction_WithoutRestore_ShowsNoMessage() async {
+        let today = Date()
+        seedSplit(today: today)
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { self.sut.listItems.count == 2 }
+
+        sut.deleteTransaction(id: "group-1")
+
+        await waitUntil { self.mockDeleteTransaction.deletedGroupIds == ["group-1"] }
+        XCTAssertNil(sut.toast)
+    }
+
+    func testDeleteTransaction_OnASplitRow_UndoRestoresEveryPart() async throws {
+        let restore = MockRestoreTransactionsUseCase()
+        deps.restoreTransactions = restore
+        let today = Date()
+        seedSplit(today: today)
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { self.sut.listItems.count == 2 }
+
+        sut.deleteTransaction(id: "group-1")
+        await waitUntil { self.sut.toast != nil }
+        let toast = try XCTUnwrap(sut.toast)
+        XCTAssertEqual(toast.message, Strings.Transactions.deleted)
+        toast.action?()
+
+        await waitUntil { !restore.restored.isEmpty }
+        let parts = mockGetTransactions.transactionsToReturn.filter { $0.groupId == "group-1" }
+        XCTAssertGreaterThan(parts.count, 1)
+        XCTAssertEqual(Set(restore.restored[0].map(\.id)), Set(parts.map(\.id)))
+    }
+
+    func testUndo_WhenItFails_TracksItAndOffersUndoAgain() async throws {
+        let restore = MockRestoreTransactionsUseCase()
+        restore.error = MockRepeatError.failed
+        deps.restoreTransactions = restore
+        let recorder = deps.recorder
+        let today = Date()
+        seedSplit(today: today)
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { self.sut.listItems.count == 2 }
+        sut.deleteTransaction(id: "group-1")
+        await waitUntil { self.sut.toast != nil }
+
+        try XCTUnwrap(sut.toast).action?()
+
+        await waitUntil { self.sut.toast?.message == Strings.Transactions.undoError }
+        XCTAssertEqual(sut.toast?.actionTitle, Strings.Transactions.undo)
+        XCTAssertEqual(recorder.errorMetadata, [["layer": "presentation", "entity_type": "transaction", "operation": "save"]])
+    }
+
+    func testDeleteTransaction_WhenItFails_OffersNoUndo() async {
+        deps.restoreTransactions = MockRestoreTransactionsUseCase()
+        let recorder = deps.recorder
+        mockDeleteTransaction.error = MockRepeatError.failed
+        let today = Date()
+        seedSplit(today: today)
+        createSUT(selectedAccountId: nil, initialSelectedPeriod: .day(today))
+        await waitUntil { self.sut.listItems.count == 2 }
+
+        sut.deleteTransaction(id: "group-1")
+
+        await waitUntil { !recorder.errorMetadata.isEmpty }
+        XCTAssertNil(sut.toast)
     }
 
     func testDeleteTransaction_WhenItFails_LogsAndTracksIt() async {

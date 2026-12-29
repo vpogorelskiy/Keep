@@ -1,5 +1,6 @@
 import Accounts
 import AccountsApi
+import Categories
 import CategoriesApi
 import CoreUI
 import CoreUtilities
@@ -14,13 +15,13 @@ import TransactionsApi
 /// Overview's services: the real use cases, and `FeatureAdapters` for those of the features that don't build for
 /// Android yet.
 private struct AndroidOverviewDeps: OverviewViewsFactoryImplDeps {
-    let getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase = AndroidGetTopLevelCategoriesUseCase()
-    let getSubcategoriesUseCase: GetSubcategoriesUseCase = AndroidGetSubcategoriesUseCase()
-    let getCategoriesUseCase: GetCategoriesUseCase = AndroidGetCategoriesUseCase()
     let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-    let observeCategoriesUseCase: ObserveCategoriesUseCase = AndroidObserveCategoriesUseCase()
     let observeCurrenciesUseCase: ObserveCurrenciesUseCase = AndroidObserveCurrenciesUseCase()
 
+    var getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase { Container.shared.getTopLevelCategoriesUseCase() }
+    var getSubcategoriesUseCase: GetSubcategoriesUseCase { Container.shared.getSubcategoriesUseCase() }
+    var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
+    var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
     var getCategoryTotalsUseCase: GetCategoryTotalsUseCase { Container.shared.getCategoryTotalsUseCase() }
     var getAccountBalancesUseCase: GetAccountBalancesUseCase { Container.shared.getAccountBalancesUseCase() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }

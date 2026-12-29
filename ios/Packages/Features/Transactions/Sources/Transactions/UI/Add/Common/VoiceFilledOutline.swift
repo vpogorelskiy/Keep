@@ -1,10 +1,9 @@
 import CoreUI
 import SwiftUI
 
-// Guarded because the Skip plugin ignores the manifest's `exclude` and rejects a private view modifier.
-#if !os(Android)
+// Internal, because Skip can't bridge a private view modifier.
 /// The accent outline on a field voice filled in. Fades with its `isVisible` change.
-private struct VoiceFilledOutline<S: InsettableShape>: ViewModifier {
+struct VoiceFilledOutline<S: InsettableShape>: ViewModifier {
     // MARK: - Constructors
 
     init(
@@ -22,7 +21,7 @@ private struct VoiceFilledOutline<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay {
             shape
-                .strokeBorder(AppColors.accent, lineWidth: VoiceFilledOutlineConstants.lineWidth)
+                .strokeInside(AppColors.accent, lineWidth: VoiceFilledOutlineConstants.lineWidth)
                 .padding(inset)
                 .opacity(isVisible ? 1 : 0)
                 .allowsHitTesting(false)
@@ -51,4 +50,3 @@ extension View {
         modifier(VoiceFilledOutline(isVisible: isVisible, shape: shape, inset: inset))
     }
 }
-#endif

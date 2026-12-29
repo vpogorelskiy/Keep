@@ -26,7 +26,7 @@ struct CategoryDeletionSheet: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(AppColors.Background.sheet)
+                .sheetBackground()
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(isPresented: $showsDestinationPicker) {
                     destinationPicker
@@ -35,7 +35,7 @@ struct CategoryDeletionSheet: View {
         .accessibilityIdentifier(UITestIdentifiers.Categories.deleteConfirmation)
         .disabled(viewModel.isDeleting)
         .interactiveDismissDisabled(viewModel.isDeleting)
-        .presentationDetents([.medium, .large], selection: $detent)
+        .sheetDetents([.medium, .large], selection: $detent, androidDetent: .large)
         .onChange(of: showsDestinationPicker) { _, isShown in
             // The grouped list needs the room; the confirmation itself fits the medium detent.
             if isShown {

@@ -1,4 +1,4 @@
-#if DEBUG
+#if DEBUG && canImport(PreviewMocks)
 import AccountsApi
 import Analytics
 import AppReview
@@ -216,6 +216,7 @@ private struct PreviewAddTransactionSheetDeps: AddTransactionSheetViewModelDeps 
     let recordTagUsageUseCase: RecordTagUsageUseCase
     let getTagsUseCase: GetTagsUseCase
     let getCurrenciesUseCase: GetCurrenciesUseCase
+    let offersRepeat = true
     let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase = PreviewSaveTransactionWithRepeatUseCase()
     let recurringOccurrences: any RecurringOccurrencesRunning
     let walletCardStore: any WalletCardStoring = PreviewWalletCardStore()

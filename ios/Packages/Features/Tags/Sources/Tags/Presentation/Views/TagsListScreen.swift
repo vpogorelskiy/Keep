@@ -22,10 +22,9 @@ struct TagsListScreen: View {
             .background(AppColors.Background.sheet)
             .navigationTitle(Strings.Tags.title)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(
+            .pinnedSearchField(
                 text: $viewModel.searchText,
                 isPresented: $isSearchPresented,
-                placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Strings.Tags.searchPlaceholder
             )
             .onSubmit(of: .search) {
@@ -127,7 +126,7 @@ struct TagsListScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
         .accessibilityIdentifier(UITestIdentifiers.Tags.list)
     }

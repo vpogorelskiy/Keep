@@ -13,8 +13,8 @@ import Observation
 /// kept current with the accounts, the exchange rates and the default currency.
 @MainActor
 @Observable
-public final class AccountsBalanceCardViewModel {
-    public typealias Deps = AccountsViewModelDeps
+final class AccountsBalanceCardViewModel {
+    typealias Deps = AccountsViewModelDeps
 
     // MARK: - Public Variables
 
@@ -26,7 +26,7 @@ public final class AccountsBalanceCardViewModel {
 
     // MARK: - Constructors
 
-    public init(deps: Deps) {
+    init(deps: Deps) {
         self.deps = deps
     }
 

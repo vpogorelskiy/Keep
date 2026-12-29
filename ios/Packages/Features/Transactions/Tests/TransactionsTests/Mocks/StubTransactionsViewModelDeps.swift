@@ -16,6 +16,8 @@ struct StubTransactionsViewModelDeps: @preconcurrency TransactionsViewModelDeps 
 
     let getTransactions: MockGetTransactionsUseCase
     let deleteTransaction = MockDeleteTransactionUseCase()
+    /// Set it to offer Undo after a delete.
+    var restoreTransactions: MockRestoreTransactionsUseCase?
     let dateBounds = MockGetTransactionDateBoundsUseCase()
     let summary: MockGetTransactionSummaryUseCase
     let accounts: MockGetAccountsUseCase
@@ -34,6 +36,7 @@ struct StubTransactionsViewModelDeps: @preconcurrency TransactionsViewModelDeps 
     var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase { dateBounds }
     var observeTransactionsUseCase: ObserveTransactionsUseCase { MockObserveTransactionsUseCase(wrapper: observedTransactions) }
     var deleteTransactionUseCase: DeleteTransactionUseCase { deleteTransaction }
+    var restoreTransactionsUseCase: RestoreTransactionsUseCase? { restoreTransactions }
     var getDraftsUseCase: GetDraftsUseCase { MockGetDraftsUseCase(store: drafts) }
     var observeDraftsUseCase: ObserveDraftsUseCase { MockObserveDraftsUseCase(store: drafts) }
     var confirmDraftUseCase: ConfirmDraftUseCase { MockConfirmDraftUseCase(store: drafts) }

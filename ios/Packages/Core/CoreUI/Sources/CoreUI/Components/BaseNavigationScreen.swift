@@ -1,4 +1,3 @@
-#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -44,9 +43,11 @@ public struct BaseNavigationScreen<Content: View>: View {
                     }
                 }
         }
+        #if !os(Android)
         .overlayPreferenceValue(OverlayContentPreferenceKey.self) { value in
             value
         }
+        #endif
     }
 
     // MARK: - Private variables
@@ -58,4 +59,3 @@ public struct BaseNavigationScreen<Content: View>: View {
     private let content: ContentBuilder
     private let leadingButtonStyle: LeadingButtonStyle
 }
-#endif

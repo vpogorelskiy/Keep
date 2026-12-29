@@ -19,6 +19,7 @@ struct BudgetTab: View {
         }
         .sheet(isPresented: $isEditorPresented) {
             BudgetEditorSheet()
+                .sheetEdgeBackground()
         }
     }
 

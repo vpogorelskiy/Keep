@@ -6,16 +6,16 @@ import SwiftUI
 /// Home's Balance section (Penpot "Home"): net worth on the left, Assets and Liabilities on the right.
 ///
 /// Tapping the card pushes Accounts. Nothing is drawn until the accounts load.
-public struct HomeBalanceSection: View {
+struct HomeBalanceSection: View {
     // MARK: - Constructors
 
-    public init(viewModel: AccountsBalanceCardViewModel) {
+    init(viewModel: AccountsBalanceCardViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
 
-    public var body: some View {
+    var body: some View {
         content
             // Runs while the section is still empty: the zero-height placeholder keeps it on screen.
             .task {

@@ -17,7 +17,9 @@ Runs on the whole codebase, as part of `fastlane lint`:
        - every Core and `*Api` package and SHARED_SERVICES is in it, and each of its targets has Skip/skip.yml;
        - its Android targets depend only on packages in the set and on ANDROID_EXTERNAL;
        - Skip dependencies stay inside the block, so the iOS app never resolves them;
-       - the umbrella package android/SharedPackages lists exactly the set.
+       - the umbrella package android/SharedPackages lists exactly the set;
+       - a file of an Android target with `@Observable` imports SwiftUI or SkipFuse: with `Observation` alone the
+         macro takes Swift's own registrar, and Compose never redraws the views that read the object.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -74,6 +76,8 @@ OBSERVABLE_OBJECT = re.compile(r"\bObservableObject\b|@Published\b")
 STRING_LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 # Combine API that SwiftUI and Foundation offer without `import Combine`.
 COMBINE_API = re.compile(r"\.(onReceive|publisher)\s*\(|\bTimer\.(publish)\s*\(")
+OBSERVABLE_MACRO = re.compile(r"^\s*(?:@\w+\s+)*@Observable\b", re.MULTILINE)
+COMPOSE_OBSERVATION = {"SwiftUI", "SkipFuse"}
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
 SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore", "LocalFileStorage"}
 NOT_SHARED_CORE = {"CoreUI"}
@@ -289,6 +293,7 @@ def check_android(packages: dict[Path, Package], root: Path) -> list[str]:
             skip_yml = package.directory / "Sources" / target / "Skip" / "skip.yml"
             if not skip_yml.is_file():
                 findings.append(f"{skip_yml.relative_to(root)}: missing; {target} builds for Android (android/AGENTS.md)")
+            findings += check_observation(package.directory / "Sources" / target, root)
             for name in sorted(part.dependencies[target] - SKIP_PACKAGES - ANDROID_EXTERNAL - set(part.targets)):
                 if name not in parts:
                     findings.append(
@@ -298,6 +303,22 @@ def check_android(packages: dict[Path, Package], root: Path) -> list[str]:
                 elif not parts[name].targets or name == package.name:
                     findings.append(f"{manifest}: {target} builds for Android and may not depend on {name}, which doesn't")
     return findings + check_umbrella(parts, root)
+
+
+def check_observation(sources: Path, root: Path) -> list[str]:
+    findings = []
+    for path in swift_files(sources):
+        text = path.read_text(encoding="utf-8")
+        macro = OBSERVABLE_MACRO.search(text)
+        if macro is None:
+            continue
+        imports = {match.group(1) for match in map(IMPORT.match, text.splitlines()) if match}
+        if not imports & COMPOSE_OBSERVATION:
+            findings.append(
+                f"{path.relative_to(root)}:{line_of(text, macro.end())}: @Observable needs "
+                "`#if canImport(SkipFuse) import SkipFuse #endif`, or Android's views don't redraw (android/AGENTS.md)"
+            )
+    return findings
 
 
 def check_umbrella(parts: dict[str, AndroidPart], root: Path) -> list[str]:

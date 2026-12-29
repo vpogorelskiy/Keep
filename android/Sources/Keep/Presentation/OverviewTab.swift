@@ -4,9 +4,15 @@ import FactoryKit
 import OverviewApi
 import SwiftUI
 import Transactions
+import TransactionsApi
 
 /// The Overview tab: the charts, a category's subcategories and a category's transactions.
 struct OverviewTab: View {
+    // MARK: - Public Variables
+
+    /// Opens the form a category's transaction list asks for.
+    let onTransactionAction: (TransactionsNavigationActions) -> Void
+
     // MARK: - UI Structure
 
     var body: some View {
@@ -26,6 +32,10 @@ struct OverviewTab: View {
                             selectedCategoryIds: categoryIds,
                             initialSelectedPeriod: period
                         ))
+                        .actionHandler { action in
+                            guard let action = action as? TransactionsNavigationActions else { return }
+                            onTransactionAction(action)
+                        }
                     }
                 }
         }

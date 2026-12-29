@@ -58,6 +58,7 @@ struct BudgetPlanEditorScreen: View {
                 onConfirm: viewModel.confirmAmount,
                 onClose: { viewModel.amountInput = nil }
             )
+            .sheetEdgeBackground()
         }
         .confirmationDialog(
             Strings.BudgetEditor.deletePlanTitle,

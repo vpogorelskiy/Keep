@@ -77,13 +77,13 @@ let package = Package(
 )
 
 // Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
-// Android builds the list only: the Add form, the views factory and what only they need stay out.
 if Context.environment["KEEP_ANDROID"] == "1" {
     package.platforms = [.iOS(.v17), .macOS(.v14)]
     let shared = [
         "Core/Analytics", "Core/Assets", "Core/CoreDomain", "Core/CoreUI", "Core/CoreUtilities", "Core/Icons",
-        "Features/AccountsApi", "Features/CategoriesApi", "Features/CurrenciesApi", "Features/RecurringApi",
-        "Features/TransactionsApi", "Services/StorageApi"
+        "Features/AccountsApi", "Features/CategoriesApi", "Features/CurrenciesApi", "Features/FavoritesApi", "Features/HelpApi",
+        "Features/RecurringApi", "Features/TagsApi", "Features/TransactionsApi", "Features/WalletPaymentsApi", "Services/AppReview",
+        "Services/StorageApi"
     ]
     package.dependencies = shared.map { .package(path: "../../\($0)") } + [
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
@@ -101,7 +101,6 @@ if Context.environment["KEEP_ANDROID"] == "1" {
                 .product(name: "SkipFuse", package: "skip-fuse"),
                 .product(name: "SkipFuseUI", package: "skip-fuse-ui")
             ],
-            exclude: ["UI/Add", "UI/TransactionsViewsFactoryImpl.swift"],
             resources: [.process("Resources")],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         )

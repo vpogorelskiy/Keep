@@ -65,37 +65,25 @@ let package = Package(
 )
 
 // Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
-// Android builds Home's section and the Favorites screen: the form, the views factory and what only they need stay out.
+// Android builds Home's section and the Favorites screen: the form and the views factory stay out.
 // TODO(KEEP-202): build the form too.
 if Context.environment["KEEP_ANDROID"] == "1" {
     package.platforms = [.iOS(.v17), .macOS(.v14)]
-    let shared = [
-        "Core/Analytics", "Core/Assets", "Core/CoreDomain", "Core/CoreUI", "Core/CoreUtilities", "Core/Icons",
-        "Features/AccountsApi", "Features/CategoriesApi", "Features/FavoritesApi", "Services/StorageApi"
-    ]
-    package.dependencies = shared.map { .package(path: "../../\($0)") } + [
-        .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1"),
+    package.dependencies += [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
         .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
     ]
-    package.targets = [
-        .target(
-            name: "Favorites",
-            dependencies: shared.map { $0.split(separator: "/") }.map { parts in
-                .product(name: String(parts[1]), package: String(parts[1]))
-            } + [
-                .product(name: "FactoryKit", package: "Factory"),
-                .product(name: "SkipFuse", package: "skip-fuse"),
-                .product(name: "SkipFuseUI", package: "skip-fuse-ui")
-            ],
-            exclude: [
-                "Presentation/FavoritesViewsFactoryImpl.swift",
-                "Presentation/ViewModels/AddFavoriteViewModel.swift",
-                "Presentation/Views/AddFavoriteScreen.swift"
-            ],
-            resources: [.process("Resources")],
-            plugins: [.plugin(name: "skipstone", package: "skip")]
-        )
-    ]
+    for target in package.targets where target.name == "Favorites" {
+        target.dependencies += [
+            .product(name: "SkipFuse", package: "skip-fuse"),
+            .product(name: "SkipFuseUI", package: "skip-fuse-ui")
+        ]
+        target.exclude = [
+            "Presentation/FavoritesViewsFactoryImpl.swift",
+            "Presentation/ViewModels/AddFavoriteViewModel.swift",
+            "Presentation/Views/AddFavoriteScreen.swift"
+        ]
+        target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
+    }
 }

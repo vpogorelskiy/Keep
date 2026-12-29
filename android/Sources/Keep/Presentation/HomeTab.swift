@@ -1,7 +1,8 @@
-import Accounts
 import AccountsApi
+import Analytics
 import Assets
 import BudgetsApi
+import CoreDomain
 import CoreUI
 import CoreUtilities
 import FactoryKit
@@ -16,7 +17,8 @@ struct HomeTab: View {
     // MARK: - Public Variables
 
     let onOpenBudget: () -> Void
-    let onAddTransaction: () -> Void
+    /// Opens the transaction form, filled in with the values given.
+    let onAddTransaction: (AddTransactionPrefill?) -> Void
 
     // MARK: - UI Structure
 
@@ -27,7 +29,7 @@ struct HomeTab: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HomeFavoritesSection(viewModel: FavoritesViewModel(deps: AndroidFavoritesDeps()))
                     Container.shared.budgetsViewsFactory().buildHomeMonthCardView()
-                    HomeBalanceSection(viewModel: AccountsBalanceCardViewModel(deps: AndroidAccountsDeps()))
+                    Container.shared.accountsViewsFactory().buildHomeBalanceCardView()
                 }
                 .padding(.horizontal, Spacing.md)
                 .padding(.top, Spacing.xs)
@@ -51,6 +53,7 @@ struct HomeTab: View {
             switch sheet {
             case .budgetEditor:
                 BudgetEditorSheet()
+                    .sheetEdgeBackground()
             case .favoriteForm:
                 // TODO(KEEP-202): show the favorite form.
                 PlaceholderScreen(title: Strings.Common.newFavorite, icon: Icons.Favorites.heart)
@@ -62,6 +65,7 @@ struct HomeTab: View {
 
     @State private var path = NavigationPath()
     @State private var sheet: HomeSheet?
+    @Environment(\.toastPresenter) private var toastPresenter
 }
 
 // MARK: - Private Methods
@@ -78,14 +82,33 @@ private extension HomeTab {
 
     func handle(_ action: FavoritesActions) {
         switch action {
-        case .addTransaction, .tapFavorite:
-            // TODO(KEEP-144): fill the form in from the tapped favorite.
-            onAddTransaction()
+        case .addTransaction:
+            onAddTransaction(nil)
+        case let .tapFavorite(id):
+            Task { await openTransactionForm(favoriteId: id) }
         case .addFavorite, .editFavorite:
             sheet = .favoriteForm
         case .showAllFavorites:
             path.append(HomeDestination.allFavorites)
         }
+    }
+
+    /// Opens the transaction form filled in from the favorite, or says that it couldn't: the favorite is gone or
+    /// can't be read. Same as AppUI's `FavoriteTapResolver` and its router.
+    func openTransactionForm(favoriteId: String) async {
+        do {
+            let favorites = try await Container.shared.getFavoritesUseCase().execute()
+            if let favorite = favorites.first(where: { $0.id == favoriteId }) {
+                onAddTransaction(AddTransactionPrefill(favorite: favorite))
+                return
+            }
+            sharedCodeLogger.info("[HomeTab] favorite \(favoriteId) not found (deleted meanwhile)")
+        } catch {
+            sharedCodeLogger.error("[HomeTab] reading the favorites failed: \(error)")
+            Container.shared.analyticsService()
+                .trackError(layer: .presentation, error: error, entityType: .favorite, operation: .read)
+        }
+        toastPresenter(Toast(message: Strings.Common.transactionOpenFailed, icon: Icons.Transactions.loadFailed))
     }
 
     func handle(_ action: BudgetsActions) {
