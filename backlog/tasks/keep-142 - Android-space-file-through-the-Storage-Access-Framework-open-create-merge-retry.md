@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T13:08:00Z'
+updated_date: '2026-12-29T20:17:00Z'
 labels:
   - android
   - sync
@@ -172,4 +172,17 @@ Phase 3: The pickers are AndroidPlatformPresenters over the activity result API;
 Found, not changed: Erase all data keeps unused tags and recent tags (EraseDataUseCaseImpl).
 
 Phase 3 verified on an emulator with the system picker and Downloads: share a space, relaunch (link kept), leave, join, refuse a damaged file. Not tried: Google Drive, a view-only file, switching between two shared files; the "up to date" toast can't be reached yet (Join is hidden while linked and the app isn't registered for files from other apps). android/scripts/build.sh exits 0 even when the iOS host pass fails to compile: read the log for errors. The Android texts (PickedFile enums) are English only until approved; then add them to the xcstrings in every locale.
+
+Phase 4 (recovery screen, "not saved" line):
+- The recovery screen, its view model and texts moved from AppUI to SharedAccess (`Presentation/DocumentRecovery/`). AppUI and the Android shell use them through `DocumentRecoveryHandling` and `SharedAccessViewsFactory.buildDocumentRecoveryScreen()` (SharedAccessApi).
+- Android: `DocumentOpener` implements `DocumentOpenCoordinating`; `MainTabView` lays the recovery screen over the whole app and closes open sheets. After "Save to New File" the only action is Done (no share sheet for a picked file).
+- Shared access says when the latest changes aren't in the space's file yet (order: offline, syncing, not written, up to date).
+- `DocumentSpaceFile`: unchanged metadata counts as "unchanged" for at most 5 minutes, then the document is read anyway. Some apps write past the provider, so its size and date stay old.
+- New text `sharedaccess.recovery.picked_file.save_new` ("Save to New File", from design/android.md) in 21 languages.
+
+Checked: iOS tests of SharedAccess, AppUI, Integration (263 run, 262 passed, 1 skipped) and DocumentFileStorage (45 passed); iOS recovery screenshots taken, 4 of 8 looked at; lint and catalogs; Android build of the shared packages and the app; Android tests of AutomergeStore and DocumentFileStorage. On the emulator with a file in Downloads: deleted file, damaged file (left untouched), recovery on resume once the file is good again, sheet open while the file disappears, Try Again, Save to New File, Open Another File, Use Local Storage, dark, German.
+
+Not checked yet (phase 5): Google Drive, a slow provider, a view-only file, switching between two shared files, the "not saved" line in the running app (unit test only).
+
+Known limits: a picker result is lost if the system ends the app meanwhile; a check holds back writes while it reads; Android shows nothing while a slow document opens after Join; Save to New File suggests the name `keep.keep`.
 <!-- SECTION:NOTES:END -->
