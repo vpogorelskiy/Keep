@@ -1,5 +1,6 @@
 import Analytics
 import CoreDomain
+import CoreUtilities
 import FactoryKit
 import SharedAccessApi
 import StorageApi
@@ -18,5 +19,8 @@ private struct SharedAccessOpenSpaceCopyDeps: OpenSpaceCopyUseCaseImplDeps {
     var draftRepository: DraftRepository { Container.shared.draftRepository() }
     var recurringRuleRepository: RecurringRuleRepository { Container.shared.recurringRuleRepository() }
     var recurringReminderRepository: RecurringReminderRepository { Container.shared.recurringReminderRepository() }
+    var favoriteRepository: FavoriteRepository { Container.shared.favoriteRepository() }
+    var tagRepository: TagRepository { Container.shared.tagRepository() }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }

@@ -172,7 +172,8 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
 - **Local-only data (store only):** favorites, tags no transaction uses yet, drafts
   (ADR 0037), private recurring rules and reminder settings (ADR 0041). A rebuild keeps them; Erase all
   data, opening another file and opening a space copy delete drafts, private rules and reminder
-  settings (`EraseDataUseCaseImpl`, `OpenSharedFileUseCaseImpl`, `OpenSpaceCopyUseCaseImpl`). Tags on
+  settings (`EraseDataUseCaseImpl`, `OpenSharedFileUseCaseImpl`, `OpenSpaceCopyUseCaseImpl`). Erasing
+  also deletes favorites; opening a copy deletes favorites, unused tags and recent tags. Tags on
   a transaction are synced as part of it; the tag list and counts come from them (a split, whose
   parts all carry its tags, counts once; ADR 0067). Names follow one rule (`TagName`) at every
   entry point. Renaming or removing a tag rewrites the transactions, favorites, drafts and recurring

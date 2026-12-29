@@ -1,5 +1,6 @@
 import Analytics
 import CoreDomain
+import CoreUtilities
 import Foundation
 @testable import SharedAccess
 import StorageApi
@@ -23,18 +24,29 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
             drafts: FakeDrafts(log: record),
             rules: FakeRecurringRules(log: record),
             reminders: FakeReminders(log: record),
+            favorites: FakeFavorites(log: record),
+            tags: FakeTags(log: record),
             recorder: ErrorRecorder()
         )
     }
 
-    func testOpenCopy_SnapshotsBeforeReplacing_ThenDeletesDraftsPrivateRulesAndReminders() async throws {
+    func testOpenCopy_SnapshotsBeforeReplacing_ThenDeletesTheOldSpacesLocalData() async throws {
         let sut = OpenSpaceCopyUseCaseImpl(deps: deps)
 
         try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
 
         // Rules go first, so a generator run between the deletes can't draft them again.
-        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllReminders", "deleteAllDrafts"])
+        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllReminders", "deleteAllDrafts", "deleteAllFavorites", "saveTags []"])
         XCTAssertTrue(deps.recorder.metadata.isEmpty)
+    }
+
+    func testOpenCopy_ForgetsTheOldSpacesRecentTags() async throws {
+        deps.storage.set(["trip"], forKey: UserDefaultsKey.recentTags.rawValue)
+        let sut = OpenSpaceCopyUseCaseImpl(deps: deps)
+
+        try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
+
+        XCTAssertEqual(deps.storage.recentTags, [])
     }
 
     func testOpenCopy_FailedSnapshot_StopsTheReplace() async {
@@ -49,8 +61,9 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
         XCTAssertEqual(log, [])
     }
 
-    func testOpenCopy_FailedOpen_KeepsDraftsRulesAndReminders() async {
+    func testOpenCopy_FailedOpen_KeepsTheLocalData() async {
         deps.sharing.openCopyError = NSError(domain: "icloud", code: 1)
+        deps.storage.set(["trip"], forKey: UserDefaultsKey.recentTags.rawValue)
         let sut = OpenSpaceCopyUseCaseImpl(deps: deps)
 
         do {
@@ -59,6 +72,7 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
         } catch {}
 
         XCTAssertEqual(log, ["snapshot"])
+        XCTAssertEqual(deps.storage.recentTags, ["trip"])
     }
 
     func testOpenCopy_DraftDeleteFails_OpenStillSucceeds() async throws {
@@ -67,7 +81,7 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
 
         try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
 
-        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllReminders"])
+        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllReminders", "deleteAllFavorites", "saveTags []"])
         XCTAssertEqual(deps.recorder.metadata, [["layer": "local_store", "entity_type": "transaction", "operation": "delete"]])
     }
 
@@ -77,7 +91,7 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
 
         try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
 
-        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllReminders", "deleteAllDrafts"])
+        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllReminders", "deleteAllDrafts", "deleteAllFavorites", "saveTags []"])
         XCTAssertEqual(deps.recorder.metadata, [["layer": "local_store", "entity_type": "recurring_rule", "operation": "delete"]])
     }
 
@@ -87,8 +101,22 @@ final class OpenSpaceCopyUseCaseTests: XCTestCase {
 
         try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
 
-        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllDrafts"])
+        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllDrafts", "deleteAllFavorites", "saveTags []"])
         XCTAssertEqual(deps.recorder.metadata, [["layer": "local_store", "entity_type": "recurring_rule", "operation": "delete"]])
+    }
+
+    func testOpenCopy_FavoriteAndTagDeletesFail_OpenStillSucceeds() async throws {
+        deps.favorites.deleteError = NSError(domain: "store", code: 1)
+        deps.tags.saveError = NSError(domain: "store", code: 1)
+        let sut = OpenSpaceCopyUseCaseImpl(deps: deps)
+
+        try await sut.execute(url: URL(fileURLWithPath: "/tmp/copy.keep"))
+
+        XCTAssertEqual(log, ["snapshot", "openCopy", "deleteAllPrivateRules", "deleteAllReminders", "deleteAllDrafts"])
+        XCTAssertEqual(deps.recorder.metadata, [
+            ["layer": "local_store", "entity_type": "favorite", "operation": "delete"],
+            ["layer": "local_store", "entity_type": "tag", "operation": "delete"]
+        ])
     }
 }
 
@@ -102,13 +130,19 @@ private final class OpenSpaceCopyTestDeps: OpenSpaceCopyUseCaseImplDeps {
     let drafts: FakeDrafts
     let rules: FakeRecurringRules
     let reminders: FakeReminders
+    let favorites: FakeFavorites
+    let tags: FakeTags
     let recorder: ErrorRecorder
+    let storage = InMemoryUserDefaultsStorage()
 
     var cloudSharing: CloudSharingConfigurable { sharing }
     var documentRecovery: DocumentRecovering { recovery }
     var draftRepository: DraftRepository { drafts }
     var recurringRuleRepository: RecurringRuleRepository { rules }
     var recurringReminderRepository: RecurringReminderRepository { reminders }
+    var favoriteRepository: FavoriteRepository { favorites }
+    var tagRepository: TagRepository { tags }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { storage }
     var analytics: any AnalyticsService { recorder }
 
     // MARK: - Constructors
@@ -119,6 +153,8 @@ private final class OpenSpaceCopyTestDeps: OpenSpaceCopyUseCaseImplDeps {
         drafts: FakeDrafts,
         rules: FakeRecurringRules,
         reminders: FakeReminders,
+        favorites: FakeFavorites,
+        tags: FakeTags,
         recorder: ErrorRecorder
     ) {
         self.sharing = sharing
@@ -126,6 +162,8 @@ private final class OpenSpaceCopyTestDeps: OpenSpaceCopyUseCaseImplDeps {
         self.drafts = drafts
         self.rules = rules
         self.reminders = reminders
+        self.favorites = favorites
+        self.tags = tags
         self.recorder = recorder
     }
 }
@@ -235,4 +273,88 @@ private final class FakeReminders: RecurringReminderRepository {
     // MARK: - Private Variables
 
     private let log: (String) -> Void
+}
+
+private final class FakeFavorites: FavoriteRepository {
+    // MARK: - Public Variables
+
+    var deleteError: Error?
+
+    // MARK: - Constructors
+
+    init(log: @escaping (String) -> Void) {
+        self.log = log
+    }
+
+    // MARK: - Public Methods
+
+    func getFavorites() async throws -> [Favorite] { [] }
+    func getFavorite(id: String) async throws -> Favorite? { nil }
+    func createFavorite(_ favorite: Favorite) async throws {}
+    func updateFavorite(_ favorite: Favorite) async throws {}
+    func deleteFavorite(id: String) async throws {}
+    func favoritesUpdates() -> AsyncStream<[Favorite]> { .just([]) }
+
+    func deleteAllFavorites() async throws {
+        if let deleteError { throw deleteError }
+        log("deleteAllFavorites")
+    }
+
+    // MARK: - Private Variables
+
+    private let log: (String) -> Void
+}
+
+private final class FakeTags: TagRepository {
+    // MARK: - Public Variables
+
+    var saveError: Error?
+
+    // MARK: - Constructors
+
+    init(log: @escaping (String) -> Void) {
+        self.log = log
+    }
+
+    // MARK: - Public Methods
+
+    func getAllTags() async throws -> [String] { [] }
+    func addTag(_ name: String) async throws {}
+    func deleteTag(_ name: String) async throws {}
+    func tagUsage() async throws -> [TagUsage] { [] }
+    func tagUsageUpdates() -> AsyncStream<[TagUsage]> { .just([]) }
+    func renameTag(_ name: String, to newName: String) async throws {}
+    func removeTag(_ name: String) async throws {}
+
+    func saveAll(_ tags: [String]) async throws {
+        if let saveError { throw saveError }
+        log("saveTags \(tags)")
+    }
+
+    // MARK: - Private Variables
+
+    private let log: (String) -> Void
+}
+
+private final class InMemoryUserDefaultsStorage: UserDefaultsStorageProtocol, @unchecked Sendable {
+    // MARK: - Public Methods
+
+    func value<T>(forKey key: String) -> T? {
+        values[key] as? T
+    }
+
+    func set<T>(
+        _ value: T?,
+        forKey key: String
+    ) {
+        values[key] = value
+    }
+
+    func remove(forKey key: String) {
+        values.removeValue(forKey: key)
+    }
+
+    // MARK: - Private Variables
+
+    private var values: [String: Any] = [:]
 }

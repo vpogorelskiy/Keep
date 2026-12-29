@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:40:00Z'
+updated_date: '2026-12-29T10:42:00Z'
 labels:
   - android
   - sync
@@ -165,4 +165,6 @@ Checks after the rename: fastlane lint, iOS tests of DocumentFileStorage (33) an
 
 Checks of the replace change: iOS tests of AutomergeStore, DocumentFileStorage, StorageApi and Integration (268, 3 skipped), Android tests of AutomergeStore and DocumentFileStorage (emulator), fastlane lint, the Android builds of the shared packages and the app all pass.
 Asked, not answered yet: does the 30-day snapshot taken before a replace (ADR 0033, KEEP-071) stay, and should opening a copy also delete the old space's favorites and unused tags? Both stay for now.
+
+2026-12-29, the user answered: the 30-day snapshot stays; opening a copy also deletes the old space's favorites and unused tags; phase 3 may start.
 <!-- SECTION:NOTES:END -->
