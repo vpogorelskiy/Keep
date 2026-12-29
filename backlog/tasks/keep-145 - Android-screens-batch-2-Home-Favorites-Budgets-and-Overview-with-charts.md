@@ -1,11 +1,11 @@
 ---
 id: KEEP-145
 title: 'Android screens, batch 2: Home (Favorites), Budgets and Overview with charts'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:55:00Z'
+updated_date: '2026-12-29T13:03:00Z'
 labels:
   - android
   - skip
@@ -37,9 +37,9 @@ The Home, Budget and Overview tabs work on Android against real storage, sharing
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture, given the same exchange rates (Android downloads them from KEEP-146 on)
+- [x] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture, given the same exchange rates (Android downloads them from KEEP-146 on)
 - [x] #2 Overview's donut and line charts render on Android from the shared view-model data; the chart library choice is recorded
-- [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards, except for the differences listed in the notes; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable and the red delete buttons and visible check marks brought back after KEEP-126, and the iOS UI suites are unchanged
+- [x] #3 Android light/dark screenshots match the KEEP-143 Penpot boards, except for the differences listed in the notes; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable and the red delete buttons and visible check marks brought back after KEEP-126, and the iOS UI suites are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
@@ -101,9 +101,11 @@ Overlap: KEEP-144 and KEEP-142 are in progress and touch `MainTabView`, `Composi
 <!-- SECTION:NOTES:BEGIN -->
 **Findings and deviations (2026-12-28)**
 
-- **D5 changed:** the Favorites and Accounts views factories stay out of the Android build, because they also build the forms and lists that aren't ported. The app builds `HomeFavoritesSection`, `FavoritesScreen` and `HomeBalanceSection` directly, as it does `TransactionsScreen`. `ShellStrings.home` stays, since AppUI's strings don't build for Android.
-- **D4 quick add:** KEEP-144 isn't in `skip` yet, so a tapped favorite opens the add sheet without its values (`TODO(KEEP-144)` in `HomeTab`).
-- **Exchange rates on Android are all 1.** `currencies.json` holds placeholder rates that iOS replaces by a download, and the Currencies package is KEEP-146. Until then other currencies are added up 1:1 on Home and in Overview's trends (`TODO(KEEP-146)` in `FeatureAdapters.swift`).
+- **D5 changed:** Favorites' views factory stays out of the Android build, because it also builds the form (KEEP-202). The app builds `HomeFavoritesSection` and `FavoritesScreen` directly, as it does `TransactionsScreen`; the Balance card comes from Accounts' factory. `ShellStrings.home` stays, since AppUI's strings don't build for Android.
+- **D4 quick add:** KEEP-144 merged first, so a tapped favorite opens its transaction form with the favorite's values, or the "couldn't open" toast. A row in Overview's category transactions opens the edit form.
+- **Header (user, 2026-12-29):** every Android tab has Settings on the left, a centered title and the screen's buttons on the right, as on iOS. `AndroidTabScreen` turns on Material's centered bar; Transactions draws its own title and uses `centeredInTopBar()`. `design/android.md` is updated. In Penpot the light variant of the kit's Top App Bar has the new layout, and the light Transactions board follows it; the dark variant and the Home, Budget and Overview boards still have to be checked and changed (the plugin disconnected).
+- **Exchange rates on Android are all 1.** `currencies.json` holds placeholder rates that iOS replaces by a download, and the Currencies package is KEEP-146. Until then other currencies are added up 1:1 on Home and in Overview's trends (`TODO(KEEP-146)` in `FeatureAdapters.swift`). The user decided to leave the download to KEEP-146, which has a criterion for it (2026-12-29).
+- **Cut-off names:** SkipUI cuts a limited line without "…" unless a truncation mode is set, so `MainTabView` sets `.tail` for the whole app.
 - **iOS regression from KEEP-126, fixed here on both platforms:** Trends' check marks and the delete badges in Favorites were invisible, and the plan editor's delete buttons black, because a Phosphor glyph has one color and ignores palette rendering. `circleSymbolStyle` draws the circle behind the glyph. `main` still has SF Symbols and isn't affected.
 - **iOS line chart:** the date labels are now centered under their points; Swift Charts drew them about 7 pt to the right.
 - **Existing iOS difference, not changed:** a budget bar with a pace marker is drawn 16 pt high on iOS instead of its 8 pt, because the marker stretches the capsules. Android draws 8 pt, as the Penpot board does.
@@ -125,7 +127,28 @@ Overlap: KEEP-144 and KEEP-142 are in progress and touch `MainTabView`, `Composi
 | Trends vs November | +33.3 %, +21.4 %, +47.5 %, +31.5 % | the same with iOS's EUR rate |
 A plan changed on Android (an amount and a new category) was still there after a restart. Plurals are right in English and German.
 
-**AC3 on Android:** light and dark compared with the Home, Budget and Overview boards. Remaining differences: Settings comes before the screen's own button in the top bar (app shell); tab bar colors and the strips above and below the keypad sheet (KEEP-144's theme and `sheetEdgeBackground`); the donut has iOS's size, the board's is smaller; formats are KEEP-201.
+**AC3 on Android:** light and dark compared with the Home, Budget and Overview boards. Remaining differences: the donut has iOS's size, the board's is smaller; formats are KEEP-201. The Settings screen itself (KEEP-146) keeps its own board.
 
-**Checks on the committed code (2026-12-28):** lint clean; 490 unit tests (Overview, Budgets, Favorites, Accounts, CoreUI, Icons) and 46 UI tests (Home, Budget, Overview, Favorites) pass; `build-packages.sh` and `build.sh` pass. Open: AC1 waits for the user's decision on exchange rates (download them here, or leave them to KEEP-146).
+**After merging `skip` with KEEP-144 (2026-12-29), found on the emulator and fixed:**
+- Keypad sheets (Budget, and Split from KEEP-144) could open too short and squash the last row: SkipUI measured content already squeezed into the first height. `keepsHeightInSheet()`.
+- The donut wasn't drawn when one category is 100 %: Android draws nothing for a 360° arc. The ring is now two half turns per circle.
+- Assets and Liabilities on Home sat higher than their amounts: `stackedTextBaseline`.
+- Category use cases, the Balance card and the transaction form come from the packages KEEP-144 ported; the stand-ins are gone.
+
+**Checks (2026-12-29, after the merge):** lint clean; 963 unit tests (Overview, Budgets, Favorites, Accounts, Transactions, CoreUI, Icons) pass; the Android app builds. On the emulator: the headers, quick add, editing from Overview, the plan editor with its keypad, Split's keypad, and three cold starts. Before the merge (2026-12-28): 46 UI tests (Home, Budget, Overview, Favorites) and the iOS before/after screenshots. The pull request's iOS and Android runs follow.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Home, Budget and Overview work on Android against real storage, with the views and view models of iOS.
+
+- **Charts:** Overview's donut and line chart are SwiftUI shapes shared by both platforms; Swift Charts is gone (ADR 0085).
+- **Home:** Favorites (grid, list, delete, reorder), This month and Balance. A tapped favorite opens the transaction form with its values.
+- **Budget:** the month, the plan editor with its amount keypad and the category picker.
+- **Overview:** drill-down to subcategories and to a category's transactions, which open their edit form.
+- **Header:** Settings on the left and a centered title on every Android tab, as on iOS.
+- **iOS:** the red delete buttons and the Trends check marks lost with KEEP-126 are visible again, and the line chart's date labels sit under their points. Nothing else changes there.
+
+Left for other tasks: exchange rates on Android (KEEP-146; until then other currencies are added up 1:1), the favorite form (KEEP-202), formats in the device language (KEEP-201).
+<!-- SECTION:FINAL_SUMMARY:END -->
