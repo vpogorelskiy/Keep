@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-06T14:12:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-29T10:11:00Z'
 labels:
   - sync
   - android
@@ -16,6 +16,7 @@ milestone: m-8
 dependencies:
   - KEEP-127
   - KEEP-142
+  - KEEP-203
 references:
   - ios/doc/decisions/0013-single-file-automerge-sync.md
   - docs/contracts/sync-document.md
