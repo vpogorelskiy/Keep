@@ -1,7 +1,7 @@
 import CoreUI
 import SwiftUI
 
-/// The Android presenters: the system's document pickers (ADR 0082, 0085).
+/// The Android presenters: the system's document pickers (ADR 0082, 0086).
 ///
 /// `KeepRootView` sets it as `platformPresenters`. The share sheet and the popover are CoreUI's defaults for Android.
 struct AndroidPlatformPresenters: PlatformPresenters {

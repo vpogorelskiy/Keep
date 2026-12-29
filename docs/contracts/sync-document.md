@@ -325,7 +325,7 @@ are not stored in the document.
 
 Some storage can't write a file only if nobody changed it, or replace it in one step: Android's Storage Access Framework,
 and most sync folders. Every app that writes a space file there must (Keep on Android: `DocumentSpaceFile`, ADR
-`ios/doc/decisions/0085-android-shared-file-through-the-storage-access-framework.md`):
+`ios/doc/decisions/0086-android-shared-file-through-the-storage-access-framework.md`):
 
 1. **Read, merge, write.** Read the file right before writing. If its bytes aren't the ones last merged, merge them and
    start again. Don't rely on the modification date or size to tell: providers round them, omit them or lag behind.

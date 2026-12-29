@@ -2,24 +2,30 @@ import Assets
 import CoreUI
 import SwiftUI
 
-/// Root navigation stack of a tab: a left-aligned title with Settings on the right (`design/android.md`).
+/// Root navigation stack of a tab: Settings on the left, a centred title, the screen's buttons on the right
+/// (`design/android.md`).
 ///
-/// It is Android's counterpart of CoreUI's `TabNavigationScreen`, whose gear sits on the left.
+/// It is Android's counterpart of CoreUI's `TabNavigationScreen`.
 struct AndroidTabScreen<Content: View>: View {
     // MARK: - Constructors
 
-    init(@ViewBuilder content: @escaping () -> Content) {
+    /// - Parameter path: what is pushed on the tab's stack; tabs that push nothing leave it out.
+    init(
+        path: Binding<NavigationPath>? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.path = path
         self.content = content
     }
 
     // MARK: - UI Structure
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: path ?? $ownPath) {
             content()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button {
                             settingsHandler.openSettings()
                         } label: {
@@ -34,7 +40,10 @@ struct AndroidTabScreen<Content: View>: View {
 
     // MARK: - Private Variables
 
+    private let path: Binding<NavigationPath>?
     private let content: () -> Content
+
+    @State private var ownPath = NavigationPath()
 
     @Environment(\.settingsNavigationHandler) private var settingsHandler
 }

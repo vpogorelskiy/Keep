@@ -3,7 +3,7 @@ import Foundation
 /// Access to documents of other apps' storage, addressed by URL.
 ///
 /// Android implements it with the Storage Access Framework, where the address is a `content://` URI.
-/// Nothing here is atomic or conditional: ``DocumentSpaceFile`` adds what is missing (ADR 0085).
+/// Nothing here is atomic or conditional: ``DocumentSpaceFile`` adds what is missing (ADR 0086).
 /// Cancelling the calling task stops the wait for a read. A write always runs to its end.
 public protocol DocumentAccess: AnyObject, Sendable {
     /// - Throws: ``DocumentAccessError``.

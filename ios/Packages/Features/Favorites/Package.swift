@@ -63,3 +63,27 @@ let package = Package(
     ],
     swiftLanguageModes: [.v5]
 )
+
+// Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
+// Android builds Home's section and the Favorites screen: the form and the views factory stay out.
+// TODO(KEEP-202): build the form too.
+if Context.environment["KEEP_ANDROID"] == "1" {
+    package.platforms = [.iOS(.v17), .macOS(.v14)]
+    package.dependencies += [
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
+    ]
+    for target in package.targets where target.name == "Favorites" {
+        target.dependencies += [
+            .product(name: "SkipFuse", package: "skip-fuse"),
+            .product(name: "SkipFuseUI", package: "skip-fuse-ui")
+        ]
+        target.exclude = [
+            "Presentation/FavoritesViewsFactoryImpl.swift",
+            "Presentation/ViewModels/AddFavoriteViewModel.swift",
+            "Presentation/Views/AddFavoriteScreen.swift"
+        ]
+        target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
+    }
+}

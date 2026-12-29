@@ -25,6 +25,8 @@ public protocol TransactionsViewModelDeps {
     var getTransactionDateBoundsUseCase: GetTransactionDateBoundsUseCase { get }
     var observeTransactionsUseCase: ObserveTransactionsUseCase { get }
     var deleteTransactionUseCase: DeleteTransactionUseCase { get }
+    /// Undo after a delete. Without it a delete is final and shows no message.
+    var restoreTransactionsUseCase: RestoreTransactionsUseCase? { get }
     var getDraftsUseCase: GetDraftsUseCase { get }
     var observeDraftsUseCase: ObserveDraftsUseCase { get }
     var confirmDraftUseCase: ConfirmDraftUseCase { get }
@@ -69,6 +71,9 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             if searchQuery != oldValue { scheduleSearch() }
         }
     }
+
+    /// The message after a delete, with Undo.
+    var toast: Toast?
 
     public var defaultCurrencyCode: String {
         deps.userDefaultsStorage.defaultCurrencyId
@@ -444,7 +449,8 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
     /// Deletes the transaction, split or draft with `id`.
     ///
     /// The id of a split row deletes every part of the split. Drafts are stored apart, so the id of
-    /// one of the drafts deletes that draft.
+    /// one of the drafts deletes that draft. With `restoreTransactionsUseCase` a deleted transaction or
+    /// split can be brought back from ``toast``; a draft can't.
     public func deleteTransaction(id: String) {
         let isDraft = draftTransactions.contains { $0.id == id }
         let splitGroupId = listItems.first { $0.isSplit && $0.transaction.id == id }?.transaction.groupId
@@ -452,10 +458,14 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
             do {
                 if isDraft {
                     try await deps.deleteDraftUseCase.execute(id: id)
-                } else if let splitGroupId {
-                    try await deps.deleteTransactionUseCase.execute(groupId: splitGroupId)
                 } else {
-                    try await deps.deleteTransactionUseCase.execute(id: id)
+                    let undoable = try await undoableTransactions(id: id, splitGroupId: splitGroupId)
+                    if let splitGroupId {
+                        try await deps.deleteTransactionUseCase.execute(groupId: splitGroupId)
+                    } else {
+                        try await deps.deleteTransactionUseCase.execute(id: id)
+                    }
+                    if !undoable.isEmpty { toast = undoToast(for: undoable) }
                 }
             } catch {
                 Logger.shared.error("[TransactionsViewModel] Can't delete \(id): \(error)")
@@ -599,12 +609,51 @@ public final class TransactionsViewModel { // swiftlint:disable:this type_body_l
     private enum Constants {
         static let availablePeriods: [DatePeriod] = [.day, .week, .month, .year, .custom, .allTime]
         static let changeDebounce: Duration = .milliseconds(300)
+        static let undoDuration: TimeInterval = 5
     }
 }
 
 // MARK: - Private Methods
 
 private extension TransactionsViewModel {
+    /// What Undo would bring back: every stored part of a split, also those the list's filters hide.
+    func undoableTransactions(
+        id: String,
+        splitGroupId: String?
+    ) async throws -> [CoreDomain.Transaction] {
+        guard deps.restoreTransactionsUseCase != nil else { return [] }
+        if let splitGroupId {
+            return try await deps.getTransactionsUseCase.execute(predicates: [.groupId(splitGroupId)])
+        }
+        return try await deps.getTransactionsUseCase.execute(ids: [id])
+    }
+
+    func undoToast(
+        for transactions: [CoreDomain.Transaction],
+        message: String = Strings.Transactions.deleted
+    ) -> Toast {
+        Toast(
+            message: message,
+            actionTitle: Strings.Transactions.undo,
+            actionAccessibilityIdentifier: UITestIdentifiers.Transactions.undoButton,
+            duration: Constants.undoDuration
+        ) { [weak self] in
+            Task { await self?.restore(transactions) }
+        }
+    }
+
+    /// Brings deleted transactions back. A failed Undo offers Undo again.
+    func restore(_ transactions: [CoreDomain.Transaction]) async {
+        do {
+            try await deps.restoreTransactionsUseCase?.execute(transactions)
+        } catch {
+            Logger.shared.error("[TransactionsViewModel] Can't restore deleted transactions: \(error)")
+            deps.analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .save)
+            toast = undoToast(for: transactions, message: Strings.Transactions.undoError)
+        }
+        await reload()
+    }
+
     func makeFilteredTransactions() -> [CoreDomain.Transaction] {
         guard hasSearchQuery else { return transactions }
         return searchResults?.transactions ?? transactions

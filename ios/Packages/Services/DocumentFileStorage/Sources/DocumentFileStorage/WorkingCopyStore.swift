@@ -5,7 +5,7 @@ import Foundation
 /// The last contents this device wrote, or tried to write, to each shared document.
 ///
 /// The copies live in the app's own storage and are replaced atomically. They bring back changes the shared
-/// document never got or lost to another writer (ADR 0085).
+/// document never got or lost to another writer (ADR 0086).
 struct WorkingCopyStore: Sendable {
     // MARK: - Public Variables
 

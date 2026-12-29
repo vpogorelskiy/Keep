@@ -32,7 +32,7 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never
   imports Automerge or AutomergeStore. `fastlane lint` checks both sides. A new provider (Google Drive) is a new
   package implementing the two protocols, registered in Integration; the seam needs some changes first (ADR 0073,
-  "Known gaps"). `DocumentFileStorage` is Android's (ADR 0085): a save there waits only for the working copy.
+  "Known gaps"). `DocumentFileStorage` is Android's (ADR 0086): a save there waits only for the working copy.
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
   transaction per call), reload their stream, then write the document, through `SyncWriteGate`.

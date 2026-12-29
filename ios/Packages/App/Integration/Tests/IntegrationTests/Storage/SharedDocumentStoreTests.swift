@@ -8,7 +8,7 @@ import StorageApi
 import TestSupport
 import XCTest
 
-/// The store over a document in another app's storage (ADR 0085), the way Android keeps a shared space.
+/// The store over a document in another app's storage (ADR 0086), the way Android keeps a shared space.
 final class SharedDocumentStoreTests: XCTestCase {
     private let url = URL(string: "content://documents/space.keep")!
     private var directory: URL!

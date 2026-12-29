@@ -17,7 +17,8 @@ import UIKit
 /// `Icons.*` instead of this view.
 ///
 /// On Android a glyph comes from the Assets bundle as on iOS, and the two names that aren't glyphs from the
-/// app module's symbol sets (ADR 0079). Only the symbols a transaction row falls back to are known.
+/// app module's symbol sets (ADR 0079). Only the symbols the shared screens fall back to
+/// are known: a transaction row's, and the icon of a category without one.
 public struct CatalogOrSystemIcon: View {
     // MARK: - Constructors
 
@@ -84,6 +85,7 @@ public struct CatalogOrSystemIcon: View {
 #if os(Android)
 private extension CatalogOrSystemIcon {
     static let androidSymbols: Set<String> = [
+        Icons.Categories.default,
         Icons.Transactions.split,
         Icons.Transactions.TransactionType.expense,
         Icons.Transactions.TransactionType.income,

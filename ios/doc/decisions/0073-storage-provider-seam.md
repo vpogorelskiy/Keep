@@ -72,7 +72,7 @@ the merge in the store, a conditional-write provider needs only an ETag and byte
   protocols. The version-mismatch path is unreachable on iCloud.
 - `SpaceFileInspector` and `SpaceFileContent` keep their StorageApi keys; Integration now registers the inspector.
 
-**Update (2026-12-29, KEEP-142, ADR 0085):** Android's document provider is the first conditional-write provider. It keeps a
+**Update (2026-12-29, KEEP-142, ADR 0086):** Android's document provider is the first conditional-write provider. It keeps a
 copy of its writes, so `SpaceFile` got `keepChanges()` and `hasUnwrittenChanges`, which close the "Offline writes" gap below
 for a provider that implements them; the store then writes in the background (`BackgroundWrites`).
 

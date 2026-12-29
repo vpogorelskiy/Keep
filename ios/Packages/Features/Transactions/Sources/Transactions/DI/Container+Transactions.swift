@@ -60,6 +60,11 @@ extension Container {
             .shared
     }
 
+    public var restoreTransactionsUseCase: Factory<RestoreTransactionsUseCase> {
+        self { RestoreTransactionsUseCaseImpl(repository: self.transactionRepository()) }
+            .shared
+    }
+
     public var saveGroupTransactionUseCase: Factory<SaveGroupTransactionUseCase> {
         self { SaveGroupTransactionUseCaseImpl(repository: self.transactionRepository()) }
             .shared

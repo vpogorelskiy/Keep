@@ -54,8 +54,8 @@ Keep (app target)
   included, imports Combine or declares an `ObservableObject` or `@Published` (ADR 0074). Support packages have a rule each:
   `TestSupport` depends on nothing and is imported only by tests, `PreviewMocks` (`*Api`, Core) by the features and
   the shell, `DevTools` (`*Api`, Core) only by Integration. Why: ADR 0057.
-- Every Core and `*Api` package, `StorageApi`, `SQLiteStore`, `AutomergeStore`, `LocalFileStorage` and `DocumentFileStorage` also builds for Android (the
-  `KEEP_ANDROID` block and `Skip/skip.yml`). The same script checks that, and that they depend only on packages that do
+- Every Core and `*Api` package, `StorageApi`, `SQLiteStore`, `AutomergeStore`, `LocalFileStorage`, `DocumentFileStorage` and the features the
+  Android app shows also build for Android (the `KEEP_ANDROID` block and `Skip/skip.yml`). The same script checks that, and that they depend only on packages that do
   (ADR 0083).
 - Apple-only APIs sit behind protocols that Integration implements (ADR 0081): the log output (`LogBackend`), icon
   lemmas (`WordLemmatizing`), connectivity (`ConnectivityService`), notifications, the badge and background time.

@@ -105,7 +105,7 @@ extension Strings {
         }
 
         public static func usedBy(_ count: Int) -> String {
-            format(String(localized: "tags.rename.used_by", defaultValue: "Used by %lld transactions.", bundle: .module), count)
+            String(localized: "tags.rename.used_by", defaultValue: "Used by \(count) transactions.", bundle: .module)
         }
 
         public static func deleteConfirmTitle(_ name: String) -> String {
@@ -113,13 +113,10 @@ extension Strings {
         }
 
         public static func deleteConfirmMessage(_ count: Int) -> String {
-            format(
-                String(
-                    localized: "tags.delete.confirm.message",
-                    defaultValue: "It will be removed from %lld transactions. The transactions stay.",
-                    bundle: .module
-                ),
-                count
+            String(
+                localized: "tags.delete.confirm.message",
+                defaultValue: "It will be removed from \(count) transactions. The transactions stay.",
+                bundle: .module
             )
         }
 

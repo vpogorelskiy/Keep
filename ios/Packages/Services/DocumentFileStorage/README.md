@@ -1,7 +1,7 @@
 # DocumentFileStorage
 
 The storage provider of a space file in another app's storage: on Android, a document the user picked through the
-Storage Access Framework (ADR 0085). It implements `SpaceFileProvider` and `SpaceFile` from `AutomergeStoreApi` for
+Storage Access Framework (ADR 0086). It implements `SpaceFileProvider` and `SpaceFile` from `AutomergeStoreApi` for
 [`AutomergeStore`](../AutomergeStore/README.md), moves bytes only and never imports Automerge. The device-local file stays
 with [`LocalFileStorage`](../LocalFileStorage).
 

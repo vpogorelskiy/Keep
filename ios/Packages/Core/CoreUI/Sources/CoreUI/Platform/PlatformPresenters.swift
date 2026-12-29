@@ -87,8 +87,8 @@ public extension PlatformPresenters {
         AnyView(
             Color.clear.sheet(isPresented: isPresented) {
                 content()
-                    .interactiveDismissDisabled(!canDismiss())
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.large])
+                    .sheetEdgeBackground()
             }
         )
         #else

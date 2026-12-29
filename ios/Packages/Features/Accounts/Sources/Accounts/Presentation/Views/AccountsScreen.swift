@@ -147,6 +147,12 @@ public struct AccountsScreen: View {
     private enum Constants {
         /// A little longer than the list's swipe-close animation.
         static let swipeCloseDelay: Duration = .milliseconds(400)
+        // TODO(KEEP-146): offer adding, deleting and the default account on Android with their screens.
+        #if os(Android)
+        static let offersManagement = false
+        #else
+        static let offersManagement = true
+        #endif
     }
 }
 
@@ -181,14 +187,16 @@ private extension AccountsScreen {
                 }
             }
 
-            Section {
-                addAccountRow
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(AppColors.Background.surface)
+            if Constants.offersManagement {
+                Section {
+                    addAccountRow
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(AppColors.Background.surface)
+                }
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.md)
+        .sectionSpacing(Spacing.md)
         .scrollContentBackground(.hidden)
         .contentMargins(.top, Spacing.xs, for: .scrollContent)
         .accessibilityIdentifier(UITestIdentifiers.Accounts.list)
@@ -251,7 +259,7 @@ private extension AccountsScreen {
             }
         }
         .swipeActions(edge: .leading) {
-            if viewModel.defaultAccountId != account.id {
+            if Constants.offersManagement, viewModel.defaultAccountId != account.id {
                 Button {
                     analytics.track(.rowTapped(entityType: .account))
                     setDefaultAfterSwipeCloses(account)
@@ -262,13 +270,15 @@ private extension AccountsScreen {
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                accountPendingDeletion = account
-            } label: {
-                Image(icon: Icons.Accounts.swipeDelete)
+            if Constants.offersManagement {
+                Button(role: .destructive) {
+                    accountPendingDeletion = account
+                } label: {
+                    Image(icon: Icons.Accounts.swipeDelete)
+                }
+                .accessibilityLabel(Strings.Common.delete)
+                .accessibilityIdentifier(UITestIdentifiers.Accounts.swipeDelete)
             }
-            .accessibilityLabel(Strings.Common.delete)
-            .accessibilityIdentifier(UITestIdentifiers.Accounts.swipeDelete)
         }
     }
 

@@ -676,7 +676,7 @@ private extension AutomergeStoreImpl {
     /// Saves the open document.
     ///
     /// A file that keeps the changes on this device is written in the background: its provider can take many
-    /// seconds, and the form the user saved waits for this call (ADR 0085). Any other file is written first.
+    /// seconds, and the form the user saved waits for this call (ADR 0086). Any other file is written first.
     /// - Throws: `AutomergeStoreError.saveFailed` when the changes are neither kept nor written.
     func saveDocument() async throws {
         guard let ctx = context else { throw AutomergeStoreError.notConfigured }
@@ -740,7 +740,7 @@ private extension AutomergeStoreImpl {
         }
     }
 
-    /// Throws `saveFailed`, unless `file` keeps the changes on this device and writes them later (ADR 0085).
+    /// Throws `saveFailed`, unless `file` keeps the changes on this device and writes them later (ADR 0086).
     ///
     /// Kept changes are not a failed save for the caller: saving again would duplicate the entity. `syncStatus`
     /// says the file is behind instead. It is tracked once, not on every retry.

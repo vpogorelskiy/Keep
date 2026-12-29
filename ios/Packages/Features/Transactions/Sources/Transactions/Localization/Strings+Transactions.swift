@@ -369,6 +369,25 @@ extension Strings {
             bundle: .module
         )
 
+        // Undo after a delete
+        public static let deleted = String(
+            localized: "transactions.deleted",
+            defaultValue: "Transaction deleted",
+            bundle: .module
+        )
+
+        public static let undo = String(
+            localized: "transactions.deleted.undo",
+            defaultValue: "Undo",
+            bundle: .module
+        )
+
+        public static let undoError = String(
+            localized: "transactions.deleted.undo.error",
+            defaultValue: "Couldn’t undo the deletion.",
+            bundle: .module
+        )
+
         // Labels
         public static let accountName = String(
             localized: "transactions.account_name",

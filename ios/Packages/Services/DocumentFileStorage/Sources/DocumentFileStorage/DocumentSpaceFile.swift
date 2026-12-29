@@ -6,7 +6,7 @@ import StorageApi
 /// A space file in another app's storage, reached through ``DocumentAccess``.
 ///
 /// The conditional-write provider of `SpaceFile` over storage that has neither conditional nor atomic writes
-/// (ADR 0085):
+/// (ADR 0086):
 /// - A write first reads the document. When it changed, nothing is written and the store merges.
 /// - Every write goes to a copy in the app's own storage first. The copy is offered for merging when the file
 ///   opens, so a change survives a failed or interrupted write and another app overwriting it.

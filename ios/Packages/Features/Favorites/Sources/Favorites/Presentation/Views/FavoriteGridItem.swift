@@ -29,7 +29,7 @@ struct FavoriteGridItem: View {
             action: onTap
         )
         .accessibilityIdentifier(tileIdentifier ?? UITestIdentifiers.Favorites.row(name: display.accessibilityName))
-        .accessibilityActions {
+        .screenReaderActions {
             if isEditMode {
                 Button(Strings.Favorites.moveEarlier, action: onMoveEarlier)
                 Button(Strings.Favorites.moveLater, action: onMoveLater)
@@ -47,8 +47,8 @@ struct FavoriteGridItem: View {
         Button(action: onDelete) {
             Image(icon: Icons.Common.closeCircle)
                 .resizable()
+                .circleSymbolStyle(AppColors.onAccent, on: AppColors.Money.negative)
                 .frame(width: Constants.badgeSize, height: Constants.badgeSize)
-                .foregroundStyle(AppColors.onAccent, AppColors.Money.negative)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)
                 .contentShape(Rectangle())
         }
@@ -71,6 +71,7 @@ struct FavoriteGridItem: View {
     }
 }
 
+#if !os(Android)
 // MARK: - Preview
 
 #Preview {
@@ -99,3 +100,4 @@ struct FavoriteGridItem: View {
     .padding(Spacing.md)
     .background(AppColors.Background.grouped)
 }
+#endif

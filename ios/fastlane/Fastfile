@@ -1514,6 +1514,8 @@ platform :ios do
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_raw_colors.py"))
     # The committed Glyphs.xcassets must be what the manifest in design/icons generates (ADR 0051).
     sh("python3", "-I", File.join(IOS_ROOT, "scripts", "check_glyph_catalog.py"))
+    # Android's Material color schemes must be what the design tokens give (design/android.md).
+    sh("python3", "-I", File.join(File.dirname(IOS_ROOT), "android", "scripts", "material_theme.py"), "--check")
     script = File.join(IOS_ROOT, "scripts", "check_swift_style.py")
     sh("python3", "-I", script, "--base", options[:base] || default_test_base)
   end

@@ -2,7 +2,7 @@ import CoreUtilities
 import DocumentFileStorage
 import Foundation
 
-/// The documents of other apps through Android's Storage Access Framework (ADR 0085).
+/// The documents of other apps through Android's Storage Access Framework (ADR 0086).
 final class AndroidDocumentAccess: DocumentAccess, @unchecked Sendable {
     // MARK: - Public Methods
 

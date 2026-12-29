@@ -1,4 +1,3 @@
-#if !os(Android)
 import Assets
 import SwiftUI
 
@@ -66,11 +65,12 @@ public struct AmountKeypadSheet<Accessory: View>: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.md)
         .padding(.bottom, Spacing.sm)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        .keepsHeightInSheet()
         .presentationDetents([.height(max(contentHeight, Constants.minimumHeight))])
         .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(CornerRadius.sheet)
+        .sheetCornerRadius(CornerRadius.sheet)
     }
 
     private var header: some View {
@@ -145,4 +145,3 @@ public extension AmountKeypadSheet where Accessory == EmptyView {
         }
     }
 }
-#endif

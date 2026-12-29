@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Analytics
 import AppReview
 import Assets
@@ -18,6 +21,8 @@ public protocol PlainFormViewModelDeps {
     var createTransactionUseCase: CreateTransactionUseCase { get }
     var updateTransactionUseCase: UpdateTransactionUseCase { get }
     var confirmDraftUseCase: ConfirmDraftUseCase { get }
+    /// Whether the form offers Repeat at all: only where the Recurring screens are.
+    var offersRepeat: Bool { get }
     var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase { get }
     var recurringOccurrences: any RecurringOccurrencesRunning { get }
     var appReviewService: AppReviewService { get }

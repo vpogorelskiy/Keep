@@ -10,16 +10,16 @@ import SwiftUI
 /// and an "Add your first favorite" row without favorites. Tiles only add transactions; editing and
 /// reordering happen on the Favorites screen. Hidden until the first list arrives, so the empty row never
 /// flashes.
-struct HomeFavoritesSection: View {
+public struct HomeFavoritesSection: View {
     // MARK: - Constructors
 
-    init(viewModel: FavoritesViewModel) {
+    public init(viewModel: FavoritesViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
 
-    var body: some View {
+    public var body: some View {
         content
             // Runs while the section is still empty: the zero-height placeholder keeps it on screen.
             .task {
@@ -80,28 +80,22 @@ private extension HomeFavoritesSection {
     }
 
     func tiles(_ grid: HomeFavoritesGrid) -> some View {
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: Spacing.sm),
-            count: FavoritesViewModel.gridColumns
-        )
-        return LazyVGrid(columns: columns, spacing: Spacing.sm) {
-            ForEach(grid.favorites) { favorite in
-                let display = viewModel.display(for: favorite)
-                FavoriteGridItem(
-                    display: display,
-                    isEditMode: false,
-                    onTap: { actionHandler.handle(FavoritesActions.tapFavorite(id: favorite.id)) },
-                    // Home has no edit mode: delete and reorder are on the Favorites screen.
-                    onDelete: {},
-                    onMoveEarlier: {},
-                    onMoveLater: {},
-                    tileIdentifier: UITestIdentifiers.Home.favorite(name: display.accessibilityName)
-                )
-            }
-            if grid.showsNewFavoriteTile {
-                FavoriteTile(addTitle: Strings.Common.newFavorite, action: addFavorite)
-                    .accessibilityIdentifier(UITestIdentifiers.Home.newFavorite)
-            }
+        FavoritesTileGrid(
+            favorites: grid.favorites,
+            newFavoriteIdentifier: grid.showsNewFavoriteTile ? UITestIdentifiers.Home.newFavorite : nil,
+            onAdd: addFavorite
+        ) { favorite in
+            let display = viewModel.display(for: favorite)
+            FavoriteGridItem(
+                display: display,
+                isEditMode: false,
+                onTap: { actionHandler.handle(FavoritesActions.tapFavorite(id: favorite.id)) },
+                // Home has no edit mode: delete and reorder are on the Favorites screen.
+                onDelete: {},
+                onMoveEarlier: {},
+                onMoveLater: {},
+                tileIdentifier: UITestIdentifiers.Home.favorite(name: display.accessibilityName)
+            )
         }
     }
 

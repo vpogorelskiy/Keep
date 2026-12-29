@@ -4,7 +4,7 @@ import SkipFuse
 import SwiftUI
 
 extension View {
-    /// Gives the items of the Material navigation bar their names for TalkBack.
+    /// Sizes and colors the Material navigation bar for icons without labels and names its items for TalkBack.
     ///
     /// The bar draws icons only, and SkipUI drops an `accessibilityLabel` set in `tabItem`.
     /// - Parameter labels: One name per tab, in bar order. `nil` hides the item: it has its own control on top.
@@ -18,20 +18,31 @@ extension View {
 }
 
 #if SKIP
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 
 struct TabBarAccessibilityModifier: ContentModifier {
     let labels: [String]
 
     func modify(view: any View) -> any View {
         view.material3NavigationBar { options in
-            options.copy(itemModifier: { index in
+            // The bar draws behind the system's gesture area, which its own height includes.
+            let barColor = MaterialTheme.colorScheme.surfaceContainer
+            let itemColors = NavigationBarItemDefaults.colors(indicatorColor: MaterialTheme.colorScheme.secondaryContainer)
+            let gestureArea = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            return options.copy(modifier: options.modifier.height(64.dp + gestureArea), containerColor: barColor, itemModifier: { index in
                 let label = labels[index]
                 return label.isEmpty ? Modifier.clearAndSetSemantics {} : Modifier.semantics { contentDescription = label }
-            })
+            }, itemColors: itemColors)
         }
     }
 }

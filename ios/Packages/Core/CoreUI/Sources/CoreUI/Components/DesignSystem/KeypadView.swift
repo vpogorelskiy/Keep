@@ -8,7 +8,6 @@ public enum KeypadKey: Equatable, Sendable {
     case delete
 }
 
-#if !os(Android)
 /// The app's amount keypad (Add Transaction, Add Category, Receipt Total). It only emits keys;
 /// building the amount is up to the caller. Digit keys are filled; "." and delete have no fill so
 /// they read as function keys.
@@ -27,15 +26,16 @@ public struct KeypadView: View {
     }
 
     public var body: some View {
-        Grid(horizontalSpacing: Constants.spacing, verticalSpacing: Constants.spacing) {
+        // Stacks, not a `Grid`, which SkipUI lacks: the keys share each row's width equally either way.
+        VStack(spacing: Constants.spacing) {
             ForEach(Constants.digitRows, id: \.self) { row in
-                GridRow {
+                HStack(spacing: Constants.spacing) {
                     ForEach(row, id: \.self) { digit in
                         key(.digit(digit), identifier: UITestIdentifiers.Keypad.key("\(digit)")) { Text("\(digit)") }
                     }
                 }
             }
-            GridRow {
+            HStack(spacing: Constants.spacing) {
                 key(.decimalSeparator, identifier: UITestIdentifiers.Keypad.decimalSeparator) { Text(decimalSeparator) }
                 key(.digit(0), identifier: UITestIdentifiers.Keypad.key("0")) { Text("0") }
                 key(.delete, identifier: UITestIdentifiers.Keypad.delete) {
@@ -79,4 +79,3 @@ private extension KeypadView {
         .accessibilityIdentifier(identifier)
     }
 }
-#endif

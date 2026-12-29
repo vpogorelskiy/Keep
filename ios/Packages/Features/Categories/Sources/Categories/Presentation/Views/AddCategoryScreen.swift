@@ -252,6 +252,7 @@ private extension AddCategoryScreen {
     }
 }
 
+#if !os(Android)
 #Preview {
     AddCategoryScreen(
         viewModel: AddCategoryViewModel(deps: PreviewAddCategoryDeps()),
@@ -287,3 +288,4 @@ private class MockCategoryRepository: CategoryRepository {
         }
     }
 }
+#endif

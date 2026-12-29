@@ -20,7 +20,7 @@ import StorageApi
 ///   and writes again with the new version. Remote changes arrive by polling or push, through
 ///   ``SpaceFileDelegate/spaceFileDidReceiveRemoteContents(_:)``. Such a provider has no conflict
 ///   copies of other devices. It can keep this device's last contents and offer them as one when the file
-///   opens, so changes that never reached the file aren't lost (``hasUnwrittenChanges``, ADR 0085).
+///   opens, so changes that never reached the file aren't lost (``hasUnwrittenChanges``, ADR 0086).
 /// - **Coordinated write** (iCloud Drive through `UIDocument`). Writes go through file coordination
 ///   and always succeed against the current file, so the expected version is ignored. When two
 ///   devices saved offline, iCloud keeps the losing version as a conflict copy. The provider then

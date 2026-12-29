@@ -1,4 +1,4 @@
-# 0085. Android keeps a shared space in a document the user picks, with a working copy of its own (2026-12-29)
+# 0086. Android keeps a shared space in a document the user picks, with a working copy of its own (2026-12-29)
 
 Status: Accepted (KEEP-142). Extends 0073 (storage-provider seam); follows 0033 (failed opens never write) and
 0084 (Android's composition root).
