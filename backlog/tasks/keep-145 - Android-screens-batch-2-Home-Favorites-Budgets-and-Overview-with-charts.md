@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T14:44:00Z'
+updated_date: '2026-12-29T19:12:00Z'
 labels:
   - android
   - skip
@@ -143,6 +143,8 @@ A plan changed on Android (an amount and a new category) was still there after a
 
 **Sheet titles (user, 2026-12-29):** sheets centre their titles too. `centeredTopBarTitles()` moved from `AndroidTabScreen` to `MainTabView`, outside the sheets. Checked on the emulator: budget editor, category picker, date, tags, Split, and the tab headers.
 **UI suites approved by the user (2026-12-29):** Transactions, AddTransaction, SplitTransaction and Accounts, 44 tests passed. AppLaunch, FavoriteForm, ApplePayMerchants and DesignSystemGallery are left to the nightly run.
+
+**Penpot (2026-12-29, supersedes the header note above):** all Android tab headers are updated: both Top App Bar variants in the kit, and the Home, Budget, Overview and Transactions boards in light and dark (exports checked). Sheet boards needed no change: the Favorites sheet title was already centred and Add Transaction has none.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
