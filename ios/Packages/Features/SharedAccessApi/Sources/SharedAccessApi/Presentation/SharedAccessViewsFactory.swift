@@ -13,4 +13,8 @@ public protocol SharedAccessViewsFactory {
     /// The screen that blocks the app until it has a valid space file. Lay it over everything while
     /// `DocumentRecoveryHandling.isShowing` is true.
     func buildDocumentRecoveryScreen() -> AnyView
+
+    /// The "Opening your data…" overlay with Cancel. Lay it over everything, always: it draws nothing unless a
+    /// file the user chose takes long to open.
+    func buildDocumentOpeningOverlay() -> AnyView
 }

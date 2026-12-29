@@ -55,6 +55,15 @@ public protocol SpaceFile: AnyObject {
     ///   delegate threw.
     func open() async throws -> SpaceFileVersion?
 
+    /// Keeps the bytes ``SpaceFileDelegate/spaceFileContentsForWrite()`` returns on this device, without waiting for
+    /// the provider.
+    ///
+    /// The caller can go on once this returned `true`, and writes the file with ``write(expecting:)`` later.
+    ///
+    /// - Returns: `false` when the provider keeps nothing, so only a write saves the changes.
+    /// - Throws: An error when the changes couldn't be kept.
+    func keepChanges() throws -> Bool
+
     /// Writes the bytes ``SpaceFileDelegate/spaceFileContentsForWrite()`` returns.
     ///
     /// - Parameter version: The version the caller last saw. A conditional-write provider writes only
@@ -96,6 +105,8 @@ public protocol SpaceFile: AnyObject {
 
 public extension SpaceFile {
     var hasUnwrittenChanges: Bool { false }
+
+    func keepChanges() throws -> Bool { false }
 }
 
 // MARK: - SpaceFileDelegate

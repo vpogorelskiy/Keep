@@ -36,7 +36,35 @@ final class SharedDocumentStoreTests: XCTestCase {
 
         try await sut.save(makeAccount("mine"), id: "mine")
 
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine", "other"] }
         XCTAssertEqual(try sharedAccountIds(), ["first", "mine", "other"])
+    }
+
+    /// The form the user saved waits for the save, and the other app's storage can take many seconds.
+    func testSave_WhileTheStorageHangs_ReturnsAndWritesLater() async throws {
+        let sut = try await openStore()
+        let gate = AsyncGate()
+        access.readGate = gate
+
+        try await sut.save(makeAccount("one"), id: "one")
+        try await sut.save(makeAccount("two"), id: "two")
+
+        XCTAssertEqual(try sharedAccountIds(), ["first"])
+        await gate.open()
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "one", "two"] }
+        XCTAssertEqual(try sharedAccountIds(), ["first", "one", "two"])
+    }
+
+    /// Leaving takes the data along, and the others keep the last change too.
+    func testDisableSharing_RightAfterASave_StillMergesItIntoAChangedFile() async throws {
+        let sut = try await openStore()
+        try writeOnAnotherDevice("other")
+        try await sut.save(makeAccount("mine"), id: "mine")
+
+        try await sut.disableSharing()
+
+        XCTAssertEqual(try sharedAccountIds(), ["first", "mine", "other"])
+        XCTAssertEqual(keptCopies(), [])
     }
 
     func testRecheck_AfterAnotherDeviceWrote_BringsItsChangeInWithoutWritingBack() async throws {
@@ -65,6 +93,7 @@ final class SharedDocumentStoreTests: XCTestCase {
 
         let accounts = try await sut.fetchAll(type: Account.self)
         XCTAssertEqual(Set(accounts.map(\.id)), ["first", "other", "unsent"])
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "other", "unsent"] }
         XCTAssertEqual(try sharedAccountIds(), ["first", "other", "unsent"])
     }
 
@@ -73,17 +102,20 @@ final class SharedDocumentStoreTests: XCTestCase {
         let before = try XCTUnwrap(access.documents[url])
         let overwritten = try await openStore()
         try await overwritten.save(makeAccount("mine"), id: "mine")
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine"] }
         access.documents[url] = before
         try writeOnAnotherDevice("other")
 
         try await makeStore().configure()
 
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine", "other"] }
         XCTAssertEqual(try sharedAccountIds(), ["first", "mine", "other"])
     }
 
     func testConfigure_WhenTheFileNowHoldsAnotherSpace_LeavesTheKeptChangesOut() async throws {
         let sut = try await openStore()
         try await sut.save(makeAccount("mine"), id: "mine")
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine"] }
         let other = DocumentSchema.makeEmptyDocument()
         try add("elsewhere", to: other)
         access.documents[url] = other.save()
@@ -231,6 +263,8 @@ private extension SharedDocumentStoreTests {
 private final class InMemoryDocumentAccess: DocumentAccess, @unchecked Sendable {
     var documents: [URL: Data] = [:]
     var failsWrites = false
+    /// Holds reads back until the gate opens.
+    var readGate: AsyncGate?
 
     func metadata(of url: URL) async throws -> DocumentMetadata {
         // No modification date, as from a provider that doesn't tell: every check reads the document.
@@ -238,7 +272,8 @@ private final class InMemoryDocumentAccess: DocumentAccess, @unchecked Sendable 
     }
 
     func read(_ url: URL) async throws -> Data {
-        try contents(of: url)
+        await readGate?.wait()
+        return try contents(of: url)
     }
 
     func write(

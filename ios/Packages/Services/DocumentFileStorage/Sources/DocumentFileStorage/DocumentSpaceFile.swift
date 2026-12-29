@@ -10,6 +10,7 @@ import StorageApi
 /// - A write first reads the document. When it changed, nothing is written and the store merges.
 /// - Every write goes to a copy in the app's own storage first. The copy is offered for merging when the file
 ///   opens, so a change survives a failed or interrupted write and another app overwriting it.
+/// - The storage can take many seconds, so saving only waits for that copy (``keepChanges()``).
 ///
 /// A writer that gets in between the read and the write is still overwritten. Its device merges its own copy
 /// back when it opens the file.
@@ -56,6 +57,24 @@ final class DocumentSpaceFile: @unchecked Sendable {
         }
     }
 
+    /// Reads a changed document ahead of ``recheck(knownVersion:)``, which then doesn't have to wait for the storage.
+    ///
+    /// The app holds back saves during a check, but not during this.
+    func readAhead() async {
+        await serial.run {
+            guard isOpen, access.hasPersistedAccess(to: url) else { return }
+            do {
+                let metadata = try await access.metadata(of: url)
+                guard !isSettled(metadata) else { return }
+                let document = try await readDocument()
+                lock.withLock { state.documentReadAhead = document }
+            } catch {
+                // The check meets the same problem and reports it.
+                Logger.shared.info("[DocumentSpaceFile] can't read the document ahead: \(error)")
+            }
+        }
+    }
+
     /// Asks for a write when the document has appended changes to fold into a compact file.
     func compactIfNeeded() {
         guard delegate?.spaceFileShouldCompactBeforeSuspending() == true else { return }
@@ -69,6 +88,8 @@ final class DocumentSpaceFile: @unchecked Sendable {
     private let timing: Timing
     /// One read or write of the document at a time.
     private let serial = SerialAccess()
+    /// Keeps a copy from being replaced by an older one. Taken before `lock`.
+    private let keepLock = NSLock()
     private let lock = NSLock()
     private var state = State()
 
@@ -100,6 +121,20 @@ extension DocumentSpaceFile {
         let expiry: Date
     }
 
+    fileprivate struct ReadDocument {
+        let contents: Data
+        /// What the storage said when it was read; nil when it kept changing.
+        let metadata: DocumentMetadata?
+        /// Nil when it can't prove later that the document is unchanged.
+        let settledMetadata: SettledMetadata?
+    }
+
+    /// Contents this device has kept, and a number that is higher for later ones.
+    fileprivate struct KeptContents {
+        let contents: Data
+        let number: Int
+    }
+
     private struct State {
         /// The document's bytes as last read or written, and a number that changes with them.
         var knownContents: Data?
@@ -111,6 +146,8 @@ extension DocumentSpaceFile {
         /// The bytes of a write that didn't finish: the document may hold only the start of them.
         var interruptedWrite: Data?
         var offeredCopy: Data?
+        var documentReadAhead: ReadDocument?
+        var keptNumber = 0
         var keepsUnwrittenChanges = false
         var needsWrite = false
         var isOpen = false
@@ -128,11 +165,14 @@ extension DocumentSpaceFile {
             revision += 1
         }
 
-        mutating func finishWrite(of contents: Data) {
+        mutating func finishWrite(of kept: KeptContents) {
             // Read again on the next check: another app may have written right after this write.
-            setKnown(contents, metadata: nil)
+            setKnown(kept.contents, metadata: nil)
             mergedRevision = revision
             interruptedWrite = nil
+            documentReadAhead = nil
+            // Changes kept while the write ran are still due.
+            guard kept.number == keptNumber else { return }
             keepsUnwrittenChanges = false
             needsWrite = false
         }
@@ -172,14 +212,19 @@ extension DocumentSpaceFile: SpaceFile {
         }
     }
 
+    func keepChanges() throws -> Bool {
+        _ = try keepContentsToWrite()
+        return true
+    }
+
     func write(expecting version: SpaceFileVersion?) async throws -> SpaceFileWriteResult {
         try await serial.run {
-            let contents = try keepContentsToWrite()
+            let kept = try keepContentsToWrite()
             let remote = try await readDocument()
-            if let mismatch = checkForChange(remote, expecting: version, writing: contents) {
+            if let mismatch = checkForChange(remote, expecting: version, writing: kept.contents) {
                 return mismatch
             }
-            return .written(try await replaceDocument(remote.contents, with: contents))
+            return .written(try await replaceDocument(remote.contents, with: kept))
         }
     }
 
@@ -200,8 +245,11 @@ extension DocumentSpaceFile: SpaceFile {
     }
 
     /// Also hands a changed document to the store for merging, and asks for a write that is still due.
+    ///
+    /// Does nothing while the document is being read or written: saves wait for a check, and a write finds a
+    /// changed document itself.
     func recheck(knownVersion: SpaceFileVersion?) async -> SpaceFileRecheck {
-        await serial.run {
+        await serial.runIfIdle {
             guard access.hasPersistedAccess(to: url) else { return .lost(.accessDenied) }
             do {
                 return try await receiveChanges()
@@ -213,7 +261,7 @@ extension DocumentSpaceFile: SpaceFile {
                 Logger.shared.info("[DocumentSpaceFile] can't check the document now: \(error)")
                 return .unchanged
             }
-        }
+        } ?? .unchanged
     }
 
     /// Tries a write that is still due once, without the store's merge. The kept copy has what it can't write.
@@ -221,10 +269,10 @@ extension DocumentSpaceFile: SpaceFile {
         await serial.run {
             if lock.withLock({ state.keepsUnwrittenChanges || state.needsWrite }) {
                 do {
-                    let contents = try keepContentsToWrite()
+                    let kept = try keepContentsToWrite()
                     let remote = try await readDocument()
-                    if checkForChange(remote, expecting: nil, writing: contents) == nil {
-                        _ = try await replaceDocument(remote.contents, with: contents)
+                    if checkForChange(remote, expecting: nil, writing: kept.contents) == nil {
+                        _ = try await replaceDocument(remote.contents, with: kept)
                     } else {
                         Logger.shared.info("[DocumentSpaceFile] the document changed before closing; keeping the changes here")
                     }
@@ -244,12 +292,6 @@ extension DocumentSpaceFile: SpaceFile {
 // MARK: - Private Methods
 
 private extension DocumentSpaceFile {
-    struct ReadDocument {
-        let contents: Data
-        /// Nil when it can't prove later that the document is unchanged.
-        let settledMetadata: SettledMetadata?
-    }
-
     /// Reads the document, again when it changed meanwhile: another app may be writing it.
     func readDocument() async throws -> ReadDocument {
         var before = try await access.metadata(of: url)
@@ -257,11 +299,27 @@ private extension DocumentSpaceFile {
             let contents = try await access.read(url)
             let after = try await access.metadata(of: url)
             if before == after {
-                return ReadDocument(contents: contents, settledMetadata: settled(after))
+                return ReadDocument(contents: contents, metadata: after, settledMetadata: settled(after))
             }
             before = after
         }
-        return ReadDocument(contents: try await access.read(url), settledMetadata: nil)
+        return ReadDocument(contents: try await access.read(url), metadata: nil, settledMetadata: nil)
+    }
+
+    /// Returns the document read ahead if `metadata` still belongs to it, or reads it now. It is used once.
+    func documentReadAhead(matching metadata: DocumentMetadata) async throws -> ReadDocument {
+        let ahead = lock.withLock {
+            defer { state.documentReadAhead = nil }
+            return state.documentReadAhead
+        }
+        if let ahead, ahead.metadata == metadata { return ahead }
+        return try await readDocument()
+    }
+
+    /// Whether `metadata` proves that the document is still the known one.
+    func isSettled(_ metadata: DocumentMetadata) -> Bool {
+        guard let settled = lock.withLock({ state.settledMetadata }) else { return false }
+        return settled.metadata == metadata && timing.now() < settled.expiry
     }
 
     /// Returns `metadata` as a proof for later checks, or `nil` when the document was modified too recently.
@@ -286,8 +344,10 @@ private extension DocumentSpaceFile {
     }
 
     /// Returns the bytes to write, once this device has kept them.
-    func keepContentsToWrite() throws -> Data {
+    func keepContentsToWrite() throws -> KeptContents {
         guard let delegate else { throw DocumentOpenError.readFailed(description: "No delegate") }
+        keepLock.lock()
+        defer { keepLock.unlock() }
         let contents = try delegate.spaceFileContentsForWrite()
         do {
             try workingCopies.save(contents, for: url)
@@ -299,8 +359,11 @@ private extension DocumentSpaceFile {
             }
             throw error
         }
-        lock.withLock { state.keepsUnwrittenChanges = true }
-        return contents
+        return lock.withLock {
+            state.keepsUnwrittenChanges = true
+            state.keptNumber += 1
+            return KeptContents(contents: contents, number: state.keptNumber)
+        }
     }
 
     /// Returns a mismatch when the document has contents the store hasn't merged, or `nil` when it can be replaced.
@@ -320,28 +383,27 @@ private extension DocumentSpaceFile {
 
     func replaceDocument(
         _ current: Data,
-        with contents: Data
+        with kept: KeptContents
     ) async throws -> SpaceFileVersion {
-        if contents != current {
-            lock.withLock { state.interruptedWrite = contents }
-            try await access.write(contents, to: url)
+        if kept.contents != current {
+            lock.withLock { state.interruptedWrite = kept.contents }
+            try await access.write(kept.contents, to: url)
         }
         return lock.withLock {
-            state.finishWrite(of: contents)
+            state.finishWrite(of: kept)
             return state.version
         }
     }
 
     func receiveChanges() async throws -> SpaceFileRecheck {
         let metadata = try await access.metadata(of: url)
-        if let settled = lock.withLock({ state.settledMetadata }),
-           settled.metadata == metadata, timing.now() < settled.expiry {
+        if isSettled(metadata) {
             askForDueWrite()
             return .unchanged
         }
         var failure: Error?
         for attempt in 1...Constants.readsOfAnUnreadableDocument {
-            let remote = try await readDocument()
+            let remote = attempt == 1 ? try await documentReadAhead(matching: metadata) : try await readDocument()
             if lock.withLock({ remote.contents == state.knownContents && state.mergedRevision == state.revision }) {
                 lock.withLock { state.settledMetadata = remote.settledMetadata }
                 askForDueWrite()

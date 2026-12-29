@@ -15,6 +15,8 @@ final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {
     var readDelay: Duration?
     /// Called after a read took its bytes, before it returns them.
     var onRead: (() -> Void)?
+    /// Holds a read back after ``onRead`` until the gate opens.
+    var readGate: AsyncGate?
     private(set) var readCount = 0
     private(set) var writeCount = 0
     private(set) var persisted: Set<URL> = []
@@ -63,6 +65,7 @@ final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {
         let contents = try document(at: url).contents
         readCount += 1
         onRead?()
+        await readGate?.wait()
         return contents
     }
 
@@ -116,4 +119,27 @@ private extension FakeDocumentAccess {
         guard let document = documents[url] else { throw DocumentAccessError.notFound }
         return document
     }
+}
+
+// MARK: - AsyncGate
+
+/// Lets everyone through once it is open.
+actor AsyncGate {
+    // MARK: - Public Methods
+
+    func wait() async {
+        guard !isOpen else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func open() {
+        isOpen = true
+        waiters.forEach { $0.resume() }
+        waiters = []
+    }
+
+    // MARK: - Private Variables
+
+    private var isOpen = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
 }

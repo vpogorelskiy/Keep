@@ -109,7 +109,7 @@ public final class AutomergeStoreImpl {
     // Lazy so the closures can capture `self` weakly after initialization.
     private lazy var lifecycle = DocumentLifecycle(
         onExternalChange: { [weak self] in self?.externalChangesBroadcast.send($0) },
-        onNeedsWrite: { [weak self] in self?.saveSoon($0) }
+        onNeedsWrite: { [weak self] in self?.writeSoon($0) }
     )
 
     private var context: DocumentContext?
@@ -309,6 +309,7 @@ extension AutomergeStoreImpl: SyncableStorageProtocol {
 
     public func syncNow() async throws {
         try await saveDocument()
+        await context?.session.backgroundWrites.finish()
         sendSyncedIfWritten()
     }
 }
@@ -360,7 +361,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         let oldContext = context
         context = newContext
         if let oldContext {
-            Task { await oldContext.file.close() }
+            Task { [lifecycle] in await lifecycle.close(oldContext) }
         }
         isConfigured = true
         // Opening a file replaces the data on this device. The reflected heads don't cover this
@@ -672,14 +673,35 @@ private extension AutomergeStoreImpl {
         analytics.track(.documentOpened(storage: isShared ? .shared : .local))
     }
 
-    /// Saves the open document to its file.
+    /// Saves the open document.
+    ///
+    /// A file that keeps the changes on this device is written in the background: its provider can take many
+    /// seconds, and the form the user saved waits for this call (ADR 0085). Any other file is written first.
+    /// - Throws: `AutomergeStoreError.saveFailed` when the changes are neither kept nor written.
+    func saveDocument() async throws {
+        guard let ctx = context else { throw AutomergeStoreError.notConfigured }
+        let isKept: Bool
+        do {
+            isKept = try ctx.file.keepChanges()
+        } catch {
+            Logger.shared.error("[AutomergeStore] keeping the changes to '\(ctx.fileURL.lastPathComponent)' failed: \(error)")
+            return try reportSaveFailure(of: ctx.file)
+        }
+        guard isKept else { return try await writeDocument(of: ctx) }
+        // A file that is behind stays reported as that until a write succeeds.
+        if !isReportedBehind {
+            syncStatus.send(.syncing)
+        }
+        writeSoon(ctx.session)
+    }
+
+    /// Writes the document to its file.
     ///
     /// When a conditional-write provider finds a newer remote file, the store merges it, publishes what
     /// it brought in, and writes again, up to `Constants.maxWriteRetries` times (ADR 0073). iCloud never
     /// reports a newer file.
     /// - Throws: `AutomergeStoreError.saveFailed`, unless the file keeps the changes to write them later.
-    func saveDocument() async throws {
-        guard let ctx = context else { throw AutomergeStoreError.notConfigured }
+    func writeDocument(of ctx: DocumentContext) async throws {
         var retries = 0
         while true {
             let result: SpaceFileWriteResult
@@ -692,7 +714,8 @@ private extension AutomergeStoreImpl {
             switch result {
             case .written(let version):
                 ctx.session.version = version
-                if case .error = syncStatus.value {
+                // Changes made during the write are written next.
+                if isReportedBehind || syncStatus.value == .syncing, !ctx.file.hasUnwrittenChanges {
                     syncStatus.send(.synced)
                 }
                 Logger.shared.debug("Saved Automerge document to disk")
@@ -727,9 +750,13 @@ private extension AutomergeStoreImpl {
             throw AutomergeStoreError.saveFailed
         }
         Logger.shared.warning("[AutomergeStore] '\(file.url.lastPathComponent)' is behind; its changes are kept on this device")
-        if case .error = syncStatus.value { return }
+        if isReportedBehind { return }
         analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
         syncStatus.send(.error("The shared file isn't up to date"))
+    }
+
+    var isReportedBehind: Bool {
+        if case .error = syncStatus.value { true } else { false }
     }
 
     func sendSyncedIfWritten() {
@@ -737,14 +764,14 @@ private extension AutomergeStoreImpl {
         syncStatus.send(.synced)
     }
 
-    /// Saves the document of `session` when its file asks for it, if it is still the open one.
-    func saveSoon(_ session: DocumentSession) {
-        Task { [weak self] in
-            guard let self, context?.session === session else { return }
+    /// Writes the document of `session` in the background, if it is still the open one by then.
+    func writeSoon(_ session: DocumentSession) {
+        session.backgroundWrites.request { [weak self, weak session] in
+            guard let self, let context, context.session === session else { return }
             do {
-                try await saveDocument()
+                try await writeDocument(of: context)
             } catch {
-                // Logged and tracked by `saveDocument`; the file asks again.
+                // Logged and tracked by `writeDocument`; the file asks again.
                 Logger.shared.info("[AutomergeStore] the write the file asked for failed: \(error)")
             }
         }
@@ -827,7 +854,7 @@ private extension AutomergeStoreImpl {
                 await lifecycle.closeDiscardingChanges(context)
             } else {
                 // The task keeps the shared file's access alive until pending changes are written.
-                Task { await context.file.close() }
+                Task { [lifecycle] in await lifecycle.close(context) }
             }
         }
         fileProvider.unlink()

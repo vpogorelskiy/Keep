@@ -32,6 +32,10 @@ public final class SharedAccessViewsFactoryImpl: SharedAccessViewsFactory {
         AnyView(DocumentRecoveryScreen(viewModel: recovery))
     }
 
+    public func buildDocumentOpeningOverlay() -> AnyView {
+        AnyView(DocumentOpeningOverlay(documentOpenCoordinator: recovery.documentOpenCoordinator))
+    }
+
     // MARK: - Private Variables
 
     private let deps: Deps

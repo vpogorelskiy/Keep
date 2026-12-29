@@ -11,6 +11,12 @@ struct WorkingCopyStore: Sendable {
 
     let directory: URL
 
+    // MARK: - Constructors
+
+    init(directory: URL) {
+        self.directory = directory
+    }
+
     // MARK: - Public Methods
 
     /// Returns the copy kept for the document, or `nil` when there is none or it can't be read.
@@ -29,8 +35,10 @@ struct WorkingCopyStore: Sendable {
         _ contents: Data,
         for url: URL
     ) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try contents.write(to: fileURL(for: url), options: .atomic)
+        try lock.withLock {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try contents.write(to: fileURL(for: url), options: .atomic)
+        }
     }
 
     /// Removes the document's copy. Best effort: a failure is logged.
@@ -38,10 +46,27 @@ struct WorkingCopyStore: Sendable {
         removeItem(at: fileURL(for: url))
     }
 
-    /// Removes every copy. Best effort: a failure is logged.
-    func removeAll() {
-        removeItem(at: directory)
+    /// Removes every copy but the one of the document at `keptURL`. Best effort: a failure is logged.
+    func removeAll(except keptURL: URL?) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        do {
+            let keptName = keptURL.map { fileURL(for: $0).lastPathComponent }
+            for copy in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            where copy.lastPathComponent != keptName {
+                removeItem(at: copy)
+            }
+        } catch {
+            Logger.shared.error("[WorkingCopyStore] can't list the kept copies: \(error)")
+        }
     }
+
+    // MARK: - Private Variables
+
+    /// Shared by the copies of this value. Saving goes through a temporary file in the directory, which
+    /// ``removeAll(except:)`` must not take away.
+    private let lock = NSLock()
 }
 
 // MARK: - Private Methods

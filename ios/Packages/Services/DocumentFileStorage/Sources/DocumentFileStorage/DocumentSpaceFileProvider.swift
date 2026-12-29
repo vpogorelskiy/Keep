@@ -57,6 +57,13 @@ public final class DocumentSpaceFileProvider {
         openFiles().first { $0.url == linkedFileURL }?.compactIfNeeded()
     }
 
+    /// Reads the open shared file when it changed, so that the check that follows doesn't wait for its storage.
+    ///
+    /// Saves wait during a check, but not during this.
+    public func readOpenFileAhead() async {
+        await openFiles().first { $0.url == linkedFileURL }?.readAhead()
+    }
+
     // MARK: - Private Variables
 
     private let localProvider: SpaceFileProvider
@@ -137,7 +144,9 @@ extension DocumentSpaceFileProvider: SpaceFileProvider {
         let previous = linkedFileURL
         userDefaultsStorage.remove(forKey: .sharedDocumentAddress)
         userDefaultsStorage.remove(forKey: .sharedDocumentName)
-        workingCopies.removeAll()
+        // An open document may still be written, which needs its copy. That one goes once the document is closed.
+        let openURL = openFiles().first { $0.url == previous }?.url
+        workingCopies.removeAll(except: openURL)
         if let previous {
             retire(previous) { [workingCopies] _ in workingCopies.remove(for: previous) }
         }

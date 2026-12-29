@@ -1,5 +1,6 @@
 import AutomergeStoreApi
 import CoreUtilities
+import DocumentFileStorage
 import FactoryKit
 import Observation
 import SharedAccessApi
@@ -51,7 +52,7 @@ final class DocumentOpener: DocumentOpenCoordinating {
         guard !areAutomaticChecksPaused else { return }
         switch deps.cloudSharing.documentAvailability {
         case .available:
-            Task { await deps.documentRecovery.recheckOpenDocument() }
+            Task { await recheckOpenDocument() }
         case .unavailable:
             open()
         case .closed, .opening:
@@ -80,6 +81,8 @@ final class DocumentOpener: DocumentOpenCoordinating {
     }
 
     func recheckOpenDocument() async {
+        // Saves wait for the check, so the slow part comes before it.
+        await deps.spaceFileProvider.readOpenFileAhead()
         await deps.documentRecovery.recheckOpenDocument()
     }
 
@@ -92,8 +95,8 @@ final class DocumentOpener: DocumentOpenCoordinating {
     @ObservationIgnored private var isInForeground = true
     @ObservationIgnored private var localRepairFailed = false
     @ObservationIgnored private var areAutomaticChecksPaused = false
-    @ObservationIgnored private lazy var monitor = SharedDocumentMonitor {
-        await ContainerDocumentOpenerDeps().documentRecovery.recheckOpenDocument()
+    @ObservationIgnored private lazy var monitor = SharedDocumentMonitor { [weak self] in
+        await self?.recheckOpenDocument()
     }
     private var deps: ContainerDocumentOpenerDeps { ContainerDocumentOpenerDeps() }
 }
@@ -163,6 +166,7 @@ private struct ContainerDocumentOpenerDeps {
     var automergeStore: any AutomergeStoreApi.AutomergeStore { Container.shared.automergeStoreImpl() }
     var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
+    var spaceFileProvider: DocumentSpaceFileProvider { Container.shared.spaceFileProvider() }
 
     func syncStatusUpdates() -> AsyncStream<SyncStatus> {
         Container.shared.syncableStorage().syncStatusUpdates()

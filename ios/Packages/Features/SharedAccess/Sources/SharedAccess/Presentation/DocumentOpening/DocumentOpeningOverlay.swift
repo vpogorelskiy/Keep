@@ -1,6 +1,7 @@
 import Assets
 import CoreUI
 import CoreUtilities
+import SharedAccessApi
 import StorageApi
 import SwiftUI
 
@@ -8,18 +9,17 @@ import SwiftUI
 /// is downloading the file, and offers Cancel once the open has run for a while. Opens the app
 /// started itself never show it: the app stays usable while they run.
 struct DocumentOpeningOverlay: View {
-    let availability: DocumentAvailability
-    let onCancel: () -> Void
+    let documentOpenCoordinator: any DocumentOpenCoordinating
 
     @State private var isVisible = false
     @State private var showsCancel = false
 
     private var isOpening: Bool {
-        if case .opening(_, .userChosen) = availability { true } else { false }
+        if case .opening(_, .userChosen) = documentOpenCoordinator.availability { true } else { false }
     }
 
     private var isDownloading: Bool {
-        if case .opening(true, _) = availability { true } else { false }
+        if case .opening(true, _) = documentOpenCoordinator.availability { true } else { false }
     }
 
     var body: some View {
@@ -36,7 +36,7 @@ struct DocumentOpeningOverlay: View {
                         .foregroundStyle(AppColors.Text.primary)
                         .multilineTextAlignment(.center)
                     if showsCancel {
-                        Button(Strings.Common.cancel, action: onCancel)
+                        Button(Strings.Common.cancel) { documentOpenCoordinator.cancelOpen() }
                             .font(AppFonts.bodyBold)
                     }
                 }

@@ -8,6 +8,14 @@ actor SerialAccess {
         return try await operation()
     }
 
+    /// Runs the operation now, or returns `nil` when another one is running.
+    func runIfIdle<T>(_ operation: () async throws -> T) async rethrows -> T? {
+        guard !isBusy else { return nil }
+        isBusy = true
+        defer { release() }
+        return try await operation()
+    }
+
     // MARK: - Private Variables
 
     private var isBusy = false

@@ -181,7 +181,106 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertEqual(access.contents(of: url), data("a."))
     }
 
+    // MARK: - Keep
+
+    func test_keepChanges_keepsACopyWithoutAskingTheStorage() async throws {
+        let file = try await openFile("a.")
+        access.failure = .unavailable(description: "offline")
+        delegate.contents = data("a.b.")
+
+        XCTAssertTrue(try file.keepChanges())
+
+        XCTAssertEqual(workingCopies.contents(for: url), data("a.b."))
+        XCTAssertTrue(file.hasUnwrittenChanges)
+    }
+
+    func test_keepChanges_whenTheCopyCantBeKept_failsAndSaysSo() async throws {
+        let file = try await openFile("a.")
+        // A file where the directory belongs.
+        try data("x").write(to: directory)
+        delegate.contents = data("a.b.")
+
+        XCTAssertThrowsError(try file.keepChanges())
+
+        XCTAssertFalse(file.hasUnwrittenChanges, "nothing kept the changes")
+    }
+
+    func test_keepChanges_whileAWriteRuns_leavesThemDue() async throws {
+        let file = try await openFile("a.")
+        delegate.contents = data("a.b.")
+        access.onRead = { [access, delegate, data = data("a.b.c.")] in
+            access?.onRead = nil
+            delegate?.contents = data
+            XCTAssertEqual(try? file.keepChanges(), true)
+        }
+
+        let first = try await file.write(expecting: nil)
+
+        XCTAssertTrue(first.isWritten)
+        XCTAssertEqual(access.contents(of: url), data("a.b."))
+        XCTAssertEqual(workingCopies.contents(for: url), data("a.b.c."))
+        XCTAssertTrue(file.hasUnwrittenChanges)
+
+        _ = try await file.write(expecting: nil)
+
+        XCTAssertEqual(access.contents(of: url), data("a.b.c."))
+        XCTAssertFalse(file.hasUnwrittenChanges)
+    }
+
     // MARK: - Recheck
+
+    func test_recheck_afterReadingAhead_usesWhatWasRead() async throws {
+        let file = try await openFile("a.")
+        access.put(data("a.other."), at: url)
+        await file.readAhead()
+        let reads = access.readCount
+
+        let result = await file.recheck(knownVersion: nil)
+
+        XCTAssertEqual(result, .unchanged)
+        XCTAssertEqual(delegate.received, [data("a.other.")])
+        XCTAssertEqual(access.readCount, reads)
+    }
+
+    func test_recheck_whenTheDocumentChangedAfterReadingAhead_readsItAgain() async throws {
+        let file = try await openFile("a.")
+        access.put(data("a.other."), at: url)
+        await file.readAhead()
+        access.put(data("a.other.later."), at: url)
+
+        _ = await file.recheck(knownVersion: nil)
+
+        XCTAssertEqual(delegate.received, [data("a.other.later.")])
+    }
+
+    func test_readAhead_ofAnUnchangedDocument_readsNothing() async throws {
+        let file = try await openFile("a.")
+        let reads = access.readCount
+
+        await file.readAhead()
+
+        XCTAssertEqual(access.readCount, reads)
+    }
+
+    func test_recheck_whileAWriteRuns_doesntWaitForIt() async throws {
+        let file = try await openFile("a.")
+        delegate.contents = data("a.b.")
+        let isReading = expectation(description: "the write reads the document")
+        access.onRead = { [access] in
+            access?.onRead = nil
+            isReading.fulfill()
+        }
+        access.readGate = AsyncGate()
+        let write = Task { try await file.write(expecting: nil) }
+        await fulfillment(of: [isReading], timeout: 5)
+
+        let result = await file.recheck(knownVersion: nil)
+        await access.readGate?.open()
+
+        XCTAssertEqual(result, .unchanged)
+        let written = try await write.value
+        XCTAssertTrue(written.isWritten)
+    }
 
     func test_recheck_ofAnUnchangedDocument_readsNothing() async throws {
         let file = try await openFile("a.")

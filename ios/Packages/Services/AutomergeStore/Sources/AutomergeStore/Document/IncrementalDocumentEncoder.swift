@@ -10,6 +10,7 @@ import Foundation
 /// already written. The heads of the last write are tracked here rather than relying on
 /// `encodeNewChanges()`, whose marker any other `save()` of the document would reset. Every so
 /// often the chunks are folded into a fresh full save (compaction) so the file doesn't keep growing.
+/// Safe to call from any thread: a save keeps the contents while a write of earlier ones still runs.
 final class IncrementalDocumentEncoder {
 
     private enum Constants {
@@ -36,32 +37,28 @@ final class IncrementalDocumentEncoder {
 
     // MARK: - Public Variables
 
-    private(set) var appendedChunkCount = 0
+    var appendedChunkCount: Int {
+        lock.withLock { chunkCount }
+    }
 
     // MARK: - Public Methods
 
     /// Returns the bytes to write: the previous contents plus the new changes, or a full save when
     /// compaction is due.
     func contents() -> Data {
-        guard let persistedData, !needsCompaction else { return compact() }
-        let heads = document.heads()
-        guard heads != persistedHeads else { return persistedData }
-        guard let chunk = try? document.encodeChangesSince(heads: persistedHeads) else { return compact() }
-        let appended = persistedData + chunk
-        self.persistedData = appended
-        persistedHeads = heads
-        appendedChunkCount += 1
-        return appended
+        lock.withLock { nextContents() }
     }
 
     /// Makes the next `contents()` a full save, for example before the app goes to the background.
     func requestCompaction() {
-        compactionRequested = true
+        lock.withLock { compactionRequested = true }
     }
 
     // MARK: - Private Variables
 
     private let document: Document
+    private let lock = NSLock()
+    private var chunkCount = 0
     private var persistedData: Data?
     private var persistedHeads: Set<ChangeHash>
     private var baseSize: Int
@@ -71,8 +68,20 @@ final class IncrementalDocumentEncoder {
 // MARK: - Private Methods
 
 private extension IncrementalDocumentEncoder {
+    func nextContents() -> Data {
+        guard let persistedData, !needsCompaction else { return compact() }
+        let heads = document.heads()
+        guard heads != persistedHeads else { return persistedData }
+        guard let chunk = try? document.encodeChangesSince(heads: persistedHeads) else { return compact() }
+        let appended = persistedData + chunk
+        self.persistedData = appended
+        persistedHeads = heads
+        chunkCount += 1
+        return appended
+    }
+
     var needsCompaction: Bool {
-        guard !compactionRequested, appendedChunkCount < Constants.maxAppendedChunks else { return true }
+        guard !compactionRequested, chunkCount < Constants.maxAppendedChunks else { return true }
         let appendedBytes = (persistedData?.count ?? 0) - baseSize
         return appendedBytes > max(Constants.minAppendedBytesToCompact, Int(Double(baseSize) * Constants.maxAppendedRatio))
     }
@@ -83,7 +92,7 @@ private extension IncrementalDocumentEncoder {
         persistedData = data
         persistedHeads = document.heads()
         baseSize = data.count
-        appendedChunkCount = 0
+        chunkCount = 0
         compactionRequested = false
         return data
     }

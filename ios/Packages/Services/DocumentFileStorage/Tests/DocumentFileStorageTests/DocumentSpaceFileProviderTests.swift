@@ -122,6 +122,21 @@ final class DocumentSpaceFileProviderTests: XCTestCase {
         XCTAssertNil(workingCopies.contents(for: first), "the copy the last write made is gone too")
     }
 
+    func test_unlink_whileTheDocumentIsOpen_keepsItsCopyUntilItIsClosed() async throws {
+        let (file, delegate) = try await openLinkedFile()
+        delegate.contents = Data("a.b.".utf8)
+        _ = try file.keepChanges()
+        try workingCopies.save(Data("old.".utf8), for: second)
+
+        provider.unlink()
+
+        XCTAssertNotNil(workingCopies.contents(for: first))
+        XCTAssertNil(workingCopies.contents(for: second))
+        await file.close()
+        XCTAssertNil(workingCopies.contents(for: first))
+        XCTAssertEqual(access.contents(of: first), Data("a.b.".utf8))
+    }
+
     func test_compactOpenFile_asksForAWriteOnlyWhenTheDocumentWantsIt() async throws {
         let (file, delegate) = try await openLinkedFile()
 

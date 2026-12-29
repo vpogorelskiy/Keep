@@ -59,13 +59,15 @@ final class DocumentLifecycle {
         if let existing {
             // The task keeps `existing`, and with it the file's access, alive until the close (which
             // writes pending changes) has finished.
-            Task { await existing.file.close() }
+            Task { await close(existing) }
         }
         return DocumentContext(session: session, document: injected)
     }
 
     /// Closes the context's file, writing pending changes first.
     func close(_ context: DocumentContext) async {
+        // Unlike the write on close, these merge a file that another device changed.
+        await context.session.backgroundWrites.finish()
         await context.file.close()
     }
 

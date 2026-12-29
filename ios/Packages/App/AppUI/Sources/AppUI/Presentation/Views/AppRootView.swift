@@ -25,6 +25,8 @@ struct AppRootView: View {
     private let recovery: any DocumentRecoveryHandling
     /// The recovery screen, built by `SharedAccessViewsFactory`; shown while ``isShowingRecovery``.
     private let recoveryScreen: AnyView
+    /// Shows while a file the user chose opens; built by `SharedAccessViewsFactory`.
+    private let openingOverlay: AnyView
     /// The first-launch intro, built by `IntroGuideViewsFactory`; shown while `isShowingIntroGuide`.
     private let introGuide: AnyView
 
@@ -56,11 +58,13 @@ struct AppRootView: View {
         viewModel: @autoclosure @escaping () -> AppRootViewModel,
         recovery: any DocumentRecoveryHandling,
         recoveryScreen: AnyView,
+        openingOverlay: AnyView,
         introGuide: AnyView
     ) {
         _viewModel = State(wrappedValue: viewModel())
         self.recovery = recovery
         self.recoveryScreen = recoveryScreen
+        self.openingOverlay = openingOverlay
         self.introGuide = introGuide
     }
 
@@ -83,7 +87,7 @@ struct AppRootView: View {
             }
         }
         .overlay {
-            DocumentOpeningOverlay(availability: viewModel.availability, onCancel: viewModel.cancelOpen)
+            openingOverlay
         }
         .onChange(of: isShowingRecovery) { _, isShowing in
             if isShowing {

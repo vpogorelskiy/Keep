@@ -41,6 +41,7 @@ final class DocumentSession {
     // MARK: - Public Variables
 
     let file: SpaceFile
+    let backgroundWrites = BackgroundWrites()
 
     /// The document, once the file has opened (or the one injected to merge the file into).
     var document: SpaceDocument? {

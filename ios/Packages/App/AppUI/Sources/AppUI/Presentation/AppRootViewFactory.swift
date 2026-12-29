@@ -28,6 +28,7 @@ public final class AppRootViewFactory {
             viewModel: AppRootViewModel(deps: self.deps),
             recovery: recovery,
             recoveryScreen: sharedAccessViewsFactory.buildDocumentRecoveryScreen(),
+            openingOverlay: sharedAccessViewsFactory.buildDocumentOpeningOverlay(),
             introGuide: introGuideViewsFactory.makeIntroGuideView()
         )
     }

@@ -36,11 +36,6 @@ final class AppRootViewModel {
 
     // MARK: - Public Variables
 
-    /// Whether the synced document is open, opening, or unavailable (and why).
-    var availability: DocumentAvailability {
-        documentOpenCoordinator.availability
-    }
-
     /// The first-launch intro (IntroGuide) has steps left, such as "Share usage statistics" (ADR 0050): it
     /// covers the tabs.
     var isShowingIntroGuide: Bool {
@@ -69,10 +64,6 @@ final class AppRootViewModel {
     }
 
     // MARK: - Public Methods
-
-    func cancelOpen() {
-        documentOpenCoordinator.cancelOpen()
-    }
 
     /// Closes everything presented, discarding unsaved input: the recovery screen is taking over.
     func dismissEverythingPresented() {

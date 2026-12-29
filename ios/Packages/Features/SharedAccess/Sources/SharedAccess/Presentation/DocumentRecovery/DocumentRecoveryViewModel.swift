@@ -65,6 +65,8 @@ public final class DocumentRecoveryViewModel {
     // MARK: - Public Variables
 
     var storage: SharedSpaceStorage { deps.storage }
+    /// Also behind the overlay that shows while a chosen file opens.
+    var documentOpenCoordinator: any DocumentOpenCoordinating { deps.documentOpenCoordinator }
     private(set) var isRetrying = false
     private(set) var isWorking = false
     private(set) var feedback: Feedback?

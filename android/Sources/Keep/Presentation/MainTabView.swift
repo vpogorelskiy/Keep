@@ -45,6 +45,7 @@ struct MainTabView: View {
             if recovery.isShowing {
                 Container.shared.sharedAccessViewsFactory().buildDocumentRecoveryScreen()
             }
+            Container.shared.sharedAccessViewsFactory().buildDocumentOpeningOverlay()
         }
         .environment(\.settingsNavigationHandler, settingsHandler)
         .sheet(isPresented: $isAddPresented) {
