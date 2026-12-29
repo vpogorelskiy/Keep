@@ -36,7 +36,6 @@ struct AndroidTabScreen<Content: View>: View {
                     }
                 }
         }
-        .centeredTopBarTitles()
     }
 
     // MARK: - Private Variables

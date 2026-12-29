@@ -144,7 +144,7 @@ isn't here: the iOS app is `ios/`.
 - Lists have no edit mode and views no drag and drop: favorites are reordered in the list layout, with a long press.
 - SkipUI doesn't animate custom shapes: a selected slice of Overview's donut changes size at once (ADR 0085). TalkBack
   reads the category rows, not the slices.
-- SkipUI starts a title at the bar's leading edge. `AndroidTabScreen` centres every `navigationTitle` on its stack; a title in
+- SkipUI starts a title at the bar's leading edge. `MainTabView` centres every `navigationTitle`, on the tabs, in sheets and on pushed screens; a title in
   a `.principal` toolbar item is drawn next to the leading button instead and needs `centeredInTopBar()` (CoreUI).
 - SwiftUI's `\.calendar` environment value is unavailable. `environmentCalendar(_:)` (CoreUI) passes the app's calendar to
   `GraphicalDayPicker` and the custom period picker, which are Material's; SkipUI's own `DatePicker` ignores it.

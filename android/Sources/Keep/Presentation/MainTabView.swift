@@ -61,6 +61,8 @@ struct MainTabView: View {
         .sheet(isPresented: $isSettingsPresented) {
             PlaceholderScreen(title: Strings.Common.settings, icon: Icons.AppUI.settings)
         }
+        // Outside the sheets, so their navigation bars get it too.
+        .centeredTopBarTitles()
         .task {
             for await _ in settingsHandler.openSettingsRequests() {
                 isSettingsPresented = true

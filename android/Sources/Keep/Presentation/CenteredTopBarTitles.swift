@@ -4,7 +4,7 @@ import SkipFuse
 import SwiftUI
 
 extension View {
-    /// Centres the `navigationTitle` of every screen on the stack; Material's default is a leading title.
+    /// Centres the `navigationTitle` of every screen below, sheets included; Material's default is a leading title.
     ///
     /// A title drawn in a `.principal` toolbar item needs CoreUI's `centeredInTopBar()` as well.
     func centeredTopBarTitles() -> some View {
