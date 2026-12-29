@@ -1,11 +1,11 @@
 ---
 id: KEEP-145
 title: 'Android screens, batch 2: Home (Favorites), Budgets and Overview with charts'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T19:12:00Z'
+updated_date: '2026-12-29T19:13:00Z'
 labels:
   - android
   - skip
