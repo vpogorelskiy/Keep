@@ -1,0 +1,26 @@
+# DocumentFileStorage
+
+The storage provider of a space file in another app's storage: on Android, a document the user picked through the
+Storage Access Framework (ADR 0085). It implements `SpaceFileProvider` and `SpaceFile` from `AutomergeStoreApi` for
+[`AutomergeStore`](../AutomergeStore/README.md), moves bytes only and never imports Automerge. The device-local file stays
+with [`LocalFileStorage`](../LocalFileStorage).
+
+The documents have neither conditional nor atomic writes. What every writer must do about it is in
+`docs/contracts/sync-document.md` ("Writers without atomic or conditional writes").
+
+| Type | Role |
+|---|---|
+| `DocumentSpaceFileProvider` | The provider (public). Keeps the link and the persisted permission, and hands out one `DocumentSpaceFile` per opened document. After a link is replaced or removed, the old document's permission and copy go once its file is closed. `readOpenFileAhead()` and `compactOpenFile()` are for the app's lifecycle. |
+| `DocumentSpaceFile` | One opened document: `keepChanges()` saves the copy, `write(expecting:)` reads, compares and writes, `recheck` brings in another device's changes. |
+| `WorkingCopyStore` | The last contents this device wrote or tried to write, one atomic file per document in the app's storage. |
+| `DocumentAccess` | What the package needs from the platform: metadata, read, write, permission. Android's is `AndroidDocumentAccess` in `android/Sources/Keep/SharedFile`. |
+| `DocumentSpaceFileInspector` | Checks a document the user picked, before it is opened as the space. |
+
+The tests run on iOS and Android with a fake `DocumentAccess`:
+
+```bash
+cd ios && bundle exec fastlane test_package package:DocumentFileStorage
+android/scripts/test.sh Services/DocumentFileStorage    # from the repo root
+```
+
+`SharedDocumentStoreTests` (Integration) cover the store over this provider.

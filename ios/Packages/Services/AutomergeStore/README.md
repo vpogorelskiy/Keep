@@ -1,6 +1,6 @@
 # AutomergeStore
 
-Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), today [`AppleFileStorage`](../AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0073). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
+Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), [`AppleFileStorage`](../AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0073), and [`DocumentFileStorage`](../DocumentFileStorage/README.md) for documents of other apps on Android (ADR 0085). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
 
 The document is the **sync copy**. The app reads and queries an SQLite projection of it (the local store, see [`SQLiteStore`](../SQLiteStore/README.md) and [ADR 0039](../../../doc/decisions/0039-local-store-sqlite-grdb.md)). Repositories write to the local store first and then to this store, and this store tells the local store which entities changed when another device's edits arrive.
 
@@ -113,7 +113,7 @@ AutomergeStoreImpl                  singleton, held by Integration's container
 
 **Open:** `configure()` → `SpaceFileProvider.currentFile` returns an unopened `SpaceFile` → `DocumentLifecycle.open` creates the `DocumentSession`, which becomes the file's delegate → `SpaceFile.open()` → the file calls `spaceFileDidOpen(with:)` with its bytes → the session parses them into a `SpaceDocument` → the store keeps the returned `DocumentContext` and merges any conflict copies.
 
-**Save:** a repository calls `save` → `AutomergeDiffWriter` changes the document → `SpaceFile.write(expecting:)` → the file asks the session for the bytes (`spaceFileContentsForWrite`) → `.written`, or `.versionMismatch`, which the store merges and retries.
+**Save:** a repository calls `save` → `AutomergeDiffWriter` changes the document → `SpaceFile.write(expecting:)` → the file asks the session for the bytes (`spaceFileContentsForWrite`) → `.written`, or `.versionMismatch`, which the store merges and retries. A file that keeps changes on the device (`SpaceFile.keepChanges()`, Android's documents, ADR 0085) ends the save there and is written in the background (`BackgroundWrites`, one write at a time; closing waits for it).
 
 **A change from another device:** the file calls `spaceFileDidReceiveRemoteContents` → the session merges the bytes, marks the file for writing (`setNeedsWrite`) and reports what changed (`onExternalChange`) → `externalChanges()` → the local store updates.
 

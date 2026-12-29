@@ -321,6 +321,30 @@ are not stored in the document.
 - A failed or cancelled open never writes to the file.
 - Saves append changes and compact periodically (iOS: `IncrementalDocumentEncoder`).
 
+### Writers without atomic or conditional writes
+
+Some storage can't write a file only if nobody changed it, or replace it in one step: Android's Storage Access Framework,
+and most sync folders. Every app that writes a space file there must (Keep on Android: `DocumentSpaceFile`, ADR
+`ios/doc/decisions/0085-android-shared-file-through-the-storage-access-framework.md`):
+
+1. **Read, merge, write.** Read the file right before writing. If its bytes aren't the ones last merged, merge them and
+   start again. Don't rely on the modification date or size to tell: providers round them, omit them or lag behind.
+2. **Write the whole file.** Never patch or append in place, and never leave out changes the file had.
+3. **Keep a copy of what was written** in the app's own storage, saved before the shared file, until the space is left.
+   Merge it the next time the file opens, if both share history (at least one common change). Without shared history the
+   file is another space now, and the copy is dropped.
+4. **Leave an unreadable file alone.** It may be another app's write in progress: read it again after a moment. Only a file
+   that is the exact start of this device's own copy may be written over; that is its own interrupted write.
+5. **Don't write back what the file already has.** After merging, write only if the file lacks a change of this device.
+   Otherwise two devices keep answering each other's writes.
+
+What this guarantees: every change is merged into every device's document once each device has opened or checked the file
+after the others wrote it. What it doesn't: a change can be missing from the file for a while when two devices write at
+the same moment, until the overwritten device merges its copy back.
+
+The file's extension is `.keep`. Providers don't know a media type for it: create it as `application/octet-stream`, let the
+user pick from all files, and check the contents.
+
 ---
 
 © 2026 Vyacheslav Pogorelskiy. Licensed under [CC BY 4.0](LICENSE) (full text in this folder).

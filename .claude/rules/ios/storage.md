@@ -18,7 +18,8 @@ Overview: `ios/doc/ARCHITECTURE.md` → Storage. File format shared with other p
 
 Before changing hydration, sync, document open/save or repositories, read the package README:
 `ios/Packages/Services/SQLiteStore/README.md`, `ios/Packages/Services/AutomergeStore/README.md`,
-`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/StorageApi/README.md`.
+`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/DocumentFileStorage/README.md`,
+`ios/Packages/Services/StorageApi/README.md`.
 
 - **Wiring:** features see only `StorageApi` (contracts and the Factory keys in `Container+StorageApi.swift`).
   The implementations are registered by the composition root in `Container+StorageRegistration.swift`
@@ -31,7 +32,7 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never
   imports Automerge or AutomergeStore. `fastlane lint` checks both sides. A new provider (Google Drive) is a new
   package implementing the two protocols, registered in Integration; the seam needs some changes first (ADR 0073,
-  "Known gaps").
+  "Known gaps"). `DocumentFileStorage` is Android's (ADR 0085): a save there waits only for the working copy.
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
   transaction per call), reload their stream, then write the document, through `SyncWriteGate`.

@@ -178,7 +178,8 @@ A failed Try Again or action says so in a line above the primary button. Failure
 **Android** shows the same screen with **Save to New File**. After saving, **Done** is the only action: the new file is
 shared in the app that stores it.
 
-The "Opening your data…" overlay (`DocumentOpeningOverlay`, with Cancel) shows only for a file the user chose to open.
+The "Opening your data…" overlay (`DocumentOpeningOverlay` in SharedAccess, with Cancel) shows only for a file the user
+chose to open, on both platforms.
 
 ---
 

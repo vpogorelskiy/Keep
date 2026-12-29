@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T20:17:00Z'
+updated_date: '2026-12-29T21:11:00Z'
 labels:
   - android
   - sync
@@ -185,4 +185,14 @@ Checked: iOS tests of SharedAccess, AppUI, Integration (263 run, 262 passed, 1 s
 Not checked yet (phase 5): Google Drive, a slow provider, a view-only file, switching between two shared files, the "not saved" line in the running app (unit test only).
 
 Known limits: a picker result is lost if the system ends the app meanwhile; a check holds back writes while it reads; Android shows nothing while a slow document opens after Join; Save to New File suggests the name `keep.keep`.
+
+Phase 5, slow storage (checked with a throwaway test provider on the emulator, 6 to 25 s per read):
+- Found: the Add form stayed open for the whole read (8 s), and joining showed nothing for 6 s.
+- Fixed: a save waits only for the working copy, and the file is written in the background (`SpaceFile.keepChanges()`, `BackgroundWrites`); a changed file is read before the check that holds back saves (`readOpenFileAhead()`); the "Opening your data…" overlay moved from AppUI to SharedAccess and shows on Android too.
+- A test found that leaving a space could delete the copy a write was just saving, so the last change didn't reach the file. Fixed (`WorkingCopyStore` locks, an open document's copy goes when it closes).
+- Checked: refused writes ("Not saved to the file yet. Trying again."), app killed before the write and reopened (the change reached the file), "Syncing…", view-only file (Open a Copy offered), slow file while joining ("Downloading…"), leaving and joining another file.
+- Shared access offers no switch while a space is shared: leave first, or Open Another File on the recovery screen.
+- With the keyboard open, the name sheet hides Choose Location until the keyboard is closed (SkipUI sheet height).
+- Docs: ADR 0085, contract section "Writers without atomic or conditional writes", READMEs.
+Still open: Google Drive (needs a signed-in account).
 <!-- SECTION:NOTES:END -->
