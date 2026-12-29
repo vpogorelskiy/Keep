@@ -33,8 +33,8 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | Upload the App Store screenshots in `fastlane/screenshots/` (ADR 0065) | `bundle exec fastlane upload_screenshots dry_run:true` (read-only: lists what App Store Connect holds) / without `dry_run` only when asked: replaces each language's screenshots, never submits, then reads them back (`languages:<a,b>` for some). Test: `ruby fastlane/test/store_screenshot_upload_test.rb` |
 
 - `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, Analytics,
-  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
-  Help, IconPicker, Icons, Integration, IntroGuide, LocalFileStorage, Monetization, Overview, Recurring, Settings, SharedAccess, SharedFileStorage, SQLiteStore,
+  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, DocumentFileStorage, Export, Favorites,
+  Help, IconPicker, Icons, Integration, IntroGuide, LocalFileStorage, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
   StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.)
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
   use `agvtool` or fastlane actions that read or edit the project: they don't know the format.
@@ -126,7 +126,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   read it before changing that package.
 - Use cases `{Verb}{Entity}UseCase` (+`Impl`); repository protocols in CoreDomain, implementations
   `*RepositorySQLiteImpl` in SQLiteStore. Features resolve repositories through the keys in `StorageApi`
-  and never depend on SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage or SharedFileStorage; Integration registers the implementations
+  and never depend on SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage or DocumentFileStorage; Integration registers the implementations
   (`Container+StorageRegistration.swift`). Feature tests register mocks for the keys they use.
 
 ## Localization and icons
@@ -172,7 +172,7 @@ editing such files.
 | `../.claude/rules/ios/analytics.md` | Presentation code, screens, AppUI, Analytics, app target |
 | `../.claude/rules/ios/ui-tests.md` | `*Screen.swift`, `*Sheet.swift`, UI tests |
 | `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`) |
-| `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage, SharedFileStorage, StorageApi, CoreDomain |
+| `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage, DocumentFileStorage, StorageApi, CoreDomain |
 | `../.claude/rules/design.md` | Design tokens, `CoreUI/DesignSystem`, `Colors.xcassets` |
 
 ## Skills

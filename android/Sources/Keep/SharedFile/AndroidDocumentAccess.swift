@@ -1,6 +1,6 @@
 import CoreUtilities
+import DocumentFileStorage
 import Foundation
-import SharedFileStorage
 
 /// The documents of other apps through Android's Storage Access Framework (ADR 0085).
 final class AndroidDocumentAccess: DocumentAccess, @unchecked Sendable {

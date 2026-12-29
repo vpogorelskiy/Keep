@@ -1,9 +1,9 @@
 import AutomergeStoreApi
 import CoreUtilities
+@testable import DocumentFileStorage
 import Foundation
 import StorageApi
 import XCTest
-@testable import SharedFileStorage
 
 final class DocumentSpaceFileProviderTests: XCTestCase {
     private let first = URL(string: "content://documents/first.keep")!

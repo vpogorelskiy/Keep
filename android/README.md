@@ -61,7 +61,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 
 ## Shared packages on Android
 
-Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, SharedFileStorage, AppLock's `AppLockApi`
+Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, DocumentFileStorage, AppLock's `AppLockApi`
 and the list part of Transactions build for Android; `SharedPackages/Package.swift` is the list, and `fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
@@ -77,7 +77,7 @@ and the list part of Transactions build for Android; `SharedPackages/Package.swi
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore, LocalFileStorage and SharedFileStorage on an API 34 emulator.
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore, LocalFileStorage and DocumentFileStorage on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
 (here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.

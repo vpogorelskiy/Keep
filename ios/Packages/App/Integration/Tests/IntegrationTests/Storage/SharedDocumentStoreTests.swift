@@ -2,8 +2,8 @@ import Automerge
 @testable import AutomergeStore
 import AutomergeStoreApi
 import CoreDomain
+import DocumentFileStorage
 import LocalFileStorage
-import SharedFileStorage
 import StorageApi
 import XCTest
 

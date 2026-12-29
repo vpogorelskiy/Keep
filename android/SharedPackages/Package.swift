@@ -41,8 +41,8 @@ let package = Package(
         .package(path: "../../ios/Packages/Services/AppLock"),
         .package(path: "../../ios/Packages/Services/AutomergeStore"),
         .package(path: "../../ios/Packages/Services/AutomergeStoreApi"),
+        .package(path: "../../ios/Packages/Services/DocumentFileStorage"),
         .package(path: "../../ios/Packages/Services/LocalFileStorage"),
-        .package(path: "../../ios/Packages/Services/SharedFileStorage"),
         .package(path: "../../ios/Packages/Services/SQLiteStore"),
         .package(path: "../../ios/Packages/Services/StorageApi")
     ],
@@ -78,8 +78,8 @@ let package = Package(
                 .product(name: "AppLockApi", package: "AppLock"),
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
+                .product(name: "DocumentFileStorage", package: "DocumentFileStorage"),
                 .product(name: "LocalFileStorage", package: "LocalFileStorage"),
-                .product(name: "SharedFileStorage", package: "SharedFileStorage"),
                 .product(name: "SQLiteStore", package: "SQLiteStore"),
                 .product(name: "StorageApi", package: "StorageApi")
             ]

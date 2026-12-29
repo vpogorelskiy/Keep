@@ -1,5 +1,5 @@
+import DocumentFileStorage
 import Foundation
-import SharedFileStorage
 
 /// Documents in memory, with the failures another app's storage can have.
 final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {

@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "SharedFileStorage",
+    name: "DocumentFileStorage",
     platforms: [.iOS(.v17)],
     products: [
-        .library(name: "SharedFileStorage", targets: ["SharedFileStorage"])
+        .library(name: "DocumentFileStorage", targets: ["DocumentFileStorage"])
     ],
     dependencies: [
         .package(path: "../AutomergeStoreApi"),
@@ -15,12 +15,12 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "SharedFileStorage",
+            name: "DocumentFileStorage",
             dependencies: ["AutomergeStoreApi", "StorageApi", "CoreDomain", "CoreUtilities"]
         ),
         .testTarget(
-            name: "SharedFileStorageTests",
-            dependencies: ["SharedFileStorage", "AutomergeStoreApi", "StorageApi", "CoreUtilities"]
+            name: "DocumentFileStorageTests",
+            dependencies: ["DocumentFileStorage", "AutomergeStoreApi", "StorageApi", "CoreUtilities"]
         )
     ],
     swiftLanguageModes: [.v5]
@@ -33,7 +33,7 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0")
     ]
-    for target in package.targets where target.name == "SharedFileStorage" {
+    for target in package.targets where target.name == "DocumentFileStorage" {
         target.dependencies += [
             .product(name: "SkipFuse", package: "skip-fuse")
         ]

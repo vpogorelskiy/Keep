@@ -98,13 +98,13 @@
       location = "group:Packages/Services/AutomergeStore">
    </FileRef>
    <FileRef
+      location = "group:Packages/Services/DocumentFileStorage">
+   </FileRef>
+   <FileRef
       location = "group:Packages/Services/LocalFileStorage">
    </FileRef>
    <FileRef
       location = "group:Packages/Services/Monetization">
-   </FileRef>
-   <FileRef
-      location = "group:Packages/Services/SharedFileStorage">
    </FileRef>
    <FileRef
       location = "group:Packages/Services/SQLiteStore">

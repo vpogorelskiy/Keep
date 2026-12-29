@@ -275,6 +275,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:Packages/Services/DocumentFileStorage",
+        "identifier" : "DocumentFileStorageTests",
+        "name" : "DocumentFileStorageTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:Packages/Services/LocalFileStorage",
         "identifier" : "LocalFileStorageTests",
         "name" : "LocalFileStorageTests"
@@ -286,14 +294,6 @@
         "containerPath" : "container:Packages/Services/Monetization",
         "identifier" : "MonetizationTests",
         "name" : "MonetizationTests"
-      }
-    },
-    {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Packages/Services/SharedFileStorage",
-        "identifier" : "SharedFileStorageTests",
-        "name" : "SharedFileStorageTests"
       }
     },
     {

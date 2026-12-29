@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T18:43:00Z'
+updated_date: '2026-12-29T10:20:00Z'
 labels:
   - android
   - sync
@@ -74,7 +74,7 @@ Branch = origin/skip, PR into `skip`. Status: waiting for the user's approval of
 - Found while planning: when a write fails, the edit is only in memory and SQLite. If the app is then killed, the next open finds reflected heads the file doesn't have, rebuilds SQLite from the file and the edit is lost. On iOS iCloud's local copy hides this; SAF has none.
 
 ## Decisions
-- **D1 Package `Services/SharedFileStorage`** (new, Foundation only, never imports Automerge): `DocumentSpaceFileProvider` and `DocumentSpaceFile`, written against a small protocol `DocumentAccess` (metadata, read, write, take/release/has permission, observe). It delegates the local file to `LocalSpaceFileProvider`. All logic is tested on iOS and Android with a fake; `skip android test` starts no JVM, so JNI code can't be unit-tested.
+- **D1 Package `Services/DocumentFileStorage`** (new, Foundation only, never imports Automerge): `DocumentSpaceFileProvider` and `DocumentSpaceFile`, written against a small protocol `DocumentAccess` (metadata, read, write, take/release/has permission, observe). It delegates the local file to `LocalSpaceFileProvider`. All logic is tested on iOS and Android with a fake; `skip android test` starts no JVM, so JNI code can't be unit-tested.
 - **D2 Android calls in one small Kotlin class** in the app module (`#if SKIP`, bridged, as skip-android-bridge's `UserDefaultsAccess`), over `ContentResolver` and `DocumentsContract`; Swift `AndroidDocumentAccess` maps its results. Fallback if bridging bytes fails: `AnyDynamicObject`, as `DeviceLocale`. Rejected: everything through `AnyDynamicObject` (untyped, checked only at run time).
 - **D3 Pickers** are Android's `PlatformPresenters` (ADR 0082), set at the root. Export = `ACTION_CREATE_DOCUMENT`, then copy the temporary file into the new document; open = `ACTION_OPEN_DOCUMENT`. CoreUI gets open-picker variants without `UTType`. MIME type: create with `application/octet-stream`, open with `*/*`, then check the content (providers don't know `.keep`). Share sheet: KEEP-146.
 - **D4 Version = SHA-256 of the bytes** (`SHA256Hasher`). Last-modified and size may be missing or too coarse; they are only the cheap check while polling. Reads are repeated when the metadata changed during the read, so another app's half-written file isn't taken as corrupt.
@@ -93,7 +93,7 @@ Branch = origin/skip, PR into `skip`. Status: waiting for the user's approval of
 Out of scope: opening a `.keep` file from another app (intent filter), sharing the file from Keep (KEEP-146), Drive's API (KEEP-154).
 
 ## Phases
-1. **Provider:** `SharedFileStorage` with tests, seam additions (D6, D7), Android block, umbrella, CI test list, module-graph lint.
+1. **Provider:** `DocumentFileStorage` with tests, seam additions (D6, D7), Android block, umbrella, CI test list, module-graph lint.
 2. **Android side:** `DocumentAccess` in Kotlin/Swift, link stored with the persisted permission, provider registered, timer and observer, `DocumentOpener` exposes the recovery situation.
 3. **Pickers and SharedAccess on Android:** presenters, package builds under Skip, create / open / switch / leave, strings.
 4. **Recovery screen** moved and shown on Android; "not saved" line.
@@ -153,4 +153,8 @@ Phase 2 (Android side) written: DocumentResolver (Kotlin through Skip) and Andro
 - Checked: the Android app builds, fastlane lint passes, and on an emulator the app starts and opens its local space. Not checked yet: anything on a real SAF document, which needs phase 3's picker.
 - For phase 3: creating a shared file sends no availability change, so start the monitor after it.
 - For the emulator runs: a recheck holds the write gate while it reads, so measure how long saves wait with a slow provider.
+
+Package renamed from SharedFileStorage to DocumentFileStorage before phase 3 (approved by the user in the milestone's planning session): KEEP-203 will sort the packages into shared/, ios/ and android/ folders, where "Shared" would mislead. The types keep their names. The package stays in ios/Packages until KEEP-203 moves it. The phase 1 checks above were run under the old name.
+
+Checks after the rename: fastlane lint, iOS tests of DocumentFileStorage (33) and Integration (96, one skipped), Android tests of DocumentFileStorage (33, emulator), the Android build of the shared packages and the Android app build all pass.
 <!-- SECTION:NOTES:END -->

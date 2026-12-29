@@ -3,10 +3,10 @@ import AutomergeStore
 import AutomergeStoreApi
 import CoreDomain
 import CoreUtilities
+import DocumentFileStorage
 import FactoryKit
 import Foundation
 import LocalFileStorage
-import SharedFileStorage
 import SQLiteStore
 import StorageApi
 
