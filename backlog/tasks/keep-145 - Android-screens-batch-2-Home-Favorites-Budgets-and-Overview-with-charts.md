@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T13:03:00Z'
+updated_date: '2026-12-29T13:04:00Z'
 labels:
   - android
   - skip
@@ -15,6 +15,8 @@ dependencies:
   - KEEP-135
   - KEEP-143
   - KEEP-140
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/30
 type: feature
 project: android
 ordinal: 22000
