@@ -5,6 +5,7 @@ import CoreDomain
 import DocumentFileStorage
 import LocalFileStorage
 import StorageApi
+import TestSupport
 import XCTest
 
 /// The store over a document in another app's storage (ADR 0085), the way Android keeps a shared space.
@@ -105,6 +106,51 @@ final class SharedDocumentStoreTests: XCTestCase {
         XCTAssertFalse(sut.hasSharedFileLink)
     }
 
+    func testOpenCopyLocally_OfAnotherSpace_LeavesNothingOfTheOldOne() async throws {
+        let sut = try await openStore()
+        access.failsWrites = true
+        try await sut.save(makeAccount("unsent"), id: "unsent")
+        let copyURL = try addCopy(of: "elsewhere")
+
+        try await sut.openCopyLocally(from: copyURL)
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["elsewhere"])
+        XCTAssertFalse(sut.hasSharedFileLink)
+        XCTAssertEqual(try sharedAccountIds(), ["first"])
+        await waitUntil { self.keptCopies().isEmpty }
+        XCTAssertEqual(keptCopies(), [])
+    }
+
+    /// The user asked for what the file holds, not for this device's changes to it.
+    func testOpenCopyLocally_OfAFileWithKeptChanges_TakesOnlyTheFile() async throws {
+        let killed = try await openStore()
+        access.failsWrites = true
+        try await killed.save(makeAccount("unsent"), id: "unsent")
+
+        let sut = makeStore()
+        try await sut.openCopyLocally(from: url)
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["first"])
+    }
+
+    func testOpenCopyLocally_OverALocalSpace_ReplacesItWithoutABackup() async throws {
+        let sut = makeStore()
+        try await sut.configure()
+        try await sut.save(makeAccount("old"), id: "old")
+        let copyURL = try addCopy(of: "elsewhere")
+
+        try await sut.openCopyLocally(from: copyURL)
+
+        let reopened = makeStore()
+        try await reopened.configure()
+        let accounts = try await reopened.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["elsewhere"])
+        let files = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("local").path)
+        XCTAssertEqual(files.count, 1, "\(files)")
+    }
+
     func testConfigure_WhenTheFileCantBeRead_WritesNothing() async throws {
         _ = try await openStore()
         access.documents[url] = Data("not a space".utf8)
@@ -156,6 +202,19 @@ private extension SharedDocumentStoreTests {
         let document = try Document(XCTUnwrap(access.documents[url])).fork()
         try add(id, to: document)
         access.documents[url] = document.save()
+    }
+
+    /// Adds a document of an unrelated space with one account.
+    func addCopy(of accountId: String) throws -> URL {
+        let copyURL = try XCTUnwrap(URL(string: "content://documents/copy.keep"))
+        let document = DocumentSchema.makeEmptyDocument()
+        try add(accountId, to: document)
+        access.documents[copyURL] = document.save()
+        return copyURL
+    }
+
+    func keptCopies() -> [String] {
+        (try? FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("copies").path)) ?? []
     }
 
     func sharedAccountIds() throws -> Set<String> {

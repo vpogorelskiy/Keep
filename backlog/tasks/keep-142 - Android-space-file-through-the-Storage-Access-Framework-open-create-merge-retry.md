@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:20:00Z'
+updated_date: '2026-12-29T10:40:00Z'
 labels:
   - android
   - sync
@@ -157,4 +157,12 @@ Phase 2 (Android side) written: DocumentResolver (Kotlin through Skip) and Andro
 Package renamed from SharedFileStorage to DocumentFileStorage before phase 3 (approved by the user in the milestone's planning session): KEEP-203 will sort the packages into shared/, ios/ and android/ folders, where "Shared" would mislead. The types keep their names. The package stays in ios/Packages until KEEP-203 moves it. The phase 1 checks above were run under the old name.
 
 Checks after the rename: fastlane lint, iOS tests of DocumentFileStorage (33) and Integration (96, one skipped), Android tests of DocumentFileStorage (33, emulator), the Android build of the shared packages and the Android app build all pass.
+
+2026-12-29, the user decided the open question of phase 1: opening another space file to use it as the local one replaces the local one and never merges; the previous local file's data is completely removed. So Keep's copy of changes the old shared file never got goes too (closing the old file still tries to write them there once).
+- openCopyLocally no longer shares migrateToLocal: it merges no kept changes into the copy, leaves no .backup file of the old local file (iOS too) and puts the old local file back when the copy can't be opened.
+- An open local document is closed without writing, before the copy is first saved, so it can't bring old data back.
+- Moving a shared space to local storage is unchanged: it still takes the kept changes along and leaves a backup of the old local file (KEEP-071 removes that one).
+
+Checks of the replace change: iOS tests of AutomergeStore, DocumentFileStorage, StorageApi and Integration (268, 3 skipped), Android tests of AutomergeStore and DocumentFileStorage (emulator), fastlane lint, the Android builds of the shared packages and the app all pass.
+Asked, not answered yet: does the 30-day snapshot taken before a replace (ADR 0033, KEEP-071) stay, and should opening a copy also delete the old space's favorites and unused tags? Both stay for now.
 <!-- SECTION:NOTES:END -->

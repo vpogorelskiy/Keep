@@ -374,18 +374,18 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
 
     /// Opens a copy of the file at `url` as the local file.
     ///
-    /// The local file is replaced and opened, and only then is the link to a shared file removed.
-    /// The copy isn't linked, so it doesn't sync.
+    /// The copy replaces the local file and nothing is merged into it. Only once it is open is the link to a
+    /// shared file removed. The copy isn't linked, so it doesn't sync.
     ///
-    /// On failure or cancellation the current document and the link stay as they were and the error
-    /// is thrown (`DocumentOpenError`). The local file may already have been replaced, with a backup kept.
+    /// On failure or cancellation the current document, the local file and the link stay as they were and
+    /// the error is thrown (`DocumentOpenError`).
     public func openCopyLocally(from url: URL) async throws {
         let previousAvailability = availability.value
         availability.sendIfChanged(.opening(isDownloading: false, origin: .userChosen))
         let newContext: DocumentContext
         do {
             newContext = try await runCancellableOpen {
-                try await self.migrateToLocal(from: url) { [availability = self.availability] in
+                try await self.replaceLocalDocument(withCopyOf: url) { [availability = self.availability] in
                     availability.sendIfChanged(.opening(isDownloading: true, origin: .userChosen))
                 }
             }
@@ -765,6 +765,46 @@ private extension AutomergeStoreImpl {
         let newContext = try await lifecycle.switch(to: localFile, injecting: movedDocument, existing: context)
         fileProvider.unlink()
         Logger.shared.info("Migrated to local sandbox at \(localFile.url.path)")
+        return newContext
+    }
+
+    /// Replaces the local file with a copy of the document at `url` and opens it there.
+    ///
+    /// Nothing of the previous space goes into the copy, and no backup of the local file stays. When the copy
+    /// can't be opened the local file is put back.
+    func replaceLocalDocument(
+        withCopyOf url: URL,
+        onDownloading: @escaping () -> Void
+    ) async throws -> DocumentContext {
+        let copiedDocument: Document
+        if let context, context.fileURL.standardizedFileURL == url.standardizedFileURL {
+            copiedDocument = context.automergeDoc
+        } else {
+            let file = try await fileProvider.existingFile(at: url, onDownloading: onDownloading)
+            let opened = try await lifecycle.open(file)
+            await lifecycle.close(opened)
+            copiedDocument = opened.automergeDoc
+        }
+        let previousData = fileProvider.localFileContents()
+        let newContext: DocumentContext
+        do {
+            let localFile = try fileProvider.replaceLocalFile(with: copiedDocument.save(), keepingBackup: false)
+            newContext = try await lifecycle.switch(to: localFile, injecting: copiedDocument, existing: nil)
+        } catch {
+            fileProvider.restoreLocalFile(previousData)
+            throw error
+        }
+        if let context {
+            if context.fileURL.standardizedFileURL == newContext.fileURL.standardizedFileURL {
+                // The same path as the copy: a late write of the previous document would bring its data back.
+                await lifecycle.closeDiscardingChanges(context)
+            } else {
+                // The task keeps the shared file's access alive until pending changes are written.
+                Task { await context.file.close() }
+            }
+        }
+        fileProvider.unlink()
+        Logger.shared.info("Replaced the local file with a copy of \(url.lastPathComponent)")
         return newContext
     }
 
