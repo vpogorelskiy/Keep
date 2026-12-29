@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T13:04:00Z'
+updated_date: '2026-12-29T13:30:00Z'
 labels:
   - android
   - skip
@@ -138,6 +138,8 @@ A plan changed on Android (an amount and a new category) was still there after a
 - Category use cases, the Balance card and the transaction form come from the packages KEEP-144 ported; the stand-ins are gone.
 
 **Checks (2026-12-29, after the merge):** lint clean; 963 unit tests (Overview, Budgets, Favorites, Accounts, Transactions, CoreUI, Icons) pass; the Android app builds. On the emulator: the headers, quick add, editing from Overview, the plan editor with its keypad, Split's keypad, and three cold starts. Before the merge (2026-12-28): 46 UI tests (Home, Budget, Overview, Favorites) and the iOS before/after screenshots. The pull request's iOS and Android runs follow.
+
+**Checks on the PR (2026-12-29):** the GitHub Android run (build and test) passed on 28b4a47b9; `cloud_tests local:true`: 2278 affected unit tests passed; the Home, Budget, Overview and Favorites UI suites passed again after the merge (46 tests). The selection also lists the Transactions, AddTransaction, SplitTransaction, Accounts, AppLaunch, FavoriteForm, ApplePayMerchants and DesignSystemGallery suites; they weren't run and need the user's go-ahead.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
