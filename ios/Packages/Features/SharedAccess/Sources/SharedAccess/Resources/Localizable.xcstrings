@@ -10791,6 +10791,2382 @@
     },
     "Use “%@”?" : {
 
+    },
+    "sharedaccess.screen.picked_file.not_set_up.message" : {
+      "comment" : "Text of the Shared access screen on Android before the space is shared: it will live in a file in another app's storage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your expenses and accounts move to a file that you can share, for example in Google Drive. Everyone you share it with edits the same data, and changes sync automatically."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your expenses and accounts move to a file that you can share, for example in Google Drive. Everyone you share it with edits the same data, and changes sync automatically."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas despesas e contas vão para um arquivo que você pode compartilhar, por exemplo no Google Drive. Todos com quem você o compartilhar editam os mesmos dados, e as alterações sincronizam automaticamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы и счета переместятся в файл, которым можно поделиться, например в Google Диске. Все, с кем вы им поделитесь, редактируют одни и те же данные, а изменения синхронизируются автоматически."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ausgaben und Konten werden in eine Datei verschoben, die du teilen kannst, zum Beispiel in Google Drive. Alle, mit denen du sie teilst, bearbeiten dieselben Daten, und Änderungen werden automatisch synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus gastos y cuentas pasan a un archivo que puedes compartir, por ejemplo en Google Drive. Todas las personas con las que lo compartas editan los mismos datos y los cambios se sincronizan automáticamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos dépenses et vos comptes passent dans un fichier que vous pouvez partager, par exemple dans Google Drive. Toutes les personnes avec qui vous le partagez modifient les mêmes données, et les changements se synchronisent automatiquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue spese e i tuoi conti passano in un file che puoi condividere, per esempio su Google Drive. Tutte le persone con cui lo condividi modificano gli stessi dati e le modifiche si sincronizzano automaticamente."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As suas despesas e contas passam para um ficheiro que pode partilhar, por exemplo no Google Drive. Todos com quem o partilhar editam os mesmos dados e as alterações sincronizam automaticamente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je uitgaven en rekeningen gaan naar een bestand dat je kunt delen, bijvoorbeeld in Google Drive. Iedereen met wie je het deelt bewerkt dezelfde gegevens en wijzigingen worden automatisch gesynchroniseerd."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina utgifter och konton flyttas till en fil som du kan dela, till exempel i Google Drive. Alla du delar den med redigerar samma data och ändringar synkas automatiskt."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utgiftene og kontoene dine flyttes til en fil du kan dele, for eksempel i Google Disk. Alle du deler den med redigerer de samme dataene, og endringer synkroniseres automatisk."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine udgifter og konti flyttes til en fil, du kan dele, for eksempel i Google Drev. Alle, du deler den med, redigerer de samme data, og ændringer synkroniseres automatisk."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menosi ja tilisi siirtyvät tiedostoon, jonka voit jakaa esimerkiksi Google Drivessa. Kaikki, joille jaat sen, muokkaavat samoja tietoja, ja muutokset synkronoidaan automaattisesti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje wydatki i konta trafią do pliku, który możesz udostępnić, na przykład na Dysku Google. Wszyscy, którym go udostępnisz, edytują te same dane, a zmiany synchronizują się automatycznie."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše výdaje a účty se přesunou do souboru, který můžete sdílet, například na Disku Google. Všichni, s kým ho sdílíte, upravují stejná data a změny se synchronizují automaticky."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše výdavky a účty sa presunú do súboru, ktorý môžete zdieľať, napríklad na Disku Google. Všetci, s ktorými ho zdieľate, upravujú rovnaké údaje a zmeny sa synchronizujú automaticky."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати й рахунки перемістяться у файл, яким можна поділитися, наприклад на Google Диску. Усі, з ким ви ним поділитеся, редагують ті самі дані, а зміни синхронізуються автоматично."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheltuielile și conturile tale se mută într-un fișier pe care îl poți partaja, de exemplu în Google Drive. Toți cei cu care îl partajezi editează aceleași date, iar modificările se sincronizează automat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kiadásaid és a számláid egy fájlba kerülnek, amelyet megoszthatsz, például a Google Drive-on. Mindenki, akivel megosztod, ugyanazokat az adatokat szerkeszti, a módosítások automatikusan szinkronizálódnak."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoji rashodi i računi prelaze u datoteku koju možeš da deliš, na primer na Google disku. Svi s kojima je podeliš menjaju iste podatke, a promene se sinhronizuju automatski."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.join_hint" : {
+      "comment" : "Android: footer under Join a Shared Space on the Shared access screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited to a space? Choose the file that was shared with you."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited to a space? Choose the file that was shared with you."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi convidado para um espaço? Escolha o arquivo que foi compartilhado com você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас пригласили в пространство? Выберите файл, которым с вами поделились."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu einem Bereich eingeladen? Wähle die Datei aus, die mit dir geteilt wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te han invitado a un espacio? Elige el archivo que han compartido contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invité à un espace ? Choisissez le fichier partagé avec vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti hanno invitato in uno spazio? Scegli il file che è stato condiviso con te."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi convidado para um espaço? Escolha o ficheiro que foi partilhado consigo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgenodigd voor een ruimte? Kies het bestand dat met je is gedeeld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbjuden till ett utrymme? Välj filen som har delats med dig."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitert til et område? Velg filen som er delt med deg."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviteret til et område? Vælg den fil, der er delt med dig."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sait kutsun tilaan? Valitse tiedosto, joka on jaettu kanssasi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz zaproszenie do przestrzeni? Wybierz plik, który Ci udostępniono."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte pozvánku do prostoru? Vyberte soubor, který s vámi někdo sdílí."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte pozvánku do priestoru? Vyberte súbor, ktorý s vami niekto zdieľa."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас запросили до простору? Виберіть файл, яким з вами поділилися."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai fost invitat într-un spațiu? Alege fișierul care a fost partajat cu tine."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meghívtak egy térbe? Válaszd ki a veled megosztott fájlt."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imaš poziv za prostor? Izaberi datoteku koja je podeljena s tobom."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.requires_storage_app" : {
+      "comment" : "Android: second footer line on the Shared access screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires a cloud storage app, such as Google Drive."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires a cloud storage app, such as Google Drive."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer um app de armazenamento na nuvem, como o Google Drive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно приложение облачного хранилища, например Google Диск."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfordert eine Cloud-Speicher-App wie Google Drive."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere una app de almacenamiento en la nube, como Google Drive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite une app de stockage en ligne, comme Google Drive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede un’app di archiviazione cloud, come Google Drive."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer uma app de armazenamento na nuvem, como o Google Drive."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vereist een app voor cloudopslag, zoals Google Drive."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver en app för molnlagring, till exempel Google Drive."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever en app for skylagring, for eksempel Google Disk."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver en app til skylagring, for eksempel Google Drev."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaatii pilvitallennusapin, kuten Google Driven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga aplikacji do przechowywania w chmurze, takiej jak Dysk Google."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje aplikaci cloudového úložiště, například Disk Google."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje aplikáciu cloudového úložiska, napríklad Disk Google."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен застосунок хмарного сховища, наприклад Google Диск."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesită o aplicație de stocare în cloud, cum ar fi Google Drive."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felhőtárhely-alkalmazás szükséges, például a Google Drive."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahteva aplikaciju za skladištenje u oblaku, na primer Google disk."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.share_sheet.message" : {
+      "comment" : "Android: text of the Share Your Space sheet, above the file name and Choose Location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where to save your space, for example in Google Drive. Then share the file in that app and let people edit it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where to save your space, for example in Google Drive. Then share the file in that app and let people edit it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha onde salvar seu espaço, por exemplo no Google Drive. Depois, compartilhe o arquivo nesse app e permita que as pessoas o editem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, где сохранить пространство, например в Google Диске. Затем поделитесь файлом в том приложении и разрешите его редактировать."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, wo dein Bereich gespeichert werden soll, zum Beispiel in Google Drive. Teile die Datei dann in dieser App und erlaube anderen, sie zu bearbeiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige dónde guardar tu espacio, por ejemplo en Google Drive. Después, comparte el archivo en esa app y permite que otras personas lo editen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez où enregistrer votre espace, par exemple dans Google Drive. Ensuite, partagez le fichier dans cette app et autorisez les autres à le modifier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli dove salvare il tuo spazio, per esempio su Google Drive. Poi condividi il file in quell’app e consenti agli altri di modificarlo."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha onde guardar o seu espaço, por exemplo no Google Drive. Depois, partilhe o ficheiro nessa app e permita que outras pessoas o editem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies waar je je ruimte wilt bewaren, bijvoorbeeld in Google Drive. Deel het bestand daarna in die app en laat anderen het bewerken."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj var utrymmet ska sparas, till exempel i Google Drive. Dela sedan filen i den appen och låt andra redigera den."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg hvor området skal lagres, for eksempel i Google Disk. Del deretter filen i den appen, og la andre redigere den."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg, hvor dit område skal gemmes, for eksempel i Google Drev. Del derefter filen i den app, og lad andre redigere den."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse, mihin tilasi tallennetaan, esimerkiksi Google Driveen. Jaa tiedosto sitten siinä apissa ja anna muiden muokata sitä."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz, gdzie zapisać przestrzeń, na przykład na Dysku Google. Następnie udostępnij plik w tej aplikacji i pozwól innym go edytować."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvolte, kam prostor uložit, například na Disk Google. Potom soubor v dané aplikaci sdílejte a povolte ostatním úpravy."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyberte, kam sa má priestor uložiť, napríklad na Disk Google. Potom súbor v danej aplikácii zdieľajte a povoľte ostatným úpravy."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть, де зберегти простір, наприклад на Google Диску. Потім поділіться файлом у тому застосунку й дозвольте його редагувати."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alege unde să salvezi spațiul, de exemplu în Google Drive. Apoi partajează fișierul în acea aplicație și permite-le celorlalți să îl editeze."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válaszd ki, hová mentsük a teret, például a Google Drive-ra. Ezután oszd meg a fájlt abban az appban, és engedd, hogy mások szerkesszék."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izaberi gde da sačuvaš prostor, na primer na Google disku. Zatim podeli datoteku u toj aplikaciji i dozvoli drugima da je menjaju."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.choose_location" : {
+      "comment" : "Android: button of the Share Your Space sheet; opens the system's save picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Location…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Location…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher local…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать место…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ort wählen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir ubicación…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un emplacement…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli posizione…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher localização…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies locatie…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj plats…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg sted …"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg placering…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse sijainti…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz lokalizację…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvolit umístění…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrať umiestnenie…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати місце…"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alege locația…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hely választása…"
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izaberi lokaciju…"
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.invite_footer" : {
+      "comment" : "Android: hint on the Shared access screen about how to invite people to the space's file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To invite people, share this file in the app where you saved it and let them edit it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To invite people, share this file in the app where you saved it and let them edit it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para convidar pessoas, compartilhe este arquivo no app em que você o salvou e permita que elas o editem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы пригласить людей, поделитесь этим файлом в приложении, где вы его сохранили, и разрешите его редактировать."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um andere einzuladen, teile diese Datei in der App, in der du sie gespeichert hast, und erlaube ihnen, sie zu bearbeiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para invitar a otras personas, comparte este archivo en la app donde lo guardaste y permite que lo editen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour inviter des personnes, partagez ce fichier dans l’app où vous l’avez enregistré et autorisez-les à le modifier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per invitare altre persone, condividi questo file nell’app in cui l’hai salvato e consenti loro di modificarlo."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para convidar pessoas, partilhe este ficheiro na app onde o guardou e permita que o editem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je mensen uitnodigen? Deel dit bestand in de app waarin je het hebt bewaard en laat ze het bewerken."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du vill bjuda in andra delar du filen i appen där du sparade den och låter dem redigera den."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å invitere andre deler du denne filen i appen der du lagret den, og lar dem redigere den."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis du vil invitere andre, skal du dele filen i den app, hvor du gemte den, og lade dem redigere den."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voit kutsua muita jakamalla tämän tiedoston apissa, johon tallensit sen, ja antamalla heidän muokata sitä."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby zaprosić inne osoby, udostępnij ten plik w aplikacji, w której go zapisano, i pozwól im go edytować."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chcete-li někoho pozvat, sdílejte tento soubor v aplikaci, do které jste ho uložili, a povolte úpravy."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak chcete niekoho pozvať, zdieľajte tento súbor v aplikácii, do ktorej ste ho uložili, a povoľte úpravy."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб запросити людей, поділіться цим файлом у застосунку, де ви його зберегли, і дозвольте його редагувати."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca să inviți persoane, partajează acest fișier în aplicația în care l-ai salvat și permite-le să îl editeze."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha másokat is meghívnál, oszd meg ezt a fájlt abban az appban, ahová mentetted, és engedd, hogy szerkesszék."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da pozoveš druge, podeli ovu datoteku u aplikaciji u kojoj je sačuvana i dozvoli im da je menjaju."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.leave_footer" : {
+      "comment" : "Android: footer under Leave Shared Space. %@ is the space's file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy stays on this device. The file “%@” stays where it is for everyone else."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy stays on this device. The file “%@” stays where it is for everyone else."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cópia fica neste dispositivo. O arquivo “%@” continua onde está para todos os outros."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия останется на этом устройстве. Файл «%@» останется на своём месте для остальных."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie bleibt auf diesem Gerät. Die Datei „%@“ bleibt für alle anderen, wo sie ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda una copia en este dispositivo. El archivo “%@” sigue donde está para los demás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie reste sur cet appareil. Le fichier « %@ » reste où il est pour les autres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia resta su questo dispositivo. Il file “%@” resta dov’è per tutti gli altri."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica uma cópia neste dispositivo. O ficheiro “%@” continua onde está para todos os outros."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er blijft een kopie op dit apparaat. Het bestand ‘%@’ blijft voor alle anderen waar het is."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopia finns kvar på den här enheten. Filen ”%@” finns kvar där den är för alla andra."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopi blir værende på denne enheten. Filen «%@» blir værende der den er for alle andre."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopi bliver på denne enhed. Filen “%@” bliver, hvor den er, for alle andre."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopio jää tähän laitteeseen. Tiedosto ”%@” pysyy paikallaan muille."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia zostanie na tym urządzeniu. Plik „%@” zostaje na swoim miejscu dla pozostałych."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie zůstane na tomto zařízení. Soubor „%@“ zůstane pro ostatní na svém místě."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kópia zostane na tomto zariadení. Súbor „%@“ zostane pre ostatných na svojom mieste."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копія залишиться на цьому пристрої. Файл «%@» залишиться на своєму місці для інших."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O copie rămâne pe acest dispozitiv. Fișierul „%@” rămâne la locul lui pentru ceilalți."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy másolat ezen az eszközön marad. A(z) „%@” fájl mindenki másnak a helyén marad."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopija ostaje na ovom uređaju. Datoteka “%@” ostaje na svom mestu za sve ostale."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.leave_confirm.message" : {
+      "comment" : "Android: text of the confirmation for leaving the shared space. %@ is the space's file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy stays on this device and won’t sync. The file “%@” stays where it is for everyone else."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy stays on this device and won’t sync. The file “%@” stays where it is for everyone else."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cópia fica neste dispositivo e não sincroniza. O arquivo “%@” continua onde está para todos os outros."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия останется на этом устройстве без синхронизации. Файл «%@» останется на своём месте для остальных."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie bleibt auf diesem Gerät, ohne Sync. Die Datei „%@“ bleibt für alle anderen, wo sie ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda una copia en este dispositivo que no se sincroniza. El archivo “%@” sigue donde está para los demás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie non synchronisée reste sur cet appareil. Le fichier « %@ » reste où il est pour les autres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia non sincronizzata resta su questo dispositivo. Il file “%@” resta dov’è per tutti gli altri."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica uma cópia neste dispositivo, sem sincronizar. O ficheiro “%@” continua onde está para todos os outros."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er blijft een kopie op dit apparaat die niet synchroniseert. Het bestand ‘%@’ blijft voor alle anderen waar het is."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopia som inte synkas finns kvar på den här enheten. Filen ”%@” finns kvar där den är för alla andra."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopi som ikke synkroniseres blir værende på denne enheten. Filen «%@» blir værende der den er for alle andre."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kopi, der ikke synkroniseres, bliver på denne enhed. Filen “%@” bliver, hvor den er, for alle andre."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tähän laitteeseen jää kopio, joka ei synkronoidu. Tiedosto ”%@” pysyy paikallaan muille."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia bez synchronizacji zostanie na tym urządzeniu. Plik „%@” zostaje na swoim miejscu dla pozostałych."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie bez synchronizace zůstane na tomto zařízení. Soubor „%@“ zůstane pro ostatní na svém místě."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kópia bez synchronizácie zostane na tomto zariadení. Súbor „%@“ zostane pre ostatných na svojom mieste."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копія без синхронізації залишиться на цьому пристрої. Файл «%@» залишиться на своєму місці для інших."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O copie fără sincronizare rămâne pe acest dispozitiv. Fișierul „%@” rămâne la locul lui pentru ceilalți."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy nem szinkronizáló másolat ezen az eszközön marad. A(z) „%@” fájl mindenki másnak a helyén marad."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopija ostaje na ovom uređaju i neće se sinhronizovati. Datoteka “%@” ostaje na svom mestu za sve ostale."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.not_saved" : {
+      "comment" : "Android: alert text when the space couldn't be written to the location the user chose.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your space couldn’t be saved there. Your data on this device hasn’t changed. Try again, or choose another location."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your space couldn’t be saved there. Your data on this device hasn’t changed. Try again, or choose another location."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar seu espaço nesse local. Os dados deste dispositivo não mudaram. Tente de novo ou escolha outro local."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить пространство в этом месте. Данные на этом устройстве не изменились. Попробуйте ещё раз или выберите другое место."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Bereich konnte dort nicht gespeichert werden. Die Daten auf diesem Gerät sind unverändert. Versuche es erneut oder wähle einen anderen Ort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar tu espacio ahí. Los datos de este dispositivo no han cambiado. Inténtalo de nuevo o elige otra ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer votre espace à cet emplacement. Les données de cet appareil n’ont pas changé. Réessayez ou choisissez un autre emplacement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile salvare lì il tuo spazio. I dati su questo dispositivo non sono cambiati. Riprova o scegli un’altra posizione."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o seu espaço nesse local. Os dados deste dispositivo não mudaram. Tente novamente ou escolha outra localização."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ruimte kon daar niet worden bewaard. De gegevens op dit apparaat zijn niet veranderd. Probeer het opnieuw of kies een andere locatie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara utrymmet där. Data på den här enheten har inte ändrats. Försök igen eller välj en annan plats."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Området kunne ikke lagres der. Dataene på denne enheten er uendret. Prøv igjen, eller velg et annet sted."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit område kunne ikke gemmes der. Dataene på denne enhed er uændrede. Prøv igen, eller vælg en anden placering."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilaa ei voitu tallentaa sinne. Tämän laitteen tiedot eivät ole muuttuneet. Yritä uudelleen tai valitse muu sijainti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać tam przestrzeni. Dane na tym urządzeniu się nie zmieniły. Spróbuj ponownie lub wybierz inną lokalizację."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prostor se tam nepodařilo uložit. Data na tomto zařízení se nezměnila. Zkuste to znovu nebo zvolte jiné umístění."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priestor sa tam nepodarilo uložiť. Údaje na tomto zariadení sa nezmenili. Skúste to znova alebo vyberte iné umiestnenie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти простір у цьому місці. Дані на цьому пристрої не змінилися. Спробуйте ще раз або виберіть інше місце."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spațiul nu a putut fi salvat acolo. Datele de pe acest dispozitiv nu s-au schimbat. Încearcă din nou sau alege altă locație."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A teret nem sikerült oda menteni. Az eszköz adatai nem változtak. Próbáld újra, vagy válassz másik helyet."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prostor nije mogao da se sačuva tamo. Podaci na ovom uređaju nisu promenjeni. Pokušaj ponovo ili izaberi drugu lokaciju."
+          }
+        }
+      }
+    },
+    "sharedaccess.screen.picked_file.not_written" : {
+      "comment" : "Android: status line on the Shared access screen while the latest changes are only on this device, because writing the space's file failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved to the file yet. Trying again."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved to the file yet. Trying again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi salvo no arquivo. Tentando de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не сохранено в файл. Пробуем снова."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht in der Datei gespeichert. Neuer Versuch läuft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha guardado en el archivo. Reintentando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore enregistré dans le fichier. Nouvelle tentative en cours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora salvato nel file. Nuovo tentativo in corso."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi guardado no ficheiro. A tentar novamente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet in het bestand bewaard. Nieuwe poging bezig."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte sparat i filen än. Försöker igen."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke lagret i filen ennå. Prøver igjen."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endnu ikke gemt i filen. Prøver igen."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vielä tallennettu tiedostoon. Yritetään uudelleen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie zapisano w pliku. Ponawianie próby."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím neuloženo do souboru. Zkoušíme to znovu."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatiaľ neuložené do súboru. Skúšame to znova."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не збережено у файл. Пробуємо знову."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încă nu s-a salvat în fișier. Se încearcă din nou."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nincs a fájlba mentve. Újrapróbálkozás folyamatban."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Još nije sačuvano u datoteci. Pokušavamo ponovo."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.join.message" : {
+      "comment" : "Android: text of the sheet that asks to join the opened space.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone who uses this file edits the same data, and changes sync automatically."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone who uses this file edits the same data, and changes sync automatically."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos que usam este arquivo editam os mesmos dados, e as alterações sincronizam automaticamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все, кто пользуется этим файлом, редактируют одни и те же данные, а изменения синхронизируются автоматически."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle, die diese Datei verwenden, bearbeiten dieselben Daten, und Änderungen werden automatisch synchronisiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los que usan este archivo editan los mismos datos y los cambios se sincronizan automáticamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les personnes qui utilisent ce fichier modifient les mêmes données, et les changements se synchronisent automatiquement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti quelli che usano questo file modificano gli stessi dati e le modifiche si sincronizzano automaticamente."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os que usam este ficheiro editam os mesmos dados e as alterações sincronizam automaticamente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iedereen die dit bestand gebruikt bewerkt dezelfde gegevens en wijzigingen worden automatisch gesynchroniseerd."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla som använder filen redigerar samma data och ändringar synkas automatiskt."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle som bruker denne filen redigerer de samme dataene, og endringer synkroniseres automatisk."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle, der bruger denne fil, redigerer de samme data, og ændringer synkroniseres automatisk."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikki tämän tiedoston käyttäjät muokkaavat samoja tietoja, ja muutokset synkronoidaan automaattisesti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszyscy, którzy używają tego pliku, edytują te same dane, a zmiany synchronizują się automatycznie."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všichni, kdo používají tento soubor, upravují stejná data a změny se synchronizují automaticky."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všetci, ktorí používajú tento súbor, upravujú rovnaké údaje a zmeny sa synchronizujú automaticky."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі, хто користується цим файлом, редагують ті самі дані, а зміни синхронізуються автоматично."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toți cei care folosesc acest fișier editează aceleași date, iar modificările se sincronizează automat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindenki, aki ezt a fájlt használja, ugyanazokat az adatokat szerkeszti, a módosítások automatikusan szinkronizálódnak."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svi koji koriste ovu datoteku menjaju iste podatke, a promene se sinhronizuju automatski."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.switch.message" : {
+      "comment" : "Android: text of the sheet that asks to switch to another shared space. %@ is the current space's file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” stays where it is. You can switch back any time from Shared access."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” stays where it is. You can switch back any time from Shared access."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo “%@” continua onde está. Você pode voltar a qualquer momento em Acesso compartilhado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл «%@» останется на своём месте. Вернуться можно в любой момент в разделе «Общий доступ»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei „%@“ bleibt, wo sie ist. Du kannst jederzeit unter „Geteilter Zugriff“ zurückwechseln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo “%@” sigue donde está. Puedes volver cuando quieras desde Acceso compartido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier « %@ » reste où il est. Vous pouvez y revenir à tout moment depuis Accès partagé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file “%@” resta dov’è. Puoi tornarci in qualsiasi momento da Accesso condiviso."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro “%@” continua onde está. Pode voltar a qualquer momento em Acesso partilhado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand ‘%@’ blijft waar het is. Je kunt altijd terugwisselen via Gedeelde toegang."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen ”%@” finns kvar där den är. Du kan byta tillbaka när som helst under Delad åtkomst."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen «%@» blir værende der den er. Du kan bytte tilbake når som helst under Delt tilgang."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen “%@” bliver, hvor den er. Du kan skifte tilbage når som helst under Delt adgang."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedosto ”%@” pysyy paikallaan. Voit vaihtaa takaisin milloin tahansa kohdasta Jaettu käyttö."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik „%@” zostaje na swoim miejscu. Możesz wrócić w dowolnej chwili w sekcji Wspólny dostęp."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor „%@“ zůstane na svém místě. Kdykoli se můžete vrátit v části Sdílený přístup."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor „%@“ zostane na svojom mieste. Kedykoľvek sa môžete vrátiť v časti Zdieľaný prístup."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл «%@» залишиться на своєму місці. Повернутися можна будь-коли в розділі «Спільний доступ»."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fișierul „%@” rămâne la locul lui. Poți reveni oricând din Acces partajat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A(z) „%@” fájl a helyén marad. Bármikor visszaválthatsz a Megosztott hozzáférés részben."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteka “%@” ostaje na svom mestu. Možeš da se vratiš u bilo kom trenutku iz Deljenog pristupa."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.view_only.message" : {
+      "comment" : "Android: text of the sheet for a file the user may only read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can only view this file. {appName} can’t join it, because everyone in a shared space edits it. Ask the owner to let you edit, or open a copy that won’t sync."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can only view this file. {appName} can’t join it, because everyone in a shared space edits it. Ask the owner to let you edit, or open a copy that won’t sync."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você só pode visualizar este arquivo. O {appName} não pode entrar nele, porque todos em um espaço compartilhado o editam. Peça ao dono permissão para editar ou abra uma cópia que não sincroniza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл можно только просматривать. {appName} не может присоединиться, потому что все участники общего пространства его редактируют. Попросите владельца разрешить вам редактирование или откройте копию без синхронизации."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst diese Datei nur ansehen. {appName} kann nicht beitreten, weil in einem geteilten Bereich alle mitbearbeiten. Bitte den Eigentümer, dir das Bearbeiten zu erlauben, oder öffne eine Kopie ohne Sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo puedes ver este archivo. {appName} no puede unirse porque en un espacio compartido todos lo editan. Pide al propietario que te permita editarlo o abre una copia que no se sincroniza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez seulement consulter ce fichier. {appName} ne peut pas le rejoindre, car tout le monde modifie un espace partagé. Demandez au propriétaire l’autorisation de le modifier ou ouvrez une copie non synchronisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi solo visualizzare questo file. {appName} non può partecipare perché in uno spazio condiviso tutti lo modificano. Chiedi al proprietario di consentirti la modifica o apri una copia non sincronizzata."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só pode ver este ficheiro. O {appName} não pode aderir, porque num espaço partilhado todos o editam. Peça ao proprietário que lhe permita editar ou abra uma cópia que não sincroniza."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt dit bestand alleen bekijken. {appName} kan niet deelnemen, want in een gedeelde ruimte bewerkt iedereen. Vraag de eigenaar of je mag bewerken of open een kopie die niet synchroniseert."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan bara visa den här filen. {appName} kan inte gå med, eftersom alla i ett delat utrymme redigerar det. Be ägaren att låta dig redigera eller öppna en kopia som inte synkas."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan bare vise denne filen. {appName} kan ikke bli med, fordi alle i et delt område redigerer det. Be eieren om å la deg redigere, eller åpne en kopi som ikke synkroniseres."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan kun se denne fil. {appName} kan ikke deltage, fordi alle i et delt område redigerer det. Bed ejeren om at lade dig redigere, eller åbn en kopi, der ikke synkroniseres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voit vain katsella tätä tiedostoa. {appName} ei voi liittyä, koska jaetussa tilassa kaikki muokkaavat sitä. Pyydä omistajalta muokkausoikeutta tai avaa kopio, joka ei synkronoidu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz tylko wyświetlać ten plik. {appName} nie może dołączyć, bo w udostępnionej przestrzeni wszyscy ją edytują. Poproś właściciela o możliwość edycji albo otwórz kopię bez synchronizacji."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento soubor můžete jen zobrazit. {appName} se nemůže připojit, protože ve sdíleném prostoru ho upravují všichni. Požádejte vlastníka o povolení úprav nebo otevřete kopii bez synchronizace."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento súbor môžete iba zobraziť. {appName} sa nemôže pripojiť, pretože v zdieľanom priestore ho upravujú všetci. Požiadajte vlastníka o povolenie úprav alebo otvorte kópiu bez synchronizácie."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл можна лише переглядати. {appName} не може приєднатися, бо в спільному просторі всі його редагують. Попросіть власника дозволити вам редагування або відкрийте копію без синхронізації."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poți doar să vizualizezi acest fișier. {appName} nu se poate alătura, deoarece într-un spațiu partajat toată lumea îl editează. Cere-i proprietarului să îți permită editarea sau deschide o copie fără sincronizare."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezt a fájlt csak megtekintheted. A {appName} nem tud csatlakozni, mert egy megosztott teret mindenki szerkeszt. Kérd meg a tulajdonost, hogy engedélyezze a szerkesztést, vagy nyiss meg egy nem szinkronizáló másolatot."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovu datoteku možeš samo da pregledaš. {appName} ne može da joj se pridruži, jer svi u deljenom prostoru menjaju podatke. Zamoli vlasnika da ti dozvoli izmene ili otvori kopiju koja se neće sinhronizovati."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.downloading.message" : {
+      "comment" : "Android: text of the sheet shown while another app downloads the opened file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} opens it as soon as the download finishes. Your data on this device hasn’t changed."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} opens it as soon as the download finishes. Your data on this device hasn’t changed."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O {appName} abre o arquivo assim que o download terminar. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} откроет файл, как только он загрузится. Данные на этом устройстве не изменились."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} öffnet die Datei, sobald der Download abgeschlossen ist. Die Daten auf diesem Gerät sind unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} lo abrirá en cuanto termine la descarga. Los datos de este dispositivo no han cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} l’ouvrira dès la fin du téléchargement. Les données de cet appareil n’ont pas changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} lo aprirà appena il download sarà finito. I dati su questo dispositivo non sono cambiati."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O {appName} abre-o assim que a transferência terminar. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} opent het zodra het downloaden klaar is. De gegevens op dit apparaat zijn niet veranderd."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} öppnar den så snart den har laddats ned. Data på den här enheten har inte ändrats."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} åpner den så snart nedlastingen er ferdig. Dataene på denne enheten er uendret."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} åbner den, så snart den er hentet. Dataene på denne enhed er uændrede."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} avaa sen heti, kun se on ladattu. Tämän laitteen tiedot eivät ole muuttuneet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} otworzy go, gdy zakończy się pobieranie. Dane na tym urządzeniu się nie zmieniły."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} ho otevře, jakmile se dokončí stahování. Data na tomto zařízení se nezměnila."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} ho otvorí, hneď ako sa dokončí sťahovanie. Údaje na tomto zariadení sa nezmenili."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} відкриє файл, щойно він завантажиться. Дані на цьому пристрої не змінилися."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} îl deschide imediat ce se termină descărcarea. Datele de pe acest dispozitiv nu s-au schimbat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A {appName} megnyitja, amint befejeződik a letöltés. Az eszköz adatai nem változtak."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{appName} je otvara čim se preuzimanje završi. Podaci na ovom uređaju nisu promenjeni."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.unreadable.message" : {
+      "comment" : "Android: text of the sheet for a damaged file or one that isn't a space.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is damaged or isn’t a {appName} space. Your data on this device hasn’t changed."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is damaged or isn’t a {appName} space. Your data on this device hasn’t changed."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo está danificado ou não é um espaço do {appName}. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл повреждён или не является пространством {appName}. Данные на этом устройстве не изменились."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist beschädigt oder kein {appName}-Bereich. Die Daten auf diesem Gerät sind unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo está dañado o no es un espacio de {appName}. Los datos de este dispositivo no han cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier est endommagé ou n’est pas un espace {appName}. Les données de cet appareil n’ont pas changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file è danneggiato o non è uno spazio di {appName}. I dati su questo dispositivo non sono cambiati."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro está danificado ou não é um espaço do {appName}. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand is beschadigd of is geen {appName}-ruimte. De gegevens op dit apparaat zijn niet veranderd."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen är skadad eller är inget {appName}-utrymme. Data på den här enheten har inte ändrats."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen er skadet eller er ikke et {appName}-område. Dataene på denne enheten er uendret."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen er beskadiget eller er ikke et {appName}-område. Dataene på denne enhed er uændrede."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedosto on vioittunut tai se ei ole {appName}-tila. Tämän laitteen tiedot eivät ole muuttuneet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik jest uszkodzony albo nie jest przestrzenią {appName}. Dane na tym urządzeniu się nie zmieniły."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor je poškozený nebo to není prostor {appName}. Data na tomto zařízení se nezměnila."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor je poškodený alebo to nie je priestor {appName}. Údaje na tomto zariadení sa nezmenili."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл пошкоджено, або це не простір {appName}. Дані на цьому пристрої не змінилися."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fișierul este deteriorat sau nu este un spațiu {appName}. Datele de pe acest dispozitiv nu s-au schimbat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fájl sérült, vagy nem {appName}-tér. Az eszköz adatai nem változtak."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteka je oštećena ili nije {appName} prostor. Podaci na ovom uređaju nisu promenjeni."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.update.message" : {
+      "comment" : "Android: text of the sheet for a file from a newer version of the app. %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was saved by a newer version of {appName}. Update the app, then open the file again. Your data on this device hasn’t changed."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was saved by a newer version of {appName}. Update the app, then open the file again. Your data on this device hasn’t changed."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” foi salvo por uma versão mais nova do {appName}. Atualize o app e abra o arquivo de novo. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» сохранён более новой версией {appName}. Обновите приложение и снова откройте файл. Данные на этом устройстве не изменились."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde mit einer neueren {appName}-Version gespeichert. Aktualisiere die App und öffne die Datei dann erneut. Die Daten auf diesem Gerät sind unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” se guardó con una versión más reciente de {appName}. Actualiza la app y vuelve a abrir el archivo. Los datos de este dispositivo no han cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a été enregistré par une version plus récente de {appName}. Mettez à jour l’app, puis rouvrez le fichier. Les données de cet appareil n’ont pas changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” è stato salvato da una versione più recente di {appName}. Aggiorna l’app, poi riapri il file. I dati su questo dispositivo non sono cambiati."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” foi guardado por uma versão mais recente do {appName}. Atualize a app e volte a abrir o ficheiro. Os dados deste dispositivo não mudaram."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is bewaard met een nieuwere versie van {appName}. Werk de app bij en open het bestand opnieuw. De gegevens op dit apparaat zijn niet veranderd."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%@” sparades av en nyare version av {appName}. Uppdatera appen och öppna filen igen. Data på den här enheten har inte ändrats."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» ble lagret av en nyere versjon av {appName}. Oppdater appen, og åpne filen på nytt. Dataene på denne enheten er uendret."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” blev gemt af en nyere version af {appName}. Opdater appen, og åbn filen igen. Dataene på denne enhed er uændrede."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%@” on tallennettu {appName}in uudemmalla versiolla. Päivitä appi ja avaa tiedosto uudelleen. Tämän laitteen tiedot eivät ole muuttuneet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” zapisano w nowszej wersji {appName}. Zaktualizuj aplikację i otwórz plik ponownie. Dane na tym urządzeniu się nie zmieniły."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ byl uložen novější verzí {appName}. Aktualizujte aplikaci a otevřete soubor znovu. Data na tomto zařízení se nezměnila."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ bol uložený novšou verziou {appName}. Aktualizujte aplikáciu a otvorte súbor znova. Údaje na tomto zariadení sa nezmenili."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» збережено новішою версією {appName}. Оновіть застосунок і відкрийте файл знову. Дані на цьому пристрої не змінилися."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” a fost salvat de o versiune mai nouă de {appName}. Actualizează aplicația, apoi deschide din nou fișierul. Datele de pe acest dispozitiv nu s-au schimbat."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” a {appName} egy újabb verziójával lett mentve. Frissítsd az appot, majd nyisd meg újra a fájlt. Az eszköz adatai nem változtak."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” je sačuvala novija verzija aplikacije {appName}. Ažuriraj aplikaciju, pa ponovo otvori datoteku. Podaci na ovom uređaju nisu promenjeni."
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.update.open_store" : {
+      "comment" : "Android: button of the sheet for a file from a newer version of the app; opens Google Play.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google Play"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google Play"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Google Play"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Google Play"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Google Play"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Google Play"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Google Play"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Google Play"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google Play"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Google Play"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Google Play"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Google Play"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Google Play"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Google Play"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Google Play"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť Google Play"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Google Play"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide Google Play"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play megnyitása"
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori Google Play"
+          }
+        }
+      }
+    },
+    "sharedaccess.incoming.picked_file.detail.replaces_data" : {
+      "comment" : "Android: warning row in the sheets that replace the data on this device.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces data on this device"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces data on this device"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitui os dados deste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменит данные на этом устройстве"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzt die Daten auf diesem Gerät"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplaza los datos de este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplace les données de cet appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisce i dati su questo dispositivo"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitui os dados deste dispositivo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervangt de gegevens op dit apparaat"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätter data på den här enheten"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstatter dataene på denne enheten"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstatter dataene på denne enhed"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korvaa tämän laitteen tiedot"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastępuje dane na tym urządzeniu"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradí data na tomto zařízení"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradí údaje na tomto zariadení"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замінить дані на цьому пристрої"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Înlocuiește datele de pe acest dispozitiv"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecseréli az eszköz adatait"
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamenjuje podatke na ovom uređaju"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
