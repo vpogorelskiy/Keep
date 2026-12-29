@@ -1,11 +1,11 @@
 ---
 id: KEEP-144
 title: 'Android screens, batch 1: Transactions list and Add Transaction'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T21:42:00Z'
+updated_date: '2026-12-29T10:42:00Z'
 labels:
   - android
   - skip
