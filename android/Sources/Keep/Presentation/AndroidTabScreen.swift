@@ -2,9 +2,10 @@ import Assets
 import CoreUI
 import SwiftUI
 
-/// Root navigation stack of a tab: a left-aligned title with Settings on the right (`design/android.md`).
+/// Root navigation stack of a tab: Settings on the left, a centred title, the screen's buttons on the right
+/// (`design/android.md`).
 ///
-/// It is Android's counterpart of CoreUI's `TabNavigationScreen`, whose gear sits on the left.
+/// It is Android's counterpart of CoreUI's `TabNavigationScreen`.
 struct AndroidTabScreen<Content: View>: View {
     // MARK: - Constructors
 
@@ -24,7 +25,7 @@ struct AndroidTabScreen<Content: View>: View {
             content()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button {
                             settingsHandler.openSettings()
                         } label: {
@@ -35,6 +36,7 @@ struct AndroidTabScreen<Content: View>: View {
                     }
                 }
         }
+        .centeredTopBarTitles()
     }
 
     // MARK: - Private Variables

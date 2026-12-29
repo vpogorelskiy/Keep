@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-28T20:47:00Z'
+updated_date: '2026-12-29T10:55:00Z'
 labels:
   - android
   - skip
@@ -37,9 +37,9 @@ The Home, Budget and Overview tabs work on Android against real storage, sharing
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture
+- [ ] #1 On Android the Home, Budget and Overview tabs show the same numbers as iOS for the same .wg fixture, given the same exchange rates (Android downloads them from KEEP-146 on)
 - [x] #2 Overview's donut and line charts render on Android from the shared view-model data; the chart library choice is recorded
-- [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable, and the iOS UI suites are unchanged
+- [ ] #3 Android light/dark screenshots match the KEEP-143 Penpot boards, except for the differences listed in the notes; iOS screenshots are unchanged, except for differences in the Overview charts that aren't noticeable and the red delete buttons and visible check marks brought back after KEEP-126, and the iOS UI suites are unchanged
 <!-- AC:END -->
 
 ## Definition of Done

@@ -68,6 +68,19 @@ public extension View {
         #endif
     }
 
+    /// Centres a title drawn in a `.principal` toolbar item.
+    ///
+    /// iOS does it itself. SkipUI puts the item after the leading button, so on Android it takes the bar's width
+    /// and leaves as much room on its right as that button takes on its left.
+    func centeredInTopBar() -> some View {
+        #if os(Android)
+        frame(maxWidth: .infinity)
+            .padding(.trailing, TopBarMetrics.buttonWidth)
+        #else
+        self
+        #endif
+    }
+
     /// Offers extra actions to screen readers, as `accessibilityActions(_:)` does.
     ///
     /// Does nothing on Android, where SkipUI marks them unavailable: offer the same actions some other way too.
@@ -104,6 +117,11 @@ public extension View {
 }
 
 #if os(Android)
+private enum TopBarMetrics {
+    /// What a leading button takes: Material's 4 pt inset and a 16 pt glyph with SkipUI's 12 pt on both sides.
+    static let buttonWidth: CGFloat = 44
+}
+
 /// Stands in for `@Namespace`, whose initializer SkipUI marks unavailable.
 ///
 /// Its only use is `matchedGeometryEffect(id:in:)`, which does nothing on Android.
