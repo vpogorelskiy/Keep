@@ -4,7 +4,7 @@ title: Erase data also deletes the backup file a repair leaves
 status: To Do
 assignee: []
 created_date: '2026-12-06T12:03:00Z'
-updated_date: '2026-12-14T20:32:00Z'
+updated_date: '2026-12-29T20:34:00Z'
 labels:
   - submission
   - tech
@@ -42,6 +42,7 @@ When done, update `docs/legal/privacy-policy.md` (sections "Your financial data"
 - [ ] #2 A failure to delete the backup is logged and tracked, and doesn't stop the rest of the erase
 - [ ] #3 The notes list everything else Erase data leaves on the device, with the user's decision for each
 - [ ] #4 The privacy policy describes what Erase data deletes and what stays
+- [ ] #5 Erase data also deletes the unused tags and the recent tags of this device; if deleting the unused tags fails, the erase stops before the snapshots are deleted, like the other steps; unit tests cover both
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,3 +52,11 @@ When done, update `docs/legal/privacy-policy.md` (sections "Your financial data"
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decided by the user (2026-12-29, found in KEEP-142): Erase data must also delete the unused tags and the recent tags. Today both stay: unused tags are in their own table of the local store (`TagRecord`), recent tags in UserDefaults (`UserDefaultsKey.recentTags`), and the forms can keep suggesting those names.
+
+How: in `EraseDataUseCaseImpl`, before `deleteAllSnapshots()`, call `tagRepository.saveAll([])` and set `recentTags` to an empty list; pass `TagRepository` and `UserDefaultsStorageProtocol` in. No new storage code. `OpenSpaceCopyUseCaseImpl` does the same on the `skip` branch (KEEP-142).
+<!-- SECTION:NOTES:END -->
