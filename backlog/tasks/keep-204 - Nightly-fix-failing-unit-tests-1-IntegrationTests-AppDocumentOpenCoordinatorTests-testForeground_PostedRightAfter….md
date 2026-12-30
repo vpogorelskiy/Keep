@@ -14,6 +14,8 @@ labels:
   - tech
 milestone: m-8
 dependencies: []
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/31
 priority: high
 type: bug
 project: ios
