@@ -130,7 +130,8 @@ private extension AppDocumentOpenCoordinator {
 
     func appDidEnterForeground() {
         guard !areAutomaticChecksPaused else { return }
-        switch availability {
+        // The store's value: `availability` is filled by another task, which may not have run yet.
+        switch deps.cloudSharing.documentAvailability {
         case .available:
             Task { await deps.documentRecovery.recheckOpenDocument() }
         case .unavailable(let reason) where reason != .cancelled:

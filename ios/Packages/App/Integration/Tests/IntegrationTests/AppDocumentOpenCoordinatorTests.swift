@@ -143,6 +143,18 @@ final class AppDocumentOpenCoordinatorTests: XCTestCase {
         await waitUntil { self.recovery.log.contains("recheck") }
     }
 
+    func testForeground_BeforeTheAvailabilityIsDelivered_ActsOnTheStoresValue() async {
+        sharing.hasSharedFileLink = true
+        sharing.availability.send(.available)
+        sharing.holdsBackUpdates = true
+        let sut = makeSUT()
+        sut.start()
+
+        NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        await waitUntil { self.recovery.log.contains("recheck") }
+    }
+
     /// The app root and the recovery screen follow both through observation.
     func testFailedOpen_InvalidatesWhatReadTheSituationAndTheAvailability() async {
         sharing.hasSharedFileLink = true
@@ -214,12 +226,16 @@ private final class FakeAutomergeStore: AutomergeStoreApi.AutomergeStore {
 private final class FakeCloudSharing: CloudSharingConfigurable {
     let availability = ValueBroadcast<DocumentAvailability>(.closed, bufferingPolicy: .unbounded)
     var hasSharedFileLink = false
+    /// Stands in for a reader that the current value hasn't reached yet.
+    var holdsBackUpdates = false
     private(set) var recheckCount = 0
 
     var sharingFileURL: URL? { nil }
     var documentVersion: Data? { nil }
     var documentAvailability: DocumentAvailability { availability.value }
-    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> { availability.updates() }
+    func documentAvailabilityUpdates() -> AsyncStream<DocumentAvailability> {
+        holdsBackUpdates ? AsyncStream { _ in } : availability.updates()
+    }
     func externalChanges() -> AsyncStream<DocumentChanges> { AsyncStream { $0.finish() } }
 
     func configureSharedFile(folderURL: URL, fileName: String) async throws {}
