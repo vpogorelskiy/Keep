@@ -1,6 +1,9 @@
 ---
 paths:
   - "ios/**/*.swift"
+  - "shared/**/*.swift"
+  - "android/Sources/*FileStorage/**/*.swift"
+  - "android/Tests/**/*.swift"
 ---
 
 # Swift type layout and style

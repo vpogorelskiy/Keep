@@ -22,7 +22,7 @@ import argparse, json, math, os, re, shutil, sys, tempfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEFAULT_MANIFEST = os.path.join(REPO, "design", "icons", "icons.json")
-DEFAULT_TEMPLATE = os.path.join(REPO, "ios", "Packages", "Core", "Assets", "Sources", "Assets", "Resources",
+DEFAULT_TEMPLATE = os.path.join(REPO, "shared", "Packages", "Core", "Assets", "Sources", "Assets", "Resources",
                                 "Symbols.xcassets", "custom.arrow.split.symbolset", "custom.arrow.split.svg")
 WEIGHTS = ("regular", "bold", "fill")
 GRID = 256.0

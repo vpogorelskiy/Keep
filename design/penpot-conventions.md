@@ -58,7 +58,7 @@ Docs name the page and the boards, never coordinates.
 
 ## Icons
 
-Category icons come from the ColorfulIcons set (`ios/Packages/Core/Icons`, `colorful-*`). The Stickers
+Category icons come from the ColorfulIcons set (`shared/Packages/Core/Icons`, `colorful-*`). The Stickers
 set is legacy; sticker icons in old mockups are stale. SF Symbols are imported with the
 `sf-symbols-to-penpot` skill. UI glyphs moving to Phosphor (KEEP-115) come from the manifest in `design/icons/`
 (not published in this repository): use the `Phosphor / <weight> / <name>` components.

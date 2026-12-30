@@ -26,7 +26,7 @@ without the prefix.
 
 ## Semantic colors → Swift
 
-Each row is one colorset in `Packages/Core/Assets/Sources/Assets/Resources/Colors.xcassets`
+Each row is one colorset in `shared/Packages/Core/Assets/Sources/Assets/Resources/Colors.xcassets`
 (Any/Dark), listed in `ColorToken` and exposed from `AppColors`. The colorsets are generated, never
 edited by hand:
 

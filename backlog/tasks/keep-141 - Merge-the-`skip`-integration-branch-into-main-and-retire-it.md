@@ -4,7 +4,7 @@ title: Merge the `skip` integration branch into main and retire it
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T10:56:00Z'
+updated_date: '2026-12-30T14:47:00Z'
 labels:
   - tech
   - android
@@ -75,4 +75,6 @@ Part of the Android (Skip) plan, the last task of the milestone. **PR:** `skip` 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 (KEEP-113 go, ADR 0080): The merge also brings ADRs 0076 to 0079 and ADR 0080's decision into main.
+
+2026-12-30 (KEEP-203, ADR 0087): scope 4 and AC #3 are done on skip: shared packages are in shared/Packages. Before merging skip into main, add `shared/Packages` to the files filter of Xcode Cloud's "PR Tests" by hand (ADR 0054 → Workflow "PR Tests", row Files and folders). Without it a PR that changes only shared packages starts no cloud run.
 <!-- SECTION:NOTES:END -->

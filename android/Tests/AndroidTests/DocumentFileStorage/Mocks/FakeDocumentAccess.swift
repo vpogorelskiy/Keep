@@ -1,5 +1,6 @@
 import DocumentFileStorage
 import Foundation
+import TestSupport
 
 /// Documents in memory, with the failures another app's storage can have.
 final class FakeDocumentAccess: DocumentAccess, @unchecked Sendable {
@@ -119,27 +120,4 @@ private extension FakeDocumentAccess {
         guard let document = documents[url] else { throw DocumentAccessError.notFound }
         return document
     }
-}
-
-// MARK: - AsyncGate
-
-/// Lets everyone through once it is open.
-actor AsyncGate {
-    // MARK: - Public Methods
-
-    func wait() async {
-        guard !isOpen else { return }
-        await withCheckedContinuation { waiters.append($0) }
-    }
-
-    func open() {
-        isOpen = true
-        waiters.forEach { $0.resume() }
-        waiters = []
-    }
-
-    // MARK: - Private Variables
-
-    private var isOpen = false
-    private var waiters: [CheckedContinuation<Void, Never>] = []
 }

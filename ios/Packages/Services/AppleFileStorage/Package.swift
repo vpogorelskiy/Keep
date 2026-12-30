@@ -13,10 +13,10 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../AutomergeStoreApi"),
-        .package(path: "../StorageApi"),
-        .package(path: "../../Core/CoreUtilities"),
-        .package(path: "../../Support/TestSupport")
+        .package(path: "../../../../shared/Packages/Services/AutomergeStoreApi"),
+        .package(path: "../../../../shared/Packages/Services/StorageApi"),
+        .package(path: "../../../../shared/Packages/Core/CoreUtilities"),
+        .package(path: "../../../../shared/Packages/Support/TestSupport")
     ],
     targets: [
         .target(

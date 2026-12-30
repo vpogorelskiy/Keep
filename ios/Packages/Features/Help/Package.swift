@@ -12,11 +12,11 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/Analytics"),
-        .package(path: "../../Core/Assets"),
-        .package(path: "../../Core/CoreUI"),
-        .package(path: "../../Core/CoreUtilities"),
-        .package(path: "../HelpApi"),
+        .package(path: "../../../../shared/Packages/Core/Analytics"),
+        .package(path: "../../../../shared/Packages/Core/Assets"),
+        .package(path: "../../../../shared/Packages/Core/CoreUI"),
+        .package(path: "../../../../shared/Packages/Core/CoreUtilities"),
+        .package(path: "../../../../shared/Packages/Features/HelpApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [

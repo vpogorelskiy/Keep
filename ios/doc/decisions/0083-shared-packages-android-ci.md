@@ -1,6 +1,8 @@
 # 0083. The shared packages build for Android through one umbrella package, checked by GitHub Actions (2026-12-28)
 
 Status: Accepted (KEEP-139). Part of the Android plan (ADR 0080, milestone m-8). Amends ADR 0075: `skip` has CI for Android.
+Amended by ADR 0087 (2026-12-30): the umbrella is the target `SharedPackages` of `android/Package.swift`, with one
+`Package.resolved`; the shared packages are in `shared/Packages`, and every one of them has an Android part.
 
 **Decision:**
 - **Every shared package has an Android part:** all Core and `*Api` packages, StorageApi, SQLiteStore, AutomergeStore.

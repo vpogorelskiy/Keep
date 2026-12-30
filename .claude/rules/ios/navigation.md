@@ -1,9 +1,11 @@
 ---
 paths:
   - "ios/Packages/App/AppUI/**/*.swift"
-  - "ios/Packages/Features/*Api/**/*.swift"
+  - "shared/Packages/Features/*Api/**/*.swift"
   - "ios/Packages/Features/**/*ViewsFactory*.swift"
   - "ios/Packages/Features/**/*Screen.swift"
+  - "shared/Packages/Features/**/*ViewsFactory*.swift"
+  - "shared/Packages/Features/**/*Screen.swift"
 ---
 
 # Navigation & Routing Pattern

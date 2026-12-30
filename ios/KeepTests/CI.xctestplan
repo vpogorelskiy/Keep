@@ -51,7 +51,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/Analytics",
+        "containerPath" : "container:../shared/Packages/Core/Analytics",
         "identifier" : "AnalyticsTests",
         "name" : "AnalyticsTests"
       }
@@ -59,7 +59,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/Assets",
+        "containerPath" : "container:../shared/Packages/Core/Assets",
         "identifier" : "AssetsTests",
         "name" : "AssetsTests"
       }
@@ -67,7 +67,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/CoreDomain",
+        "containerPath" : "container:../shared/Packages/Core/CoreDomain",
         "identifier" : "CoreDomainTests",
         "name" : "CoreDomainTests"
       }
@@ -75,7 +75,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/CoreUI",
+        "containerPath" : "container:../shared/Packages/Core/CoreUI",
         "identifier" : "CoreUITests",
         "name" : "CoreUITests"
       }
@@ -83,7 +83,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/CoreUtilities",
+        "containerPath" : "container:../shared/Packages/Core/CoreUtilities",
         "identifier" : "CoreUtilitiesTests",
         "name" : "CoreUtilitiesTests"
       }
@@ -91,7 +91,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Core/Icons",
+        "containerPath" : "container:../shared/Packages/Core/Icons",
         "identifier" : "IconsTests",
         "name" : "IconsTests"
       }
@@ -107,7 +107,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Accounts",
+        "containerPath" : "container:../shared/Packages/Features/Accounts",
         "identifier" : "AccountsTests",
         "name" : "AccountsTests"
       }
@@ -115,7 +115,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Budgets",
+        "containerPath" : "container:../shared/Packages/Features/Budgets",
         "identifier" : "BudgetsTests",
         "name" : "BudgetsTests"
       }
@@ -123,7 +123,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Categories",
+        "containerPath" : "container:../shared/Packages/Features/Categories",
         "identifier" : "CategoriesTests",
         "name" : "CategoriesTests"
       }
@@ -147,7 +147,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Favorites",
+        "containerPath" : "container:../shared/Packages/Features/Favorites",
         "identifier" : "FavoritesTests",
         "name" : "FavoritesTests"
       }
@@ -163,7 +163,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Overview",
+        "containerPath" : "container:../shared/Packages/Features/Overview",
         "identifier" : "OverviewTests",
         "name" : "OverviewTests"
       }
@@ -179,7 +179,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/HelpApi",
+        "containerPath" : "container:../shared/Packages/Features/HelpApi",
         "identifier" : "HelpApiTests",
         "name" : "HelpApiTests"
       }
@@ -211,7 +211,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/SharedAccess",
+        "containerPath" : "container:../shared/Packages/Features/SharedAccess",
         "identifier" : "SharedAccessTests",
         "name" : "SharedAccessTests"
       }
@@ -219,7 +219,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Tags",
+        "containerPath" : "container:../shared/Packages/Features/Tags",
         "identifier" : "TagsTests",
         "name" : "TagsTests"
       }
@@ -227,7 +227,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Transactions",
+        "containerPath" : "container:../shared/Packages/Features/Transactions",
         "identifier" : "TransactionsTests",
         "name" : "TransactionsTests"
       }
@@ -267,25 +267,9 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Services/AutomergeStore",
+        "containerPath" : "container:../shared/Packages/Services/AutomergeStore",
         "identifier" : "AutomergeStoreTests",
         "name" : "AutomergeStoreTests"
-      }
-    },
-    {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Packages/Services/DocumentFileStorage",
-        "identifier" : "DocumentFileStorageTests",
-        "name" : "DocumentFileStorageTests"
-      }
-    },
-    {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Packages/Services/LocalFileStorage",
-        "identifier" : "LocalFileStorageTests",
-        "name" : "LocalFileStorageTests"
       }
     },
     {
@@ -299,7 +283,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Services/SQLiteStore",
+        "containerPath" : "container:../shared/Packages/Services/SQLiteStore",
         "identifier" : "SQLiteStoreTests",
         "name" : "SQLiteStoreTests"
       }
@@ -307,7 +291,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Services/StorageApi",
+        "containerPath" : "container:../shared/Packages/Services/StorageApi",
         "identifier" : "StorageApiTests",
         "name" : "StorageApiTests"
       }

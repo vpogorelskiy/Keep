@@ -3,7 +3,7 @@
 Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068) and KEEP-140 (2026-12-28)
 
 **Decision:**
-- An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/`. It runs only the tests
+- An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/` (from KEEP-141 on also `shared/`). It runs only the tests
   the PR affects, in one build: `ci_scripts/ci_post_clone.sh` prunes `KeepTests/CI.xctestplan` before
   the build. Its result is a check on the GitHub PR. PRs into `release/*` branches (review fixes, ADR 0068)
   have no cloud run: `cloud_tests` runs their affected tests locally.
@@ -69,7 +69,7 @@ name, `ET_XCODE_CLOUD_WORKFLOW` / `ET_XCODE_CLOUD_PRODUCT` override):
 | Setting | Value |
 |---|---|
 | Start condition | Pull Request Changes only, source branch any, target branch `main`; auto-cancel builds: on. No Branch Changes condition (Xcode requires one while it's the only condition; delete it once the PR condition exists) |
-| Files and folders | start if any file matches: `ios/Packages`, `ios/Keep`, `ios/Keep.xcodeproj`, `ios/Keep.xcworkspace`, `ios/KeepTests`, `ios/KeepUITests`, `ios/ci_scripts`, `ios/scripts` |
+| Files and folders | start if any file matches: `shared/Packages` (**add by hand before KEEP-141 merges `skip`**, ADR 0087; without it a PR that only changes shared packages starts no run), `ios/Packages`, `ios/Keep`, `ios/Keep.xcodeproj`, `ios/Keep.xcworkspace`, `ios/KeepTests`, `ios/KeepUITests`, `ios/ci_scripts`, `ios/scripts` |
 | Manual start | pull requests from any branch into `main` (`manualPullRequestStartCondition`; the lane starts runs through the API). Manual branch runs aren't allowed: Xcode Cloud refuses a branch that no start condition covers |
 | Environment | Xcode: latest release; macOS: latest; clean build: off |
 | Action | Test: workspace `ios/Keep.xcworkspace`, scheme `Keep`, test plan `CI`, destination iPhone 17 simulator (latest iOS) |

@@ -2,9 +2,9 @@
 """Keep raw colors out of app code: every color comes from the design tokens (`AppColors`, `ColorToken`).
 
 Runs on the whole codebase, as part of `fastlane lint` and in Xcode Cloud (`ci_scripts/ci_post_clone.sh`).
-Checks the Swift sources of features, services, the app shell (`Packages/Features`, `Packages/Services`,
-`Packages/App`), CoreUI outside `DesignSystem/` and the app target (`Keep/`). Not checked: `Tests/` folders,
-CoreUI's `DesignSystem/` (where the tokens are defined) and the Support packages (preview data).
+Checks the Swift sources of features, services and the app shell in `shared/Packages` and `ios/Packages`, CoreUI
+outside `DesignSystem/`, the app target (`ios/Keep/`) and Android's storage modules. Not checked: `Tests/` folders,
+CoreUI's `DesignSystem/` (where the tokens are defined), the Support packages (preview data) and the Android app.
 
 Flagged, outside comments:
   1. A color built from components, a name or a platform color: `Color(red:…)`, `Color(white:…)`,
@@ -22,7 +22,7 @@ on the line above.
 Prints `path:line: <what>` per finding and exits 1; exits 0 silently when there is none. A missing scan root or an
 unreadable file exits 2: the check never reports "no issues" for code it didn't read.
 
-Usage: check_raw_colors.py [--root IOS_DIR]
+Usage: check_raw_colors.py [--root REPO_DIR]
 """
 
 from __future__ import annotations
@@ -32,8 +32,12 @@ import re
 import sys
 from pathlib import Path
 
-IOS_ROOT = Path(__file__).resolve().parent.parent
-SCAN_ROOTS = ("Packages/Features", "Packages/Services", "Packages/App", "Packages/Core/CoreUI/Sources", "Keep")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SCAN_ROOTS = (
+    "shared/Packages/Features", "shared/Packages/Services", "shared/Packages/Core/CoreUI/Sources",
+    "ios/Packages/Features", "ios/Packages/Services", "ios/Packages/App", "ios/Keep",
+    "android/Sources/DocumentFileStorage", "android/Sources/LocalFileStorage",
+)
 EXCLUDED_DIR_PARTS = {"Tests", "DesignSystem", "build", ".build", "DerivedData", "checkouts", "SourcePackages"}
 EXEMPTION = re.compile(r"//\s*raw-color:\s*\S")
 
@@ -143,7 +147,7 @@ def check(root: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Keep raw colors out of app code (use AppColors tokens)")
-    parser.add_argument("--root", type=Path, default=IOS_ROOT, help="the ios/ folder")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="the repo's root")
     args = parser.parse_args()
     try:
         report = check(args.root.resolve())

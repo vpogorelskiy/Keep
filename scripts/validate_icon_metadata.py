@@ -3,12 +3,12 @@
 Validate the category icon metadata (names and keywords per locale).
 
 Inputs:
-  - ios/Packages/Core/Icons/Sources/Icons/Resources/IconCatalog.json             (catalogue ids)
-  - ios/Packages/Core/Icons/Sources/Icons/Resources/IconMetadata/IconMetadata-<locale>.json
-  - ios/Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json
+  - shared/Packages/Core/Icons/Sources/Icons/Resources/IconCatalog.json             (catalogue ids)
+  - shared/Packages/Core/Icons/Sources/Icons/Resources/IconMetadata/IconMetadata-<locale>.json
+  - shared/Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json
     and DefaultAccounts.json                                                     (default-name coverage)
-  - ios/Packages/Core/Icons/Tests/IconsTests/Fixtures/IconGoldenQueries.json     (golden queries)
-  - ios/Packages/Core/Icons/Sources/Icons/Resources/IconStopWords.json           (filler words per language)
+  - shared/Packages/Core/Icons/Tests/IconsTests/Fixtures/IconGoldenQueries.json     (golden queries)
+  - shared/Packages/Core/Icons/Sources/Icons/Resources/IconStopWords.json           (filler words per language)
 
 Usage (from repo root):
   python3 -I scripts/validate_icon_metadata.py               # all 21 locales
@@ -34,14 +34,14 @@ import unicodedata
 from typing import Dict, List, Optional, Set
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ICONS_RESOURCES = os.path.join(REPO_ROOT, "ios", "Packages", "Core", "Icons", "Sources", "Icons", "Resources")
+ICONS_RESOURCES = os.path.join(REPO_ROOT, "shared", "Packages", "Core", "Icons", "Sources", "Icons", "Resources")
 CATALOG_PATH = os.path.join(ICONS_RESOURCES, "IconCatalog.json")
 METADATA_DIR = os.path.join(ICONS_RESOURCES, "IconMetadata")
 SEED_DIR = os.path.join(
-    REPO_ROOT, "ios", "Packages", "Services", "SQLiteStore", "Sources", "SQLiteStore", "Resources"
+    REPO_ROOT, "shared", "Packages", "Services", "SQLiteStore", "Sources", "SQLiteStore", "Resources"
 )
 GOLDEN_PATH = os.path.join(
-    REPO_ROOT, "ios", "Packages", "Core", "Icons", "Tests", "IconsTests", "Fixtures", "IconGoldenQueries.json"
+    REPO_ROOT, "shared", "Packages", "Core", "Icons", "Tests", "IconsTests", "Fixtures", "IconGoldenQueries.json"
 )
 
 BASE_LOCALES = ["en", "de", "es", "fr", "it", "pt", "nl", "sv", "nb", "da", "fi", "pl", "cs", "sk", "uk",

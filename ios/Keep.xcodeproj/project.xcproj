@@ -34,40 +34,40 @@
   "packages": [
     {
       "kind": "local",
-      "path": "Packages/Services/AutomergeStore",
+      "path": "../shared/Packages/Services/AutomergeStore",
     }, {
       "kind": "local",
-      "path": "Packages/Services/StorageApi",
+      "path": "../shared/Packages/Services/StorageApi",
     }, {
       "kind": "local",
-      "path": "Packages/Features/Accounts",
+      "path": "../shared/Packages/Features/Accounts",
     }, {
       "kind": "local",
-      "path": "Packages/Core/CoreUI",
+      "path": "../shared/Packages/Core/CoreUI",
     }, {
       "kind": "local",
-      "path": "Packages/Core/Assets",
+      "path": "../shared/Packages/Core/Assets",
     }, {
       "kind": "local",
-      "path": "Packages/Core/CoreUtilities",
+      "path": "../shared/Packages/Core/CoreUtilities",
     }, {
       "kind": "local",
-      "path": "Packages/Core/CoreDomain",
+      "path": "../shared/Packages/Core/CoreDomain",
     }, {
       "kind": "local",
-      "path": "Packages/Core/Icons",
+      "path": "../shared/Packages/Core/Icons",
     }, {
       "kind": "local",
-      "path": "Packages/Features/Transactions",
+      "path": "../shared/Packages/Features/Transactions",
     }, {
       "kind": "local",
-      "path": "Packages/Features/Categories",
+      "path": "../shared/Packages/Features/Categories",
     }, {
       "kind": "local",
       "path": "Packages/App/Integration",
     }, {
       "kind": "local",
-      "path": "Packages/Features/Favorites",
+      "path": "../shared/Packages/Features/Favorites",
     }, {
       "kind": "local",
       "path": "Packages/Services/Monetization",
@@ -79,7 +79,7 @@
       },
     }, {
       "kind": "local",
-      "path": "Packages/Core/Analytics",
+      "path": "../shared/Packages/Core/Analytics",
     },
   ],
   "files": [

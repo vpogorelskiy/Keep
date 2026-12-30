@@ -1,8 +1,8 @@
 # AutomergeStore
 
-Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), [`AppleFileStorage`](../AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0073), and [`DocumentFileStorage`](../DocumentFileStorage/README.md) for documents of other apps on Android (ADR 0086). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
+Keeps the app's data in one [Automerge](https://github.com/automerge/automerge-swift) document, the `.keep` file, and syncs it between devices through a file in the user's cloud drive. It owns the document and every merge; the file itself is reached through a storage provider (`SpaceFileProvider` / `SpaceFile` in `AutomergeStoreApi`), [`AppleFileStorage`](../../../../ios/Packages/Services/AppleFileStorage/README.md) for the sandbox and iCloud Drive (ADR 0073), and [`DocumentFileStorage`](../../../../android/Sources/DocumentFileStorage/README.md) for documents of other apps on Android (ADR 0086). The package imports no UIKit, `os` or SwiftUI and uses no Apple file API; `fastlane lint` checks it.
 
-The document is the **sync copy**. The app reads and queries an SQLite projection of it (the local store, see [`SQLiteStore`](../SQLiteStore/README.md) and [ADR 0039](../../../doc/decisions/0039-local-store-sqlite-grdb.md)). Repositories write to the local store first and then to this store, and this store tells the local store which entities changed when another device's edits arrive.
+The document is the **sync copy**. The app reads and queries an SQLite projection of it (the local store, see [`SQLiteStore`](../SQLiteStore/README.md) and [ADR 0039](../../../../ios/doc/decisions/0039-local-store-sqlite-grdb.md)). Repositories write to the local store first and then to this store, and this store tells the local store which entities changed when another device's edits arrive.
 
 ```
 Repository ──write──▶ LocalStore ──then──▶ AutomergeStore ──bytes──▶ SpaceFileProvider ──▶ .keep file ◀──cloud drive──▶ other devices
@@ -107,7 +107,7 @@ AutomergeStoreImpl                  singleton, held by Integration's container
 └── DocumentSnapshotStore           recovery snapshots
 ```
 
-`DocumentSchema`, `Tombstones`, `DocumentChangeExtractor`, `DocumentValueDecoder` and `AutomergeTree` are helpers without state of their own in this tree. The provider's side is in [`AppleFileStorage`](../AppleFileStorage/README.md#who-owns-what).
+`DocumentSchema`, `Tombstones`, `DocumentChangeExtractor`, `DocumentValueDecoder` and `AutomergeTree` are helpers without state of their own in this tree. The provider's side is in [`AppleFileStorage`](../../../../ios/Packages/Services/AppleFileStorage/README.md#who-owns-what).
 
 ### The three flows
 
@@ -196,10 +196,10 @@ The suites use fake providers (`PlainFileSpaceFileProvider`, `ConditionalSpaceFi
 ## Further reading
 
 - [`docs/contracts/sync-document.md`](../../../../docs/contracts/sync-document.md): the file format other platforms rely on
-- [`doc/archive/SYNC_STORAGE_PLAN.md`](../../../doc/archive/SYNC_STORAGE_PLAN.md): merge semantics and the measured cost of the local document (historical)
-- [`doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md`](../../../doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md): open failures (historical)
+- [`doc/archive/SYNC_STORAGE_PLAN.md`](../../../../ios/doc/archive/SYNC_STORAGE_PLAN.md): merge semantics and the measured cost of the local document (historical)
+- [`doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md`](../../../../ios/doc/archive/DOCUMENT_OPEN_FAILURE_PLAN.md): open failures (historical)
 - [`SQLiteStore`](../SQLiteStore/README.md): hydration, incremental updates, `SyncWriteGate`, `ReferenceRepair`
-- [`doc/decisions/0013-single-file-automerge-sync.md`](../../../doc/decisions/0013-single-file-automerge-sync.md)
-- [`doc/decisions/0073-storage-provider-seam.md`](../../../doc/decisions/0073-storage-provider-seam.md): the provider seam
-- [`doc/decisions/0077-automerge-core-on-android.md`](../../../doc/decisions/0077-automerge-core-on-android.md): the Android build
-- [`AppleFileStorage`](../AppleFileStorage/README.md): the Apple provider
+- [`doc/decisions/0013-single-file-automerge-sync.md`](../../../../ios/doc/decisions/0013-single-file-automerge-sync.md)
+- [`doc/decisions/0073-storage-provider-seam.md`](../../../../ios/doc/decisions/0073-storage-provider-seam.md): the provider seam
+- [`doc/decisions/0077-automerge-core-on-android.md`](../../../../ios/doc/decisions/0077-automerge-core-on-android.md): the Android build
+- [`AppleFileStorage`](../../../../ios/Packages/Services/AppleFileStorage/README.md): the Apple provider

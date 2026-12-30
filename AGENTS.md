@@ -23,8 +23,9 @@ Weigh every product and architecture decision against these.
 
 | Path | Contents |
 |---|---|
-| `ios/` | The iOS app. **Before working there, read `ios/AGENTS.md`.** Claude Code loads it on its own once it touches a file in `ios/` |
-| `android/` | The Android app built with Skip Fuse, a shell so far (on the `skip` branch). **Before working there, read `android/AGENTS.md`** |
+| `shared/` | `shared/Packages`: the Swift packages both apps ship (ADR `ios/doc/decisions/0087`). They depend on neither `ios/` nor `android/`, and all build for Android. The rules for Swift code are in `ios/AGENTS.md` and `.claude/rules/ios/`: **read `ios/AGENTS.md` before working there** |
+| `ios/` | The iOS app and the packages only it ships. **Before working there, read `ios/AGENTS.md`.** Claude Code loads it on its own once it touches a file in `ios/` |
+| `android/` | The Android app built with Skip Fuse (on the `skip` branch) and its storage modules, one `Package.swift`. **Before working there, read `android/AGENTS.md`** |
 | `web/` | The public site (landing page, privacy policy, support), plain HTML on Cloudflare Pages. **Before working there, read `web/AGENTS.md`** |
 | `design/` | Shared design: Penpot token export, token mapping, Penpot conventions. Penpot is the source of truth |
 | `docs/contracts/` | Formats every platform must match: the synced document, analytics events |

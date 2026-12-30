@@ -88,7 +88,7 @@ A fresh clone builds and runs in Debug on the simulator without any of these. Th
   License below). The app looks for them in `~/.config/keep/icons/`:
   - `ColorfulIcons.xcassets/Colorful/<id>.imageset/` — one imageset per icon id, with a `Contents.json`
     and the PNG files (or an SVG), the same structure as the tracked card icons in
-    `ios/Packages/Core/Icons/.../ColorfulIcons.xcassets/Colorful/card-teal.imageset/`;
+    `shared/Packages/Core/Icons/.../ColorfulIcons.xcassets/Colorful/card-teal.imageset/`;
   - `manifest.json` — `{"format": 1, "icons": [{"id": "...", "name": "...", "categories": ["<section>"],
     "keywords": ["...", ...]}]}` with one entry per imageset. The build's merge step
     (`scripts/merge_icons.py`) checks each id against the repo catalogue
@@ -98,7 +98,7 @@ A fresh clone builds and runs in Debug on the simulator without any of these. Th
     validated for presence; the app's own localized names/keywords stay in the repo.
   - Where to get files that carry a licence for this use is up to you; the app credits Icons8 on its
     About screen. The icons the defaults need include the 58 default-category icons in
-    `ios/Packages/Services/SQLiteStore/.../DefaultCategories.json`, `folder` (new category and the
+    `shared/Packages/Services/SQLiteStore/.../DefaultCategories.json`, `folder` (new category and the
     "other" account type), and the account-type icons `banknotes`, `bank`, `money-box`, `wallet`,
     `card-teal` (tracked), `loan`, `growing-money`. Without `~/.config/keep/icons/` the build warns
     and uses only the six tracked card icons, with a placeholder elsewhere. Store archives

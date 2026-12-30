@@ -8,7 +8,7 @@ Following the pattern established in the Accounts package, I created a separate 
 
 **New Files Created:**
 ```
-ios/Packages/Features/Transactions/Sources/TransactionsApi/
+shared/Packages/Features/Transactions/Sources/TransactionsApi/
 └── Domain/
     └── UseCases/
         ├── GetTransactionsUseCase.swift (protocol)
@@ -205,6 +205,6 @@ All 35 tests (19 for FormViewModel, 16 for TransactionsViewModel) are ready and 
 ## 📚 Reference
 
 For the pattern this follows, see:
-- `/ios/Packages/Features/Accounts/Package.swift`
-- `/ios/Packages/Features/Accounts/Sources/AccountsApi/`
-- `/ios/Packages/Features/Accounts/Sources/Accounts/Domain/UseCases/`
+- `/shared/Packages/Features/Accounts/Package.swift`
+- `/shared/Packages/Features/Accounts/Sources/AccountsApi/`
+- `/shared/Packages/Features/Accounts/Sources/Accounts/Domain/UseCases/`

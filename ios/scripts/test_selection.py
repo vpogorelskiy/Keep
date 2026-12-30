@@ -14,6 +14,9 @@ Stdlib only: Xcode Cloud runs it with the system python3, without bundler or pip
       Diffs <base>...<head> (default origin/main...HEAD) and prints the selection. --write-plan prunes
       CI.xctestplan in place to it (Xcode Cloud only). A diff that can't be computed selects everything.
 
+Packages are in `ios/Packages` and `shared/Packages` (ADR 0087); a path below is relative to ios/, so a shared
+package's starts with `../shared/`, as in the test plans and the workspace.
+
 Selection rules:
 - A file in a package's sources (anything but Tests/) marks the package changed. Affected packages are
   the changed ones plus the packages that list one of them in `.package(path:)` (direct dependents).
@@ -31,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -46,6 +50,7 @@ UI_TEST_TARGET = "KeepUITests"
 APP_UNIT_TEST_TARGET = "KeepTests"
 MAP_FILE = "scripts/ui_test_map.json"
 WORKSPACE_DATA = "Keep.xcworkspace/contents.xcworkspacedata"
+SHARED_DIR = "shared"  # next to ios/
 IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePackages"}
 
 # Paths (relative to ios/) whose change selects every test: the build setup, the test plans, shared
@@ -71,7 +76,7 @@ PACKAGE_PATH_DEPENDENCY = re.compile(r'\.package\(\s*path:\s*"([^"]+)"')
 @dataclass(frozen=True)
 class Package:
     name: str
-    path: str  # relative to ios/, e.g. "Packages/Features/Accounts"
+    path: str  # relative to ios/, e.g. "Packages/App/AppUI" or "../shared/Packages/Features/Accounts"
     has_tests: bool
     dependencies: frozenset[str]
 
@@ -107,8 +112,10 @@ class Selection:
 
 
 def discover_packages(ios_root: Path) -> dict[str, Package]:
-    manifests = sorted((ios_root / "Packages").glob("**/Package.swift"))
-    dirs = [m.parent for m in manifests if not IGNORED_DIR_PARTS.intersection(m.relative_to(ios_root).parts)]
+    repo_root = ios_root.parent
+    roots = [ios_root / "Packages", repo_root / SHARED_DIR / "Packages"]
+    manifests = [manifest for root in roots for manifest in sorted(root.glob("**/Package.swift"))]
+    dirs = [m.parent for m in manifests if not IGNORED_DIR_PARTS.intersection(m.relative_to(repo_root).parts)]
     by_dir = {d.resolve(): d for d in dirs}
     packages = {}
     for directory in dirs:
@@ -120,7 +127,7 @@ def discover_packages(ios_root: Path) -> dict[str, Package]:
                 dependencies.add(target.name)
         packages[directory.name] = Package(
             name=directory.name,
-            path=directory.relative_to(ios_root).as_posix(),
+            path=Path(os.path.relpath(directory, ios_root)).as_posix(),
             has_tests=(directory / "Tests").is_dir(),
             dependencies=frozenset(dependencies),
         )
@@ -183,9 +190,12 @@ def select(changed_files: list[str], ios_root: Path = IOS_ROOT) -> Selection:
 
     for raw in changed_files:
         path = raw.strip()
-        if not path.startswith("ios/"):
-            continue  # outside ios/: backlog, docs, repo scripts
-        path = path[len("ios/"):]
+        if path.startswith("ios/"):
+            path = path[len("ios/"):]
+        elif path.startswith(f"{SHARED_DIR}/"):
+            path = f"../{path}"
+        else:
+            continue  # android/, backlog, docs, repo scripts
         if path.endswith(".md"):
             continue  # docs (package READMEs, ADRs) select no tests
 

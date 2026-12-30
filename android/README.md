@@ -1,7 +1,7 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`ios/Packages`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
+`shared/Packages`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and its account,
 category, tag and favorite pickers, and Shared access with the recovery screen. The space file is in the app's storage or
 a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row), the accounts
@@ -48,8 +48,8 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Build the debug APK (`.build/Android/app/outputs/apk/`) | `android/scripts/build.sh` |
 | Build the release APK | `android/scripts/build.sh assembleRelease` |
 | Install and start the app | `android/scripts/run.sh` |
-| Shared packages' tests on the device | `android/scripts/test.sh [Core/CoreDomain …]` |
-| Build every shared package through `SharedPackages/` (a package alone can fail with "no such module 'SwiftUI'") | `android/scripts/build-packages.sh [aarch64 armv7 x86_64]` |
+| Tests on the device: shared packages by folder, `android` for the modules here | `android/scripts/test.sh [Core/CoreDomain … android]` |
+| Build every shared package and the modules here in one graph (a package alone can fail with "no such module 'SwiftUI'") | `android/scripts/build-packages.sh [aarch64 armv7 x86_64]` |
 | Build Automerge's Rust core into the cache now (the scripts do it when it's missing); print its path | `android/scripts/build-automerge.sh` (`--key` prints the key only) |
 | Prepare GRDB with its bundled SQLite now (the scripts do it when it's missing); print its path | `android/scripts/prepare-grdb.sh` (`--key` prints the key only) |
 | Delete cached Automerge cores no worktree uses | `android/scripts/build-automerge.sh --prune` |
@@ -63,28 +63,26 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 
 ## Shared packages on Android
 
-Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, DocumentFileStorage, AppLock's `AppLockApi`, AppReview
-(its review prompt does nothing), Accounts, Budgets, Overview, SharedAccess and Transactions build for Android, and so do Favorites without
-its form and the parts of Categories and Tags the transaction form needs. `SharedPackages/Package.swift` is the list, and
-`fastlane lint` keeps it complete.
+Every package in `shared/Packages` builds for Android, except the Support ones (ADR 0087). Some build only a part or do
+less: AppReview's prompt does nothing, Favorites has no form, Categories and Tags have the parts the transaction form needs.
+The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
 |---|---|
 | AppleFileStorage | The iCloud and file-provider layer; Android gets a storage provider of its own (ADR 0073) |
 | AppleSystemUI | UIKit's side of `PlatformPresenters` (ADR 0082) |
-| AppLock, except `AppLockApi` | Face ID and Touch ID through LocalAuthentication, a cover on a `UIWindow` |
+| AppLock (its `AppLockApi` is shared) | Face ID and Touch ID through LocalAuthentication, a cover on a `UIWindow` |
 | WalletPayments | Records Apple Pay payments |
 | Monetization | StoreKit |
 | Integration, AppUI | The iOS app's wiring and shell |
-| DevTools, PreviewMocks | Developer screens and preview data of the iOS app |
-| The other feature implementations | They follow with their screens (milestone m-8) |
+| DevTools | Developer screens of the iOS app |
+| The other feature implementations | They move to `shared/` with their screens (milestone m-8) |
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore, LocalFileStorage and DocumentFileStorage on an API 34 emulator.
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and the ones in `Tests/` on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
-its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
-(here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.
+its versions are the ones under Setup, change them together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
 
 Tests of those packages that don't run on Android:
 
@@ -122,13 +120,15 @@ unstripped ("Unable to strip the following libraries").
 
 | Path | Contents |
 |---|---|
-| `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
+| `Package.swift` | One manifest for everything only Android ships |
+| `Sources/Keep/` | The app module (SwiftUI) |
+| `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/`, `Tests/` | The storage providers (the space file on the device, or a document in another app's storage) and their tests (ADR 0084, 0086) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; placeholders |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
-| `SharedPackages/` | The umbrella package over every shared package with an Android part; no product uses it |
+| `Sources/SharedPackages/` | The umbrella target over every shared package with an Android part; the app doesn't use it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
 | `Android/` | The Gradle project, as Skip generates it |
 | `Skip.env` | App name, application id and version |

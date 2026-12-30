@@ -2,7 +2,7 @@
 
 Event names, parameter keys and enum raw values must match on every platform, so reports combine.
 
-- Source of truth: `ios/Packages/Core/Analytics/Sources/Analytics/AnalyticsEvent+Taxonomy.swift`.
+- Source of truth: `shared/Packages/Core/Analytics/Sources/Analytics/AnalyticsEvent+Taxonomy.swift`.
 - Guarded by `AnalyticsEventTaxonomyTests` (iOS). Changing a name or key is a breaking change for
   dashboards and for the other platforms.
 - The shared space was called a budget when the sharing events were named: `share_budget` (screen),

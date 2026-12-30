@@ -1,14 +1,14 @@
 ---
 paths:
-  - "ios/Packages/Services/SQLiteStore/**/*.swift"
-  - "ios/Packages/Services/AutomergeStore/**/*.swift"
-  - "ios/Packages/Services/AutomergeStoreApi/**/*.swift"
+  - "shared/Packages/Services/SQLiteStore/**/*.swift"
+  - "shared/Packages/Services/AutomergeStore/**/*.swift"
+  - "shared/Packages/Services/AutomergeStoreApi/**/*.swift"
   - "ios/Packages/Services/AppleFileStorage/**/*.swift"
-  - "ios/Packages/Services/DocumentFileStorage/**/*.swift"
-  - "ios/Packages/Services/LocalFileStorage/**/*.swift"
-  - "ios/Packages/Services/StorageApi/**/*.swift"
+  - "android/Sources/DocumentFileStorage/**/*.swift"
+  - "android/Sources/LocalFileStorage/**/*.swift"
+  - "shared/Packages/Services/StorageApi/**/*.swift"
   - "ios/Packages/App/Integration/Sources/Integration/DI/Container+StorageRegistration.swift"
-  - "ios/Packages/Core/CoreDomain/**/*.swift"
+  - "shared/Packages/Core/CoreDomain/**/*.swift"
 ---
 
 # Storage: SQLite (GRDB) + Automerge
@@ -17,9 +17,9 @@ Overview: `ios/doc/ARCHITECTURE.md` → Storage. File format shared with other p
 `docs/contracts/sync-document.md`. Decisions: `ios/doc/decisions/` (local store: ADR 0039).
 
 Before changing hydration, sync, document open/save or repositories, read the package README:
-`ios/Packages/Services/SQLiteStore/README.md`, `ios/Packages/Services/AutomergeStore/README.md`,
-`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/DocumentFileStorage/README.md`,
-`ios/Packages/Services/StorageApi/README.md`.
+`shared/Packages/Services/SQLiteStore/README.md`, `shared/Packages/Services/AutomergeStore/README.md`,
+`ios/Packages/Services/AppleFileStorage/README.md`, `android/Sources/DocumentFileStorage/README.md`,
+`shared/Packages/Services/StorageApi/README.md`.
 
 - **Wiring:** features see only `StorageApi` (contracts and the Factory keys in `Container+StorageApi.swift`).
   The implementations are registered by the composition root in `Container+StorageRegistration.swift`

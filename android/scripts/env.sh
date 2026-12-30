@@ -1,6 +1,6 @@
 # Sourced by the Bash scripts next to it (it needs BASH_SOURCE, so not from zsh).
 
-# Turns on the Android part of the shared packages' manifests (ios/Packages).
+# Turns on the Android part of the shared packages' manifests (shared/Packages).
 export KEEP_ANDROID=1
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -50,10 +50,10 @@ export KEEP_GRDB_PATH
 # An Android build resolves the Skip packages into the shared packages' tracked Package.resolved files,
 # which belong to the iOS build. Save them now and put them back on exit.
 RESOLVED_BACKUP="$(mktemp -d)"
-(cd "$REPO_DIR" && git ls-files -z 'ios/Packages/*Package.resolved' | xargs -0 tar -cf "$RESOLVED_BACKUP/resolved.tar")
+(cd "$REPO_DIR" && git ls-files -z 'shared/Packages/*Package.resolved' | xargs -0 tar -cf "$RESOLVED_BACKUP/resolved.tar")
 restore_resolved() {
     # Files the build created where none is tracked.
-    (cd "$REPO_DIR" && git ls-files -z --others --exclude-standard 'ios/Packages/*Package.resolved' | xargs -0 rm -f)
+    (cd "$REPO_DIR" && git ls-files -z --others --exclude-standard 'shared/Packages/*Package.resolved' | xargs -0 rm -f)
     tar -xf "$RESOLVED_BACKUP/resolved.tar" -C "$REPO_DIR"
     rm -rf "$RESOLVED_BACKUP"
 }
@@ -62,11 +62,10 @@ trap restore_resolved EXIT
 # Skip copies the read-only Automerge and GRDB packages into its build folder, and the next build fails to replace the
 # copies: it stops, or drops SQLiteStore's JSON resources from the APK. Making the copies writable fixes that; chmod -R
 # doesn't follow symlinks, so the shared caches stay read-only.
-for outputs in "$ANDROID_DIR/.build/plugins/outputs" "$ANDROID_DIR/SharedPackages/.build/plugins/outputs"; do
-    if [[ -d "$outputs" ]]; then
-        find "$outputs" -type d \( -name automerge-swift -o -name GRDB.swift \) -path '*Packages*' -prune -exec chmod -R u+w {} +
-    fi
-done
+outputs="$ANDROID_DIR/.build/plugins/outputs"
+if [[ -d "$outputs" ]]; then
+    find "$outputs" -type d \( -name automerge-swift -o -name GRDB.swift \) -path '*Packages*' -prune -exec chmod -R u+w {} +
+fi
 
 # The catalogue icons are git-ignored: merge them from ~/.config/keep/icons, as the iOS lanes do (cards only without it).
 python3 -I "$REPO_DIR/scripts/merge_icons.py"

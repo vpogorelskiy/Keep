@@ -12,7 +12,7 @@ import json, pathlib, re, urllib.request
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ASSETS = REPO / "android/Sources/Keep/Resources/Module.xcassets"
-TEMPLATE = (REPO / "ios/Packages/Core/Assets/Sources/Assets/Resources/Symbols.xcassets"
+TEMPLATE = (REPO / "shared/Packages/Core/Assets/Sources/Assets/Resources/Symbols.xcassets"
             "/custom.arrow.split.symbolset/custom.arrow.split.svg").read_text()
 # Apple's template sizes glyphs in points at 100 pt; Material Symbols draw on a 960 unit box.
 SCALE = 90 / 960

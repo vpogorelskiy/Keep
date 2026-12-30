@@ -39,14 +39,14 @@ Routers **never** construct ViewModels or views directly; they only use the fact
 
 If the module does **not** yet have a `FeatureNameApi` package:
 
-- Create `Packages/Features/FeatureNameApi/` as a **standalone SPM package** with its own `Package.swift`:
+- Create `shared/Packages/Features/FeatureNameApi/` (from the repo root; every Api package builds for Android, ADR 0087) as a **standalone SPM package** with its own `Package.swift`:
   ```swift
   products: [.library(name: "FeatureNameApi", targets: ["FeatureNameApi"])],
   dependencies: [/* only Core packages or other *Api packages */],
   targets: [.target(name: "FeatureNameApi", dependencies: [...])]
   ```
-- In the **implementation** `FeatureName/Package.swift`: add `.package(path: "../FeatureNameApi")` to dependencies and `.product(name: "FeatureNameApi", package: "FeatureNameApi")` to the main target.
-- In **AppUI/Package.swift**: add `.package(path: "../../Features/FeatureNameApi")` to package dependencies and `.product(name: "FeatureNameApi", package: "FeatureNameApi")` to the AppUI target.
+- In the **implementation** `FeatureName/Package.swift`: add `.package(path: "../../../../shared/Packages/Features/FeatureNameApi")` to dependencies (`"../FeatureNameApi"` once the feature itself is in `shared/`) and `.product(name: "FeatureNameApi", package: "FeatureNameApi")` to the main target.
+- In **AppUI/Package.swift**: add `.package(path: "../../../../shared/Packages/Features/FeatureNameApi")` to package dependencies and `.product(name: "FeatureNameApi", package: "FeatureNameApi")` to the AppUI target.
 
 The Api package must stay minimal: protocols and shared types only, no feature implementation. It may depend on other `*Api` packages if the factory protocol references their types, but never on feature implementation packages.
 

@@ -29,7 +29,7 @@ NO_SIRI = {"sr-Latn"}
 PLURAL_CATEGORIES = {"sr-Latn": {"one", "few", "other"}}
 DEFAULT_PLURAL_CATEGORIES = {"one", "other"}
 
-APP_CONSTANTS = os.path.join(xcstrings_io.REPO, "ios", "Packages", "Core", "Assets", "Sources", "Assets", "AppConstants.swift")
+APP_CONSTANTS = os.path.join(xcstrings_io.REPO, "shared", "Packages", "Core", "Assets", "Sources", "Assets", "AppConstants.swift")
 NAME_TOKEN = "{appName}"
 # The strings the system reads without running our code can't use the token and hold the name itself; a
 # unit test of the app keeps them equal to `AppConstants.name`. `InfoPlist.xcstrings` is skipped as a whole,

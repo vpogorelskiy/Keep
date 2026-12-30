@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../../Core/CoreUI"),
         .package(path: "../../Core/CoreUtilities"),
-        .package(path: "../../Services/AppLock")
+        .package(path: "../../Services/AppLockApi")
     ],
     targets: [
         .target(
@@ -19,7 +19,7 @@ let package = Package(
             dependencies: [
                 .product(name: "CoreUI", package: "CoreUI"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
-                .product(name: "AppLockApi", package: "AppLock")
+                .product(name: "AppLockApi", package: "AppLockApi")
             ]
         ),
     ],

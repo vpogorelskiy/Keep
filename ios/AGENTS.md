@@ -1,6 +1,6 @@
 # iOS app
 
-SwiftUI app (iOS 17+), local SPM packages under `Packages/`, Clean Architecture + MVVM, Factory DI,
+SwiftUI app (iOS 17+), local SPM packages in `Packages/` (only iOS ships them) and `../shared/Packages/` (both apps), Clean Architecture + MVVM, Factory DI,
 SQLite (GRDB) + Automerge storage. How it fits together: `doc/ARCHITECTURE.md`. Repo-wide rules: `../AGENTS.md`.
 
 ## Commands
@@ -33,9 +33,10 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | Upload the App Store screenshots in `fastlane/screenshots/` (ADR 0065) | `bundle exec fastlane upload_screenshots dry_run:true` (read-only: lists what App Store Connect holds) / without `dry_run` only when asked: replaces each language's screenshots, never submits, then reads them back (`languages:<a,b>` for some). Test: `ruby fastlane/test/store_screenshot_upload_test.rb` |
 
 - `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, Analytics,
-  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, DocumentFileStorage, Export, Favorites,
-  Help, IconPicker, Icons, Integration, IntroGuide, LocalFileStorage, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
-  StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.)
+  AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
+  Help, IconPicker, Icons, Integration, IntroGuide, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
+  StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.) `LocalFileStorage` and
+  `DocumentFileStorage` are Android's: `../android/scripts/test.sh android`.
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
   use `agvtool` or fastlane actions that read or edit the project: they don't know the format.
 - `MARKETING_VERSION` (always `x.y.z`) is in `Config/Shared.xcconfig` and changes only on `main` (ADR 0068).
@@ -113,6 +114,9 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
 
 ## Module rules
 
+- **The folder says which app ships a package** (ADR 0087): `../shared/Packages` both, `Packages` only iOS,
+  `../android/Sources` only Android. `shared/` depends on neither of the others, and those two not on each other. A
+  package in `shared/` builds for Android; a feature moves there, in a move-only commit, when its Android screen is ported.
 - Features import Core packages, services, and sibling **`*Api` packages only**, never a sibling's
   main package. Only `Integration` (composition root) imports implementations; `AppUI` sees `*Api` packages and
   Core. `fastlane lint` checks the whole graph (table: `doc/ARCHITECTURE.md`, ADR 0057).
@@ -126,7 +130,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   read it before changing that package.
 - Use cases `{Verb}{Entity}UseCase` (+`Impl`); repository protocols in CoreDomain, implementations
   `*RepositorySQLiteImpl` in SQLiteStore. Features resolve repositories through the keys in `StorageApi`
-  and never depend on SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage or DocumentFileStorage; Integration registers the implementations
+  and never depend on SQLiteStore, AutomergeStore or AppleFileStorage; Integration registers the implementations
   (`Container+StorageRegistration.swift`). Feature tests register mocks for the keys they use.
 
 ## Localization and icons
@@ -140,7 +144,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   Workflow: the `ios-add-localization` skill.
 - The app's name is `AppConstants.name` (Assets). Strings hold the token `{appName}` and their accessor ends in
   `.resolvingAppName()`; never type the name into a string (the skill lists the three exceptions).
-- Icon names: `Icons.<Feature>.*` in `Packages/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
+- Icon names: `Icons.<Feature>.*` in `shared/Packages/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
 - Two icon systems, never mixed:
   - **Colorful catalogue** for user data: transaction rows, category lists and buttons, account lists and
     buttons, favorites. Render with `CatalogOrSystemIcon` / `CategoryIconView`; defaults come from
@@ -152,7 +156,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
     fails on it (`sf_symbol_literal`); only Face ID, Touch ID, Optic ID and the Apple Pay draft marker stay SF
     Symbols, inside the helper. Many glyph names (`folder`, `wallet`, `car`, `house`) are also catalogue
     ids, and `CatalogOrSystemIcon` would draw the colorful image.
-- The catalogue: `IconCatalog` in `Packages/Core/Icons` (bare ids like `"salad"`, images under `Colorful/`).
+- The catalogue: `IconCatalog` in `shared/Packages/Core/Icons` (bare ids like `"salad"`, images under `Colorful/`).
   Source of truth is `scripts/icon_catalogue_source.json` (ids/sections) plus `IconMetadata-<locale>.json`
   (names/keywords, check: `bundle exec fastlane validate_icons`). Only the six card icons' images are
   tracked in git; the rest are merged at build time from `~/.config/keep/icons/` by the fastlane lanes
@@ -171,7 +175,7 @@ editing such files.
 | `../.claude/rules/ios/navigation.md` | AppUI, `*Api` packages, views factories, screens |
 | `../.claude/rules/ios/analytics.md` | Presentation code, screens, AppUI, Analytics, app target |
 | `../.claude/rules/ios/ui-tests.md` | `*Screen.swift`, `*Sheet.swift`, UI tests |
-| `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`) |
+| `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`, `../shared/Packages/**/Tests/`, `../android/Tests/`) |
 | `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage, DocumentFileStorage, StorageApi, CoreDomain |
 | `../.claude/rules/design.md` | Design tokens, `CoreUI/DesignSystem`, `Colors.xcassets` |
 

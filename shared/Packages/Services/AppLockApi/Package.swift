@@ -1,27 +1,15 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
+/// The types Settings needs to show the app lock option (ADR 0035). The lock itself is `AppLock`, in ios/.
 let package = Package(
-    name: "DocumentFileStorage",
+    name: "AppLockApi",
     platforms: [.iOS(.v17)],
     products: [
-        .library(name: "DocumentFileStorage", targets: ["DocumentFileStorage"])
-    ],
-    dependencies: [
-        .package(path: "../AutomergeStoreApi"),
-        .package(path: "../StorageApi"),
-        .package(path: "../../Core/CoreDomain"),
-        .package(path: "../../Core/CoreUtilities")
+        .library(name: "AppLockApi", targets: ["AppLockApi"])
     ],
     targets: [
-        .target(
-            name: "DocumentFileStorage",
-            dependencies: ["AutomergeStoreApi", "StorageApi", "CoreDomain", "CoreUtilities"]
-        ),
-        .testTarget(
-            name: "DocumentFileStorageTests",
-            dependencies: ["DocumentFileStorage", "AutomergeStoreApi", "StorageApi", "CoreUtilities"]
-        )
+        .target(name: "AppLockApi")
     ],
     swiftLanguageModes: [.v5]
 )
@@ -33,7 +21,7 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
         .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0")
     ]
-    for target in package.targets where target.name == "DocumentFileStorage" {
+    for target in package.targets where target.name == "AppLockApi" {
         target.dependencies += [
             .product(name: "SkipFuse", package: "skip-fuse")
         ]

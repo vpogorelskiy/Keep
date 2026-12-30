@@ -51,7 +51,8 @@ PLURAL = {5: {"ru": "many", "uk": "many", "pl": "many", "ro": "few"},
 
 def load_catalog():
     strings = {}
-    for path in glob.glob(f"{IOS}/Packages/**/*.xcstrings", recursive=True) + glob.glob(f"{IOS}/Keep/*.xcstrings"):
+    for path in glob.glob(f"{IOS}/Packages/**/*.xcstrings", recursive=True) \
+            + glob.glob(f"{IOS}/../shared/Packages/**/*.xcstrings", recursive=True) + glob.glob(f"{IOS}/Keep/*.xcstrings"):
         with open(path, encoding="utf-8") as f:
             for key, value in json.load(f).get("strings", {}).items():
                 strings.setdefault(key, value)
@@ -59,7 +60,7 @@ def load_catalog():
 
 
 def load_categories():
-    path = glob.glob(f"{IOS}/Packages/**/DefaultCategories.json", recursive=True)[0]
+    path = glob.glob(f"{IOS}/../shared/Packages/**/DefaultCategories.json", recursive=True)[0]
     with open(path, encoding="utf-8") as f:
         return {c["name"]["en"]: c["name"] for c in json.load(f)}
 

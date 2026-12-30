@@ -2,6 +2,7 @@ import AutomergeStoreApi
 @testable import DocumentFileStorage
 import Foundation
 import StorageApi
+import TestSupport
 import XCTest
 
 final class DocumentSpaceFileTests: XCTestCase {

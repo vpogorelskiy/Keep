@@ -2,7 +2,7 @@
 
 Every platform that opens a space (the user's data file, shared or not) reads and writes this file, so its layout is a contract.
 The iOS code is the source of truth; keep this page in step with it. `SyncDocumentContractTests`
-(`ios/Packages/Services/AutomergeStore/Tests/`) build a document from this layout with raw Automerge calls and
+(`shared/Packages/Services/AutomergeStore/Tests/`) build a document from this layout with raw Automerge calls and
 check what the writer stores; another platform can port them. They also run on Android, where the shared Swift code
 builds with Skip, and `CrossPlatformRoundTripTests` there read a file written on iOS and merge one written on Android
 (ADR `ios/doc/decisions/0077-automerge-core-on-android.md`). How the file is stored (iCloud Drive, Google Drive)
@@ -10,9 +10,9 @@ doesn't change the format (iOS decision `ios/doc/decisions/0073-storage-provider
 
 | Topic | iOS source |
 |---|---|
-| Root collections | `ios/Packages/Services/StorageApi/Sources/StorageApi/DocumentCollection.swift` |
-| Field groups, sets, derived fields | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/DocumentSchema.swift` |
-| Deletes | `ios/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/Tombstones.swift` |
+| Root collections | `shared/Packages/Services/StorageApi/Sources/StorageApi/DocumentCollection.swift` |
+| Field groups, sets, derived fields | `shared/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/DocumentSchema.swift` |
+| Deletes | `shared/Packages/Services/AutomergeStore/Sources/AutomergeStore/Document/Tombstones.swift` |
 | Money | `CoreDomain.Amount` (decision `ios/doc/decisions/0014-money-amount-int64.md`) |
 | Budget lines | `CoreDomain.BudgetLine` |
 | Merchant categories, merchant ids | `CoreDomain` `MerchantCategory`, `MerchantKey` (decision `ios/doc/decisions/0053-merchant-categories-in-the-document.md`) |
@@ -68,7 +68,7 @@ doesn't change the format (iOS decision `ios/doc/decisions/0073-storage-provider
   (decision `ios/doc/decisions/0027-category-deletion-undo.md`). A peer that merged the delete sees the
   entity reappear; readers must not treat a missing tombstone as "never deleted".
 - **Default categories and accounts:** an app may seed a new space with defaults under fixed ids (iOS:
-  `ios/Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json` and
+  `shared/Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json` and
   `DefaultAccounts.json`; names per language, the same ids on every platform). Their display order (the
   file order) is app data, not part of the document: categories carry no order field, and a manual order
   is the device's own.
@@ -239,7 +239,7 @@ The same plan applies to every month; there is no stored total (it's the sum of 
 legacy `Project.icon` held SF Symbol names; Projects are retired, see Layout.)
 
 **Today (iOS):** writers store a bare id from the colorful icon catalogue (`"salad"`, `"bank-cards"`;
-`ios/Packages/Core/Icons`, `IconCatalog.json`, ADR 0022) or leave the field out. Every write path does
+`shared/Packages/Core/Icons`, `IconCatalog.json`, ADR 0022) or leave the field out. Every write path does
 this: the icon picker, the default categories and accounts (checked by `validate_icons`), account
 types; CSV import sets no icon. Ids from before the catalogue (sticker and `colorful-*` ids, SF Symbol
 names from the first picker) were never released; test data was reset (ADR 0022). The iOS renderer

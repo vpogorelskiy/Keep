@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Check the module graph (ADR 0057): which package may depend on which, and what Domain/ folders import.
+"""Check the module graph (ADR 0057, 0087): which package may depend on which, and what Domain/ folders import.
 
 Runs on the whole codebase, as part of `fastlane lint`:
+  0. The folder says which app ships a package (ADR 0087): shared/ depends on neither ios/ nor android/, and those two
+     never depend on each other. Checked on `.package(path:)` edges and on imports.
   1. A `.package(path:)` edge of a Package.swift that the table below forbids.
   2. The same rule on `import` lines: Xcode can compile an import the manifest doesn't declare.
   3. SwiftUI, UIKit or CoreUI imported by a file under a `Sources/…/Domain/` folder.
@@ -14,12 +16,14 @@ Runs on the whole codebase, as part of `fastlane lint`:
      `AsyncStream`s. There is no allow-list.
   7. The Android build of the shared packages (ADR 0076, 0083). A package is in the Android set when the
      KEEP_ANDROID block of its Package.swift adds the skipstone plugin to a target:
-       - every Core and `*Api` package and SHARED_SERVICES is in it, and each of its targets has Skip/skip.yml;
+       - every package in shared/ is in it, except the Support ones (tests and previews don't ship), and each of its
+         targets has Skip/skip.yml;
        - its Android targets depend only on packages in the set and on ANDROID_EXTERNAL;
        - Skip dependencies stay inside the block, so the iOS app never resolves them;
-       - the umbrella package android/SharedPackages lists exactly the set;
+       - the umbrella target SharedPackages of android/Package.swift lists exactly the set;
        - a file of an Android target with `@Observable` imports SwiftUI or SkipFuse: with `Observation` alone the
          macro takes Swift's own registrar, and Compose never redraws the views that read the object.
+     The modules of android/Package.swift follow the rules of their kind too, and it has one test target.
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -28,7 +32,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
 | Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
 | Platform UI (`AppleSystemUI`): `App/Integration` only imports it | Core                     |
-| `*Api`                                    | other `*Api`, Core, a platform service's `*Api` product |
+| `*Api`                                    | other `*Api`, Core                                  |
 | Core                                      | Core                                                |
 
 Support packages have a rule each (SUPPORT_KINDS); one without a rule is an error.
@@ -41,7 +45,7 @@ Support packages have a rule each (SUPPORT_KINDS); one without a rule is an erro
 
 Prints the findings and exits 1, or exits 0 silently.
 
-Usage: check_module_graph.py [--root IOS_DIR]
+Usage: check_module_graph.py [--root REPO_DIR]
 """
 
 from __future__ import annotations
@@ -52,7 +56,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-IOS_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
+# Folder → the folders its packages may depend on (ADR 0087).
+AREAS = {"shared": {"shared"}, "ios": {"ios", "shared"}, "android": {"android", "shared"}}
 IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePackages"}
 
 # Services whose sheets, views and prompts the features and the shell use directly.
@@ -78,10 +84,7 @@ STRING_LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"')
 COMBINE_API = re.compile(r"\.(onReceive|publisher)\s*\(|\bTimer\.(publish)\s*\(")
 OBSERVABLE_MACRO = re.compile(r"^\s*(?:@\w+\s+)*@Observable\b", re.MULTILINE)
 COMPOSE_OBSERVATION = {"SwiftUI", "SkipFuse"}
-# Shared packages by name; every *Api package and every Core package except the UI one are shared too.
-SHARED_SERVICES = {
-    "StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore", "LocalFileStorage", "DocumentFileStorage",
-}
+# Core packages whose sources may import Apple-only frameworks behind `#if`.
 NOT_SHARED_CORE = {"CoreUI"}
 # Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
@@ -105,18 +108,22 @@ ALLOWED = {
     "storage": {"core"},  # plus STORAGE_APIS
     "platform": {"api", "core"},
     "platform-ui": {"core"},
-    "api": {"api", "core"},  # plus a platform service's *Api product
+    "api": {"api", "core"},
     "core": {"core"},
     "previews": {"api", "core"},
     "dev-tools": {"api", "core"},
     "unknown-support": set(),
     "test-support": set(),
 }
+# Kinds that see every implementation: the composition roots of the two apps.
+COMPOSITION_ROOTS = {"integration", "android-app"}
 
 # External packages that build for Android, by the name a `.product(…, package:)` uses.
 ANDROID_EXTERNAL = {"Factory", "GRDB.swift", "automerge-swift"}
 SKIP_PACKAGES = {"skip", "skip-fuse", "skip-fuse-ui"}
-UMBRELLA = Path("android/SharedPackages/Package.swift")  # from the repo root, the parent of ios/
+ANDROID_MANIFEST = Path("android/Package.swift")
+ANDROID_TESTS = Path("Tests/AndroidTests")  # under android/: the one test target, with a folder per module
+UMBRELLA = "SharedPackages"  # the target of ANDROID_MANIFEST that builds every shared package
 ANDROID_BLOCK = re.compile(r'^if Context\.environment\["KEEP_ANDROID"\] == "1" \{\n.*?^\}', re.DOTALL | re.MULTILINE)
 SKIPSTONE = '"skipstone"'
 SKIP_DEPENDENCY = re.compile(r'skiptools/|"skip(?:stone|-[\w-]+)?"')
@@ -135,11 +142,21 @@ IMPORT = re.compile(
 @dataclass(frozen=True)
 class Package:
     name: str
-    group: str  # App, Features, Services, Core, Support
-    directory: Path
+    group: str  # App, Features, Services, Core, Support; Sources for a module of android/Package.swift
+    directory: Path  # with Package.swift; android/ for its modules
+    area: str  # shared, ios, android
+
+    @property
+    def folders(self) -> tuple[Path, ...]:
+        """Where its Swift files are."""
+        if self.area == "android":
+            return self.directory / "Sources" / self.name, self.directory / ANDROID_TESTS / self.name
+        return self.directory / "Sources", self.directory / "Tests"
 
     @property
     def kind(self) -> str:
+        if self.area == "android":
+            return "storage" if self.name in STORAGE else "android-app"
         if self.name == "Integration":
             return "integration"
         if self.group == "App":
@@ -159,39 +176,45 @@ class Package:
         return "feature"
 
 
-def is_allowed(source: Package, target: Package, module: str | None = None) -> bool:
-    """`module` is the imported module; None for a manifest edge, which doesn't name the product."""
-    if source == target or source.kind == "integration" or target.kind == "test-support":
+def is_allowed(source: Package, target: Package) -> bool:
+    if source == target or source.kind in COMPOSITION_ROOTS or target.kind == "test-support":
         return True
     if source.kind == "storage" and target.name in STORAGE_APIS:
         return True
-    if source.kind == "api" and target.kind == "platform":
-        return module is None or module.endswith("Api")
     return target.kind in ALLOWED[source.kind]
 
 
 def is_shared_source(package: Package, parts: tuple[str, ...]) -> bool:
     """Whether a file (its path parts relative to the package) is built for Android too.
 
-    Shared: Sources/ of the storage and sync-document packages, of every `*Api` package and of Core except
-    CoreUI, and every `Domain/` folder of a feature. A `Presentation/` folder is UI and stays Apple's.
-    Not shared: tests, the app shell, platform services, AppleFileStorage, support packages.
+    Shared: Sources/ of the storage packages outside ios/, of every `*Api` package and of Core except CoreUI, and
+    every `Domain/` folder of a feature, ported or not. A `Presentation/` folder is UI and may use Apple's behind `#if`.
+    Not shared: tests, the app shells, platform services, AppleFileStorage, support packages.
     """
     if parts[0] != "Sources":
         return False
     if "Domain" in parts[1:-1] and package.kind == "feature":
         return True
-    if package.kind == "api" or package.name in SHARED_SERVICES:
+    if package.kind == "api" or (package.kind == "storage" and package.area != "ios"):
         return True
     return package.kind == "core" and package.name not in NOT_SHARED_CORE and "Presentation" not in parts[1:-1]
 
 
 def discover(root: Path) -> dict[Path, Package]:
     packages = {}
-    for manifest in sorted((root / "Packages").glob("*/*/Package.swift")):
-        directory = manifest.parent
-        packages[directory.resolve()] = Package(directory.name, directory.parent.name, directory)
+    for area in ("shared", "ios"):
+        for manifest in sorted((root / area / "Packages").glob("*/*/Package.swift")):
+            directory = manifest.parent
+            packages[directory.resolve()] = Package(directory.name, directory.parent.name, directory, area)
     return packages
+
+
+def android_modules(root: Path) -> list[Package]:
+    """The modules of android/Package.swift, and each folder of tests that belongs to none of them as one of its own."""
+    android = root / "android"
+    names = {path.name for path in (android / "Sources").glob("*") if path.is_dir() and path.name != UMBRELLA}
+    names |= {path.name for path in (android / ANDROID_TESTS).glob("*") if path.is_dir()}
+    return [Package(name, "Sources", android, "android") for name in sorted(names)]
 
 
 def swift_files(directory: Path):
@@ -204,13 +227,28 @@ def line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
+def check_areas(area: str, manifest: Path, root: Path) -> list[str]:
+    """`.package(path:)` edges that leave the folders `area` may depend on."""
+    text = COMMENT_LINE.sub("", manifest.read_text(encoding="utf-8"))
+    findings = []
+    for match in PACKAGE_PATH.finditer(text):
+        target = (manifest.parent / match.group(1)).resolve()
+        folder = target.relative_to(root).parts[0] if target.is_relative_to(root) else None
+        if folder in AREAS and folder not in AREAS[area]:
+            findings.append(
+                f"{manifest.relative_to(root)}:{line_of(text, match.start())}: {area}/ may not depend on {folder}/ "
+                f"({target.name}) (ADR 0087)"
+            )
+    return findings
+
+
 def check_manifest(package: Package, packages: dict[Path, Package], root: Path) -> list[str]:
     manifest = package.directory / "Package.swift"
     text = manifest.read_text(encoding="utf-8")
-    findings = []
+    findings = check_areas(package.area, manifest, root)
     for match in PACKAGE_PATH.finditer(text):
         target = packages.get((package.directory / match.group(1)).resolve())
-        if target is not None and not is_allowed(package, target):
+        if target is not None and target.area in AREAS[package.area] and not is_allowed(package, target):
             findings.append(
                 f"{manifest.relative_to(root)}:{line_of(text, match.start())}: {package.name} ({package.kind}) "
                 f"may not depend on {target.name} ({target.kind})"
@@ -287,10 +325,10 @@ def check_android(packages: dict[Path, Package], root: Path) -> list[str]:
             findings.append(
                 f"{manifest}:{line}: Skip belongs inside the KEEP_ANDROID block; here the iOS app resolves it too (ADR 0076)"
             )
-        if not part.targets and (package.kind in {"core", "api"} or package.name in SHARED_SERVICES):
+        if not part.targets and package.area == "shared" and package.group != "Support":
             findings.append(
-                f"{manifest}: {package.name} is shared, but has no KEEP_ANDROID block with the skipstone plugin; "
-                "copy it from another package (android/AGENTS.md, ADR 0076)"
+                f"{manifest}: {package.name} is in shared/, but has no KEEP_ANDROID block with the skipstone plugin; "
+                "copy it from another package, or keep the package in ios/ (android/AGENTS.md, ADR 0087)"
             )
         for target in part.targets:
             skip_yml = package.directory / "Sources" / target / "Skip" / "skip.yml"
@@ -306,6 +344,38 @@ def check_android(packages: dict[Path, Package], root: Path) -> list[str]:
                 elif not parts[name].targets or name == package.name:
                     findings.append(f"{manifest}: {target} builds for Android and may not depend on {name}, which doesn't")
     return findings + check_umbrella(parts, root)
+
+
+def check_android_manifest(packages: dict[Path, Package], root: Path) -> list[str]:
+    """The rules of android/Package.swift's own modules: each follows its kind's, like a package does."""
+    manifest = root / ANDROID_MANIFEST
+    if not manifest.is_file():
+        return []  # check_umbrella reports it
+    text = COMMENT_LINE.sub("", manifest.read_text(encoding="utf-8"))
+    findings = check_areas("android", manifest, root)
+    test_targets = text.count(".testTarget(")
+    if test_targets > 1:
+        findings.append(
+            f"{ANDROID_MANIFEST}: {test_targets} test targets; `skip android test` runs only one of them and still passes. "
+            f"Add the tests as a folder of android/{ANDROID_TESTS} (ADR 0087)"
+        )
+    modules = android_modules(root)
+    by_name = {package.name: package for package in [*packages.values(), *modules]}
+    for module in modules:
+        sources = module.folders[0]
+        if not sources.is_dir():
+            continue  # tests only
+        for name in sorted(declared_dependencies(text, module.name)):
+            target = by_name.get(name)
+            if target is not None and not is_allowed(module, target):
+                findings.append(
+                    f"{ANDROID_MANIFEST}: {module.name} ({module.kind}) may not depend on {name} ({target.kind})"
+                )
+        skip_yml = sources / "Skip" / "skip.yml"
+        if not skip_yml.is_file():
+            findings.append(f"{skip_yml.relative_to(root)}: missing; {module.name} builds for Android (android/AGENTS.md)")
+        findings += check_observation(sources, root)
+    return findings
 
 
 def check_observation(sources: Path, root: Path) -> list[str]:
@@ -325,16 +395,19 @@ def check_observation(sources: Path, root: Path) -> list[str]:
 
 
 def check_umbrella(parts: dict[str, AndroidPart], root: Path) -> list[str]:
-    umbrella = root.parent / UMBRELLA
-    if not umbrella.is_file():
-        return [f"{UMBRELLA}: missing; it builds every shared package for Android (ADR 0083)"]
-    listed = set(PRODUCT.findall(COMMENT_LINE.sub("", umbrella.read_text(encoding="utf-8"))))
+    manifest = root / ANDROID_MANIFEST
+    text = COMMENT_LINE.sub("", manifest.read_text(encoding="utf-8")) if manifest.is_file() else ""
+    declaration = re.search(r'\.target(\()\s*name:\s*"%s"' % UMBRELLA, text)
+    if declaration is None:
+        return [f"{ANDROID_MANIFEST}: target {UMBRELLA} missing; it builds every shared package for Android (ADR 0083)"]
+    listed = set(PRODUCT.findall(bracketed(text, declaration.start(1))))
     expected = {(target, name) for name, part in parts.items() for target in part.targets}
     return [
-        f"{UMBRELLA}: add {target} (package {name}): it builds for Android, and only the umbrella proves it in CI"
+        f"{ANDROID_MANIFEST}: add {target} (package {name}) to {UMBRELLA}: it builds for Android, and only the umbrella "
+        "proves it in CI"
         for target, name in sorted(expected - listed)
     ] + [
-        f"{UMBRELLA}: remove {target} (package {name}): it has no Android part"
+        f"{ANDROID_MANIFEST}: remove {target} (package {name}) from {UMBRELLA}: it has no Android part"
         for target, name in sorted(listed - expected)
     ]
 
@@ -345,10 +418,8 @@ def check_sources(
     root: Path,
 ) -> list[str]:
     findings = []
-    for path in swift_files(package.directory):
+    for path in (file for folder in package.folders for file in swift_files(folder)):
         parts = path.relative_to(package.directory).parts
-        if parts[0] not in {"Sources", "Tests"}:
-            continue
         in_domain = parts[0] == "Sources" and "Domain" in parts[1:-1]
         shared = is_shared_source(package, parts)
         api_pattern = FORBIDDEN_APIS.get(package.name) if parts[0] == "Sources" else None
@@ -394,33 +465,40 @@ def check_sources(
             target = modules.get(module)
             if target is not None and target != package and target.kind == "test-support" and parts[0] == "Sources":
                 findings.append(f"{place}: {module} is for tests; Sources/ may not import it")
-            if target is not None and not is_allowed(package, target, module):
+            if target is not None and target.area not in AREAS[package.area]:
+                findings.append(f"{place}: {package.area}/ may not import {module} from {target.area}/ (ADR 0087)")
+            elif target is not None and not is_allowed(package, target):
                 findings.append(f"{place}: {package.name} ({package.kind}) may not import {module} ({target.kind})")
     return findings
 
 
 def check(root: Path) -> list[str]:
     packages = discover(root)
+    android = android_modules(root)
     modules = {
         source.name: package
         for package in packages.values()
         for source in sorted((package.directory / "Sources").glob("*"))
         if source.is_dir()
     }
+    modules.update({module.name: module for module in android})
     findings = []
     for package in packages.values():
         if package.kind == "unknown-support":
             findings.append(
-                f"Packages/Support/{package.name}: no rule for this package; add it to SUPPORT_KINDS in check_module_graph.py"
+                f"{package.area}/Packages/Support/{package.name}: no rule for this package; "
+                "add it to SUPPORT_KINDS in check_module_graph.py"
             )
         findings += check_manifest(package, packages, root)
         findings += check_sources(package, modules, root)
-    return findings + check_android(packages, root)
+    for module in android:
+        findings += check_sources(module, modules, root)
+    return findings + check_android(packages, root) + check_android_manifest(packages, root)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check the module graph (ADR 0057)")
-    parser.add_argument("--root", type=Path, default=IOS_ROOT)
+    parser.add_argument("--root", type=Path, default=REPO_ROOT)
     findings = check(parser.parse_args().root.resolve())
     for finding in findings:
         print(finding)

@@ -11,10 +11,10 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CoreDomain"),
-        .package(path: "../../Core/CoreUI"),
-        .package(path: "../../Core/CoreUtilities"),
-        .package(path: "../../Services/StorageApi"),
+        .package(path: "../../../../shared/Packages/Core/CoreDomain"),
+        .package(path: "../../../../shared/Packages/Core/CoreUI"),
+        .package(path: "../../../../shared/Packages/Core/CoreUtilities"),
+        .package(path: "../../../../shared/Packages/Services/StorageApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
