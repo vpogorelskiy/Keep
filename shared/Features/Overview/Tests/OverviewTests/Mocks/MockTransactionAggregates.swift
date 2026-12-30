@@ -6,12 +6,18 @@ import TransactionsApi
 /// The store's aggregates over `transactionsToReturn`, computed in memory by `TransactionRepository`'s
 /// defaults for test doubles (the store computes them in SQL; SQLiteStore's tests keep the two equal).
 final class MockTransactionAggregates: GetCategoryTotalsUseCase, GetAccountBalancesUseCase {
-    var transactionsToReturn: [Transaction] = []
+    var transactionsToReturn: [Transaction] {
+        get { transactions.withValue { $0 } }
+        set { transactions.withValue { $0 = newValue } }
+    }
     /// Every predicate list passed to `execute(predicates:)`, in order.
-    private(set) var predicatesPassed: [[TransactionPredicate]] = []
+    var predicatesPassed: [[TransactionPredicate]] { recordedPredicates.withValue { $0 } }
+
+    private let transactions = Locked<[Transaction]>([])
+    private let recordedPredicates = Locked<[[TransactionPredicate]]>([])
 
     func execute(predicates: [TransactionPredicate]) async throws -> [CategoryTotals] {
-        predicatesPassed.append(predicates)
+        recordedPredicates.withValue { $0.append(predicates) }
         return try await InMemoryTransactions(transactions: transactionsToReturn).getCategoryTotals(predicates: predicates)
     }
 
