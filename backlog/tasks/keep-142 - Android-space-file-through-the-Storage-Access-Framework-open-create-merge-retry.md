@@ -3,11 +3,11 @@ id: KEEP-142
 title: >-
   Android space file through the Storage Access Framework: open, create,
   merge-retry
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T11:07:00Z'
+updated_date: '2026-12-30T11:21:00Z'
 labels:
   - android
   - sync
@@ -22,6 +22,7 @@ references:
   - docs/contracts/sync-document.md
   - ios/doc/decisions/0013-single-file-automerge-sync.md
   - https://developer.android.com/training/data-storage/shared/documents-files
+  - https://github.com/vpogorelskiy/Keep/pull/32
 type: feature
 project: android
 ordinal: 20000
@@ -225,6 +226,8 @@ Review fixes:
 - Tests for each, both critical ones seen failing first; missing error-tracking, cancellation and sync-status assertions added.
 Lint or a rule: the two critical findings and the copy and background-write ones got rule lines; the others need judgment.
 Left as they are: PlatformPresenters' default shareSheet, a test that would hang instead of fail when it breaks, PendingResult's place (style only). Copies of spaces never opened again stay on the device until all data is erased.
+
+After the review fixes (e8b7fd69a): all iOS unit tests passed (3216 passed, 3 skipped), and so did the Android build and tests on GitHub. UI tests not run, as decided.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
