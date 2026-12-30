@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-30T01:34:00Z'
-updated_date: '2026-12-30T01:35:00Z'
+updated_date: '2026-12-30T01:37:00Z'
 labels:
   - skip-branch
   - nightly-fix
@@ -54,3 +54,41 @@ unit tests:
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+## Cause
+
+`AppDocumentOpenCoordinator.appDidEnterForeground()` decides from the coordinator's own `availability`, a copy that a separate task fills from `documentAvailabilityUpdates()`. A foreground event handled before that task has delivered sees `.closed`, takes `default: break`, and is consumed: no recheck ever happens, so the test times out (a longer timeout would not help).
+
+The registration itself is fine: `events(named:)` adds its observer synchronously and buffers the post. What is not guaranteed is the order in which the two `for await` loops run.
+
+Not caused by the nightly's commit range (only one line in `Container+Transactions.swift` touches Integration). It is a latent race: the test passed in every earlier run we know of and failed once, under a parallel run.
+
+Not reproduced: a standalone experiment with the same two-loop shape on macOS never swapped the order (2000 iterations per variant), so why the order swapped in the simulator is not confirmed. The fix does not depend on the order.
+
+## Change
+
+1. `AppDocumentOpenCoordinator.appDidEnterForeground()`: switch on `deps.cloudSharing.documentAvailability` (the store's current value, already what `retry()` reads) instead of the copy `availability`. The copy stays for observation (the app root and the recovery screen).
+2. `AppDocumentOpenCoordinatorTests`: add a deterministic test where the fake's update stream delivers nothing while `documentAvailability` is `.available`; a foreground post must still call `recheck`. Write it first and see it fail. Keep `testForeground_PostedRightAfterStart_IsNotMissed` as it is.
+
+Behavior change for the user: only a foreground that arrives in the moment between a change of availability and its delivery now acts on the new value. No UI, no ADR, no contract change.
+
+Rejected:
+- A longer `waitUntil` timeout: the event is already dropped.
+- Setting `availability` synchronously in `start()`: covers launch only, the copy can still lag after later changes.
+- Posting the notification later in the test: removes what the test checks.
+
+`main` has the same window in its Combine version (`receive(on:)`), but no such test; the fix goes to `skip` only and reaches `main` with KEEP-141.
+
+## Failure paths
+
+No new I/O or failure path. The recheck and the retry it triggers keep their handling: an open that fails is logged by `handleOpenFailure` and shows the existing recovery situation. A foreground while automatic checks are paused, or while the document is `.closed`, `.opening` or cancelled, still does nothing.
+
+## Tests per AC
+
+- AC 1: `testForeground_PostedRightAfterStart_IsNotMissed` and the new deterministic test, through `test_package package:Integration` (run more than once), then the unit tests of the PR's run.
+- Regression: the other `testForeground_*` tests (unavailable retries, paused does nothing, open document rechecks).
+- Build and lint: `fastlane build`, `fastlane lint`.
+<!-- SECTION:PLAN:END -->
