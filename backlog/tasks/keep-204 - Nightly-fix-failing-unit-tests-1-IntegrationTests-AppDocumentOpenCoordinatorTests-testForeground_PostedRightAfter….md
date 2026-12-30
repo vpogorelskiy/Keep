@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-30T01:34:00Z'
-updated_date: '2026-12-30T06:41:00Z'
+updated_date: '2026-12-30T06:56:00Z'
 labels:
   - skip-branch
   - nightly-fix
@@ -99,6 +99,8 @@ No new I/O or failure path. The recheck and the retry it triggers keep their han
 
 <!-- SECTION:NOTES:BEGIN -->
 New test testForeground_BeforeTheAvailabilityIsDelivered_ActsOnTheStoresValue failed before the fix and passes after. Integration tests passed 3 runs in a row; fastlane build and lint green. DoD 2: no screen changes. DoD 4: no docs describe the changed detail.
+
+PR #31 test results: fastlane cloud_tests local:true passed (89 Integration unit tests, 4 AppIntentsUITests; the cloud_tests run before it stopped on a false 'no open PR'). Android run 52696727460: build passed; the test job was still running and was not waited for, on the user's instruction (the failing suite passed).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
