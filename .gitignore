@@ -38,10 +38,10 @@ ios/Keep/Firebase/
 # Private icon files: merged at build time from ~/.config/keep/icons/ by scripts/merge_icons.py
 # (fastlane lanes and ci_post_clone.sh; the Keep scheme's pre-action covers IDE builds, KEEP-160).
 # The tracked card icons stay in git.
-ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/*.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-black.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-green.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-purple.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-red.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-teal.imageset
-!ios/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-yellow.imageset
+shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/*.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-black.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-green.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-purple.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-red.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-teal.imageset
+!shared/Packages/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-yellow.imageset
