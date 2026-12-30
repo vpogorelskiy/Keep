@@ -363,7 +363,7 @@ QUALIFIED_NAME = re.compile(r"(\w+)(?=\.(\w+)\b)")
 
 
 # Where views and tests live; build output and checked-out dependencies are left out.
-SOURCE_DIRS = ["shared/Packages", "ios/Packages", "ios/Keep", "ios/KeepUITests", "ios/KeepTests"]
+SOURCE_DIRS = ["shared", "ios/Packages", "ios/Keep", "ios/KeepUITests", "ios/KeepTests"]
 
 
 def swift_sources_except(path: Path):

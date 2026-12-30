@@ -5,7 +5,7 @@ Usage:
     python3 -I ios/DesignTokens/generate_colorsets.py   (paths resolve from the script, any cwd works)
 
 Reads design/tokens.json at the repo root (exported from the Penpot file "Keep", Tokens panel) and writes one
-colorset per semantic color token into shared/Packages/Core/Assets/Sources/Assets/Resources/Colors.xcassets.
+colorset per semantic color token into shared/Core/Assets/Sources/Assets/Resources/Colors.xcassets.
 Each token exists twice in Penpot (`light.<name>` and `dark.<name>`); here they become one colorset
 named `<name>` with dots replaced by dashes (`bg.surface` -> `bg-surface`), with Any and Dark
 appearances. The folder is regenerated from scratch, so never edit it by hand.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOKENS = ROOT / "design" / "tokens.json"
-OUTPUT = ROOT / "shared/Packages/Core/Assets/Sources/Assets/Resources/Colors.xcassets"
+OUTPUT = ROOT / "shared/Core/Assets/Sources/Assets/Resources/Colors.xcassets"
 
 # Token sets that hold the active values (brand/teal is the chosen brand).
 SETS = ["core/palette", "brand/teal", "semantic/color", "semantic/chart-pastel"]

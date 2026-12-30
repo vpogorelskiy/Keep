@@ -8,12 +8,12 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - `Package.swift` holds everything only Android ships: the app (`Sources/Keep`), its storage modules (`Sources/LocalFileStorage`,
   `Sources/DocumentFileStorage`, tests in `Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
   (ADR `../ios/doc/decisions/0087`).
-- Shared code is in `../shared/Packages` and imports no Apple-only framework: the platform's part sits behind a protocol
+- Shared code is in `../shared/` and imports no Apple-only framework: the platform's part sits behind a protocol
   that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`).
 - The composition root is `Sources/Keep/Composition` (ADR `../ios/doc/decisions/0084`). A new storage key is registered
   there as well as in Integration. In UI code guard
   it (`#if canImport(…)`, `#if os(Android)`) so the Apple branch doesn't change. Then run `fastlane test_all` in `../ios`.
-- Every package in `../shared/Packages` (except Support) gets the gated block at the end of its
+- Every package in `../shared/` (except Support) gets the gated block at the end of its
   `Package.swift`, `Sources/<Target>/Skip/skip.yml` and two lines in `Package.swift` (the path, and the product in `SharedPackages`). It needs `SkipFuse`
   among its dependencies (skiptools/skip#154). `fastlane lint` checks all of it, and that its dependencies build too.
 - After changing shared code run `scripts/build-packages.sh`. CI does it on PRs into `skip` for every ABI, with the
@@ -34,7 +34,7 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   compiles, but views don't redraw: only Skip's registrar tells Compose about a change. `fastlane lint` checks it.
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
-- Never commit changes an Android build makes to `shared/Packages/**/Package.resolved`: the scripts undo them when they end,
+- Never commit changes an Android build makes to `shared/**/Package.resolved`: the scripts undo them when they end,
   so don't stage files while one runs. `fastlane lint` fails on a committed one.
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI

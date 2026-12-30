@@ -133,21 +133,21 @@ class CheckTests(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
 
     def test_reports_path_and_line(self):
-        self.write("shared/Packages/Features/Tags/Sources/Tags/TagsView.swift", "import SwiftUI\n.tint(.green)\n")
+        self.write("shared/Features/Tags/Sources/Tags/TagsView.swift", "import SwiftUI\n.tint(.green)\n")
         self.assertEqual(
             raw_colors.check(self.root),
-            ["shared/Packages/Features/Tags/Sources/Tags/TagsView.swift:2: system color shorthand: .tint(.green"],
+            ["shared/Features/Tags/Sources/Tags/TagsView.swift:2: system color shorthand: .tint(.green"],
         )
 
     def test_scans_every_root(self):
         for relative in (
-            "shared/Packages/Features/A/Sources/A/V.swift",
+            "shared/Features/A/Sources/A/V.swift",
             "ios/Packages/Services/B/Sources/B/V.swift",
             "ios/Packages/App/AppUI/Sources/AppUI/V.swift",
-            "shared/Packages/Core/CoreUI/Sources/CoreUI/Components/V.swift",
+            "shared/Core/CoreUI/Sources/CoreUI/Components/V.swift",
             "ios/Keep/V.swift",
             "ios/Packages/Features/C/Sources/C/V.swift",
-            "shared/Packages/Services/D/Sources/D/V.swift",
+            "shared/Services/D/Sources/D/V.swift",
             "android/Sources/LocalFileStorage/V.swift",
             "android/Sources/DocumentFileStorage/V.swift",
         ):
@@ -155,10 +155,10 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len(raw_colors.check(self.root)), len(raw_colors.SCAN_ROOTS))
 
     def test_skips_tests_design_system_and_other_packages(self):
-        self.write("shared/Packages/Features/A/Tests/ATests/VTests.swift", "Color.red\n")
-        self.write("shared/Packages/Core/CoreUI/Sources/CoreUI/DesignSystem/AppColors.swift", "Color(uiColor: .label)\n")
-        self.write("shared/Packages/Support/PreviewMocks/Sources/PreviewMocks/Data.swift", 'let c = "#1A73E8"\n')
-        self.write("shared/Packages/Features/A/.build/checkouts/Dep/Sources/X.swift", "Color.red\n")
+        self.write("shared/Features/A/Tests/ATests/VTests.swift", "Color.red\n")
+        self.write("shared/Core/CoreUI/Sources/CoreUI/DesignSystem/AppColors.swift", "Color(uiColor: .label)\n")
+        self.write("shared/Support/PreviewMocks/Sources/PreviewMocks/Data.swift", 'let c = "#1A73E8"\n')
+        self.write("shared/Features/A/.build/checkouts/Dep/Sources/X.swift", "Color.red\n")
         self.assertEqual(raw_colors.check(self.root), [])
 
     def test_missing_root_is_an_error(self):

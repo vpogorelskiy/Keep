@@ -2,7 +2,7 @@
 
 Status: Accepted (KEEP-139). Part of the Android plan (ADR 0080, milestone m-8). Amends ADR 0075: `skip` has CI for Android.
 Amended by ADR 0087 (2026-12-30): the umbrella is the target `SharedPackages` of `android/Package.swift`, with one
-`Package.resolved`; the shared packages are in `shared/Packages`, and every one of them except the Support packages has an
+`Package.resolved`; the shared packages are in `shared/`, and every one of them except the Support packages has an
 Android part.
 
 **Decision:**

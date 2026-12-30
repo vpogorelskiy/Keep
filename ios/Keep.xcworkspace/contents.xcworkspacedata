@@ -14,34 +14,34 @@
       location = "group:Packages/Support/DevTools">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/Analytics">
+      location = "group:../shared/Core/Analytics">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/Assets">
+      location = "group:../shared/Core/Assets">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/CoreDomain">
+      location = "group:../shared/Core/CoreDomain">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/CoreUI">
+      location = "group:../shared/Core/CoreUI">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/CoreUtilities">
+      location = "group:../shared/Core/CoreUtilities">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Core/Icons">
+      location = "group:../shared/Core/Icons">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/About">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Accounts">
+      location = "group:../shared/Features/Accounts">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Budgets">
+      location = "group:../shared/Features/Budgets">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Categories">
+      location = "group:../shared/Features/Categories">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/Currencies">
@@ -50,13 +50,13 @@
       location = "group:Packages/Features/Export">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Favorites">
+      location = "group:../shared/Features/Favorites">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/Help">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/HelpApi">
+      location = "group:../shared/Features/HelpApi">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/IconPicker">
@@ -65,7 +65,7 @@
       location = "group:Packages/Features/IntroGuide">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Overview">
+      location = "group:../shared/Features/Overview">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/Recurring">
@@ -74,13 +74,13 @@
       location = "group:Packages/Features/Settings">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/SharedAccess">
+      location = "group:../shared/Features/SharedAccess">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Tags">
+      location = "group:../shared/Features/Tags">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Features/Transactions">
+      location = "group:../shared/Features/Transactions">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/VoiceInput">
@@ -95,15 +95,15 @@
       location = "group:Packages/Services/AppleFileStorage">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Services/AutomergeStore">
+      location = "group:../shared/Services/AutomergeStore">
    </FileRef>
    <FileRef
       location = "group:Packages/Services/Monetization">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Services/SQLiteStore">
+      location = "group:../shared/Services/SQLiteStore">
    </FileRef>
    <FileRef
-      location = "group:../shared/Packages/Services/StorageApi">
+      location = "group:../shared/Services/StorageApi">
    </FileRef>
 </Workspace>

@@ -7,13 +7,13 @@ description: Workflow for adding or updating localized strings and icons in Keep
 
 Localization is **per package**: each package owns the strings it introduces — both the `Strings.{Feature}` accessor enum and the translations in its own `Localizable.xcstrings`. Feature modules **must not** contain hardcoded strings or icon names.
 
-Paths (per package that owns the string; `Packages/` is in `shared/` or `ios/`, ADR 0087):
-- Accessors: `Packages/{Layer}/{Package}/Sources/{Target}/Localization/Strings+{Feature}.swift`
-- Catalog: `Packages/{Layer}/{Package}/Sources/{Target}/Resources/Localizable.xcstrings`
+Paths (per package that owns the string; `{Packages}` is `shared` or `ios/Packages`, ADR 0087):
+- Accessors: `{Packages}/{Layer}/{Package}/Sources/{Target}/Localization/Strings+{Feature}.swift`
+- Catalog: `{Packages}/{Layer}/{Package}/Sources/{Target}/Resources/Localizable.xcstrings`
 
 The `Assets` module keeps only:
-- The base `public enum Strings` and `Strings.Common` (strings shared across features): `shared/Packages/Core/Assets/Sources/Assets/Strings/Strings.swift`
-- The shared catalog: `shared/Packages/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings`
+- The base `public enum Strings` and `Strings.Common` (strings shared across features): `shared/Core/Assets/Sources/Assets/Strings/Strings.swift`
+- The shared catalog: `shared/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings`
 - All Icons (`Icons+{Feature}.swift`) — icons are still centralized in Assets.
 
 The app target keeps `Keep/Localizable.xcstrings` for **App Intents / App Shortcuts** keys only (`voiceInput.intent.*`, `voiceInput.shortcut.*`, and the `${...}` parameter summaries). Siri phrases live in `Keep/AppShortcuts.xcstrings`: each English phrase in `KeepAppShortcutsProvider` is a key, and every locale has a `stringSet` of phrases, each containing `${applicationName}` (ADR 0035). These are resolved from the main bundle by the AppIntents framework and cannot move into a package.
@@ -29,7 +29,7 @@ The app target keeps `Keep/Localizable.xcstrings` for **App Intents / App Shortc
 
 ### Step 1 — Choose or create the Strings extension file
 
-File: `Packages/.../Sources/{Target}/Localization/Strings+{Feature}.swift` (in `shared/` or `ios/`)
+File: `{Packages}/{Layer}/{Package}/Sources/{Target}/Localization/Strings+{Feature}.swift`
 
 If the file doesn't exist yet, create it (note the `import Assets` — the base `Strings` enum lives there):
 ```swift

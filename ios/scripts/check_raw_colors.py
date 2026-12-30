@@ -2,7 +2,7 @@
 """Keep raw colors out of app code: every color comes from the design tokens (`AppColors`, `ColorToken`).
 
 Runs on the whole codebase, as part of `fastlane lint` and in Xcode Cloud (`ci_scripts/ci_post_clone.sh`).
-Checks the Swift sources of features, services and the app shell in `shared/Packages` and `ios/Packages`, CoreUI
+Checks the Swift sources of features, services and the app shell in `shared/` and `ios/Packages`, CoreUI
 outside `DesignSystem/`, the app target (`ios/Keep/`) and Android's storage modules. Not checked: `Tests/` folders,
 CoreUI's `DesignSystem/` (where the tokens are defined), the Support packages (preview data) and the Android app.
 
@@ -34,7 +34,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCAN_ROOTS = (
-    "shared/Packages/Features", "shared/Packages/Services", "shared/Packages/Core/CoreUI/Sources",
+    "shared/Features", "shared/Services", "shared/Core/CoreUI/Sources",
     "ios/Packages/Features", "ios/Packages/Services", "ios/Packages/App", "ios/Keep",
     "android/Sources/DocumentFileStorage", "android/Sources/LocalFileStorage",
 )

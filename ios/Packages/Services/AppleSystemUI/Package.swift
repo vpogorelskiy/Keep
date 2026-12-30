@@ -13,7 +13,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../../../shared/Packages/Core/CoreUI")
+        .package(path: "../../../../shared/Core/CoreUI")
     ],
     targets: [
         .target(

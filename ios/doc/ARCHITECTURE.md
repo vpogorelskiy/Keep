@@ -13,9 +13,9 @@ ViewModel reads them in `.task`; one-time events go through `EventBroadcast`.
 DI with Factory 2.5.3. Storage: SQLite through GRDB 7 (local queries) + Automerge 0.7.2 (synced document).
 StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` protocol. Fastlane for builds and tests.
 
-## Packages (`shared/Packages/`, `ios/Packages/`)
+## Packages (`shared/`, `ios/Packages/`)
 
-The folder says which app ships a package (ADR 0087). `shared/Packages`: Core, every `*Api` package, `SQLiteStore`,
+The folder says which app ships a package (ADR 0087). `shared/`: Core, every `*Api` package, `SQLiteStore`,
 `AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (`Accounts`, `Budgets`, `Categories`,
 `Favorites`, `Overview`, `SharedAccess`, `Tags`, `Transactions`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
 Android's storage modules are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and

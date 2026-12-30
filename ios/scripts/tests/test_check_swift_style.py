@@ -228,7 +228,7 @@ class CheckedFilesTests(unittest.TestCase):
         for path in (
             "ios/Keep/A.swift",
             "ios/Packages/App/AppUI/Sources/AppUI/A.swift",
-            "shared/Packages/Core/CoreDomain/Sources/CoreDomain/A.swift",
+            "shared/Core/CoreDomain/Sources/CoreDomain/A.swift",
             "android/Tests/AndroidTests/LocalFileStorage/A.swift",
         ):
             with self.subTest(path):
@@ -237,9 +237,9 @@ class CheckedFilesTests(unittest.TestCase):
     def test_the_android_app_build_output_and_other_files_are_not(self):
         for path in (
             "android/Sources/Keep/A.swift",
-            "shared/Packages/Core/CoreDomain/.build/checkouts/A.swift",
+            "shared/Core/CoreDomain/.build/checkouts/A.swift",
             "ios/build/A.swift",
-            "shared/Packages/Core/CoreDomain/README.md",
+            "shared/Core/CoreDomain/README.md",
             "web/A.swift",
         ):
             with self.subTest(path):
@@ -261,7 +261,7 @@ class CheckedFilesTests(unittest.TestCase):
         for folder in style.SOURCE_DIRS:
             with self.subTest(folder):
                 self.assertTrue((style.REPO_ROOT / folder).is_dir())
-        self.assertIn("shared/Packages", style.SOURCE_DIRS)
+        self.assertIn("shared", style.SOURCE_DIRS)
 
 
 if __name__ == "__main__":

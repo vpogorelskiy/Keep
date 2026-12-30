@@ -2,7 +2,7 @@
 
 The storage provider of a space file in another app's storage: on Android, a document the user picked through the
 Storage Access Framework (ADR 0086). It implements `SpaceFileProvider` and `SpaceFile` from `AutomergeStoreApi` for
-[`AutomergeStore`](../../../shared/Packages/Services/AutomergeStore/README.md), moves bytes only and never imports Automerge. The device-local file stays
+[`AutomergeStore`](../../../shared/Services/AutomergeStore/README.md), moves bytes only and never imports Automerge. The device-local file stays
 with [`LocalFileStorage`](../LocalFileStorage).
 
 The documents have neither conditional nor atomic writes. What every writer must do about it is in

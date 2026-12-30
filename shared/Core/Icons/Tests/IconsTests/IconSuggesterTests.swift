@@ -135,7 +135,7 @@ final class IconSuggesterTests: XCTestCase {
     private static let search = IconSearch(catalog: IconsTestSupport.catalog)
     private static let suggester = IconSuggester(search: search)
 
-    /// `Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources`, read from the source tree.
+    /// `shared/Services/SQLiteStore/Sources/SQLiteStore/Resources`, read from the source tree.
     private static let seedResourcesURL = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .appendingPathComponent(Constants.seedResourcesPath)

@@ -5,7 +5,7 @@ import PackageDescription
 // Android; the release has the core only as an Apple XCFramework. android/scripts/env.sh sets KEEP_AUTOMERGE_PATH to
 // the machine-wide build of android/scripts/build-automerge.sh (ADR 0077); without it, the local checkout of --local.
 let automergeSwift: Package.Dependency = Context.environment["KEEP_ANDROID"] == "1"
-    ? .package(path: Context.environment["KEEP_AUTOMERGE_PATH"] ?? "../../../../android/automerge/automerge-swift")
+    ? .package(path: Context.environment["KEEP_AUTOMERGE_PATH"] ?? "../../../android/automerge/automerge-swift")
     : .package(url: "https://github.com/automerge/automerge-swift", from: "0.6.1")
 
 let package = Package(

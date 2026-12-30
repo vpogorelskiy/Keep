@@ -4,6 +4,7 @@ Run from ios/: python3 -I -m unittest discover -s scripts/tests -t scripts/tests
 """
 
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -44,7 +45,7 @@ SHARED = {
 
 def folder(name):
     """The package's folder, from the repo root."""
-    return f"{'shared' if name in SHARED else 'ios'}/Packages/{GROUPS[name]}/{name}"
+    return f"{'shared' if name in SHARED else 'ios/Packages'}/{GROUPS[name]}/{name}"
 
 
 # Package → its target that builds for Android.
@@ -88,7 +89,7 @@ class GraphTestCase(unittest.TestCase):
     def package(self, name, *dependencies):
         directory = self.root / folder(name)
         (directory / "Sources" / name).mkdir(parents=True, exist_ok=True)
-        deps = "\n".join(f'        .package(path: "../../../../{folder(d)}"),' for d in dependencies)
+        deps = "\n".join(f'        .package(path: "{os.path.relpath(folder(d), folder(name))}"),' for d in dependencies)
         block = ANDROID_BLOCK.replace("TARGET", ANDROID_TARGETS[name]) if name in ANDROID_TARGETS else ""
         (directory / "Package.swift").write_text(
             f"let package = Package(\n    dependencies: [\n{deps}\n    ]\n)\n{block}"
@@ -170,7 +171,7 @@ class ModuleGraphTests(GraphTestCase):
 
     def test_api_may_not_depend_on_a_platform_service(self):
         self.source("AccountsApi", "Sources/AccountsApi/A.swift", "import AppReview\n")
-        directory = self.root / "shared/Packages/Services/AppReview"
+        directory = self.root / "shared/Services/AppReview"
         (directory / "Sources/AppReview/Skip").mkdir(parents=True)
         (directory / "Sources/AppReview/Skip/skip.yml").write_text("")
         (directory / "Package.swift").write_text(ANDROID_BLOCK.replace("TARGET", "AppReview"))
@@ -202,7 +203,7 @@ class FolderTests(GraphTestCase):
 
     def test_shared_may_not_depend_on_android(self):
         file = self.root / folder("CoreDomain") / "Package.swift"
-        file.write_text('let a: Package.Dependency = .package(path: "../../../../android")\n' + file.read_text())
+        file.write_text('let a: Package.Dependency = .package(path: "../../../android")\n' + file.read_text())
         self.assertFinding("CoreDomain/Package.swift:1", "shared/ may not depend on android/")
 
     def test_shared_may_not_import_from_android(self):
@@ -235,7 +236,7 @@ class FolderTests(GraphTestCase):
 
     def test_shared_package_that_does_not_build_for_android_is_found(self):
         """Any package, not only the kinds that always were shared."""
-        directory = self.root / "shared/Packages/Features/Budgets"
+        directory = self.root / "shared/Features/Budgets"
         (directory / "Sources/Budgets").mkdir(parents=True)
         (directory / "Package.swift").write_text("let package = Package()\n")
         self.assertFinding("Budgets is in shared/", "no KEEP_ANDROID block")

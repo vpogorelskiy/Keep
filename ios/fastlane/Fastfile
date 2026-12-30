@@ -42,7 +42,7 @@ ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "120"
 ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "4"
 
 # Where the Swift packages are: iOS-only ones and the ones both apps ship (ADR 0087).
-PACKAGE_DIRS = [File.join(IOS_ROOT, "Packages"), File.join(File.dirname(IOS_ROOT), "shared", "Packages")].freeze
+PACKAGE_DIRS = [File.join(IOS_ROOT, "Packages"), File.join(File.dirname(IOS_ROOT), "shared")].freeze
 
 def spm_package_roots
   PACKAGE_DIRS.flat_map { |dir| Dir.glob(File.join(dir, "**", "Package.swift")) }

@@ -62,6 +62,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # Folder → the folders its packages may depend on (ADR 0087).
 AREAS = {"shared": {"shared"}, "ios": {"ios", "shared"}, "android": {"android", "shared"}}
+# Area → the folder with its packages, as <group>/<package>.
+PACKAGE_FOLDERS = {"shared": Path("shared"), "ios": Path("ios/Packages")}
 IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePackages"}
 
 # Services whose sheets, views and prompts the features and the shell use directly.
@@ -212,8 +214,8 @@ def is_shared_source(package: Package, parts: tuple[str, ...]) -> bool:
 
 def discover(root: Path) -> dict[Path, Package]:
     packages = {}
-    for area in ("shared", "ios"):
-        for manifest in sorted((root / area / "Packages").glob("*/*/Package.swift")):
+    for area, folder in PACKAGE_FOLDERS.items():
+        for manifest in sorted((root / folder).glob("*/*/Package.swift")):
             directory = manifest.parent
             packages[directory.resolve()] = Package(directory.name, directory.parent.name, directory, area)
     return packages
@@ -527,7 +529,7 @@ def check(root: Path) -> list[str]:
     for package in packages.values():
         if package.kind == "unknown-support":
             findings.append(
-                f"{package.area}/Packages/Support/{package.name}: no rule for this package; "
+                f"{package.directory.relative_to(root)}: no rule for this package; "
                 "add it to SUPPORT_KINDS in check_module_graph.py"
             )
         findings += check_manifest(package, packages, root)

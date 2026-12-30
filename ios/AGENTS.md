@@ -1,6 +1,6 @@
 # iOS app
 
-SwiftUI app (iOS 17+), local SPM packages in `Packages/` (only iOS ships them) and `../shared/Packages/` (both apps), Clean Architecture + MVVM, Factory DI,
+SwiftUI app (iOS 17+), local SPM packages in `Packages/` (only iOS ships them) and `../shared/` (both apps), Clean Architecture + MVVM, Factory DI,
 SQLite (GRDB) + Automerge storage. How it fits together: `doc/ARCHITECTURE.md`. Repo-wide rules: `../AGENTS.md`.
 
 ## Commands
@@ -114,7 +114,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
 
 ## Module rules
 
-- **The folder says which app ships a package** (ADR 0087): `../shared/Packages` both, `Packages` only iOS,
+- **The folder says which app ships a package** (ADR 0087): `../shared/` both, `Packages` only iOS,
   `../android/Sources` only Android. `shared/` depends on neither of the others, and those two not on each other. A
   package in `shared/` builds for Android; a feature moves there, in a move-only commit, when its Android screen is ported.
 - Features import Core packages, services, and sibling **`*Api` packages only**, never a sibling's
@@ -144,7 +144,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
   Workflow: the `ios-add-localization` skill.
 - The app's name is `AppConstants.name` (Assets). Strings hold the token `{appName}` and their accessor ends in
   `.resolvingAppName()`; never type the name into a string (the skill lists the three exceptions).
-- Icon names: `Icons.<Feature>.*` in `shared/Packages/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
+- Icon names: `Icons.<Feature>.*` in `shared/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.
 - Two icon systems, never mixed:
   - **Colorful catalogue** for user data: transaction rows, category lists and buttons, account lists and
     buttons, favorites. Render with `CatalogOrSystemIcon` / `CategoryIconView`; defaults come from
@@ -156,7 +156,7 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
     fails on it (`sf_symbol_literal`); only Face ID, Touch ID, Optic ID and the Apple Pay draft marker stay SF
     Symbols, inside the helper. Many glyph names (`folder`, `wallet`, `car`, `house`) are also catalogue
     ids, and `CatalogOrSystemIcon` would draw the colorful image.
-- The catalogue: `IconCatalog` in `shared/Packages/Core/Icons` (bare ids like `"salad"`, images under `Colorful/`).
+- The catalogue: `IconCatalog` in `shared/Core/Icons` (bare ids like `"salad"`, images under `Colorful/`).
   Source of truth is `scripts/icon_catalogue_source.json` (ids/sections) plus `IconMetadata-<locale>.json`
   (names/keywords, check: `bundle exec fastlane validate_icons`). Only the six card icons' images are
   tracked in git; the rest are merged at build time from `~/.config/keep/icons/` by the fastlane lanes
@@ -175,7 +175,7 @@ editing such files.
 | `../.claude/rules/ios/navigation.md` | AppUI, `*Api` packages, views factories, screens |
 | `../.claude/rules/ios/analytics.md` | Presentation code, screens, AppUI, Analytics, app target |
 | `../.claude/rules/ios/ui-tests.md` | `*Screen.swift`, `*Sheet.swift`, UI tests |
-| `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`, `../shared/Packages/**/Tests/`, `../android/Tests/`) |
+| `../.claude/rules/ios/unit-tests.md` | Package unit tests (`Packages/**/Tests/`, `../shared/**/Tests/`, `../android/Tests/`) |
 | `../.claude/rules/ios/storage.md` | SQLiteStore, AutomergeStore, AppleFileStorage, LocalFileStorage, DocumentFileStorage, StorageApi, CoreDomain |
 | `../.claude/rules/design.md` | Design tokens, `CoreUI/DesignSystem`, `Colors.xcassets` |
 

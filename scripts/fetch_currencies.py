@@ -6,7 +6,7 @@ Source:
   - https://en.wikipedia.org/wiki/List_of_circulating_currencies
 
 Output:
-  - shared/Packages/Core/Assets/Sources/Assets/Resources/currencies.json
+  - shared/Core/Assets/Sources/Assets/Resources/currencies.json
 
 Usage (from repo root):
   python3 scripts/fetch_currencies.py
@@ -38,7 +38,6 @@ PAGE_TITLE = "List_of_circulating_currencies"
 OUTPUT_JSON_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "shared",
-    "Packages",
     "Core",
     "Assets",
     "Sources",

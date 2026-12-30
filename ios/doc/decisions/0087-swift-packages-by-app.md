@@ -4,7 +4,7 @@ Status: Accepted (KEEP-203). Part of the Android plan (milestone m-8). Replaces 
 stay in `ios/Packages`. Amends ADR 0083 (the umbrella) and 0084 (where `LocalFileStorage` is).
 
 **Decision:**
-- **`shared/Packages`** holds what both apps ship: Core, every `*Api` package, StorageApi, SQLiteStore, AutomergeStore,
+- **`shared/<Group>/<Package>`** (`Core`, `Features`, `Services`, `Support`) holds what both apps ship: Core, every `*Api` package, StorageApi, SQLiteStore, AutomergeStore,
   AppReview, the features the Android app shows, and TestSupport and PreviewMocks, which they need.
 - **`ios/Packages`** holds what only iOS ships: AppUI, Integration, AppleFileStorage, AppleSystemUI, AppLock,
   Monetization, DevTools, and the features not ported yet.
@@ -34,6 +34,7 @@ filter of the Android CI and the module check all read it from the path.
 - *A test target per Android module:* SwiftPM builds a runner for each, and `skip android test` runs one of them and reports
   success: 9 of 88 tests ran. Lint fails on a second test target. The rule that the storage modules' tests don't import
   Automerge (ADR 0073) is checked per folder.
+- *`shared/Packages`*, like `ios/Packages`: `ios/` also holds the app, its tests and Fastlane, `shared/` nothing but packages.
 - *Moving the unported features to `shared/` now:* the rule that everything there builds for Android would need exceptions.
 
 **Consequence:**
@@ -41,9 +42,9 @@ filter of the Android CI and the module check all read it from the path.
   android`, CI). Before, `fastlane test_all` ran them on iOS too.
 - The umbrella build also compiles the app module, so CI now notices when a shared change breaks the Android app's Swift code.
   The APK still isn't built there (ADR 0084).
-- Links between packages of the two folders are long (`../../../../shared/Packages/Core/CoreUI`). The `Packages/<Group>/<Name>`
-  levels stayed, so links inside `shared/` didn't change.
+- Links between packages of the two folders are long (`../../../../shared/Core/CoreUI`). The
+  `<Group>/<Name>` levels stayed, so links inside `shared/` didn't change.
 - The nightly's path filter, SwiftLint, the test selection and the other scripts look in both folders. Xcode Cloud's files
-  filter is set by hand and needs `shared/Packages` before KEEP-141 (ADR 0054).
+  filter is set by hand and needs `shared/` before KEEP-141 (ADR 0054).
 - About and Settings can't move until Monetization (StoreKit) has an Api package (KEEP-146).
 - The Android app itself isn't linted by SwiftLint yet; its storage modules are.

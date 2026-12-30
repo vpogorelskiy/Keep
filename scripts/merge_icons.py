@@ -44,7 +44,7 @@ import sys
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE_PATH = os.path.join(REPO_ROOT, "scripts", "icon_catalogue_source.json")
 RESOURCES_DIR = os.path.join(
-    REPO_ROOT, "shared", "Packages", "Core", "Icons", "Sources", "Icons", "Resources"
+    REPO_ROOT, "shared", "Core", "Icons", "Sources", "Icons", "Resources"
 )
 COLORFUL_DIR = os.path.join(RESOURCES_DIR, "ColorfulIcons.xcassets", "Colorful")
 CATALOG_JSON_PATH = os.path.join(RESOURCES_DIR, "IconCatalog.json")

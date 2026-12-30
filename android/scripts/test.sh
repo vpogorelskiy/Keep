@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs unit tests of shared packages, and of the modules in android/, on the running emulator or device. Every package runs even when one before it fails,
 # and a package whose run reports no executed test fails too.
-# Usage: android/scripts/test.sh [package folder under shared/Packages, or android…]   default Core/CoreDomain
+# Usage: android/scripts/test.sh [package folder under shared/, or android…]   default Core/CoreDomain
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
@@ -9,7 +9,7 @@ log="$(mktemp)"
 failed=()
 for package in "${@:-Core/CoreDomain}"; do
     echo "▸ tests of $package"
-    path="$REPO_DIR/shared/Packages/$package"
+    path="$REPO_DIR/shared/$package"
     [[ "$package" == android ]] && path="$ANDROID_DIR"
     if ! skip android test --plain --package-path "$path" 2>&1 | tee "$log"; then
         failed+=("$package: failed")

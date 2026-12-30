@@ -2,16 +2,16 @@
 paths:
   - "ios/Packages/**/Presentation/**/*.swift"
   - "ios/Packages/**/*Screen.swift"
-  - "shared/Packages/**/Presentation/**/*.swift"
-  - "shared/Packages/**/*Screen.swift"
-  - "shared/Packages/Core/Analytics/**/*.swift"
+  - "shared/**/Presentation/**/*.swift"
+  - "shared/**/*Screen.swift"
+  - "shared/Core/Analytics/**/*.swift"
   - "ios/Packages/App/**/*.swift"
   - "ios/Keep/**/*.swift"
 ---
 
 # Analytics Reporting Rules
 
-Analytics is implemented via the `shared/Packages/Core/Analytics` package. Nothing reaches Firebase until the user agrees
+Analytics is implemented via the `shared/Core/Analytics` package. Nothing reaches Firebase until the user agrees
 (`AnalyticsConsentController`, ADR 0050); a new analytics or diagnostics SDK goes behind the same switch
 (`AnalyticsService.setCollectionEnabled`). A new SDK or a new kind of collected data also updates
 `NSPrivacyCollectedDataTypes` in `ios/Keep/PrivacyInfo.xcprivacy` and the App Store privacy label
@@ -119,7 +119,7 @@ Use `analytics.trackError(layer:error:entityType:operation:)` at existing `catch
 
 ## Adding new taxonomy entries
 
-Add to `shared/Packages/Core/Analytics/Sources/Analytics/AnalyticsEvent+Taxonomy.swift`:
+Add to `shared/Core/Analytics/Sources/Analytics/AnalyticsEvent+Taxonomy.swift`:
 
 ```swift
 public static func myNewEvent(someParam: SomeEnum) -> AnalyticsEvent {

@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:10:00Z'
-updated_date: '2026-12-30T19:50:00Z'
+updated_date: '2026-12-30T20:52:00Z'
 labels:
   - tech
   - android
@@ -174,26 +174,32 @@ All 17 fixed. The Important ones that weren't docs:
 - `check_module_graph.py` treated an unknown folder in `android/Sources` as the app and didn't read test files outside a module's folder.
 
 Checked: `fastlane lint`, script tests (151 + 53), the nightly and release Ruby tests. Not run after the fixes, on the user's request: iOS tests, UI tests and local Android tests. The only app or package change is one comment in a CoreUI test.
+
+**Flattened, 2026-12-30 (user's decision):** `shared/Packages/<Group>/<Package>` is now `shared/<Group>/<Package>`; where the description, AC #1, the plan and the notes above say `shared/Packages`, read `shared/`. `ios/Packages` stays, because `ios/` also holds the app and its tests. One commit only renames (1284 files), the next fixes the paths.
+- The check counts are the same before and after: raw colors 775, identifier sources 1436, `test_selection` 57 (34 with tests), catalogs 27, SwiftLint 956 files (337 violations).
+- SwiftLint's custom rules matched `/Packages/`, so they'd have skipped `shared/`; a temporary file with violations in `shared/` confirms that they still apply.
+- Found on the way: SwiftLint's `**/.build` exclusion only works inside `ios/`, so a whole-codebase run read the build folders in `shared/` (5067 files). Excluded now.
+- Checked: `fastlane build`, `lint`, script tests (151 + 53), `build-packages.sh aarch64`. The iOS unit and UI tests run later, when the user asks.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-A Swift package's folder now says which app ships it: `shared/Packages` both, `ios/Packages` only iOS, `android/Package.swift` only Android. No app behaviour changes.
+A Swift package's folder now says which app ships it: `shared/` both, `ios/Packages` only iOS, `android/Package.swift` only Android. No app behaviour changes.
 
 **What changed**
-- 40 packages moved to `shared/Packages`; 17 stay in `ios/Packages`. `AppLockApi` is a package of its own in `shared/`.
+- 40 packages moved to `shared/`; 17 stay in `ios/Packages`. `AppLockApi` is a package of its own in `shared/`.
 - `android/Package.swift` is one manifest for the app, `LocalFileStorage`, `DocumentFileStorage` and the umbrella `SharedPackages`, with one test target.
 - `check_module_graph.py` checks the folder rules, in manifests and imports: `shared/` depends on neither app folder, `ios/` and `android/` not on each other, and everything in `shared/` builds for Android.
 - SwiftLint, the other checks, test selection, Fastfile, Android CI and scripts look in the new folders.
-- ADR 0087; ADRs 0054, 0083 and 0084, AGENTS.md files, ARCHITECTURE, rules and skills updated.
+- ADR 0087; ADRs 0054, 0080, 0083 and 0084, AGENTS.md files, ARCHITECTURE, rules and skills updated.
 
 **Why:** shared and Android-only packages were in `ios/Packages`, and only a name list in a script said which was which.
 
-**Verified:** the same tests run as before, compared by name; 88 storage tests moved from iOS to Android. Numbers are in the notes.
+**Verified:** the same tests run as before, compared by name; 88 storage tests moved from iOS to Android. Numbers are in the notes. After the review fixes and the flattening of `shared/Packages`: iOS and Android builds, lint and script tests; the iOS unit and UI tests are still to run.
 
 **To know**
 - The storage modules' tests run only on Android now.
-- Xcode Cloud's files filter needs `shared/Packages` before KEEP-141 merges `skip` (ADR 0054, noted in KEEP-141).
+- Xcode Cloud's files filter needs `shared/` before KEEP-141 merges `skip` (ADR 0054, noted in KEEP-141).
 - Open branches on `skip` (KEEP-152) have to take the move in.
 <!-- SECTION:FINAL_SUMMARY:END -->

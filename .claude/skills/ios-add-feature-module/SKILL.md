@@ -17,11 +17,11 @@ Read first: `ios/AGENTS.md` (dependency rules) and `.claude/rules/ios/swift-styl
 
 ## 1. Two packages
 
-The Api package goes to `shared/Packages` and builds for Android; the implementation starts in `ios/Packages` and moves to
+The Api package goes to `shared/` and builds for Android; the implementation starts in `ios/Packages` and moves to
 `shared/`, in a move-only commit, when its Android screen is ported (ADR 0087).
 
 ```
-shared/Packages/Features/FeatureNameApi/      # protocols only: use cases, views factory, actions
+shared/Features/FeatureNameApi/      # protocols only: use cases, views factory, actions
 └── Sources/FeatureNameApi/{Domain,Presentation}/
 ios/Packages/Features/FeatureName/         # implementation
 ├── Sources/FeatureName/
@@ -57,8 +57,8 @@ For Android, `FeatureNameApi` also needs the `KEEP_ANDROID` block at the end of 
 package), `Sources/FeatureNameApi/Skip/skip.yml`, and two lines in `android/Package.swift`: its path and its product in the
 `SharedPackages` target. `fastlane lint` checks all of it.
 
-`FeatureName/Package.swift` depends on `../../../../shared/Packages/Features/FeatureNameApi` (a separate package, not a
-local target), Core packages (`../../../../shared/Packages/Core/…`), sibling `*Api` packages it needs, and Factory. Both packages have the same header
+`FeatureName/Package.swift` depends on `../../../../shared/Features/FeatureNameApi` (a separate package, not a
+local target), Core packages (`../../../../shared/Core/…`), sibling `*Api` packages it needs, and Factory. Both packages have the same header
 (tools 6.0, `swiftLanguageModes: [.v5]`) and set `defaultLocalization: "en"`; the implementation target
 declares `resources: [.process("Resources")]`.
 
@@ -130,7 +130,7 @@ deps, its views factory. A factory or use case that needs other features' types 
 
 - Strings: the package's own `Strings+FeatureName.swift` + `Localizable.xcstrings` with all 21 locales.
   Follow the `ios-add-localization` skill.
-- SF Symbol names: `Icons+FeatureName.swift` in `shared/Packages/Core/Assets/Sources/Assets/Icons/`.
+- SF Symbol names: `Icons+FeatureName.swift` in `shared/Core/Assets/Sources/Assets/Icons/`.
 - Analytics: add the screen to `AnalyticsScreen` and apply `.trackScreen(...)`
   (`.claude/rules/ios/analytics.md`).
 
@@ -158,7 +158,7 @@ Follow the `ios-ui-tests` skill: new `KeepUITests/<FeatureName>UITests.swift`, i
 ## 10. Xcode project
 
 Add **both** local packages to `Keep.xcodeproj` (File → Add Package Dependencies → local).
-Add the main package to `Keep.xcworkspace` (a `FileRef`, `group:Packages/Features/FeatureName`; `group:../shared/Packages/…` for a shared one) and
+Add the main package to `Keep.xcworkspace` (a `FileRef`, `group:Packages/Features/FeatureName`; `group:../shared/…` for a shared one) and
 its test target (`FeatureNameTests`, `container:Packages/Features/FeatureName`) to
 `KeepTests/UnitTests.xctestplan` and `KeepTests/CI.xctestplan`; `test_all` fails while a
 package with `Tests/` is missing from any of them.

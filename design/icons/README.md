@@ -2,7 +2,7 @@
 
 The UI glyph set shared by every platform (KEEP-115). It replaces SF Symbols, which Apple licenses
 for Apple platforms only. Category, account and favorite icons are a different system: the colorful
-catalogue in `shared/Packages/Core/Icons` (ADR 0021).
+catalogue in `shared/Core/Icons` (ADR 0021).
 
 | Path | Contents |
 |---|---|
@@ -44,7 +44,7 @@ catalogue in `shared/Packages/Core/Icons` (ADR 0021).
 python3 -I scripts/icons/generate_ios.py --format symbolset --out <dir>/Glyphs.xcassets
 ```
 
-The app's catalog is `shared/Packages/Core/Assets/Sources/Assets/Resources/Glyphs.xcassets`: regenerate it
+The app's catalog is `shared/Core/Assets/Sources/Assets/Resources/Glyphs.xcassets`: regenerate it
 with `--out` pointing there whenever `icons.json` or `phosphor/` changes (the generator replaces its
 `glyph.*` symbolsets). `fastlane lint` fails when the committed catalog differs from a fresh generation
 (`ios/scripts/check_glyph_catalog.py`). Code draws a glyph with `Image(icon: Icons.<Feature>.<name>)` and

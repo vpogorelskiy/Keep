@@ -1,7 +1,7 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`shared/Packages`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
+`shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and its account,
 category, tag and favorite pickers, and Shared access with the recovery screen. The space file is in the app's storage or
 a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row), the accounts
@@ -63,7 +63,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 
 ## Shared packages on Android
 
-Every package in `shared/Packages` builds for Android, except the Support ones (ADR 0087). Some build only a part or do
+Every package in `shared/` builds for Android, except the Support ones (ADR 0087). Some build only a part or do
 less: AppReview's prompt does nothing, Favorites has no form, Categories and Tags have the parts the transaction form needs.
 The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` keeps it complete.
 

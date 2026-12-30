@@ -12,10 +12,10 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../../../shared/Packages/Core/Assets"),
-        .package(path: "../../../../shared/Packages/Core/CoreUI"),
-        .package(path: "../../../../shared/Packages/Core/Icons"),
-        .package(path: "../../../../shared/Packages/Features/IconPickerApi")
+        .package(path: "../../../../shared/Core/Assets"),
+        .package(path: "../../../../shared/Core/CoreUI"),
+        .package(path: "../../../../shared/Core/Icons"),
+        .package(path: "../../../../shared/Features/IconPickerApi")
     ],
     targets: [
         .target(

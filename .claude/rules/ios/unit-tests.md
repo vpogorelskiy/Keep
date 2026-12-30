@@ -1,7 +1,7 @@
 ---
 paths:
   - "ios/Packages/**/Tests/**/*.swift"
-  - "shared/Packages/**/Tests/**/*.swift"
+  - "shared/**/Tests/**/*.swift"
   - "android/Tests/**/*.swift"
 ---
 
@@ -12,7 +12,7 @@ Run through Fastlane from `ios/`: `bundle exec fastlane test_package packages:<D
 emulator.
 
 - **Which packages:** the ones you changed, plus those that import an API you changed (find them with
-  `grep -l '"<Package>"' {ios,shared}/Packages/*/*/Package.swift`). Not `test_all` by default: it holds the machine-wide
+  `grep -l '"<Package>"' {ios/Packages,shared}/*/*/Package.swift`). Not `test_all` by default: it holds the machine-wide
   xcodebuild lock for minutes. It's for a user request or a change that reaches most packages (a widely used
   Core or StorageApi type, build settings, the workspace or test plans); `ios/AGENTS.md` → Definition of done.
 
@@ -28,7 +28,7 @@ emulator.
   with `test_workers:1` to confirm, then fix the shared state or the timing (below).
 
 - **Waiting for async state:** use `waitUntil { … }` from `TestSupport`
-  (`shared/Packages/Support/TestSupport`, add it to the test target's dependencies) instead of a fixed
+  (`shared/Support/TestSupport`, add it to the test target's dependencies) instead of a fixed
   `try await Task.sleep(…)` before an assertion. It polls the condition and returns as soon as it holds,
   and fails with a timeout only when the state never arrives:
 

@@ -28,12 +28,12 @@ class PackageFolderTests(unittest.TestCase):
                 text = (REPO / "android/scripts" / script).read_text(encoding="utf-8")
                 arguments = re.search(r'"ls-files", "-z", ([^\]]+)\]', text).group(1)
                 files = tracked(*re.findall(r'"([^"]+)"', arguments))
-                self.assertIn(f"shared/Packages/Services/{package}/Package.resolved", files)
+                self.assertIn(f"shared/Services/{package}/Package.resolved", files)
                 self.assertIn("ios/Keep.xcworkspace/xcshareddata/swiftpm/Package.resolved", files)
 
     def test_string_catalogs_of_both_folders_are_found(self):
         found = {Path(path).resolve().relative_to(REPO).as_posix() for path in xcstrings_io.catalog_paths()}
-        expected = tracked("ios/Packages/*.xcstrings", "shared/Packages/*.xcstrings", "ios/Keep/*.xcstrings")
+        expected = tracked("ios/Packages/*.xcstrings", "shared/*.xcstrings", "ios/Keep/*.xcstrings")
         self.assertTrue(any(path.startswith("shared/") for path in expected))
         self.assertEqual(set(expected) - found, set())
 
@@ -41,7 +41,7 @@ class PackageFolderTests(unittest.TestCase):
         fastfile = (REPO / "ios/fastlane/Fastfile").read_text(encoding="utf-8")
         pathspec = ast.literal_eval(re.search(r"^NIGHTLY_PATHSPEC = (\[.+\])\.freeze$", fastfile, re.MULTILINE).group(1))
         files = tracked(*pathspec)
-        for prefix, ships in (("ios/Keep/", True), ("ios/Packages/", True), ("shared/Packages/", True), ("ios/doc/", False)):
+        for prefix, ships in (("ios/Keep/", True), ("ios/Packages/", True), ("shared/", True), ("ios/doc/", False)):
             with self.subTest(prefix):
                 self.assertEqual(any(path.startswith(prefix) for path in files), ships)
 
@@ -49,7 +49,7 @@ class PackageFolderTests(unittest.TestCase):
         fastfile = (REPO / "ios/fastlane/Fastfile").read_text(encoding="utf-8")
         folders = re.search(r"^PACKAGE_DIRS = (.+)$", fastfile, re.MULTILINE).group(1)
         self.assertIn('File.join(IOS_ROOT, "Packages")', folders)
-        self.assertIn('"shared", "Packages"', folders)
+        self.assertIn('File.join(File.dirname(IOS_ROOT), "shared")', folders)
 
 
 if __name__ == "__main__":

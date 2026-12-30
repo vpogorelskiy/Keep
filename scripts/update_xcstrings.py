@@ -11,7 +11,7 @@ import os
 
 XCSTRINGS_PATH = os.path.join(
     os.path.dirname(__file__),
-    "../shared/Packages/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings",
+    "../shared/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings",
 )
 
 # ─────────────────────────────────────────────────────────────────────────────

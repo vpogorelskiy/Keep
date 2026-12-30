@@ -14,7 +14,7 @@ Stdlib only: Xcode Cloud runs it with the system python3, without bundler or pip
       Diffs <base>...<head> (default origin/main...HEAD) and prints the selection. --write-plan prunes
       CI.xctestplan in place to it (Xcode Cloud only). A diff that can't be computed selects everything.
 
-Packages are in `ios/Packages` and `shared/Packages` (ADR 0087); a path below is relative to ios/, so a shared
+Packages are in `ios/Packages` and `shared/` (ADR 0087); a path below is relative to ios/, so a shared
 package's starts with `../shared/`, as in the test plans and the workspace.
 
 Selection rules:
@@ -76,7 +76,7 @@ PACKAGE_PATH_DEPENDENCY = re.compile(r'\.package\(\s*path:\s*"([^"]+)"')
 @dataclass(frozen=True)
 class Package:
     name: str
-    path: str  # relative to ios/, e.g. "Packages/App/AppUI" or "../shared/Packages/Features/Accounts"
+    path: str  # relative to ios/, e.g. "Packages/App/AppUI" or "../shared/Features/Accounts"
     has_tests: bool
     dependencies: frozenset[str]
 
@@ -113,7 +113,7 @@ class Selection:
 
 def discover_packages(ios_root: Path) -> dict[str, Package]:
     repo_root = ios_root.parent
-    roots = [ios_root / "Packages", repo_root / SHARED_DIR / "Packages"]
+    roots = [ios_root / "Packages", repo_root / SHARED_DIR]
     manifests = [manifest for root in roots for manifest in sorted(root.glob("**/Package.swift"))]
     dirs = [m.parent for m in manifests if not IGNORED_DIR_PARTS.intersection(m.relative_to(repo_root).parts)]
     by_dir = {d.resolve(): d for d in dirs}

@@ -6,11 +6,11 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
 DEVICE_FILE="/data/local/tmp/keep-roundtrip/edited-on-android.keep"
-FIXTURE="$REPO_DIR/shared/Packages/Services/AutomergeStore/Tests/AutomergeStoreTests/Fixtures/RoundTrip/edited-on-android.keep"
+FIXTURE="$REPO_DIR/shared/Services/AutomergeStore/Tests/AutomergeStoreTests/Fixtures/RoundTrip/edited-on-android.keep"
 
 adb shell rm -f "$DEVICE_FILE"
 # The other round-trip tests fail until both fixtures exist; the recording is checked by the pull below.
-skip android test --plain --package-path "$REPO_DIR/shared/Packages/Services/AutomergeStore" \
+skip android test --plain --package-path "$REPO_DIR/shared/Services/AutomergeStore" \
     --env RECORD_ROUNDTRIP_FIXTURES=1 || true
 adb pull "$DEVICE_FILE" "$FIXTURE"
 echo "Recorded $FIXTURE"

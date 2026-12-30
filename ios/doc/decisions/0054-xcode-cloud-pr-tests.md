@@ -69,7 +69,7 @@ name, `ET_XCODE_CLOUD_WORKFLOW` / `ET_XCODE_CLOUD_PRODUCT` override):
 | Setting | Value |
 |---|---|
 | Start condition | Pull Request Changes only, source branch any, target branch `main`; auto-cancel builds: on. No Branch Changes condition (Xcode requires one while it's the only condition; delete it once the PR condition exists) |
-| Files and folders | start if any file matches: `shared/Packages` (**add by hand before KEEP-141 merges `skip`**, ADR 0087; without it a PR that only changes shared packages starts no run), `ios/Packages`, `ios/Keep`, `ios/Keep.xcodeproj`, `ios/Keep.xcworkspace`, `ios/KeepTests`, `ios/KeepUITests`, `ios/ci_scripts`, `ios/scripts` |
+| Files and folders | start if any file matches: `shared/` (**add by hand before KEEP-141 merges `skip`**, ADR 0087; without it a PR that only changes shared packages starts no run), `ios/Packages`, `ios/Keep`, `ios/Keep.xcodeproj`, `ios/Keep.xcworkspace`, `ios/KeepTests`, `ios/KeepUITests`, `ios/ci_scripts`, `ios/scripts` |
 | Manual start | pull requests from any branch into `main` (`manualPullRequestStartCondition`; the lane starts runs through the API). Manual branch runs aren't allowed: Xcode Cloud refuses a branch that no start condition covers |
 | Environment | Xcode: latest release; macOS: latest; clean build: off |
 | Action | Test: workspace `ios/Keep.xcworkspace`, scheme `Keep`, test plan `CI`, destination iPhone 17 simulator (latest iOS) |
