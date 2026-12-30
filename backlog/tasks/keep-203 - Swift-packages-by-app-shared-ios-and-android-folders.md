@@ -1,11 +1,11 @@
 ---
 id: KEEP-203
 title: 'Swift packages by app: shared/, ios/ and android/ folders'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:10:00Z'
-updated_date: '2026-12-30T15:16:00Z'
+updated_date: '2026-12-30T15:35:00Z'
 labels:
   - tech
   - android
@@ -19,6 +19,7 @@ dependencies:
 references:
   - ios/doc/decisions/0083-shared-packages-android-ci.md
   - ios/doc/decisions/0084-android-composition-root-and-local-space.md
+  - https://github.com/vpogorelskiy/Keep/pull/33
 type: chore
 project: shared
 ordinal: 145000
@@ -73,7 +74,7 @@ These look in `ios/Packages` and would still pass after a move while skipping `s
 - [x] #1 Packages both apps ship are in shared/Packages, iOS-only ones and features not ported yet in ios/Packages, and all Swift code of android/ is under one Package.swift in Sources/ and Tests/
 - [x] #2 Lint fails when shared/ depends on ios/ or android/, when ios/ and android/ depend on each other, and when a package in shared/ doesn't build for Android; each rule has a test
 - [x] #3 Before and after the move, the numbers of unit tests run, Swift files linted, string catalogs checked and Android tests run are the same, apart from tests that moved platform; both sets of numbers are in the notes
-- [ ] #4 fastlane build, test_all, lint and build_ui_tests pass, the Android app builds and starts, and the Android CI run passes
+- [x] #4 fastlane build, test_all, lint and build_ui_tests pass, the Android app builds and starts, and the Android CI run passes
 - [x] #5 Every paths: glob in .claude/rules matches files again, and the Xcode Cloud files filter that KEEP-141 needs is written down in ADR 0054 and in KEEP-141
 - [x] #6 An ADR records the folders, the rules and the rejected alternatives; AGENTS.md files, ARCHITECTURE and the feature-module skill use the new paths
 <!-- AC:END -->
@@ -160,6 +161,10 @@ The "before" Android numbers are from the CI run on `skip` (52768680500), the "a
 DoD #2: no screen changes, so no screenshots; the UI tests compile.
 
 **Follow-up to decide:** SwiftLint for `android/Sources/Keep`, which isn't linted (it wasn't before either).
+
+PR #33, Android run 52778738411 (2026-12-30) green: build for arm64, armv7 and x86_64 on Linux, so the umbrella target works there too; tests CoreDomain 135, CoreUtilities 67, SQLiteStore 376 (1 skipped), AutomergeStore 143 (2 skipped), `android` 88.
+
+`affected_tests run:true` for the PR: all unit tests again, 3131 run, 0 failed, 4 skipped; UI tests compile. The lane selects every UI suite (all feature packages moved) and leaves the choice to the user (ADR 0063): no UI test has been run.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
