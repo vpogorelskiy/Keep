@@ -243,7 +243,7 @@ Nightly TestFlight upload of this worktree's HEAD, only when the app changed sin
 
 Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/skip (until KEEP-141); runbook doc/NIGHTLY_BETA.md
 
-Changes = non-merge commits touching ios/ except ios/doc/. None: exits successfully before any test or build
+Changes = non-merge commits touching ios/ (except ios/doc/) or shared/. None: exits successfully before any test or build
 
 Otherwise the full suites locally (test_all, ui_test_all; not the affected selection or Xcode Cloud), then like beta with generated "What to Test"; then tags HEAD nightly/keep-<version>-<build> and pushes the tag
 

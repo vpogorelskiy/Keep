@@ -23,7 +23,9 @@ Runs on the whole codebase, as part of `fastlane lint`:
        - the umbrella target SharedPackages of android/Package.swift lists exactly the set;
        - a file of an Android target with `@Observable` imports SwiftUI or SkipFuse: with `Observation` alone the
          macro takes Swift's own registrar, and Compose never redraws the views that read the object.
-     The modules of android/Package.swift follow the rules of their kind too, and it has one test target.
+     The modules of android/Package.swift follow the rules of their kind too; one without a rule is an error. It has one
+     test target, and every test file is in a folder of it.
+  8. No tracked Package.resolved of the iOS build pins Skip: an Android build wrote it (android/AGENTS.md).
 
 | Package kind                              | May depend on                                       |
 |-------------------------------------------|-----------------------------------------------------|
@@ -52,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -113,16 +116,19 @@ ALLOWED = {
     "previews": {"api", "core"},
     "dev-tools": {"api", "core"},
     "unknown-support": set(),
+    "unknown-android": set(),
     "test-support": set(),
 }
 # Kinds that see every implementation: the composition roots of the two apps.
-COMPOSITION_ROOTS = {"integration", "android-app"}
+# The Android tests that belong to no single module may use everything their modules may.
+COMPOSITION_ROOTS = {"integration", "android-app", "android-tests"}
 
 # External packages that build for Android, by the name a `.product(…, package:)` uses.
 ANDROID_EXTERNAL = {"Factory", "GRDB.swift", "automerge-swift"}
 SKIP_PACKAGES = {"skip", "skip-fuse", "skip-fuse-ui"}
 ANDROID_MANIFEST = Path("android/Package.swift")
 ANDROID_TESTS = Path("Tests/AndroidTests")  # under android/: the one test target, with a folder per module
+ANDROID_APP = "Keep"
 UMBRELLA = "SharedPackages"  # the target of ANDROID_MANIFEST that builds every shared package
 ANDROID_BLOCK = re.compile(r'^if Context\.environment\["KEEP_ANDROID"\] == "1" \{\n.*?^\}', re.DOTALL | re.MULTILINE)
 SKIPSTONE = '"skipstone"'
@@ -156,7 +162,11 @@ class Package:
     @property
     def kind(self) -> str:
         if self.area == "android":
-            return "storage" if self.name in STORAGE else "android-app"
+            if self.name == ANDROID_APP:
+                return "android-app"
+            if self.name in STORAGE:
+                return "storage"
+            return "unknown-android" if self.folders[0].is_dir() else "android-tests"
         if self.name == "Integration":
             return "integration"
         if self.group == "App":
@@ -271,15 +281,17 @@ def bracketed(text: str, start: int) -> str:
 
 def declared_dependencies(manifest: str, target: str) -> set[str]:
     """Packages, or targets of the same package, that a `.target(name:)` of the manifest depends on."""
-    declaration = re.search(r'\.target(\()\s*name:\s*"%s"' % re.escape(target), manifest)
-    if declaration is None:
-        return set()
-    body = bracketed(manifest, declaration.start(1))
-    dependencies = re.search(r"\bdependencies:\s*(\[)", body)
-    if dependencies is None:
-        return set()
-    entries = bracketed(body, dependencies.start(1))
-    return {package for _, package in PRODUCT.findall(entries)} | set(re.findall(r'"([^"]+)"', PRODUCT.sub("", entries)))
+    found = set()
+    # Another target may list this one as `.target(name:)` too; only the declaration has `dependencies:`.
+    for match in re.finditer(r'\.target(\()\s*name:\s*"%s"' % re.escape(target), manifest):
+        body = bracketed(manifest, match.start(1))
+        dependencies = re.search(r"\bdependencies:\s*(\[)", body)
+        if dependencies is None:
+            continue
+        entries = bracketed(body, dependencies.start(1))
+        found |= {package for _, package in PRODUCT.findall(entries)}
+        found |= set(re.findall(r'"([^"]+)"', PRODUCT.sub("", entries)))
+    return found
 
 
 @dataclass(frozen=True)
@@ -359,12 +371,24 @@ def check_android_manifest(packages: dict[Path, Package], root: Path) -> list[st
             f"{ANDROID_MANIFEST}: {test_targets} test targets; `skip android test` runs only one of them and still passes. "
             f"Add the tests as a folder of android/{ANDROID_TESTS} (ADR 0087)"
         )
+    tests = manifest.parent / "Tests"
+    for path in swift_files(tests):
+        if len(path.relative_to(tests).parts) < 3 or not path.is_relative_to(manifest.parent / ANDROID_TESTS):
+            findings.append(
+                f"{path.relative_to(root)}: outside the folders of android/{ANDROID_TESTS}, so it doesn't run or isn't "
+                "checked; move it into its module's folder there (ADR 0087)"
+            )
     modules = android_modules(root)
     by_name = {package.name: package for package in [*packages.values(), *modules]}
     for module in modules:
         sources = module.folders[0]
         if not sources.is_dir():
             continue  # tests only
+        if module.kind == "unknown-android":
+            findings.append(
+                f"{sources.relative_to(root)}: no rule for this module; add it to STORAGE in check_module_graph.py (or give "
+                "it a kind), and to the folders that check_swift_style.py, check_raw_colors.py and .swiftlint.yml read"
+            )
         for name in sorted(declared_dependencies(text, module.name)):
             target = by_name.get(name)
             if target is not None and not is_allowed(module, target):
@@ -472,6 +496,23 @@ def check_sources(
     return findings
 
 
+def check_lock_files(root: Path) -> list[str]:
+    """Reads the git index: while an Android build runs, the files on disk do pin Skip."""
+    if not (root / ".git").exists():
+        return []
+    result = subprocess.run(
+        ["git", "-C", str(root), "grep", "--cached", "-l", '"identity" : "skip"', "--",
+         "shared/*Package.resolved", "ios/*Package.resolved"],
+        capture_output=True, text=True,
+    )
+    if result.returncode > 1:
+        return [f"can't read the tracked Package.resolved files: {result.stderr.strip()}"]
+    return [
+        f"{path}: pins Skip, so an Android build wrote it; restore it, or delete it when it's new (android/AGENTS.md)"
+        for path in result.stdout.splitlines()
+    ]
+
+
 def check(root: Path) -> list[str]:
     packages = discover(root)
     android = android_modules(root)
@@ -493,7 +534,7 @@ def check(root: Path) -> list[str]:
         findings += check_sources(package, modules, root)
     for module in android:
         findings += check_sources(module, modules, root)
-    return findings + check_android(packages, root) + check_android_manifest(packages, root)
+    return findings + check_android(packages, root) + check_android_manifest(packages, root) + check_lock_files(root)
 
 
 def main() -> int:

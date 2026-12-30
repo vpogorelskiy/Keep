@@ -7,7 +7,7 @@ description: Workflow for adding or updating localized strings and icons in Keep
 
 Localization is **per package**: each package owns the strings it introduces — both the `Strings.{Feature}` accessor enum and the translations in its own `Localizable.xcstrings`. Feature modules **must not** contain hardcoded strings or icon names.
 
-Paths (per package that owns the string):
+Paths (per package that owns the string; `Packages/` is in `shared/` or `ios/`, ADR 0087):
 - Accessors: `Packages/{Layer}/{Package}/Sources/{Target}/Localization/Strings+{Feature}.swift`
 - Catalog: `Packages/{Layer}/{Package}/Sources/{Target}/Resources/Localizable.xcstrings`
 
@@ -29,7 +29,7 @@ The app target keeps `Keep/Localizable.xcstrings` for **App Intents / App Shortc
 
 ### Step 1 — Choose or create the Strings extension file
 
-File: `Packages/.../Sources/{Target}/Localization/Strings+{Feature}.swift`
+File: `Packages/.../Sources/{Target}/Localization/Strings+{Feature}.swift` (in `shared/` or `ios/`)
 
 If the file doesn't exist yet, create it (note the `import Assets` — the base `Strings` enum lives there):
 ```swift

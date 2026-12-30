@@ -34,7 +34,8 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   compiles, but views don't redraw: only Skip's registrar tells Compose about a change. `fastlane lint` checks it.
 - Code that tests run on Android doesn't reach `UserDefaults.standard` in a skipstone module (it needs the JVM);
   inject a `UserDefaultsStorageProtocol`.
-- Never commit changes an Android build makes to `shared/Packages/**/Package.resolved` (the scripts undo them).
+- Never commit changes an Android build makes to `shared/Packages/**/Package.resolved`: the scripts undo them when they end,
+  so don't stage files while one runs. `fastlane lint` fails on a committed one.
 - Kotlin and Gradle files are Skip's generated template: change them only when a feature needs it.
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI
   lacks gets a same-name stand-in in `SkipUIFallbacks.swift`; API it marks unavailable or ambiguous gets a named helper in

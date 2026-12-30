@@ -149,9 +149,10 @@ class CheckTests(unittest.TestCase):
             "ios/Packages/Features/C/Sources/C/V.swift",
             "shared/Packages/Services/D/Sources/D/V.swift",
             "android/Sources/LocalFileStorage/V.swift",
+            "android/Sources/DocumentFileStorage/V.swift",
         ):
             self.write(relative, "Color.red\n")
-        self.assertEqual(len(raw_colors.check(self.root)), 8)
+        self.assertEqual(len(raw_colors.check(self.root)), len(raw_colors.SCAN_ROOTS))
 
     def test_skips_tests_design_system_and_other_packages(self):
         self.write("shared/Packages/Features/A/Tests/ATests/VTests.swift", "Color.red\n")

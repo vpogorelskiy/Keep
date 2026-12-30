@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:10:00Z'
-updated_date: '2026-12-30T15:35:00Z'
+updated_date: '2026-12-30T19:50:00Z'
 labels:
   - tech
   - android
@@ -165,6 +165,15 @@ DoD #2: no screen changes, so no screenshots; the UI tests compile.
 PR #33, Android run 52778738411 (2026-12-30) green: build for arm64, armv7 and x86_64 on Linux, so the umbrella target works there too; tests CoreDomain 135, CoreUtilities 67, SQLiteStore 376 (1 skipped), AutomergeStore 143 (2 skipped), `android` 88.
 
 `affected_tests run:true` for the PR: all unit tests again, 3131 run, 0 failed, 4 skipped; UI tests compile. The lane selects every UI suite (all feature packages moved) and leaves the choice to the user (ADR 0063): no UI test has been run.
+
+Review full 2026-12-30: 0 Critical, 10 Important (5 comments, 3 silent-failure, 1 test-gap, 1 project-rule), 7 Advisory; added: lint for Android modules without a rule, Android test files outside `AndroidTests`' folders and committed lock files that pin Skip; tests that every folder is read (style and color checks, SwiftLint config, string catalogs, nightly path filter, pin scripts)
+
+All 17 fixed. The Important ones that weren't docs:
+- `CoreDomain/Package.resolved`, written by an Android build, was committed by accident; removed.
+- `build-automerge.sh` and `prepare-grdb.sh` compared pins only in `ios/`, so the lock files of AutomergeStore and SQLiteStore weren't read any more. Both scripts are part of their cache key, so Automerge and GRDB are prepared once more on each machine and in CI.
+- `check_module_graph.py` treated an unknown folder in `android/Sources` as the app and didn't read test files outside a module's folder.
+
+Checked: `fastlane lint`, script tests (151 + 53), the nightly and release Ruby tests. Not run after the fixes, on the user's request: iOS tests, UI tests and local Android tests. The only app or package change is one comment in a CoreUI test.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

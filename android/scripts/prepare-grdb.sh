@@ -2,7 +2,7 @@
 # Prepares GRDB with a bundled SQLite for Android in a machine-wide cache and prints the patched package's path.
 #
 # GRDB takes SQLite from the system, and Android's NDK has neither its header nor a library to link. This script takes
-# GRDB at the revision the iOS app resolves (every tracked ios/**/Package.resolved has to agree), applies
+# GRDB at the revision the iOS app resolves (every tracked Package.resolved in ios/ and shared/ has to agree), applies
 # android/patches/grdb-android.patch (GRDBSQLite becomes a C target) and puts the official SQLite amalgamation, pinned
 # below, into that target. SwiftPM compiles it with the rest of the build. ADR 0078.
 #
@@ -40,7 +40,7 @@ fail() { echo "error: $*" >&2; exit 1; }
 KEY_INFO="$(python3 -I - "$REPO_DIR" "$SCRIPT" "$PATCH" <<'PY'
 import hashlib, json, subprocess, sys
 repo, script, patch = sys.argv[1:]
-listed = subprocess.run(["git", "-C", repo, "ls-files", "-z", "ios/*Package.resolved"],
+listed = subprocess.run(["git", "-C", repo, "ls-files", "-z", "ios/*Package.resolved", "shared/*Package.resolved"],
                         check=True, capture_output=True).stdout.decode().split("\0")
 revisions = set()
 for path in filter(None, listed):
@@ -49,7 +49,7 @@ for path in filter(None, listed):
             if pin["identity"] == "grdb.swift":
                 revisions.add(pin["state"]["revision"])
 if len(revisions) != 1:
-    sys.exit("GRDB is pinned to %d different revisions in ios/: %s" % (len(revisions), sorted(revisions)))
+    sys.exit("GRDB is pinned to %d different revisions in ios/ and shared/: %s" % (len(revisions), sorted(revisions)))
 revision = revisions.pop()
 inputs = hashlib.sha256()
 for path in (script, patch):
@@ -57,7 +57,7 @@ for path in (script, patch):
         inputs.update(hashlib.sha256(file.read()).digest())
 print(revision, "%s-%s" % (revision[:12], inputs.hexdigest()[:12]))
 PY
-)" || fail "could not read the GRDB revision from ios/**/Package.resolved"
+)" || fail "could not read the GRDB revision from the Package.resolved files in ios/ and shared/"
 read -r REVISION KEY <<< "$KEY_INFO"
 if [[ "${1:-}" == "--key" ]]; then echo "$KEY"; exit 0; fi
 PACKAGE="$CACHE/$KEY/GRDB.swift"    # SwiftPM names a path package after its folder: it has to stay GRDB.swift

@@ -1,6 +1,6 @@
 # 0054. PRs run their affected tests in Xcode Cloud, with a local fallback (2026-12-01)
 
-Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068) and KEEP-140 (2026-12-28)
+Status: Accepted (KEEP-123); updated by KEEP-171 (2026-12-11), KEEP-180 (2026-12-14, ADR 0068), KEEP-140 (2026-12-28) and KEEP-203 (2026-12-30, ADR 0087)
 
 **Decision:**
 - An Xcode Cloud workflow, **PR Tests**, runs on every PR into `main` that touches `ios/` (from KEEP-141 on also `shared/`). It runs only the tests

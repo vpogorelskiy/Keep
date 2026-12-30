@@ -4,6 +4,7 @@ Run from ios/: python3 -I -m unittest discover -s scripts/tests -t scripts/tests
 """
 
 import importlib.util
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -276,6 +277,35 @@ class AndroidModuleTests(GraphTestCase):
         self.assertClean()
         manifest.write_text(manifest.read_text() + '.testTarget(name: "KeepTests"),\n')
         self.assertFinding("android/Package.swift: 2 test targets")
+
+    def test_unknown_module_is_found(self):
+        self.android_source("Sources/DriveFileStorage/Skip/skip.yml", "")
+        self.assertFinding("android/Sources/DriveFileStorage: no rule for this module")
+
+    def test_unknown_module_may_import_nothing_of_the_app(self):
+        self.android_source("Sources/DriveFileStorage/Skip/skip.yml", "")
+        self.android_source("Sources/DriveFileStorage/A.swift", "import SQLiteStore\n")
+        self.assertEqual(len(graph.check(self.root)), 2)
+
+    def test_test_file_outside_a_module_folder_is_found(self):
+        """The first is compiled but was never checked, the second belongs to no target and never runs."""
+        for path in ("Tests/AndroidTests/Helper.swift", "Tests/LocalFileStorageTests/T.swift", "Tests/Other/Sub/T.swift"):
+            with self.subTest(path):
+                self.android_source(path, "import Foundation\n")
+                self.assertFinding(f"android/{path}: outside the folders of android/Tests/AndroidTests")
+                (self.root / "android" / path).unlink()
+
+    def test_observable_without_skips_registrar_is_found(self):
+        self.android_source("Sources/LocalFileStorage/A.swift", "import Observation\n\n@Observable\nfinal class A {}\n")
+        self.assertFinding("LocalFileStorage/A.swift:3", "@Observable needs")
+
+    def test_dependencies_are_read_when_another_target_names_the_module_first(self):
+        manifest = self.root / "android/Package.swift"
+        manifest.write_text(
+            '.target(name: "Keep", dependencies: [.target(name: "LocalFileStorage")])\n' + manifest.read_text()
+            + '.target(name: "LocalFileStorage", dependencies: [.product(name: "AccountsApi", package: "AccountsApi")])\n'
+        )
+        self.assertFinding("LocalFileStorage (storage) may not depend on AccountsApi (api)")
 
     def test_storage_module_may_not_depend_on_a_feature_api(self):
         umbrella = (self.root / "android/Package.swift").read_text()
@@ -577,9 +607,36 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         self.umbrella({**ANDROID_TARGETS, "Tags": "Tags"})
         self.assertFinding("android/Package.swift", "remove Tags")
 
+    def test_product_that_only_the_app_lists_is_missing_from_the_umbrella(self):
+        products = ", ".join(f'.product(name: "{t}", package: "{p}")' for p, t in ANDROID_TARGETS.items() if p != "AppLockApi")
+        self.android_manifest(
+            '.target(name: "Keep", dependencies: [.product(name: "AppLockApi", package: "AppLockApi")])',
+            f'.target(name: "SharedPackages", dependencies: [{products}])',
+        )
+        self.assertFinding("android/Package.swift", "add AppLockApi (package AppLockApi)")
+
     def test_missing_umbrella_is_found(self):
         (self.root / "android/Package.swift").unlink()
         self.assertFinding("android/Package.swift", "SharedPackages missing")
+
+
+class LockFileTests(GraphTestCase):
+    def git(self, *arguments):
+        subprocess.run(["git", "-C", str(self.root), *arguments], check=True, capture_output=True)
+
+    def test_tracked_lock_file_of_an_android_build_is_found(self):
+        self.git("init", "-q")
+        lock = self.root / folder("CoreDomain") / "Package.resolved"
+        lock.write_text('{\n  "pins" : [\n    {\n      "identity" : "skip",\n    }\n  ]\n}\n')
+        self.assertClean()
+        self.git("add", "-A")
+        self.assertFinding("CoreDomain/Package.resolved: pins Skip")
+
+    def test_tracked_lock_file_of_the_ios_build_passes(self):
+        self.git("init", "-q")
+        (self.root / folder("SQLiteStore") / "Package.resolved").write_text('{ "identity" : "grdb.swift" }\n')
+        self.git("add", "-A")
+        self.assertClean()
 
 
 class CodebaseTests(unittest.TestCase):

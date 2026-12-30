@@ -1,6 +1,7 @@
 # 0080. The Android app is built with Skip Fuse on the shared Swift packages (2026-12-22)
 
 Status: Accepted (KEEP-113). Replaces the Flutter plan (KEEP-046). Ends the spike phase of ADR 0075: the `skip` branch lives on until KEEP-141 merges it into `main`.
+Amended by ADR 0087 (2026-12-30): the shared packages are in `shared/Packages`, not in `ios/Packages`.
 
 **Decision:**
 - **Go.** The Android app is Skip Fuse (Swift compiled natively for Android, SwiftUI on Jetpack Compose) on the same Swift packages as the iOS app. KEEP-046 (Flutter) is archived.

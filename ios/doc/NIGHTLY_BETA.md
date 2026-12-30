@@ -31,7 +31,7 @@ Work merged into `main` isn't in the nightly until `main` is synced into `skip` 
    - runs `bundle install` if gems are missing.
 2. `fastlane nightly_beta`:
    - Finds the newest `nightly/*` tag in HEAD's history and the non-merge commits since it that touch
-     `ios/` (except `ios/doc/`). With none, it stops successfully: no tests, no build.
+     `ios/` (except `ios/doc/`) or `shared/`. With none, it stops successfully: no tests, no build.
    - Writes "What to Test": the `KEEP-<n>` tasks with their backlog titles, other commit subjects, and the range.
    - Runs the full suites locally: `test_all` (every unit test), then `ui_test_all` (every UI suite). The UI
      run still happens when unit tests fail. Not the affected selection or Xcode Cloud (ADR 0054), see

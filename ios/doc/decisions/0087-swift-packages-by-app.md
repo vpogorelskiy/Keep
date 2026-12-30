@@ -1,7 +1,7 @@
 # 0087. A Swift package's folder says which app ships it (2026-12-30)
 
-Status: Accepted (KEEP-203). Part of the Android plan (ADR 0080, milestone m-8). Amends ADR 0083 (the umbrella) and 0084
-(where `LocalFileStorage` is). Settles the package location ADR 0080 left to KEEP-141.
+Status: Accepted (KEEP-203). Part of the Android plan (milestone m-8). Replaces ADR 0080's decision that the shared packages
+stay in `ios/Packages`. Amends ADR 0083 (the umbrella) and 0084 (where `LocalFileStorage` is).
 
 **Decision:**
 - **`shared/Packages`** holds what both apps ship: Core, every `*Api` package, StorageApi, SQLiteStore, AutomergeStore,
@@ -14,8 +14,9 @@ Status: Accepted (KEEP-203). Part of the Android plan (ADR 0080, milestone m-8).
 - **Dependencies:** `shared/` depends on neither `ios/` nor `android/`, and those two never on each other.
 - **Everything in `shared/` builds for Android,** except the Support packages, which never ship. A feature moves there, in
   a move-only commit, when its Android screen is ported.
-- `check_module_graph.py` (`fastlane lint`) checks both rules, in manifests and imports. Where a package is replaces the
-  script's list of shared services. The Android storage modules follow the same rules as the other storage packages.
+- `check_module_graph.py` (`fastlane lint`) checks both rules, in manifests and imports. A package's folder
+  replaces the script's list of shared services. The Android storage modules follow the same rules as the other storage
+  packages; a module without a rule, a test outside `AndroidTests`' folders and a committed lock file that pins Skip fail.
 - **AppLock is split:** `AppLockApi` is a package in `shared/`; Face ID and the window cover stay in iOS.
 
 **Why:** shared packages were in `ios/Packages`, next to two that iOS never shipped, and `android/` had Swift in two
@@ -23,7 +24,8 @@ packages. Nothing but a name list in a script said what a change could break. Wi
 filter of the Android CI and the module check all read it from the path.
 
 **Rejected alternatives:**
-- *Keep everything in `ios/Packages`* (ADR 0080's interim answer): Android-only code in the iOS folder, and lists to maintain.
+- *Keep everything in `ios/Packages`* (ADR 0080: a move rewrites every path and buys nothing while Android builds from
+  there). Since then two packages only Android ships joined that folder, and lists had to say which package is whose.
 - *One top-level `Packages/` with a marker per package:* the platform is again something to look up.
 - *`ios/Packages/Shared`:* an Android change would still be a change under `ios/`.
 - *A package per Android module, in `android/Packages`:* two or three manifests more for code only one app uses, and

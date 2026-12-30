@@ -46,7 +46,7 @@ final class ColorTokenTests: XCTestCase {
     /// `design/tokens.json` at the repository root, found from this file's location.
     private static var tokensURL: URL {
         var url = URL(fileURLWithPath: #filePath)
-        // DesignSystem → CoreUITests → Tests → CoreUI → Core → Packages → ios → repo root
+        // DesignSystem → CoreUITests → Tests → CoreUI → Core → Packages → shared → repo root
         for _ in 0..<8 { url.deleteLastPathComponent() }
         return url.appendingPathComponent("design/tokens.json")
     }
