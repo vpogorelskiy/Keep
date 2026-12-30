@@ -3,11 +3,11 @@ id: KEEP-204
 title: >-
   Nightly: fix failing unit tests (1):
   IntegrationTests/AppDocumentOpenCoordinatorTests/testForeground_PostedRightAfter…
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T01:34:00Z'
-updated_date: '2026-12-30T06:56:00Z'
+updated_date: '2026-12-30T07:00:00Z'
 labels:
   - skip-branch
   - nightly-fix
