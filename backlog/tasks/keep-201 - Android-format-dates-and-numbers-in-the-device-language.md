@@ -1,10 +1,11 @@
 ---
 id: KEEP-201
 title: 'Android: format dates and numbers in the device language'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-28T17:27:00Z'
-updated_date: '2026-12-28T17:28:00Z'
+updated_date: '2026-12-30T21:45:00Z'
 labels:
   - android
   - skip
@@ -43,3 +44,22 @@ Related: KEEP-140 (PR #28), ios/doc/decisions/0084.
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Root cause: Foundation on Android (6.4.2) hardcodes `Locale.current` to en_001 and offers no way to override it (no public reset in libFoundationEssentials). So the app has to hand the locale to each formatter.
+
+1. CoreUtilities `AppLocale`: `Locale.app` and `Calendar.app`. Without an override they are `Locale.current` / `Calendar.current` (iOS, unchanged). Android sets the override from Java's app locale (`Locale.getDefault`, follows the per-app language) and system locale (region, first weekday). The derivation is a pure function with unit tests.
+2. Shared formatting code reads `.app` (formatters, `.formatted`, DateFormatter/NumberFormatter, AppCalendar). Screens and factories don't change.
+3. Android: set at `onInit`, refresh on resume; a change posts `NSLocale.currentLocaleDidChangeNotification`, which AppDateFormatter and AppCalendar already observe.
+4. SwiftLint rule: no `Locale.current` / `Calendar.current`-based formatting in `shared/`.
+
+Failure paths: Java can't be asked, or a tag is empty: log with `Logger.shared.error`, keep Foundation's locale (today's behavior). No app region in the tag: use the device's. No new UI.
+
+Tests per AC:
+- #1 emulator set to German, screenshot of Transactions.
+- #2 per-app language set on the emulator, screenshot.
+- #3 AppLocale unit tests (first weekday from device region); emulator check of the date picker.
+- #4 AppLocaleTests on iOS and Android; existing formatter tests pass unchanged on iOS.
+<!-- SECTION:PLAN:END -->
