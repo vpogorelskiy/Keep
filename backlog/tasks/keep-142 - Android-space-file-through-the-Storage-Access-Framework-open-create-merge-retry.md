@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T07:38:00Z'
+updated_date: '2026-12-30T09:50:00Z'
 labels:
   - android
   - sync
@@ -199,4 +199,6 @@ Still open: Google Drive (needs a signed-in account).
 Google Drive's app as the provider (emulator, 2026-12-30; this task's ADR is now 0086, KEEP-145 took 0085): create about 2 s, save about 0.5 s, reopen, leave and join ("Can edit"), edit and restart in airplane mode all work: Drive keeps its own copy on the device. A new version uploaded on drive.google.com was merged into the open space when Keep came back to the foreground.
 Not finished: the same file changed offline in Keep and on the web at once (the emulator closed before the second upload), and how soon a change arrives while Keep stays open.
 The full iOS test run after merging skip was stopped before it finished; it still has to run.
+
+Google Drive 2.23.251 (from 2023, the emulator image's version), the same file changed offline in Keep and on the web (2026-12-30): six seconds after going online Drive uploaded Keep's version over the web's one, by its log: no second copy, no warning. After that every upload of the file failed inside Drive ("is not a pending upload") and stayed at "Waiting to upload", also after a restart of Drive's process and a new save; Cancel upload did nothing. Keep showed "Synced just now" meanwhile, as the provider had accepted the save. Repeating it with a current Drive on an emulator with the Play Store.
 <!-- SECTION:NOTES:END -->
