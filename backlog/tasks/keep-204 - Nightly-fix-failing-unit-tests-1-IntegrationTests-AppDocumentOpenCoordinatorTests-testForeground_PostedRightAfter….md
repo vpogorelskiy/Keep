@@ -3,11 +3,11 @@ id: KEEP-204
 title: >-
   Nightly: fix failing unit tests (1):
   IntegrationTests/AppDocumentOpenCoordinatorTests/testForeground_PostedRightAfter…
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-30T01:34:00Z'
-updated_date: '2026-12-30T01:37:00Z'
+updated_date: '2026-12-30T06:41:00Z'
 labels:
   - skip-branch
   - nightly-fix
@@ -44,15 +44,15 @@ unit tests:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Fix the cause so this passes: IntegrationTests/AppDocumentOpenCoordinatorTests/testForeground_PostedRightAfterStart_IsNotMissed(): failed - Timed out after 2.0s waiting for the condition
+- [x] #1 Fix the cause so this passes: IntegrationTests/AppDocumentOpenCoordinatorTests/testForeground_PostedRightAfterStart_IsNotMissed(): failed - Timed out after 2.0s waiting for the condition
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -92,3 +92,15 @@ No new I/O or failure path. The recheck and the retry it triggers keep their han
 - Regression: the other `testForeground_*` tests (unavailable retries, paused does nothing, open document rechecks).
 - Build and lint: `fastlane build`, `fastlane lint`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+New test testForeground_BeforeTheAvailabilityIsDelivered_ActsOnTheStoresValue failed before the fix and passes after. Integration tests passed 3 runs in a row; fastlane build and lint green. DoD 2: no screen changes. DoD 4: no docs describe the changed detail.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The foreground handler of AppDocumentOpenCoordinator now reads the store's current availability instead of the observed copy, which a separate task fills. A foreground handled before that delivery was dropped, which failed testForeground_PostedRightAfterStart_IsNotMissed in the nightly. Added a deterministic test for the lagging copy. The swapped task order itself was not reproduced. main has the same window in its Combine version; it gets the fix with KEEP-141.
+<!-- SECTION:FINAL_SUMMARY:END -->
