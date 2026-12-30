@@ -37,16 +37,18 @@ final class AndroidLaunchTasks {
         documentOpener.appResumed()
     }
 
-    /// Folds the changes appended to the space file into a compact one.
+    /// Folds the changes appended to the space file into a compact one and stops checking a shared one.
     func appPaused() {
         guard isStarted else { return }
+        documentOpener.appPaused()
+        Container.shared.localSpaceFileProvider().compactOpenFile()
         Container.shared.spaceFileProvider().compactOpenFile()
     }
 
     // MARK: - Private Variables
 
     private var isStarted = false
-    private let documentOpener = DocumentOpener()
+    private var documentOpener: DocumentOpener { Container.shared.documentOpener() }
 }
 
 // MARK: - Private Methods

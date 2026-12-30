@@ -40,6 +40,37 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         XCTAssertNil(sut.pendingUpToDateSpaceName)
     }
 
+    func testADocumentOfAnotherApp_ShowsTheJoinSheetWithItsReportedName() async throws {
+        deps.storage = .pickedFile
+        let document = try XCTUnwrap(URL(string: "content://documents/42"))
+        deps.inspector.results[document] = facts("Family", url: document, isShared: true)
+
+        sut.handle(url: document)
+
+        await waitUntil {
+            guard case .decision(.join(let space, _))? = self.sut.state else { return false }
+            return space.name == "Family" && space.url == document
+        }
+    }
+
+    /// The address of such a document isn't a name to show in the sheet.
+    func testADocumentOfAnotherAppThatCantBeRead_ShowsWhyInTheAlert() async throws {
+        deps.storage = .pickedFile
+        let document = try XCTUnwrap(URL(string: "content://documents/42"))
+        deps.inspector.errors[document] = .accessDenied
+
+        sut.handle(url: document)
+
+        await waitUntil { self.sut.openError == .accessDenied }
+        XCTAssertNil(sut.state)
+    }
+
+    func testAWebAddress_IsIgnored() throws {
+        sut.handle(url: try XCTUnwrap(URL(string: "https://example.com/Family.keep")))
+
+        XCTAssertNil(sut.inspectionTask)
+    }
+
     /// The tab view follows the sheet and the toast, and the app root the error, through observation.
     func testAFile_InvalidatesWhatReadTheSheetState() async {
         deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
@@ -117,6 +148,7 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         sut.handle(url: url("Gone"))
 
         await waitUntil { self.sut.state == .decision(.unreadable(spaceName: "Gone")) }
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "read"]])
     }
 
     func testJoin_OpensTheSharedFileAndClosesTheSheet() async {
@@ -173,21 +205,25 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         sut.perform(.confirm)
 
         await waitUntil { self.sut.openError == .accessDenied }
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "open"]])
         sut.clearOpenError()
         XCTAssertNil(sut.openError)
     }
 
     func testCancelledOpen_IsNotAnError() async {
-        deps.openShared.error = DocumentOpenError.cancelled
         deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
-        sut.handle(url: url("Family"))
-        await waitUntil { self.sut.state != nil }
+        for (index, error) in ([DocumentOpenError.cancelled, CancellationError()] as [Error]).enumerated() {
+            deps.openShared.error = error
+            sut.handle(url: url("Family"))
+            await waitUntil { self.sut.state != nil }
 
-        sut.perform(.confirm)
+            sut.perform(.confirm)
 
-        await sut.openTask?.value
-        XCTAssertEqual(deps.openShared.urls.count, 1)
-        XCTAssertNil(sut.openError)
+            await sut.openTask?.value
+            XCTAssertEqual(deps.openShared.urls.count, index + 1)
+            XCTAssertNil(sut.openError)
+            XCTAssertTrue(deps.recorder.metadata.isEmpty)
+        }
     }
 
     func testFailedCopy_ShowsTheError() async {
@@ -266,6 +302,7 @@ private extension IncomingFileCoordinatorTests {
 
     func facts(
         _ name: String,
+        url documentURL: URL? = nil,
         isActiveFile: Bool = false,
         isInICloud: Bool = false,
         isShared: Bool = false,
@@ -273,7 +310,7 @@ private extension IncomingFileCoordinatorTests {
         permission: SharedFilePermission? = nil
     ) -> SpaceFileFacts {
         SpaceFileFacts(
-            url: url(name),
+            url: documentURL ?? url(name),
             spaceName: name,
             isActiveFile: isActiveFile,
             isInICloud: isInICloud || isShared,
@@ -291,6 +328,8 @@ private extension IncomingFileCoordinatorTests {
 
 @MainActor
 private final class FakeDeps: IncomingFileCoordinatorDeps {
+    var storage = SharedSpaceStorage.iCloudDrive
+    let appStoreURL = URL(fileURLWithPath: "/store")
     let inspector = FakeInspector()
     let openShared = FakeOpen()
     let openCopy = FakeOpen()
@@ -300,7 +339,8 @@ private final class FakeDeps: IncomingFileCoordinatorDeps {
     var spaceFileInspector: SpaceFileInspecting { inspector }
     var openSharedFileUseCase: OpenSharedFileUseCase { openShared }
     var openSpaceCopyUseCase: OpenSpaceCopyUseCase { openCopy }
-    var analytics: any AnalyticsService { NoOpAnalyticsService() }
+    let recorder = ErrorRecorder()
+    var analytics: any AnalyticsService { recorder }
 
     func localData() async -> LocalDataImpact { local }
     func syncNow() async { syncCount += 1 }

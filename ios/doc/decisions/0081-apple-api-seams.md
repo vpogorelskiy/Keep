@@ -53,8 +53,8 @@ the Android voice input (KEEP-147) shows what its seam needs.
 **Closed gaps:** TipKit was in `HelpApi`, because features anchor tips through it. KEEP-193 moved it to `Help`:
 `.featureTip` hands the view to the `FeatureTipAnchoring` in the SwiftUI environment, and Integration sets the TipKit
 one at the app's root (ADR 0062). UniformTypeIdentifiers was in StorageApi, which now holds only the document's type
-identifier as a string (`AutomergeDocumentFileNaming.typeIdentifier(in:)`); CoreUI builds the `UTType` for the file
-pickers (`UTType.document(identifier:fileExtension:)`).
+identifier as a string (`AutomergeDocumentFileNaming.typeIdentifier(in:)`); the iOS file pickers build the `UTType`
+from it (`UTType.document(identifier:fileExtension:)`).
 
 **Rejected alternatives:**
 - *swift-crypto for SHA-1 and SHA-256:* a new external dependency whose build under Skip was unverified, and a

@@ -11,11 +11,16 @@ public protocol OpenSpaceCopyUseCaseImplDeps {
     var draftRepository: DraftRepository { get }
     var recurringRuleRepository: RecurringRuleRepository { get }
     var recurringReminderRepository: RecurringReminderRepository { get }
+    var favoriteRepository: FavoriteRepository { get }
+    var tagRepository: TagRepository { get }
+    var userDefaultsStorage: UserDefaultsStorageProtocol { get }
     var analytics: any AnalyticsService { get }
 }
 
-/// Replaces the data on this device with a copy of a space file. Cleans up like opening another
-/// file (`OpenSharedFileUseCaseImpl` in Settings): the local-only data of the previous space goes.
+/// Replaces the data on this device with a copy of a space file.
+///
+/// All local-only data of the previous space goes: also its favorites, unused tags and recent tags, which opening another
+/// shared file (``OpenSharedFileUseCaseImpl``) keeps.
 public final class OpenSpaceCopyUseCaseImpl: OpenSpaceCopyUseCase {
     public typealias Deps = OpenSpaceCopyUseCaseImplDeps
 
@@ -57,6 +62,21 @@ public final class OpenSpaceCopyUseCaseImpl: OpenSpaceCopyUseCase {
             // Drafts are reported as transactions, like the generator's draft cleanup.
             deps.analytics.trackError(layer: .localStore, error: error, entityType: .transaction, operation: .delete)
         }
+        do {
+            try await deps.favoriteRepository.deleteAllFavorites()
+        } catch {
+            Logger.shared.error("\(Constants.logTag) Can't delete the previous space's favorites: \(error)")
+            deps.analytics.trackError(layer: .localStore, error: error, entityType: .favorite, operation: .delete)
+        }
+        do {
+            // Only the tags nothing uses; the copy's transactions bring their own.
+            try await deps.tagRepository.saveAll([])
+        } catch {
+            Logger.shared.error("\(Constants.logTag) Can't delete the previous space's unused tags: \(error)")
+            deps.analytics.trackError(layer: .localStore, error: error, entityType: .tag, operation: .delete)
+        }
+        // The forms suggest recent tags by name, even names that no tag has any more.
+        deps.userDefaultsStorage.set([String](), forKey: UserDefaultsKey.recentTags.rawValue)
     }
 
     // MARK: - Private Variables

@@ -23,7 +23,8 @@ doesn't change the format (iOS decision `ios/doc/decisions/0073-storage-provider
 - One Automerge document per space, stored as a single file (extension `.keep`), synced through the
   user's cloud drive. Not a package or folder (decision 0013).
 - **File type:** extension `.keep`. On Apple platforms the type identifier is `com.vpogorelskiy.keep-document`;
-  Android and Google Drive match files mainly by MIME type, which the Android app will choose (not decided yet).
+  Android and Google Drive match files mainly by MIME type. The Android app creates a space as
+  `application/octet-stream` and lets the user open a document of any type: providers report different types for `.keep`.
   Nothing about the file's content depends on the extension.
 - Root maps, one per collection, keyed by entity id: `Account`, `BudgetLine`, `MerchantCategory`,
   `RecurringRule`, `SpendingCategory`, `Transaction`. These keys are part of the format and never change.
@@ -320,6 +321,34 @@ are not stored in the document.
 - Field-level diffs: only changed fields are written.
 - A failed or cancelled open never writes to the file.
 - Saves append changes and compact periodically (iOS: `IncrementalDocumentEncoder`).
+
+### Writers without atomic or conditional writes
+
+Some storage can't write a file only if nobody changed it, or replace it in one step: Android's Storage Access Framework,
+and most sync folders. Every app that writes a space file there must (Keep on Android: `DocumentSpaceFile`, ADR
+`ios/doc/decisions/0086-android-shared-file-through-the-storage-access-framework.md`):
+
+1. **Read, merge, write.** Read the file right before writing. If its bytes aren't the ones last merged, merge them and
+   start again. Don't rely on the modification date or size to tell: providers round them, omit them or lag behind.
+2. **Write the whole file.** Never patch or append in place, and never leave out changes the file had.
+3. **Keep a copy of what was written** in the app's own storage, saved before the shared file, until the space is left.
+   Leaving one space must not remove another one's copy. Merge the copy the next time the file opens, if both share
+   history (at least one common change). Without shared history the file is another space now, and the copy is dropped. A
+   copy that can't be read or merged is moved aside, not written over.
+4. **Leave an unreadable file alone.** It may be another app's write in progress: read it again after a moment. Only a file
+   that is the exact start of what this device was writing may be written over; that is its own interrupted write. When a
+   newer copy that begins differently (a compacted one) replaces the copy meanwhile, keep the bytes being written as well.
+   **An empty file is unreadable, never an empty space:** it is what an interrupted write leaves first. Check for it:
+   Automerge libraries read no bytes as a new document.
+5. **Don't write back what the file already has.** After merging, write only if the file lacks a change of this device.
+   Otherwise two devices keep answering each other's writes.
+
+What this guarantees: every change is merged into every device's document once each device has opened or checked the file
+after the others wrote it. What it doesn't: a change can be missing from the file for a while when two devices write at
+the same moment, until the overwritten device merges its copy back.
+
+The file's extension is `.keep`. Providers don't know a media type for it: create it as `application/octet-stream`, let the
+user pick from all files, and check the contents.
 
 ---
 

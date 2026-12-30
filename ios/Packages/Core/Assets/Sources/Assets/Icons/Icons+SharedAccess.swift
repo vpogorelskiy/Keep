@@ -20,6 +20,10 @@ public extension Icons {
         public static let showInFiles = "glyph.folder"
         public static let spaceName = "glyph.pencil-simple"
         public static let offline = "glyph.wifi-slash"
+        /// The recovery screen: the space file can't be opened.
+        public static let documentProblem = "glyph.cloud-slash"
+        /// The recovery screen: a new space file was saved.
+        public static let documentSaved = "glyph.check-circle.fill"
         public static let clearText = "glyph.x-circle.fill"
     }
 }

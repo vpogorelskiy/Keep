@@ -3,7 +3,11 @@ import Assets
 import CoreUtilities
 import Foundation
 import Observation
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import SettingsApi
+import SharedAccessApi
 import StorageApi
 
 /// What the sync line of the status card says.
@@ -11,14 +15,17 @@ public enum SharedAccessSyncLine: Equatable {
     case synced(at: Date?)
     case syncing
     case offline
+    /// The latest changes are only on this device: writing the space's file failed, and the app tries again.
+    case notWritten
 }
 
 /// The linked shared space, as the status card shows it.
 public struct SharedAccessStatus: Equatable {
     public let spaceName: String
     public let fileURL: URL
-    /// iCloud's role; `.owner` when iCloud reports none (an unshared file in your own iCloud Drive).
-    public let role: SharedFileRole
+    /// iCloud's role, `.owner` when iCloud reports none (an unshared file in your own iCloud Drive). `nil` for a
+    /// picked file: its storage reports no roles.
+    public let role: SharedFileRole?
     /// The owner's name as iCloud reports it; nil for the owner.
     public let ownerName: PersonNameComponents?
     // iCloud's "is shared" isn't shown in 1.0: it was read only when the screen appeared and iCloud sets
@@ -29,6 +36,7 @@ public struct SharedAccessStatus: Equatable {
 /// Services `SharedAccessViewModel` needs, supplied by the composition root.
 @MainActor
 public protocol SharedAccessViewModelDeps {
+    var storage: SharedSpaceStorage { get }
     var spaceFileInspector: SpaceFileInspecting { get }
     var cloudSharing: CloudSharingConfigurable { get }
     var documentRecovery: DocumentRecovering { get }
@@ -39,6 +47,7 @@ public protocol SharedAccessViewModelDeps {
     /// Streams whether the device is online: the current value first, then it after every change.
     func isOnlineUpdates() -> AsyncStream<Bool>
     /// The app's own iCloud Drive folder, where Share Space creates the file; nil when iCloud Drive is off.
+    /// Asked only with ``SharedSpaceStorage/iCloudDrive``.
     func iCloudFolderURL() async -> URL?
     /// A `.keep` file the user picked with Join a Shared Space…: it goes through the same
     /// classification as a file opened from outside the app.
@@ -66,6 +75,16 @@ public final class SharedAccessViewModel {
     /// A new space file waiting for the system "save to a location" picker (Choose Another Location).
     public var exportFileURL: URL?
     public var error: SharedAccessError?
+
+    public var storage: SharedSpaceStorage { deps.storage }
+
+    /// Whether the Share Space sheet waits for an action.
+    ///
+    /// A picked file is written while `exportFileURL` is still set: the picker closes first, and the storage can
+    /// take many seconds.
+    public var isBusy: Bool {
+        isWorking || (storage == .pickedFile && exportFileURL != nil)
+    }
 
     /// Name for a new shared space: prefilled in the Share Space sheet, its placeholder, and the name used when
     /// the field is left empty. One English name in every language, so a space shared between people with
@@ -135,12 +154,30 @@ public final class SharedAccessViewModel {
     public func adoptExportedFile(_ url: URL) {
         exportFileURL = nil
         run {
-            try await self.deps.configureCloudSharingUseCase.execute(folderURL: url)
+            do {
+                try await self.deps.configureCloudSharingUseCase.execute(folderURL: url)
+            } catch let error where error is CancellationError || error as? DocumentOpenError == .cancelled {
+                // `run` logs it.
+                throw error
+            } catch where self.storage == .pickedFile {
+                CoreUtilities.Logger.shared.error("SharedAccessViewModel: using the new file failed: \(error)")
+                self.deps.analytics.trackError(layer: .presentation, error: error, operation: .open)
+                throw SharedAccessError.fileNotSaved
+            }
             self.deps.analytics.track(.sharedSpaceCreated(location: .otherFolder))
             await self.reloadStatus()
-            self.sharesWhenSheetCloses = true
+            // People are invited to a picked file in the app that stores it.
+            self.sharesWhenSheetCloses = self.storage == .iCloudDrive
             self.isShowingShareSpace = false
         }
+    }
+
+    /// The new file couldn't be saved to the location the user chose.
+    public func exportFailed(_ error: Error) {
+        CoreUtilities.Logger.shared.error("SharedAccessViewModel: saving the new file failed: \(error)")
+        deps.analytics.trackError(layer: .presentation, error: error, operation: .save)
+        exportFileURL = nil
+        self.error = .fileNotSaved
     }
 
     /// The Share Space sheet closed: open the share sheet when a space was just shared.
@@ -167,14 +204,14 @@ public final class SharedAccessViewModel {
     /// owner stops sharing in Files.
     public func stopUsingSharedSpace() {
         guard !isWorking else {
-            Logger.shared.info("SharedAccessViewModel: Stop / Leave ignored, another action is running")
+            CoreUtilities.Logger.shared.info("SharedAccessViewModel: Stop / Leave ignored, another action is running")
             return
         }
-        let role = status?.role ?? .owner
+        let role = status.map(\.analyticsRole) ?? .unknown
         isConfirmingStop = false
         run {
             try await self.deps.documentRecovery.moveToLocalStorage()
-            self.deps.analytics.track(.sharedSpaceLeft(role: role == .owner ? .owner : .participant))
+            self.deps.analytics.track(.sharedSpaceLeft(role: role))
             self.status = nil
         }
     }
@@ -183,6 +220,7 @@ public final class SharedAccessViewModel {
 
     private let deps: Deps
     private var isOnline = true
+    private var syncStatus = SyncStatus.idle
     private var lastSync: Date?
     private var sharesWhenSheetCloses = false
 
@@ -197,6 +235,8 @@ public final class SharedAccessViewModel {
 /// Why a Shared access action failed.
 public enum SharedAccessError: Error, Equatable {
     case iCloudDriveOff
+    /// The new space file couldn't be saved where the user picked.
+    case fileNotSaved
     case failed(String)
 }
 
@@ -205,7 +245,18 @@ extension SharedAccessError {
     var message: String {
         switch self {
         case .iCloudDriveOff: Strings.SharedAccess.iCloudDriveOff
+        case .fileNotSaved: Strings.SharedAccess.PickedFile.notSaved
         case .failed(let description): description
+        }
+    }
+}
+
+private extension SharedAccessStatus {
+    var analyticsRole: AnalyticsSharedSpaceRole {
+        switch role {
+        case .owner?: .owner
+        case .participant?: .participant
+        case nil: .unknown
         }
     }
 }
@@ -234,7 +285,7 @@ private extension SharedAccessViewModel {
 
     func run(_ work: @escaping () async throws -> Void) {
         guard !isWorking else {
-            Logger.shared.info("SharedAccessViewModel: an action is already running")
+            CoreUtilities.Logger.shared.info("SharedAccessViewModel: an action is already running")
             return
         }
         isWorking = true
@@ -243,12 +294,15 @@ private extension SharedAccessViewModel {
             do {
                 try await work()
             } catch DocumentOpenError.cancelled {
-                Logger.shared.info("SharedAccessViewModel: cancelled")
+                CoreUtilities.Logger.shared.info("SharedAccessViewModel: cancelled")
+            } catch is CancellationError {
+                CoreUtilities.Logger.shared.info("SharedAccessViewModel: cancelled")
             } catch let error as SharedAccessError {
                 self.error = error
             } catch {
-                Logger.shared.error("SharedAccessViewModel: action failed: \(error)")
-                self.error = .failed(error.localizedDescription)
+                CoreUtilities.Logger.shared.error("SharedAccessViewModel: action failed: \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error)
+                self.error = .failed((error as? DocumentOpenError)?.alertMessage ?? error.localizedDescription)
             }
         }
     }
@@ -261,28 +315,31 @@ private extension SharedAccessViewModel {
         status = SharedAccessStatus(
             spaceName: facts.spaceName,
             fileURL: facts.url,
-            role: facts.role ?? .owner,
+            role: facts.role ?? (storage == .iCloudDrive ? .owner : nil),
             ownerName: facts.role == .participant ? facts.ownerName : nil
         )
     }
 
     func syncDidChange(_ syncStatus: SyncStatus) {
         if syncStatus == .synced { lastSync = Date() }
-        updateSyncLine(syncing: syncStatus == .syncing)
+        self.syncStatus = syncStatus
+        updateSyncLine()
     }
 
     func networkDidChange(isOnline: Bool) {
         self.isOnline = isOnline
-        updateSyncLine(syncing: syncLine == .syncing)
+        updateSyncLine()
     }
 
-    func updateSyncLine(syncing: Bool) {
-        if !isOnline {
+    func updateSyncLine() {
+        guard isOnline else {
             syncLine = .offline
-        } else if syncing {
-            syncLine = .syncing
-        } else {
-            syncLine = .synced(at: lastSync)
+            return
+        }
+        switch syncStatus {
+        case .syncing: syncLine = .syncing
+        case .error: syncLine = .notWritten
+        case .idle, .synced: syncLine = .synced(at: lastSync)
         }
     }
 

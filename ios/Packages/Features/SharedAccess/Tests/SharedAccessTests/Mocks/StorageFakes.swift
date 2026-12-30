@@ -7,6 +7,7 @@ final class FakeSharing: CloudSharingConfigurable {
     // MARK: - Public Variables
 
     var linkedURL: URL?
+    var openError: Error?
     var openCopyError: Error?
     var newDocumentURL = URL(fileURLWithPath: "/tmp/new.keep")
     let availability = ValueBroadcast<DocumentAvailability>(.available, bufferingPolicy: .unbounded)
@@ -26,7 +27,10 @@ final class FakeSharing: CloudSharingConfigurable {
 
     // MARK: - Public Methods
 
-    func openExistingSharedFile(url: URL) async throws { log("open") }
+    func openExistingSharedFile(url: URL) async throws {
+        if let openError { throw openError }
+        log("open")
+    }
     func resetToNewDocument() async throws { log("reset") }
     func configureSharedFile(folderURL: URL, fileName: String) async throws { log("configure \(fileName)") }
     func configureSharedFile(destinationURL: URL) async throws { log("configure \(destinationURL.lastPathComponent)") }
@@ -125,9 +129,12 @@ final class FakeInspector: SpaceFileInspecting, @unchecked Sendable {
         _ = locked { state.blocked.remove(url) }
     }
 
-    func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts {
+    func inspect(
+        url: URL,
+        onDownloading: @escaping @Sendable (String) -> Void
+    ) async throws -> SpaceFileFacts {
         defer { _ = locked { state.finished.insert(url) } }
-        if downloads.contains(url) { onDownloading() }
+        if downloads.contains(url) { onDownloading(url.deletingPathExtension().lastPathComponent) }
         while blocked.contains(url) {
             try await Task.sleep(for: .milliseconds(5))
         }

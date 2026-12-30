@@ -1,4 +1,6 @@
 import Automerge
+import AutomergeStoreApi
+import CoreUtilities
 import Foundation
 import StorageApi
 
@@ -39,18 +41,39 @@ final class SpaceDocument {
         _ = try parse(contents)
     }
 
-    /// Merges another version of the file (another device's edits).
-    /// - Returns: the entities the merge changed, or nil when it brought in nothing.
+    /// Reads a file's bytes.
+    ///
+    /// No bytes are what an interrupted write leaves, never a space. Automerge reads them as a new document, which
+    /// would open as an empty space and be written over the real one.
     /// - Throws: `DocumentOpenError.unreadable` when the bytes aren't an Automerge document.
-    func applyRemoteContents(_ contents: Data) throws -> DocumentChanges? {
-        try DocumentChangeExtractor.merge(try Self.parse(contents), into: automerge)
+    static func parse(_ contents: Data) throws -> Document {
+        guard !contents.isEmpty else { throw DocumentOpenError.unreadable(description: "The file is empty") }
+        do {
+            return try Document(contents)
+        } catch {
+            throw DocumentOpenError.unreadable(description: String(describing: error))
+        }
+    }
+
+    /// Merges another version of the file (another device's edits).
+    /// - Throws: `DocumentOpenError.unreadable` when the bytes aren't an Automerge document.
+    func applyRemoteContents(_ contents: Data) throws -> RemoteMerge {
+        let remote = try Self.parse(contents)
+        let changes = try DocumentChangeExtractor.merge(remote, into: automerge)
+        return RemoteMerge(changes: changes, remoteLacksChanges: automerge.heads() != remote.heads())
     }
 
     /// Merges every conflict copy, or none: all copies are parsed before the first merge.
+    ///
+    /// A copy that requires shared history and has none belongs to another space, and is left out.
     /// - Throws: `DocumentOpenError.unreadable` when a copy isn't an Automerge document.
-    func mergeConflictCopies(_ copies: [Data]) throws {
-        let documents = try copies.map(Self.parse)
-        for document in documents {
+    func mergeConflictCopies(_ copies: [SpaceFileConflictCopy]) throws {
+        let documents = try copies.map { (copy: $0, document: try Self.parse($0.contents)) }
+        for (copy, document) in documents {
+            if copy.requiresSharedHistory, !sharesHistory(with: document) {
+                Logger.shared.error("[SpaceDocument] the kept copy belongs to another space than the file; not merged")
+                continue
+            }
             try automerge.merge(other: document)
         }
     }
@@ -79,11 +102,17 @@ final class SpaceDocument {
 // MARK: - Private Methods
 
 private extension SpaceDocument {
-    static func parse(_ contents: Data) throws -> Document {
-        do {
-            return try Document(contents)
-        } catch {
-            throw DocumentOpenError.unreadable(description: String(describing: error))
-        }
+    func sharesHistory(with other: Document) -> Bool {
+        other.getHistory().contains { automerge.change(hash: $0) != nil }
     }
+}
+
+// MARK: - RemoteMerge
+
+/// What merging another version of the file did.
+struct RemoteMerge: Equatable {
+    /// The entities the merge changed, or nil when it brought in nothing.
+    let changes: DocumentChanges?
+    /// Whether the document has changes the other version doesn't, so the file has to be written.
+    let remoteLacksChanges: Bool
 }

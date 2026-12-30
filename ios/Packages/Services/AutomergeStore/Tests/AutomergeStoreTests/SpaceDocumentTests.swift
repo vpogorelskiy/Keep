@@ -16,19 +16,33 @@ final class SpaceDocumentTests: XCTestCase {
         try write(makeTransaction(id: "local"), into: local.automerge)
         try write(makeTransaction(id: "remote"), into: remote.automerge)
 
-        let changes = try local.applyRemoteContents(remote.contentsForWrite())
+        let merge = try local.applyRemoteContents(remote.contentsForWrite())
         _ = try remote.applyRemoteContents(local.contentsForWrite())
 
-        XCTAssertEqual(changes, .entities([.transaction: ["remote"]]))
+        XCTAssertEqual(merge, RemoteMerge(changes: .entities([.transaction: ["remote"]]), remoteLacksChanges: true))
         XCTAssertEqual(local.automerge.heads(), remote.automerge.heads())
         XCTAssertEqual(try transactionIds(in: local.automerge), ["local", "remote"])
     }
 
-    func testApplyRemoteContents_NothingNew_ReturnsNil() throws {
+    func testApplyRemoteContents_NothingNew_ReportsNoChanges() throws {
         let document = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
         try write(makeTransaction(id: "tx-1"), into: document.automerge)
 
-        XCTAssertNil(try document.applyRemoteContents(document.contentsForWrite()))
+        XCTAssertEqual(
+            try document.applyRemoteContents(document.contentsForWrite()),
+            RemoteMerge(changes: nil, remoteLacksChanges: false)
+        )
+    }
+
+    func testApplyRemoteContents_RemoteIsBehind_SaysItLacksChanges() throws {
+        let behind = DocumentSchema.makeEmptyDocument().save()
+        let document = try SpaceDocument(contents: behind)
+        try write(makeTransaction(id: "tx-1"), into: document.automerge)
+
+        XCTAssertEqual(
+            try document.applyRemoteContents(behind),
+            RemoteMerge(changes: nil, remoteLacksChanges: true)
+        )
     }
 
     func testInit_UnreadableBytes_ThrowsUnreadable() {
@@ -38,6 +52,19 @@ final class SpaceDocumentTests: XCTestCase {
             }
         }
         XCTAssertThrowsError(try SpaceDocument.validate(Data("not automerge".utf8)))
+    }
+
+    /// Automerge reads no bytes as a new document, but for a file they are an interrupted write.
+    func testEmptyFile_IsUnreadable() throws {
+        let document = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
+
+        for read in [{ _ = try SpaceDocument(contents: Data()) }, { _ = try document.applyRemoteContents(Data()) }] {
+            XCTAssertThrowsError(try read()) { error in
+                guard case .unreadable = error as? DocumentOpenError else {
+                    return XCTFail("expected .unreadable, got \(error)")
+                }
+            }
+        }
     }
 
     func testApplyRemoteContents_UnreadableBytes_ThrowsAndChangesNothing() throws {
@@ -55,10 +82,26 @@ final class SpaceDocumentTests: XCTestCase {
         try write(makeTransaction(id: "from-copy"), into: copy.automerge)
         let heads = document.automerge.heads()
 
-        XCTAssertThrowsError(try document.mergeConflictCopies([copy.contentsForWrite(), Data("broken".utf8)]))
+        XCTAssertThrowsError(try document.mergeConflictCopies([
+            SpaceFileConflictCopy(id: "readable", contents: copy.contentsForWrite()),
+            SpaceFileConflictCopy(id: "broken", contents: Data("broken".utf8))
+        ]))
 
         XCTAssertEqual(document.automerge.heads(), heads)
         XCTAssertEqual(try transactionIds(in: document.automerge), [])
+    }
+
+    func testMergeConflictCopies_CopyOfAnotherSpace_IsLeftOutWhenItMustShareHistory() throws {
+        let document = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
+        let otherSpace = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
+        try write(makeTransaction(id: "other"), into: otherSpace.automerge)
+        let heads = document.automerge.heads()
+
+        try document.mergeConflictCopies([
+            SpaceFileConflictCopy(id: "kept", contents: otherSpace.contentsForWrite(), requiresSharedHistory: true)
+        ])
+
+        XCTAssertEqual(document.automerge.heads(), heads)
     }
 
     func testContentsForWrite_ReloadsToTheSameDocument() throws {
@@ -109,6 +152,35 @@ final class SpaceDocumentTests: XCTestCase {
         XCTAssertTrue(file.needsWrite)
         XCTAssertEqual(notified, [.entities([.transaction: ["from-copy"]])])
         XCTAssertEqual(try transactionIds(in: XCTUnwrap(session.document).automerge), ["from-copy"])
+    }
+
+    func testSessionResolveConflictCopies_NothingNew_DiscardsWithoutWriting() async throws {
+        let contents = DocumentSchema.makeEmptyDocument().save()
+        let file = InMemorySpaceFile(contents: contents)
+        file.conflictCopyContents = [contents]
+        let session = DocumentSession(file: file, document: nil) { _ in }
+        _ = try await file.open()
+
+        XCTAssertFalse(session.resolveConflictCopies(notify: true))
+        XCTAssertEqual(file.discardedConflictCopies, 1)
+        XCTAssertFalse(file.needsWrite)
+    }
+
+    func testSessionRemoteContents_WritesBackOnlyWhatTheRemoteLacks() async throws {
+        let base = DocumentSchema.makeEmptyDocument()
+        let ahead = try SpaceDocument(contents: base.save())
+        try write(makeTransaction(id: "remote"), into: ahead.automerge)
+        let file = InMemorySpaceFile(contents: base.save())
+        var notified: [DocumentChanges] = []
+        let session = DocumentSession(file: file, document: nil) { notified.append($0) }
+        _ = try await file.open()
+
+        try session.spaceFileDidReceiveRemoteContents(ahead.contentsForWrite())
+        XCTAssertFalse(file.needsWrite, "the remote has everything")
+        XCTAssertEqual(notified, [.entities([.transaction: ["remote"]])])
+
+        try session.spaceFileDidReceiveRemoteContents(base.save())
+        XCTAssertTrue(file.needsWrite, "the remote went back to an older version")
     }
 
     func testSessionResolveConflictCopies_UnreadableCopy_KeepsEveryCopyAndWritesNothing() async throws {

@@ -142,6 +142,42 @@ final class DocumentRebuildTests: XCTestCase {
         XCTAssertEqual(sut.changesSinceLastReflected(), .all)
     }
 
+    func testOpenCopyLocally_OverALocalSpace_LeavesNothingOfIt() async throws {
+        let localURL = fileURL("local")
+        let sut = makeStore(localURL: localURL)
+        try await sut.configure()
+        try await sut.save(Account(id: "old", name: "Old", type: .cash, currencyCode: "EUR"), id: "old")
+        let copyURL = fileURL("copy")
+        try await makeRebuiltData(sut).write(to: copyURL)
+
+        try await sut.openCopyLocally(from: copyURL)
+        try await sut.save(Account(id: "new", name: "New", type: .cash, currencyCode: "EUR"), id: "new")
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(Set(accounts.map(\.id)), ["a1", "new"])
+        let written = makeStore(localURL: localURL)
+        try await written.configure()
+        let writtenAccounts = try await written.fetchAll(type: Account.self)
+        XCTAssertEqual(Set(writtenAccounts.map(\.id)), ["a1", "new"])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL("local.backup").path))
+    }
+
+    func testOpenCopyLocally_WhenTheCopyCantBeWritten_KeepsTheLink() async throws {
+        let sharedURL = fileURL("shared")
+        try DocumentSchema.makeEmptyDocument().save().write(to: sharedURL)
+        try saveBookmark(to: sharedURL)
+        let sut = makeStore(localURL: tempDirectory.appendingPathComponent("missing-folder/local.keep"))
+        let copyURL = fileURL("copy")
+        try await makeRebuiltData(sut).write(to: copyURL)
+
+        do {
+            try await sut.openCopyLocally(from: copyURL)
+            XCTFail("expected the open to fail")
+        } catch {}
+
+        XCTAssertNotNil(sut.sharingFileURL)
+    }
+
     func testOpenCopyLocally_UnreadableFile_KeepsTheLinkAndTheOpenDocument() async throws {
         let sharedURL = fileURL("shared")
         try DocumentSchema.makeEmptyDocument().save().write(to: sharedURL)

@@ -32,11 +32,11 @@ public protocol CloudSharingConfigurable: AnyObject {
     /// Replaces the local file with a copy of the file at `url`.
     ///
     /// It waits for iCloud to download the file, opens the copy, and only then removes any link to a
-    /// shared file. The copy doesn't sync, and the local store rebuilds from it.
+    /// shared file. Nothing of the previous space is merged into the copy. The copy doesn't sync, and the
+    /// local store rebuilds from it.
     ///
-    /// - Throws: ``DocumentOpenError``. On failure or cancellation the open document and the link stay as
-    ///   they were, but the local file may already have been replaced. The previous one is kept as
-    ///   `<name>.backup.keep`.
+    /// - Throws: ``DocumentOpenError``. On failure or cancellation the open document, the local file and the
+    ///   link stay as they were.
     func openCopyLocally(from url: URL) async throws
 
     /// Replaces the document with a new empty one stored at the default local location.

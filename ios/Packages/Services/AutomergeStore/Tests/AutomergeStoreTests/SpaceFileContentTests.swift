@@ -33,6 +33,10 @@ final class SpaceFileContentTests: XCTestCase {
         XCTAssertEqual(AutomergeStoreImpl.spaceFileContent(of: Data("not a space".utf8)), .unreadable)
     }
 
+    func testContent_EmptyFile_IsUnreadable() {
+        XCTAssertEqual(AutomergeStoreImpl.spaceFileContent(of: Data()), .unreadable)
+    }
+
     func testFormatVersionChange_IsNotReportedAsAChangedDocument() throws {
         let base = Document()
         let receiver = base.fork()

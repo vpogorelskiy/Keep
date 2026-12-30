@@ -58,12 +58,6 @@ final class AppRootViewModelTests: XCTestCase {
         XCTAssertNil(sut.documentOpenError)
     }
 
-    func testCancelOpen_ReachesTheCoordinator() {
-        sut.cancelOpen()
-
-        XCTAssertEqual(documentOpen.cancelCount, 1)
-    }
-
     // MARK: - Recovery screen
 
     func testDismissEverythingPresented_ClosesTheIncomingFileAndSheets() async {
@@ -127,11 +121,10 @@ private final class FakeIntroGuideStatus: IntroGuideStatusProviding {
 private final class FakeDocumentOpenCoordinator: DocumentOpenCoordinating {
     var availability: DocumentAvailability = .closed
     var recoverySituation: DocumentRecoverySituation?
-    private(set) var cancelCount = 0
 
     func start() {}
     func retry() async -> Bool { true }
-    func cancelOpen() { cancelCount += 1 }
+    func cancelOpen() {}
     func setAutomaticChecksPaused(_ paused: Bool) {}
     func recheckOpenDocument() async {}
 }

@@ -9,12 +9,13 @@ let package = Package(
         .library(name: "SharedAccessApi", targets: ["SharedAccessApi"])
     ],
     dependencies: [
+        .package(path: "../../Core/Assets"),
         .package(path: "../../Services/StorageApi")
     ],
     targets: [
         .target(
             name: "SharedAccessApi",
-            dependencies: ["StorageApi"]
+            dependencies: ["Assets", "StorageApi"]
         )
     ],
     swiftLanguageModes: [.v5]

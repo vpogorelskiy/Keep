@@ -180,7 +180,7 @@ the Recurring / RecurringApi packages in 0049 (KEEP-100).
   private rules and reminder settings are lost, like favorites and drafts.
 - Edits that arrive only inside a losing `RecurringRule` root map, with no other patches, aren't
   reported until the next change touches the collection.
-- Opening a space copy (`OpenSpaceCopyUseCaseImpl`) cleans up like opening another file: drafts,
+- Opening a space copy (`OpenSpaceCopyUseCaseImpl`) deletes the previous space's local-only data: drafts,
   private rules and every reminder setting of the previous space are deleted; a failure there is
   logged and doesn't fail the open. Reminders are then rescheduled from the copy's shared rules.
 - Other platforms must reproduce the occurrence id, the schedule arithmetic and the generation bounds

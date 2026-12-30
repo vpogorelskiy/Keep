@@ -2,6 +2,13 @@
 
 Status: Accepted (KEEP-138). Part of the Android plan (ADR 0080, milestone m-8).
 
+**Update (2026-12-29, KEEP-142):** the document-picker methods and modifiers now build for Android. They take a
+`DocumentType` (type identifier and file extension) instead of `UTType`s; AppleSystemUI makes the `UTType`. Exporting
+got an `onFailed` callback: Android's picker only creates an empty document, and writing the file into it can fail.
+Android's side is `AndroidPlatformPresenters` in `android/Sources/Keep`, over the Storage Access Framework's activity
+results. Its document browser is the same picker with the "open this file?" question after it, and the share sheet
+isn't there yet. The share sheet and the popover have default implementations in CoreUI, which Android uses.
+
 **Decision:**
 - **Shared screens present system UI through one seam.** CoreUI declares `PlatformPresenters` (share a file, export
   a file to a location, open a document, browse documents, an anchored popover) and the environment value
@@ -14,9 +21,7 @@ Status: Accepted (KEEP-138). Part of the Android plan (ADR 0080, milestone m-8).
   `KeepRootView` puts it into the environment. The module-graph lint lets only Integration import it
   (`platform-ui` kind). The Android side comes with the Android screens (KEEP-142, KEEP-146): the Storage
   Access Framework, `ACTION_SEND` with a FileProvider URI, and a sheet for the popover.
-- **CoreUI still builds for Android** (ADR 0076). The document-picker methods and modifiers take `UTType`s, so they
-  sit under `#if canImport(UniformTypeIdentifiers)`; the screens that use them (AppUI, SharedAccess) don't build for
-  Android yet. The fault log needs `os` and is left out there.
+- **CoreUI still builds for Android** (ADR 0076). The fault log needs `os` and is left out there.
 - **Without presenters nothing breaks.** The default value (previews, a root that forgot it) logs a fault and closes
   the file presentations at once, and shows SwiftUI's own popover. On Android the popover is a sheet at medium
   or large height, as `skip` had it before this change.
@@ -54,5 +59,3 @@ place, and a popover that takes over a tap outside it.
 **Consequence:**
 - A new system presentation is a `PlatformPresenters` method, a modifier in CoreUI and an implementation in
   AppleSystemUI. The lint rule and the module graph check stop a UIKit wrapper from reaching a shared package.
-- The Android screens that open documents need picker methods without `UTType` (an identifier and a file extension,
-  as `UTType.document(identifier:fileExtension:)` takes them) once AppUI or SharedAccess builds for Android.

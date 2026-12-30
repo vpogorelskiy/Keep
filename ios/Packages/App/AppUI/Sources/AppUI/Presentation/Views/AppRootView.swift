@@ -3,6 +3,7 @@ import Assets
 import CoreUI
 import CoreUtilities
 import FactoryKit
+import SharedAccessApi
 import SwiftUI
 
 /// The app root: installs the environment and hosts the tab bar (`MainTabView`).
@@ -11,7 +12,7 @@ import SwiftUI
 /// voice input, account form, Settings). The root installs `\.analyticsService` for the subtree.
 /// State and actions live in `AppRootViewModel`; startup work runs from
 /// `AppLaunchTasks`. Built by `AppRootViewFactory`. When the space file can't be used,
-/// `DocumentRecoveryScreen` covers everything until there is a valid file again. Until the user answers
+/// SharedAccess's recovery screen covers everything until there is a valid file again. Until the user answers
 /// the first-launch intro (IntroGuide: "Share usage statistics", ADR 0050), it covers the tabs (recovery
 /// comes first). App lock's
 /// lock screen and app-switcher cover sit above all of it, in their own window (`appLockScene`, applied by
@@ -20,7 +21,12 @@ struct AppRootView: View {
     // MARK: - Private Variables
 
     @State private var viewModel: AppRootViewModel
-    @State private var recoveryViewModel: DocumentRecoveryViewModel
+    /// Whether the recovery screen is needed; SharedAccess's view model behind ``recoveryScreen``.
+    private let recovery: any DocumentRecoveryHandling
+    /// The recovery screen, built by `SharedAccessViewsFactory`; shown while ``isShowingRecovery``.
+    private let recoveryScreen: AnyView
+    /// Shows while a file the user chose opens; built by `SharedAccessViewsFactory`.
+    private let openingOverlay: AnyView
     /// The first-launch intro, built by `IntroGuideViewsFactory`; shown while `isShowingIntroGuide`.
     private let introGuide: AnyView
 
@@ -38,7 +44,7 @@ struct AppRootView: View {
     }
 
     private var isShowingRecovery: Bool {
-        recoveryViewModel.screen != nil
+        recovery.isShowing
     }
 
     /// The intro waits while the recovery screen is up.
@@ -50,11 +56,15 @@ struct AppRootView: View {
 
     init(
         viewModel: @autoclosure @escaping () -> AppRootViewModel,
-        recoveryViewModel: @autoclosure @escaping () -> DocumentRecoveryViewModel,
+        recovery: any DocumentRecoveryHandling,
+        recoveryScreen: AnyView,
+        openingOverlay: AnyView,
         introGuide: AnyView
     ) {
         _viewModel = State(wrappedValue: viewModel())
-        _recoveryViewModel = State(wrappedValue: recoveryViewModel())
+        self.recovery = recovery
+        self.recoveryScreen = recoveryScreen
+        self.openingOverlay = openingOverlay
         self.introGuide = introGuide
     }
 
@@ -70,17 +80,20 @@ struct AppRootView: View {
         }
         .overlay {
             if isShowingRecovery {
-                DocumentRecoveryScreen(viewModel: recoveryViewModel)
+                recoveryScreen
+                    #if ALLOW_IAP_BYPASS
+                    .overlay(alignment: .topTrailing) { stopSimulationButton }
+                    #endif
             }
         }
         .overlay {
-            DocumentOpeningOverlay(availability: viewModel.availability, onCancel: viewModel.cancelOpen)
+            openingOverlay
         }
         .onChange(of: isShowingRecovery) { _, isShowing in
             if isShowing {
                 viewModel.dismissEverythingPresented()
             } else {
-                recoveryViewModel.screenClosed()
+                recovery.screenClosed()
             }
         }
         .alert(
@@ -100,7 +113,7 @@ struct AppRootView: View {
         .preferredColorScheme(appColorScheme)
         .onOpenURL { url in
             if viewModel.handleOpenURL(url, isRecoveryShowing: isShowingRecovery) == .recoveryPrompt {
-                recoveryViewModel.confirmIncomingFile(url)
+                recovery.confirmIncomingFile(url)
             }
         }
         #if DEBUG
@@ -111,4 +124,21 @@ struct AppRootView: View {
         }
         #endif
     }
+
+    #if ALLOW_IAP_BYPASS
+    /// Developer builds only: the recovery screen blocks Settings, so simulations end from here.
+    @ViewBuilder private var stopSimulationButton: some View {
+        if UITestLaunchConfigurator.recoveryCaseName == nil {
+            Button(Constants.stopSimulation) {
+                Task { await Container.shared.appUIDeps().stopDocumentFailureSimulation() }
+            }
+            .font(.footnote)
+            .padding(.horizontal, Spacing.md)
+        }
+    }
+
+    private enum Constants {
+        static let stopSimulation = "Stop Simulation"
+    }
+    #endif
 }

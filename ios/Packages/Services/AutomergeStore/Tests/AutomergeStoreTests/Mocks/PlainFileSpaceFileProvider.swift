@@ -13,6 +13,9 @@ final class PlainFileSpaceFileProvider: SpaceFileProvider {
     private(set) var files: [PlainSpaceFile] = []
     /// Conflict copies the next file handed out reports.
     var conflictCopiesOfNextFile: [Data] = []
+    /// Makes the files ``replaceLocalFile(with:keepingBackup:)`` returns fail to open.
+    var failsOpeningReplacedFiles = false
+    private(set) var removedKeptChanges = 0
 
     var linkedFileURL: URL? {
         linkedURL
@@ -75,12 +78,18 @@ final class PlainFileSpaceFileProvider: SpaceFileProvider {
         linkedURL = nil
     }
 
+    func removeKeptChanges() {
+        removedKeptChanges += 1
+    }
+
     func replaceLocalFile(
         with contents: Data,
         keepingBackup: Bool
     ) throws -> SpaceFile {
         try contents.write(to: localFileURL, options: .atomic)
-        return makeFile(at: localFileURL)
+        let file = makeFile(at: localFileURL)
+        file.failsOpening = failsOpeningReplacedFiles
+        return file
     }
 
     func localFileContents() -> Data? {
@@ -149,6 +158,8 @@ final class PlainSpaceFile: SpaceFile {
     var conflictCopyContents: [Data] = []
     private(set) var discardedConflictCopies = 0
     private(set) var needsWrite = false
+    var failsOpening = false
+    private(set) var isClosedDiscardingChanges = false
 
     // MARK: - Constructors
 
@@ -160,6 +171,7 @@ final class PlainSpaceFile: SpaceFile {
 
     func open() async throws -> SpaceFileVersion? {
         try Task.checkCancellation()
+        guard !failsOpening else { throw DocumentOpenError.readFailed(description: "Simulated open failure") }
         guard FileManager.default.fileExists(atPath: url.path) else { throw DocumentOpenError.missing }
         try delegate?.spaceFileDidOpen(with: Data(contentsOf: url))
         return nil
@@ -194,6 +206,7 @@ final class PlainSpaceFile: SpaceFile {
 
     func closeDiscardingChanges() async {
         needsWrite = false
+        isClosedDiscardingChanges = true
     }
 }
 

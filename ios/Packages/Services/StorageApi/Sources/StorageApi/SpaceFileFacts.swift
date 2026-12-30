@@ -21,9 +21,11 @@ public enum SpaceFileContent: Equatable, Sendable {
     case newerFormat
 }
 
-/// What iCloud and the file itself say about a space file, read without opening it as the store and
-/// without writing to it. Owner, role and permission come from iCloud only, and can be nil until
-/// iCloud has synced the file's details.
+/// What a space file and its storage say about it, read without opening it as the store and without writing to it.
+///
+/// Owner and role come from iCloud only, and can be `nil` until iCloud has synced the file's details. A document
+/// the user picked in another app's storage (Android) never has them, and always counts as shared: the app can't
+/// know who else uses it.
 public struct SpaceFileFacts: Equatable, Sendable {
     // MARK: - Public Variables
 
@@ -69,16 +71,23 @@ public struct SpaceFileFacts: Equatable, Sendable {
 
 /// Reads `SpaceFileFacts` for a file handed to the app or for the linked shared file.
 public protocol SpaceFileInspecting: AnyObject {
-    /// Downloads the file from iCloud when needed (calling `onDownloading` first), then reads what
-    /// iCloud reports and checks the content. Never writes to the file.
-    /// - Throws: `DocumentOpenError` when the file can't be reached (`.cancelled` when the download
+    /// Reads what the file's storage reports and checks the content, downloading the file when needed.
+    ///
+    /// Never writes to the file.
+    ///
+    /// - Parameter onDownloading: Called with the space's name when the file has to be downloaded first.
+    /// - Throws: ``DocumentOpenError`` when the file can't be reached (`.cancelled` when the download
     ///   was cancelled), or `CancellationError` when the task was cancelled after it. Content the app
     ///   can't read isn't an error: it is reported in `content`.
-    func inspect(url: URL, onDownloading: @escaping @Sendable () -> Void) async throws -> SpaceFileFacts
+    func inspect(
+        url: URL,
+        onDownloading: @escaping @Sendable (_ spaceName: String) -> Void
+    ) async throws -> SpaceFileFacts
 
-    /// What iCloud reports for the linked shared file, or nil when the app isn't linked to one or the
-    /// link doesn't resolve. When iCloud's details can't be read, the facts still name the linked file,
-    /// with no role or owner. Doesn't download the file or read its content: `content` is always
-    /// `.readable`.
+    /// What its storage reports for the linked shared file, or `nil` when the app isn't linked to one or the
+    /// link doesn't resolve.
+    ///
+    /// When the details can't be read, the facts still name the linked file, with no role or owner. Doesn't
+    /// download the file or read its content: `content` is always `.readable`.
     func linkedFileFacts() async -> SpaceFileFacts?
 }

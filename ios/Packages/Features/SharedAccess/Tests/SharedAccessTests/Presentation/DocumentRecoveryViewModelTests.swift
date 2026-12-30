@@ -1,9 +1,10 @@
 import Analytics
 import SettingsApi
+@testable import SharedAccess
+import SharedAccessApi
 import StorageApi
 import TestSupport
 import XCTest
-@testable import AppUI
 
 @MainActor
 final class DocumentRecoveryViewModelTests: XCTestCase {
@@ -33,6 +34,54 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
         XCTAssertEqual(sut.primaryAction, .tryAgain)
         XCTAssertNil(sut.textAction)
         XCTAssertEqual(sut.cardActions, [.saveToNewFile, .openAnotherFile, .useLocalStorage])
+    }
+
+    func testNewFileSaved_InAPickedFile_IsSharedInItsOwnApp() {
+        let picked = DocumentRecoveryViewModel(deps: RecoveryDeps(
+            storage: .pickedFile,
+            documentOpenCoordinator: coordinator,
+            documentRecovery: recovery,
+            openSharedFileUseCase: openFile,
+            analytics: NoOpAnalyticsService(),
+            previewCase: .newFileSaved,
+            newFileSavedPreviewURL: nil
+        ))
+
+        XCTAssertEqual(picked.primaryAction, .done)
+        XCTAssertNil(picked.textAction)
+    }
+
+    /// The picker closes before the new file is written, which can take a while in another app's storage.
+    func testSaveToNewFile_InAPickedFile_IsBusyUntilTheFileIsWritten() async {
+        coordinator.recoverySituation = .fileProblem
+        let picked = DocumentRecoveryViewModel(deps: RecoveryDeps(
+            storage: .pickedFile,
+            documentOpenCoordinator: coordinator,
+            documentRecovery: recovery,
+            openSharedFileUseCase: openFile,
+            analytics: NoOpAnalyticsService(),
+            previewCase: nil,
+            newFileSavedPreviewURL: nil
+        ))
+
+        picked.perform(.saveToNewFile)
+        await waitUntil { picked.exportFileURL == self.recovery.preparedURL && !picked.isWorking }
+
+        XCTAssertTrue(picked.isBusy)
+        picked.perform(.useLocalStorage)
+        XCTAssertEqual(recovery.log.filter { $0 == "useLocal" }, [])
+        let placed = URL(fileURLWithPath: "/tmp/placed.keep")
+        picked.adoptExportedFile(placed)
+        await waitUntil { picked.screen == .newFileSaved(placed) && !picked.isWorking }
+        XCTAssertFalse(picked.isBusy)
+    }
+
+    func testIsShowing_FollowsTheScreen() {
+        XCTAssertFalse(sut.isShowing)
+
+        coordinator.recoverySituation = .fileProblem
+
+        XCTAssertTrue(sut.isShowing)
     }
 
     func testNoSituation_HasNoScreen() {
@@ -224,6 +273,7 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
 
 @MainActor
 private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
+    let storage: SharedSpaceStorage
     let documentOpenCoordinator: any DocumentOpenCoordinating
     let documentRecovery: DocumentRecovering
     let openSharedFileUseCase: OpenSharedFileUseCase
@@ -233,6 +283,7 @@ private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
     private(set) var clearedNewFileSavedPreviews = 0
 
     init(
+        storage: SharedSpaceStorage = .iCloudDrive,
         documentOpenCoordinator: any DocumentOpenCoordinating,
         documentRecovery: DocumentRecovering,
         openSharedFileUseCase: OpenSharedFileUseCase,
@@ -240,6 +291,7 @@ private final class RecoveryDeps: DocumentRecoveryViewModelDeps {
         previewCase: DocumentRecoveryPreviewCase?,
         newFileSavedPreviewURL: URL?
     ) {
+        self.storage = storage
         self.documentOpenCoordinator = documentOpenCoordinator
         self.documentRecovery = documentRecovery
         self.openSharedFileUseCase = openSharedFileUseCase

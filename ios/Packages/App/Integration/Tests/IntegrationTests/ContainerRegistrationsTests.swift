@@ -46,6 +46,7 @@ final class ContainerRegistrationsTests: XCTestCase {
         _ = container.currenciesViewsFactory()
         _ = container.devToolsDeps()
         _ = container.documentOpenCoordinator()
+        _ = container.documentRecoveryViewModel()
         _ = container.draftBadgeUpdater()
         _ = container.draftNotificationRouter()
         _ = container.exportViewsFactory()

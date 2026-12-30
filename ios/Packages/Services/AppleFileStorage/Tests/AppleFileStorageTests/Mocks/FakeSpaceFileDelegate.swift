@@ -36,6 +36,8 @@ final class FakeSpaceFileDelegate: SpaceFileDelegate, @unchecked Sendable {
         conflictNotifications += 1
     }
 
+    func spaceFileNeedsWrite() {}
+
     func spaceFileContentsForWrite() throws -> Data {
         contentsToWrite
     }

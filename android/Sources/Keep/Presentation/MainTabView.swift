@@ -4,6 +4,8 @@ import CoreDomain
 import CoreUI
 import FactoryKit
 import Overview
+import SharedAccess
+import SharedAccessApi
 import SwiftUI
 import Transactions
 import TransactionsApi
@@ -48,6 +50,10 @@ struct MainTabView: View {
                 .frame(height: 0)
                 .toast($toast)
                 .padding(.bottom, Constants.navigationBarHeight)
+            if recovery.isShowing {
+                Container.shared.sharedAccessViewsFactory().buildDocumentRecoveryScreen()
+            }
+            Container.shared.sharedAccessViewsFactory().buildDocumentOpeningOverlay()
         }
         .environment(\.settingsNavigationHandler, settingsHandler)
         .environment(\.toastPresenter, ToastPresenter { toast = $0 })
@@ -59,7 +65,40 @@ struct MainTabView: View {
                 .sheetEdgeBackground()
         }
         .sheet(isPresented: $isSettingsPresented) {
-            PlaceholderScreen(title: Strings.Common.settings, icon: Icons.AppUI.settings)
+            SettingsPlaceholderScreen()
+        }
+        .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
+            Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()
+        }
+        .alert(
+            Strings.Common.documentOpenFailedTitle,
+            isPresented: isShowingOpenError,
+            presenting: incomingFiles.openError
+        ) { _ in
+            Button(Strings.Common.ok, role: .cancel) {}
+        } message: { error in
+            Text(error.alertMessage)
+        }
+        .onChange(of: recovery.isShowing, initial: true) { _, isShowing in
+            if isShowing {
+                closeEverythingPresented()
+            } else {
+                recovery.screenClosed()
+            }
+        }
+        .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
+            if isActive {
+                // The file was picked in the Settings sheet, and one sheet shows at a time.
+                isSettingsPresented = false
+                presentedForm = nil
+            }
+            isIncomingFilePresented = isActive
+        }
+        .onChange(of: incomingFiles.pendingUpToDateSpaceName, initial: true) { _, spaceName in
+            guard let spaceName else { return }
+            isSettingsPresented = false
+            toast = Toast(message: ShellStrings.spaceUpToDate(spaceName), icon: Icons.Settings.toastDone)
+            incomingFiles.clearPendingUpToDateSpaceName()
         }
         // Outside the sheets, so their navigation bars get it too.
         .centeredTopBarTitles()
@@ -145,7 +184,18 @@ struct MainTabView: View {
     /// A message that outlives the sheet that sent it.
     @State private var toast: Toast?
     @State private var isSettingsPresented = false
+    @State private var isIncomingFilePresented = false
     @State private var settingsHandler = SettingsNavigationHandler()
+
+    private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
+    private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }
+
+    private var isShowingOpenError: Binding<Bool> {
+        Binding(
+            get: { incomingFiles.openError != nil },
+            set: { if !$0 { incomingFiles.clearOpenError() } }
+        )
+    }
 
     // MARK: - Constants
 
@@ -160,6 +210,20 @@ struct MainTabView: View {
 // MARK: - Private Methods
 
 private extension MainTabView {
+    /// The recovery screen is taking over: sheets would cover it.
+    func closeEverythingPresented() {
+        incomingFiles.dismiss()
+        isSettingsPresented = false
+        presentedForm = nil
+    }
+
+    /// Swiping the sheet away is a decision too: nothing changes.
+    func incomingFileSheetDidClose() {
+        if incomingFiles.isActive {
+            incomingFiles.dismiss()
+        }
+    }
+
     /// The tab used last, Home on the first launch.
     static func launchTab(storedRawValue: String?) -> AppTab {
         guard let storedRawValue, let tab = AppTab(rawValue: storedRawValue), tab != .add else { return .home }

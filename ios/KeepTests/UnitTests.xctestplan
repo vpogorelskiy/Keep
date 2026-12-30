@@ -275,6 +275,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:Packages/Services/DocumentFileStorage",
+        "identifier" : "DocumentFileStorageTests",
+        "name" : "DocumentFileStorageTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:Packages/Services/LocalFileStorage",
         "identifier" : "LocalFileStorageTests",
         "name" : "LocalFileStorageTests"

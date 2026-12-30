@@ -73,6 +73,75 @@ final class ConditionalWriteTests: XCTestCase {
         XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
     }
 
+    @MainActor
+    func testSave_FileKeepsTheChanges_IsSyncingUntilItIsWritten() async throws {
+        let file = try makeFile()
+        file.keepsChanges = true
+        let gate = AsyncGate()
+        file.writeGate = gate
+        let (sut, analytics) = makeStore(file)
+        try await sut.configure()
+        let statuses = StreamRecorder(sut.syncStatusUpdates())
+        defer { statuses.stop() }
+        await waitUntil { statuses.values == [.idle] }
+
+        try await sut.save(makeTransaction(id: "local"), id: "local")
+
+        await waitUntil { statuses.values == [.idle, .syncing] }
+        XCTAssertEqual(file.writeCount, 0, "the save didn't wait for the write")
+        await gate.open()
+        await waitUntil { statuses.values == [.idle, .syncing, .synced] }
+        XCTAssertEqual(file.writeCount, 1)
+        XCTAssertTrue(analytics.recordedErrorMetadata.isEmpty)
+    }
+
+    @MainActor
+    func testSave_FileKeepsTheChangesButCantBeWritten_ReportsItBehindOnceUntilItIsWritten() async throws {
+        let file = try makeFile()
+        file.keepsChanges = true
+        file.failsWrites = true
+        let (sut, analytics) = makeStore(file)
+        try await sut.configure()
+        let statuses = StreamRecorder(sut.syncStatusUpdates())
+        defer { statuses.stop() }
+
+        try await sut.save(makeTransaction(id: "first"), id: "first")
+        await waitUntil { statuses.values.last?.isError == true }
+        let countWhenBehind = statuses.values.count
+        try await sut.save(makeTransaction(id: "second"), id: "second")
+        try await sut.syncNow()
+
+        // Asserting that no other status follows: let the reader take what is still buffered.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(statuses.values.count, countWhenBehind, "\(statuses.values)")
+        XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
+
+        file.failsWrites = false
+        file.delegate?.spaceFileNeedsWrite()
+
+        await waitUntil { statuses.values.last == .synced }
+        let written = try SpaceDocument(contents: file.remoteContents)
+        XCTAssertEqual(try transactionIds(in: written.automerge), ["first", "second"])
+    }
+
+    func testSave_TheChangesCantBeKept_FailsWithSaveFailedAndTracksIt() async throws {
+        let file = try makeFile()
+        file.keepsChanges = true
+        let (sut, analytics) = makeStore(file)
+        try await sut.configure()
+        file.failsKeeping = true
+
+        do {
+            try await sut.save(makeTransaction(id: "local"), id: "local")
+            XCTFail("expected the save to fail")
+        } catch {
+            XCTAssertEqual(error as? AutomergeStoreError, .saveFailed)
+        }
+
+        XCTAssertEqual(file.writeCount, 0)
+        XCTAssertEqual(analytics.recordedErrorMetadata, [["layer": "automerge", "operation": "save"]])
+    }
+
     func testSave_NewerRemoteIsUnreadable_FailsWithSaveFailedAndKeepsTheRemote() async throws {
         let file = try makeFile()
         let (sut, analytics) = makeStore(file)
@@ -157,5 +226,11 @@ private extension ConditionalWriteTests {
             .read(Transaction.self, collection: DocumentCollection.transaction.rawValue, from: document)
             .map(\.id)
             .sorted()
+    }
+}
+
+private extension SyncStatus {
+    var isError: Bool {
+        if case .error = self { true } else { false }
     }
 }

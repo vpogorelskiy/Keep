@@ -4,6 +4,7 @@ paths:
   - "ios/Packages/Services/AutomergeStore/**/*.swift"
   - "ios/Packages/Services/AutomergeStoreApi/**/*.swift"
   - "ios/Packages/Services/AppleFileStorage/**/*.swift"
+  - "ios/Packages/Services/DocumentFileStorage/**/*.swift"
   - "ios/Packages/Services/LocalFileStorage/**/*.swift"
   - "ios/Packages/Services/StorageApi/**/*.swift"
   - "ios/Packages/App/Integration/Sources/Integration/DI/Container+StorageRegistration.swift"
@@ -17,7 +18,8 @@ Overview: `ios/doc/ARCHITECTURE.md` → Storage. File format shared with other p
 
 Before changing hydration, sync, document open/save or repositories, read the package README:
 `ios/Packages/Services/SQLiteStore/README.md`, `ios/Packages/Services/AutomergeStore/README.md`,
-`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/StorageApi/README.md`.
+`ios/Packages/Services/AppleFileStorage/README.md`, `ios/Packages/Services/DocumentFileStorage/README.md`,
+`ios/Packages/Services/StorageApi/README.md`.
 
 - **Wiring:** features see only `StorageApi` (contracts and the Factory keys in `Container+StorageApi.swift`).
   The implementations are registered by the composition root in `Container+StorageRegistration.swift`
@@ -30,7 +32,7 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   `NSFileVersion`, file coordination, bookmarks, security scope, ubiquity) goes in `AppleFileStorage`, which never
   imports Automerge or AutomergeStore. `fastlane lint` checks both sides. A new provider (Google Drive) is a new
   package implementing the two protocols, registered in Integration; the seam needs some changes first (ADR 0073,
-  "Known gaps").
+  "Known gaps"). `DocumentFileStorage` is Android's (ADR 0086): a save there waits only for the working copy.
 
 - Repositories are `*RepositorySQLiteImpl` in SQLiteStore. They write the store first (one SQL
   transaction per call), reload their stream, then write the document, through `SyncWriteGate`.
@@ -66,6 +68,13 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   `Double`; parse input with `Amount(string:)` / `TransactionValidation.parsedAmount`. Dates are INTEGER
   milliseconds (`StoredValue`), the document's precision.
 - **Balances are computed** (`TransactionQueries.balances`); there's no stored balance to keep in step.
+- **An empty file is unreadable, never an empty space.** Parse a file's bytes with `SpaceDocument.parse`, not
+  `Document(data)`: Automerge reads no bytes as a new document, and an interrupted write leaves none (KEEP-142).
+- **What a device keeps for one space is touched only for that space.** Leaving or switching removes or replaces that
+  space's copy alone; only Erase All Data removes everything. Before a kept copy is replaced, it is merged or set aside:
+  "can't be read" isn't "there is none" (KEEP-142).
+- Work started for one document (a background write) holds that document's session, not the store's current one: the
+  user can switch before it runs (KEEP-142).
 - A failed or cancelled document open must never write to the file being opened. While no valid
   document is open, `SyncWriteGate` refuses repository writes before they reach the store (ADR 0033).
 - Favorites, drafts, private recurring rules and reminder settings are local-only (store only), not in

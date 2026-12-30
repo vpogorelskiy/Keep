@@ -1,9 +1,11 @@
 # Keep for Android
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
-`ios/Packages`. So far: the tab bar, a space file in the app's storage with its SQLite copy, and the iOS screens of Home,
-Transactions with search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and
-its account, category, tag and favorite pickers. Settings, the accounts list and the favorite form are placeholders.
+`ios/Packages`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
+search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and its account,
+category, tag and favorite pickers, and Shared access with the recovery screen. The space file is in the app's storage or
+a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row), the accounts
+list and the favorite form are placeholders.
 
 ## Setup (Apple Silicon Mac)
 
@@ -61,8 +63,8 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 
 ## Shared packages on Android
 
-Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, AppLock's `AppLockApi`, AppReview
-(its review prompt does nothing), Accounts, Budgets, Overview and Transactions build for Android, and so do Favorites without
+Every Core and `*Api` package, StorageApi, SQLiteStore, AutomergeStore, LocalFileStorage, DocumentFileStorage, AppLock's `AppLockApi`, AppReview
+(its review prompt does nothing), Accounts, Budgets, Overview, SharedAccess and Transactions build for Android, and so do Favorites without
 its form and the parts of Categories and Tags the transaction form needs. `SharedPackages/Package.swift` is the list, and
 `fastlane lint` keeps it complete.
 
@@ -79,7 +81,7 @@ its form and the parts of Categories and Tags the transaction form needs. `Share
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and LocalFileStorage on an API 34 emulator.
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore, LocalFileStorage and DocumentFileStorage on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes both `Package.resolved` files
 (here and in `SharedPackages/`). armeabi-v7a is only compiled: no test runs on it.
@@ -122,6 +124,7 @@ unstripped ("Unable to strip the following libraries").
 |---|---|
 | `Package.swift`, `Sources/Keep/` | The app module (SwiftUI) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
+| `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; placeholders |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |

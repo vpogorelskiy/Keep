@@ -1,17 +1,19 @@
 import Analytics
+import Assets
 import CoreUI
 import CoreUtilities
 import FactoryKit
 import Foundation
-import Settings
 import SettingsApi
 import SharedAccess
 import SharedAccessApi
 import StorageApi
 
-/// Incoming files need storage (inspection, counts, sync) and Settings use cases.
+/// Incoming files need storage (inspection, counts, sync) and the launch hydration.
 @MainActor
 private struct ContainerIncomingFileCoordinatorDeps: IncomingFileCoordinatorDeps {
+    let storage = SharedSpaceStorage.iCloudDrive
+    let appStoreURL = AppLinks.appStore
     var spaceFileInspector: SpaceFileInspecting { sharedAccessPreviewCase?.inspector ?? Container.shared.spaceFileInspector() }
     var openSharedFileUseCase: OpenSharedFileUseCase { Container.shared.openSharedFileUseCase() }
     var openSpaceCopyUseCase: OpenSpaceCopyUseCase { Container.shared.openSpaceCopyUseCase() }
@@ -40,9 +42,10 @@ private struct ContainerIncomingFileCoordinatorDeps: IncomingFileCoordinatorDeps
     }
 }
 
-/// The Shared access screen needs storage, a Settings use case, and the incoming-file flow.
+/// The Shared access screen needs storage, the network state, and the incoming-file flow.
 @MainActor
 private struct ContainerSharedAccessViewModelDeps: SharedAccessViewModelDeps {
+    let storage = SharedSpaceStorage.iCloudDrive
     var spaceFileInspector: SpaceFileInspecting { sharedAccessPreviewCase?.inspector ?? Container.shared.spaceFileInspector() }
     var cloudSharing: CloudSharingConfigurable { Container.shared.cloudSharingStorage() }
     var documentRecovery: DocumentRecovering { Container.shared.documentRecovery() }
@@ -88,13 +91,14 @@ extension Container {
             .singleton
     }
 
-    /// Shared access needs a Settings use case and the incoming-file flow, which is registered here too.
+    /// Shared access needs the network state and the incoming-file flow, which is registered here too.
     var sharedAccessViewsFactory: Factory<SharedAccessViewsFactory> {
         self {
             MainActor.assumeIsolated {
                 SharedAccessViewsFactoryImpl(
                     deps: ContainerSharedAccessViewModelDeps(),
-                    incomingFiles: self.incomingFileCoordinator()
+                    incomingFiles: self.incomingFileCoordinator(),
+                    recovery: self.documentRecoveryViewModel()
                 )
             }
         }

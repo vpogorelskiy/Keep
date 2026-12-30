@@ -25,7 +25,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
 |-------------------------------------------|-----------------------------------------------------|
 | `App/Integration`                         | everything                                          |
 | `App/AppUI`, feature implementations      | `*Api`, Core, the platform services                 |
-| Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
+| Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
 | Platform UI (`AppleSystemUI`): `App/Integration` only imports it | Core                     |
 | `*Api`                                    | other `*Api`, Core, a platform service's `*Api` product |
@@ -57,7 +57,7 @@ IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePacka
 
 # Services whose sheets, views and prompts the features and the shell use directly.
 PLATFORM_SERVICES = {"AppLock", "AppReview", "Monetization"}
-STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage", "LocalFileStorage"}
+STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage", "LocalFileStorage", "DocumentFileStorage"}
 # One platform's implementation of CoreUI's PlatformPresenters; only Integration registers it (ADR 0082).
 PLATFORM_UI = {"AppleSystemUI"}
 STORAGE_APIS = {"StorageApi", "AutomergeStoreApi"}
@@ -79,7 +79,9 @@ COMBINE_API = re.compile(r"\.(onReceive|publisher)\s*\(|\bTimer\.(publish)\s*\("
 OBSERVABLE_MACRO = re.compile(r"^\s*(?:@\w+\s+)*@Observable\b", re.MULTILINE)
 COMPOSE_OBSERVATION = {"SwiftUI", "SkipFuse"}
 # Shared packages by name; every *Api package and every Core package except the UI one are shared too.
-SHARED_SERVICES = {"StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore", "LocalFileStorage"}
+SHARED_SERVICES = {
+    "StorageApi", "AutomergeStoreApi", "SQLiteStore", "AutomergeStore", "LocalFileStorage", "DocumentFileStorage",
+}
 NOT_SHARED_CORE = {"CoreUI"}
 # Storage providers move bytes; the document core stays platform-neutral (ADR 0073).
 # Package → (modules it may not import, folders checked).
@@ -87,6 +89,7 @@ FORBIDDEN_IMPORTS = {
     "AppleFileStorage": ({"Automerge", "AutomergeStore"}, {"Sources", "Tests"}),
     "AutomergeStore": ({"AppleFileStorage", "UIKit", "SwiftUI", "os"}, {"Sources"}),
     "LocalFileStorage": ({"Automerge", "AutomergeStore"}, {"Sources", "Tests"}),
+    "DocumentFileStorage": ({"Automerge", "AutomergeStore"}, {"Sources", "Tests"}),
 }
 # Package → Apple file APIs its Sources/ may not use, outside comments.
 FORBIDDEN_APIS = {

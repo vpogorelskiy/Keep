@@ -8,9 +8,18 @@ import StorageApi
 final class DocumentLifecycle {
     // MARK: - Constructors
 
-    /// - Parameter onExternalChange: called with what a merge of another device's version brought in.
-    init(onExternalChange: @escaping (DocumentChanges) -> Void) {
+    /// - Parameters:
+    ///   - onExternalChange: called with what a merge of another device's version brought in.
+    ///   - onNeedsWrite: called when an open file asks for a write.
+    ///   - onCopiesUnreadable: called when a file's conflict copies couldn't be read or merged.
+    init(
+        onExternalChange: @escaping (DocumentChanges) -> Void,
+        onNeedsWrite: @escaping (DocumentSession) -> Void,
+        onCopiesUnreadable: @escaping (Error) -> Void
+    ) {
         self.onExternalChange = onExternalChange
+        self.onNeedsWrite = onNeedsWrite
+        self.onCopiesUnreadable = onCopiesUnreadable
     }
 
     // MARK: - Public Methods
@@ -19,7 +28,7 @@ final class DocumentLifecycle {
     /// cancels the open.
     /// - Throws: `DocumentOpenError` when the open fails.
     func open(_ file: SpaceFile) async throws -> DocumentContext {
-        let session = DocumentSession(file: file, document: nil, onExternalChange: onExternalChange)
+        let session = makeSession(file: file, document: nil)
         Logger.shared.info("DocumentLifecycle: opening '\(file.url.lastPathComponent)'")
         let version = try await file.open()
         guard let document = session.document else {
@@ -41,7 +50,7 @@ final class DocumentLifecycle {
         existing: DocumentContext?
     ) async throws -> DocumentContext {
         let injected = SpaceDocument(document: document)
-        let session = DocumentSession(file: file, document: injected, onExternalChange: onExternalChange)
+        let session = makeSession(file: file, document: injected)
         let version: SpaceFileVersion?
         do {
             version = try await Task { try await file.open() }.value
@@ -53,23 +62,26 @@ final class DocumentLifecycle {
         if let existing {
             // The task keeps `existing`, and with it the file's access, alive until the close (which
             // writes pending changes) has finished.
-            Task { await existing.file.close() }
+            Task { await close(existing) }
         }
         return DocumentContext(session: session, document: injected)
     }
 
     /// Closes the context's file, writing pending changes first.
     func close(_ context: DocumentContext) async {
+        // Unlike the write on close, these merge a file that another device changed.
+        await context.session.backgroundWrites.finish()
         await context.file.close()
     }
 
     /// Closes the context's file without writing, for a file that is gone or broken.
     func closeDiscardingChanges(_ context: DocumentContext) async {
+        context.session.backgroundWrites.cancel()
         await context.file.closeDiscardingChanges()
     }
 
     /// Merges the file's conflict copies into the context's document without calling
-    /// `onExternalChange`. Returns true when anything was merged.
+    /// `onExternalChange`. Returns true when they brought in something new.
     func resolveConflicts(in context: DocumentContext) -> Bool {
         context.session.resolveConflictCopies(notify: false)
     }
@@ -77,4 +89,23 @@ final class DocumentLifecycle {
     // MARK: - Private Variables
 
     private let onExternalChange: (DocumentChanges) -> Void
+    private let onNeedsWrite: (DocumentSession) -> Void
+    private let onCopiesUnreadable: (Error) -> Void
+}
+
+// MARK: - Private Methods
+
+private extension DocumentLifecycle {
+    func makeSession(
+        file: SpaceFile,
+        document: SpaceDocument?
+    ) -> DocumentSession {
+        DocumentSession(
+            file: file,
+            document: document,
+            onExternalChange: onExternalChange,
+            onNeedsWrite: onNeedsWrite,
+            onCopiesUnreadable: onCopiesUnreadable
+        )
+    }
 }

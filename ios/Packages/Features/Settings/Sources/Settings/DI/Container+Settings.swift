@@ -1,4 +1,3 @@
-import Analytics
 import FactoryKit
 import SettingsApi
 import StorageApi
@@ -6,27 +5,8 @@ import StorageApi
 extension Container {
     // Views factory is registered in Integration (composition root).
 
-    public var configureCloudSharingUseCase: Factory<ConfigureCloudSharingUseCase> {
-        self { ConfigureCloudSharingUseCaseImpl(cloudSharing: self.cloudSharingStorage()) }
-            .shared
-    }
-
     public var disableCloudSharingUseCase: Factory<DisableCloudSharingUseCase> {
         self { DisableCloudSharingUseCaseImpl(cloudSharing: self.cloudSharingStorage()) }
-            .shared
-    }
-
-    public var openSharedFileUseCase: Factory<OpenSharedFileUseCase> {
-        self {
-            OpenSharedFileUseCaseImpl(
-                cloudSharing: self.cloudSharingStorage(),
-                documentRecovery: self.documentRecovery(),
-                draftRepository: self.draftRepository(),
-                recurringRuleRepository: self.recurringRuleRepository(),
-                recurringReminderRepository: self.recurringReminderRepository(),
-                analytics: self.analyticsService()
-            )
-        }
             .shared
     }
 

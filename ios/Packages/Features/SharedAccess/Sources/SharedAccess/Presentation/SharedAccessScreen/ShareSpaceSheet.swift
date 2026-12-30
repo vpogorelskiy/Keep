@@ -19,30 +19,16 @@ struct ShareSpaceSheet: View {
         ConfirmationSheet(
             heroSystemImage: Icons.SharedAccess.sharedSpace,
             title: Strings.SharedAccess.notSetUpTitle,
-            message: Strings.SharedAccess.shareSheetMessage,
+            message: isPickedFile ? Strings.SharedAccess.PickedFile.shareSheetMessage : Strings.SharedAccess.shareSheetMessage,
             closeLabel: Strings.Common.close,
             closeAccessibilityIdentifier: UITestIdentifiers.SharedAccess.closeSheet,
-            primary: ConfirmationAction(
-                Strings.SharedAccess.share,
-                isEnabled: !viewModel.isWorking,
-                isLoading: viewModel.isWorking,
-                accessibilityIdentifier: UITestIdentifiers.SharedAccess.share
-            ) {
-                viewModel.shareSpace(name: trimmedName)
-            },
-            secondary: ConfirmationAction(
-                Strings.SharedAccess.chooseLocation,
-                role: .neutral,
-                isEnabled: !viewModel.isWorking,
-                accessibilityIdentifier: UITestIdentifiers.SharedAccess.chooseLocation
-            ) {
-                viewModel.chooseAnotherLocation(name: trimmedName)
-            },
+            primary: isPickedFile ? chooseLocationAction : shareAction,
+            secondary: isPickedFile ? nil : chooseLocationAction,
             fitsContent: true,
             onClose: { viewModel.isShowingShareSpace = false },
             content: { nameField }
         )
-        .exportFileSheet(item: Bindable(viewModel).exportFileURL, onExported: viewModel.adoptExportedFile)
+        .exportFileSheet(item: Bindable(viewModel).exportFileURL, onExported: viewModel.adoptExportedFile, onFailed: viewModel.exportFailed)
         .alert(
             Strings.SharedAccess.replaceConfirmTitle(viewModel.fileToReplace ?? ""),
             isPresented: isConfirmingReplace
@@ -64,6 +50,30 @@ struct ShareSpaceSheet: View {
             Text(error.message)
         }
         .trackScreen(.shareSpace)
+    }
+
+    private var shareAction: ConfirmationAction {
+        ConfirmationAction(
+            Strings.SharedAccess.share,
+            isEnabled: !viewModel.isBusy,
+            isLoading: viewModel.isBusy,
+            accessibilityIdentifier: UITestIdentifiers.SharedAccess.share
+        ) {
+            viewModel.shareSpace(name: trimmedName)
+        }
+    }
+
+    /// The only way to save a space where the app has no folder of its own.
+    private var chooseLocationAction: ConfirmationAction {
+        ConfirmationAction(
+            isPickedFile ? Strings.SharedAccess.PickedFile.chooseLocation : Strings.SharedAccess.chooseLocation,
+            role: isPickedFile ? .standard : .neutral,
+            isEnabled: !viewModel.isBusy,
+            isLoading: isPickedFile && viewModel.isBusy,
+            accessibilityIdentifier: UITestIdentifiers.SharedAccess.chooseLocation
+        ) {
+            viewModel.chooseAnotherLocation(name: trimmedName)
+        }
     }
 
     private var nameField: some View {
@@ -107,6 +117,8 @@ struct ShareSpaceSheet: View {
     private let viewModel: SharedAccessViewModel
     @State private var name: String
 
+    private var isPickedFile: Bool { viewModel.storage == .pickedFile }
+
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -130,8 +142,8 @@ struct ShareSpaceSheet: View {
     }
 }
 
-/// Leave Shared Space (owner or participant): this iPhone switches to its own copy, and the file stays
-/// in iCloud unchanged. The app can't end other people's access, so the owner's version points to
+/// Leave Shared Space (owner or participant): this device switches to its own copy, and the file stays
+/// where it is, unchanged. The app can't end other people's access, so the owner's version points to
 /// Files for that.
 struct LeaveSharedSpaceSheet: View {
     // MARK: - Constructors
@@ -183,9 +195,14 @@ struct LeaveSharedSpaceSheet: View {
     /// The owner's version says the people invited keep editing: only the owner can remove that
     /// access, in Files (Show in Files).
     private var message: String {
-        status.role == .owner
-            ? Strings.SharedAccess.leaveConfirmMessageOwner(status.spaceName)
-            : Strings.SharedAccess.leaveConfirmMessage(status.spaceName)
+        switch viewModel.storage {
+        case .pickedFile:
+            Strings.SharedAccess.PickedFile.leaveConfirmMessage(status.spaceName)
+        case .iCloudDrive where status.role == .owner:
+            Strings.SharedAccess.leaveConfirmMessageOwner(status.spaceName)
+        case .iCloudDrive:
+            Strings.SharedAccess.leaveConfirmMessage(status.spaceName)
+        }
     }
 
     private var showInFilesAction: ConfirmationAction {

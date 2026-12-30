@@ -17,7 +17,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         snapshot.permission = .viewOnly
         let sut = makeSUT(resources: FakeResources(snapshots: [url.path: snapshot]))
 
-        let facts = try await sut.inspect(url: url) {}
+        let facts = try await sut.inspect(url: url) { _ in }
 
         XCTAssertEqual(facts.spaceName, "Family space")
         XCTAssertTrue(facts.isInICloud)
@@ -33,7 +33,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         let url = URL(fileURLWithPath: "/tmp/Family space.keep")
         let sut = makeSUT(linked: url, resources: FakeResources(snapshots: [url.path: FileResourceSnapshot()]))
 
-        let facts = try await sut.inspect(url: url) {}
+        let facts = try await sut.inspect(url: url) { _ in }
 
         XCTAssertTrue(facts.isActiveFile)
     }
@@ -45,7 +45,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         same.identifier = AnyHashable("file-1")
         let sut = makeSUT(linked: linked, resources: FakeResources(snapshots: [incoming.path: same, linked.path: same]))
 
-        let facts = try await sut.inspect(url: incoming) {}
+        let facts = try await sut.inspect(url: incoming) { _ in }
 
         XCTAssertTrue(facts.isActiveFile)
     }
@@ -59,7 +59,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         second.identifier = AnyHashable("file-2")
         let sut = makeSUT(linked: linked, resources: FakeResources(snapshots: [incoming.path: first, linked.path: second]))
 
-        let facts = try await sut.inspect(url: incoming) {}
+        let facts = try await sut.inspect(url: incoming) { _ in }
 
         XCTAssertFalse(facts.isActiveFile)
     }
@@ -69,7 +69,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         let sut = makeSUT(resources: FakeResources(snapshots: [:]))
 
         do {
-            _ = try await sut.inspect(url: url) {}
+            _ = try await sut.inspect(url: url) { _ in }
             XCTFail("expected an error")
         } catch {
             XCTAssertEqual(error as? DocumentOpenError, .missing)
@@ -91,7 +91,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         let url = URL(fileURLWithPath: "/tmp/Inbox/Family space.keep")
         let sut = makeSUT(resources: FakeResources(snapshots: [url.path: FileResourceSnapshot()]))
 
-        let facts = try await sut.inspect(url: url) {}
+        let facts = try await sut.inspect(url: url) { _ in }
 
         XCTAssertFalse(facts.isInICloud)
         XCTAssertFalse(facts.isShared)
@@ -109,7 +109,7 @@ final class SpaceFileInspectorTests: XCTestCase {
         )
         let downloading = DownloadFlag()
 
-        _ = try await sut.inspect(url: url) { downloading.set() }
+        _ = try await sut.inspect(url: url) { _ in downloading.set() }
 
         XCTAssertTrue(downloading.value)
     }
@@ -127,7 +127,7 @@ final class SpaceFileInspectorTests: XCTestCase {
             }
         )
 
-        let facts = try await sut.inspect(url: url) {}
+        let facts = try await sut.inspect(url: url) { _ in }
 
         XCTAssertEqual(facts.content, .newerFormat)
         XCTAssertEqual(checked.value, FakeResources.contents)

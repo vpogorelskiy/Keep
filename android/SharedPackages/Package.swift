@@ -37,6 +37,7 @@ let package = Package(
         .package(path: "../../ios/Packages/Features/OverviewApi"),
         .package(path: "../../ios/Packages/Features/RecurringApi"),
         .package(path: "../../ios/Packages/Features/SettingsApi"),
+        .package(path: "../../ios/Packages/Features/SharedAccess"),
         .package(path: "../../ios/Packages/Features/SharedAccessApi"),
         .package(path: "../../ios/Packages/Features/Tags"),
         .package(path: "../../ios/Packages/Features/TagsApi"),
@@ -48,6 +49,7 @@ let package = Package(
         .package(path: "../../ios/Packages/Services/AppReview"),
         .package(path: "../../ios/Packages/Services/AutomergeStore"),
         .package(path: "../../ios/Packages/Services/AutomergeStoreApi"),
+        .package(path: "../../ios/Packages/Services/DocumentFileStorage"),
         .package(path: "../../ios/Packages/Services/LocalFileStorage"),
         .package(path: "../../ios/Packages/Services/SQLiteStore"),
         .package(path: "../../ios/Packages/Services/StorageApi")
@@ -80,6 +82,7 @@ let package = Package(
                 .product(name: "OverviewApi", package: "OverviewApi"),
                 .product(name: "RecurringApi", package: "RecurringApi"),
                 .product(name: "SettingsApi", package: "SettingsApi"),
+                .product(name: "SharedAccess", package: "SharedAccess"),
                 .product(name: "SharedAccessApi", package: "SharedAccessApi"),
                 .product(name: "Tags", package: "Tags"),
                 .product(name: "TagsApi", package: "TagsApi"),
@@ -91,6 +94,7 @@ let package = Package(
                 .product(name: "AppReview", package: "AppReview"),
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
+                .product(name: "DocumentFileStorage", package: "DocumentFileStorage"),
                 .product(name: "LocalFileStorage", package: "LocalFileStorage"),
                 .product(name: "SQLiteStore", package: "SQLiteStore"),
                 .product(name: "StorageApi", package: "StorageApi")

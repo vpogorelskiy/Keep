@@ -1,21 +1,17 @@
 import Analytics
 import Assets
 import CoreUI
-#if ALLOW_IAP_BYPASS
-import FactoryKit
-#endif
 import StorageApi
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Blocks the app until it has a valid space file: full-screen, with no way to dismiss it.
 ///
-/// Sits over `MainTabView` as an overlay, so the file pickers present over it normally.
+/// The app's root lays it over the tabs, so the file pickers present over it normally.
 struct DocumentRecoveryScreen: View {
     // MARK: - Constructors
 
     init(viewModel: DocumentRecoveryViewModel) {
-        _viewModel = Bindable(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     // MARK: - UI Structure
@@ -37,25 +33,26 @@ struct DocumentRecoveryScreen: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityIdentifier(UITestIdentifiers.DocumentRecovery.screen)
-        #if ALLOW_IAP_BYPASS
-        .overlay(alignment: .topTrailing) { stopSimulationButton }
-        #endif
         .trackScreen(.documentRecovery)
         .documentBrowserSheet(
             isPresented: $viewModel.isPickingFile,
-            contentTypes: [keepDocumentType],
+            type: keepDocumentType,
             confirmation: DocumentOpenConfirmation(
-                title: Strings.AppUI.openFileWarningTitle,
-                message: Strings.AppUI.openFileWarningMessage,
+                title: Strings.DocumentRecovery.replaceDataTitle,
+                message: Strings.DocumentRecovery.replaceDataMessage,
                 cancelTitle: Strings.Common.cancel,
                 confirmTitle: Strings.Common.confirm
             ),
             onOpen: viewModel.openPickedFile
         )
-        .exportFileSheet(item: $viewModel.exportFileURL, onExported: viewModel.adoptExportedFile)
+        .exportFileSheet(
+            item: $viewModel.exportFileURL,
+            onExported: viewModel.adoptExportedFile,
+            onFailed: viewModel.exportFailed
+        )
         .shareFileSheet(fileURL: newFileURL, isPresented: $viewModel.isSharingFile)
         .alert(
-            Strings.AppUI.openFileWarningTitle,
+            Strings.DocumentRecovery.replaceDataTitle,
             isPresented: isConfirmingIncomingFile
         ) {
             Button(Strings.Common.cancel, role: .cancel) {}
@@ -64,7 +61,7 @@ struct DocumentRecoveryScreen: View {
             }
             .disabled(viewModel.isBusy)
         } message: {
-            Text(Strings.AppUI.openFileWarningMessage)
+            Text(Strings.DocumentRecovery.replaceDataMessage)
         }
     }
 
@@ -98,7 +95,7 @@ struct DocumentRecoveryScreen: View {
                 ForEach(viewModel.cardActions, id: \.self) { action in
                     Button { viewModel.perform(action) } label: {
                         FormRow(
-                            action.title,
+                            title(of: action),
                             titleColor: AppColors.Text.primary.opacity(viewModel.isBusy ? Constants.busyRowOpacity : 1),
                             accessory: action.opensAnotherScreen ? .chevron : .none,
                             showsSeparator: action != viewModel.cardActions.last
@@ -135,7 +132,7 @@ struct DocumentRecoveryScreen: View {
                     .accessibilityIdentifier(UITestIdentifiers.DocumentRecovery.feedback)
             }
             if let action = viewModel.primaryAction {
-                PrimaryActionButton(viewModel.isRetrying ? Strings.AppUI.documentRecoveryTrying : action.title) {
+                PrimaryActionButton(viewModel.isRetrying ? Strings.DocumentRecovery.trying : title(of: action)) {
                     viewModel.perform(action)
                 }
                 // Not `.disabled`: that dims the label again and "Trying…" becomes unreadable.
@@ -144,7 +141,7 @@ struct DocumentRecoveryScreen: View {
                 .accessibilityIdentifier(action.identifier)
             }
             if let action = viewModel.textAction {
-                Button(action.title) { viewModel.perform(action) }
+                Button(title(of: action)) { viewModel.perform(action) }
                     .font(AppFonts.headline)
                     .foregroundStyle(AppColors.accent)
                     .frame(minHeight: Size.touchTarget)
@@ -162,22 +159,9 @@ struct DocumentRecoveryScreen: View {
         if case .newFileSaved(let fileURL) = viewModel.screen { fileURL } else { nil }
     }
 
-    #if ALLOW_IAP_BYPASS
-    /// Developer builds only: the screen blocks Settings, so simulations end from here.
-    @ViewBuilder private var stopSimulationButton: some View {
-        if UITestLaunchConfigurator.recoveryCaseName == nil {
-            Button(Constants.stopSimulation) {
-                Task { await Container.shared.appUIDeps().stopDocumentFailureSimulation() }
-            }
-            .font(.footnote)
-            .padding(.horizontal, Spacing.md)
-        }
-    }
-    #endif
-
     // MARK: - Private Variables
 
-    @Bindable private var viewModel: DocumentRecoveryViewModel
+    @State private var viewModel: DocumentRecoveryViewModel
 
     private var isConfirmingIncomingFile: Binding<Bool> {
         Binding(
@@ -190,8 +174,8 @@ struct DocumentRecoveryScreen: View {
         Copy(viewModel.screen)
     }
 
-    private var keepDocumentType: UTType {
-        .document(
+    private var keepDocumentType: DocumentType {
+        DocumentType(
             identifier: AutomergeDocumentFileNaming.typeIdentifier(in: .main),
             fileExtension: AutomergeDocumentFileNaming.fileExtension
         )
@@ -204,10 +188,23 @@ struct DocumentRecoveryScreen: View {
         static let heroIconSize: CGFloat = 28
         static let titleSpacing: CGFloat = 6
         static let busyRowOpacity: Double = 0.35
-        #if ALLOW_IAP_BYPASS
-        static let stopSimulation = "Stop Simulation"
-        #endif
         static let busyButtonOpacity: Double = 0.6
+    }
+}
+
+// MARK: - Private Methods
+
+private extension DocumentRecoveryScreen {
+    func title(of action: DocumentRecoveryViewModel.Action) -> String {
+        switch action {
+        case .tryAgain: Strings.Common.tryAgain
+        case .useLocalStorage: Strings.DocumentRecovery.useLocal
+        case .saveToNewFile:
+            viewModel.storage == .pickedFile ? Strings.DocumentRecovery.saveNewPickedFile : Strings.DocumentRecovery.saveNew
+        case .openAnotherFile: Strings.DocumentRecovery.openAnother
+        case .shareFile: Strings.DocumentRecovery.shareFile
+        case .done: Strings.Common.done
+        }
     }
 }
 
@@ -224,19 +221,19 @@ private struct Copy {
     init(_ screen: DocumentRecoveryViewModel.Screen?) {
         switch screen {
         case .newFileSaved:
-            icon = Icons.AppUI.documentSaved
+            icon = Icons.SharedAccess.documentSaved
             iconTint = AppColors.accent
             iconBackground = AppColors.accentSoft
-            title = Strings.AppUI.documentRecoverySavedTitle
-            body = Strings.AppUI.documentRecoverySavedBody
+            title = Strings.DocumentRecovery.savedTitle
+            body = Strings.DocumentRecovery.savedBody
             footnote = nil
         case .fileProblem, nil:
-            icon = Icons.AppUI.documentProblem
+            icon = Icons.SharedAccess.documentProblem
             iconTint = AppColors.Text.secondary
             iconBackground = AppColors.Background.surfaceRaised
-            title = Strings.AppUI.documentRecoveryProblemTitle
-            body = Strings.AppUI.documentRecoveryProblemBody
-            footnote = Strings.AppUI.documentRecoveryProblemFootnote
+            title = Strings.DocumentRecovery.problemTitle
+            body = Strings.DocumentRecovery.problemBody
+            footnote = Strings.DocumentRecovery.problemFootnote
         }
     }
 }
@@ -244,24 +241,13 @@ private struct Copy {
 private extension DocumentRecoveryViewModel.Feedback {
     var message: String {
         switch self {
-        case .stillCantOpen: Strings.AppUI.documentRecoveryStillCantOpen
-        case .actionFailed: Strings.AppUI.documentRecoveryActionFailed
+        case .stillCantOpen: Strings.DocumentRecovery.stillCantOpen
+        case .actionFailed: Strings.DocumentRecovery.actionFailed
         }
     }
 }
 
 private extension DocumentRecoveryViewModel.Action {
-    var title: String {
-        switch self {
-        case .tryAgain: Strings.Common.tryAgain
-        case .useLocalStorage: Strings.AppUI.documentRecoveryUseLocal
-        case .saveToNewFile: Strings.AppUI.documentRecoverySaveNew
-        case .openAnotherFile: Strings.AppUI.documentRecoveryOpenAnother
-        case .shareFile: Strings.AppUI.documentRecoveryShareFile
-        case .done: Strings.Common.done
-        }
-    }
-
     var opensAnotherScreen: Bool {
         switch self {
         case .saveToNewFile, .openAnotherFile: true

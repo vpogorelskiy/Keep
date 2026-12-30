@@ -1,7 +1,4 @@
 import SwiftUI
-#if canImport(UniformTypeIdentifiers)
-import UniformTypeIdentifiers
-#endif
 
 public extension View {
     /// Presents the system share sheet for `fileURL` while `isPresented` is `true`.
@@ -40,55 +37,54 @@ public extension View {
 
     /// Presents the system picker that moves `item`'s file to a location the user chooses, while `item` isn't `nil`.
     ///
-    /// `onExported` receives the file's new URL. `item` becomes `nil` when the picker closes.
+    /// `onExported` receives the file's new URL. `item` becomes `nil` when the picker closes. `onFailed` runs when
+    /// the file couldn't be saved there, which iOS never reports.
     func exportFileSheet(
         item: Binding<URL?>,
-        onExported: @escaping (URL) -> Void
+        onExported: @escaping (URL) -> Void,
+        onFailed: @escaping (Error) -> Void
     ) -> some View {
         modifier(PlatformPresenterModifier { presenters in
-            presenters.exportPicker(item: item, onExported: onExported)
+            presenters.exportPicker(item: item, onExported: onExported, onFailed: onFailed)
         })
     }
 
-    // The document pickers take `UTType`s, which Android lacks; its pickers come with the Android screens.
-    #if canImport(UniformTypeIdentifiers)
-    /// Presents the system picker for opening one document of `contentTypes` in place, while `isPresented` is `true`.
+    /// Presents the system picker for opening one document of `type` in place, while `isPresented` is `true`.
     func openDocumentSheet(
         isPresented: Binding<Bool>,
-        contentTypes: [UTType],
+        type: DocumentType,
         onPick: @escaping (URL) -> Void
     ) -> some View {
         modifier(PlatformPresenterModifier { presenters in
-            presenters.openPicker(contentTypes: contentTypes, isPresented: isPresented, onPick: onPick)
+            presenters.openPicker(type: type, isPresented: isPresented, onPick: onPick)
         })
     }
 
-    /// Presents a full-screen document browser for opening one document of `contentTypes`, while `isPresented` is
+    /// Presents a full-screen document browser for opening one document of `type`, while `isPresented` is
     /// `true`.
     ///
     /// A tap on a document asks `confirmation` first; `onOpen` runs only after the user confirms.
     func documentBrowserSheet(
         isPresented: Binding<Bool>,
-        contentTypes: [UTType],
+        type: DocumentType,
         confirmation: DocumentOpenConfirmation,
         onOpen: @escaping (URL) -> Void
     ) -> some View {
         modifier(PlatformPresenterModifier { presenters in
             presenters.documentBrowser(
-                contentTypes: contentTypes,
+                type: type,
                 confirmation: confirmation,
                 isPresented: isPresented,
                 onOpen: onOpen
             )
         })
     }
-    #endif
 
     /// Presents `content` as a popover anchored to this view, on iPhone too, while `isPresented` is `true`.
     ///
     /// While `canDismiss()` is `false`, a tap outside the popover runs `onDismissAttempt` and the popover stays.
-    /// `content` is built in a new presentation: pass any environment it needs explicitly. Without Android
-    /// presenters, Android shows `content` in a sheet at medium or large height and doesn't ask `canDismiss`:
+    /// `content` is built in a new presentation: pass any environment it needs explicitly.
+    /// Android shows `content` in a sheet at medium or large height and doesn't ask `canDismiss`:
     /// SkipUI offers popovers only on tab content.
     func anchoredPopover(
         isPresented: Binding<Bool>,

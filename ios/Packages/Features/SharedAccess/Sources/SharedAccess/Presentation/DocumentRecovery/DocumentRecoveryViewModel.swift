@@ -2,7 +2,11 @@ import Analytics
 import CoreUtilities
 import Foundation
 import Observation
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import SettingsApi
+import SharedAccessApi
 import StorageApi
 
 /// Frozen states for screenshots, chosen by `--ui-recovery-case`.
@@ -20,6 +24,7 @@ public enum DocumentRecoveryPreviewCase: String {
 /// Services `DocumentRecoveryViewModel` needs, supplied by the composition root.
 @MainActor
 public protocol DocumentRecoveryViewModelDeps {
+    var storage: SharedSpaceStorage { get }
     var documentOpenCoordinator: any DocumentOpenCoordinating { get }
     var documentRecovery: DocumentRecovering { get }
     var openSharedFileUseCase: OpenSharedFileUseCase { get }
@@ -35,8 +40,8 @@ public protocol DocumentRecoveryViewModelDeps {
 /// State and actions of the blocking recovery screen.
 @MainActor
 @Observable
-final class DocumentRecoveryViewModel {
-    typealias Deps = DocumentRecoveryViewModelDeps
+public final class DocumentRecoveryViewModel {
+    public typealias Deps = DocumentRecoveryViewModelDeps
 
     enum Screen: Equatable {
         case fileProblem
@@ -59,6 +64,9 @@ final class DocumentRecoveryViewModel {
 
     // MARK: - Public Variables
 
+    var storage: SharedSpaceStorage { deps.storage }
+    /// Also behind the overlay that shows while a chosen file opens.
+    var documentOpenCoordinator: any DocumentOpenCoordinating { deps.documentOpenCoordinator }
     private(set) var isRetrying = false
     private(set) var isWorking = false
     private(set) var feedback: Feedback?
@@ -89,7 +97,8 @@ final class DocumentRecoveryViewModel {
     var primaryAction: Action? {
         switch screen {
         case .fileProblem: .tryAgain
-        case .newFileSaved: .shareFile
+        // A picked file is shared in the app that stores it.
+        case .newFileSaved: storage == .pickedFile ? .done : .shareFile
         case nil: nil
         }
     }
@@ -103,28 +112,25 @@ final class DocumentRecoveryViewModel {
 
     var textAction: Action? {
         switch screen {
-        case .newFileSaved: .done
+        case .newFileSaved: storage == .pickedFile ? nil : .done
         case .fileProblem, nil: nil
         }
     }
 
+    /// A picked file is written while `exportFileURL` is still set: the picker closes first, and the storage can
+    /// take many seconds.
     var isBusy: Bool {
-        isRetrying || isWorking
+        isRetrying || isWorking || (storage == .pickedFile && exportFileURL != nil)
     }
 
     // MARK: - Constructors
 
-    init(deps: Deps) {
+    public init(deps: Deps) {
         self.deps = deps
         applyPreviewCase()
     }
 
     // MARK: - Public Methods
-
-    /// Forgets the feedback once ``screen`` is gone, so a later problem doesn't open with it.
-    func screenClosed() {
-        feedback = nil
-    }
 
     func perform(_ action: Action) {
         guard !isBusy else { return }
@@ -149,23 +155,12 @@ final class DocumentRecoveryViewModel {
         }
     }
 
-    /// A file opened from outside the app while this screen is up: it goes through the same
-    /// overwrite prompt as Open Another File.
-    func confirmIncomingFile(_ url: URL) {
-        guard url.isFileURL else {
-            Logger.shared.warning("[DocumentRecovery] ignoring a URL that isn't a file: \(url.scheme ?? "")")
-            return
-        }
-        // While an action runs, the prompt waits: Confirm only opens it once the screen is free.
-        incomingFileURL = url
-    }
-
     /// The user confirmed the overwrite prompt for a file opened from outside the app.
     func openIncomingFile() {
         guard let url = incomingFileURL else { return }
         incomingFileURL = nil
         guard !isBusy else {
-            Logger.shared.warning("[DocumentRecovery] not opening '\(url.lastPathComponent)': another action is running")
+            CoreUtilities.Logger.shared.warning("[DocumentRecovery] not opening '\(url.lastPathComponent)': another action is running")
             return
         }
         openPickedFile(url)
@@ -177,7 +172,7 @@ final class DocumentRecoveryViewModel {
             do {
                 try await self.deps.openSharedFileUseCase.execute(url: url)
             } catch DocumentOpenError.cancelled {
-                Logger.shared.info("[DocumentRecovery] opening the chosen file was cancelled")
+                CoreUtilities.Logger.shared.info("[DocumentRecovery] opening the chosen file was cancelled")
             }
         }
     }
@@ -191,6 +186,12 @@ final class DocumentRecoveryViewModel {
         }
     }
 
+    /// The new file couldn't be saved to the location the user chose.
+    func exportFailed(_ error: Error) {
+        exportFileURL = nil
+        run { throw error }
+    }
+
     // MARK: - Private Variables
 
     private let deps: Deps
@@ -200,6 +201,27 @@ final class DocumentRecoveryViewModel {
 
     private enum Constants {
         static let previewFileName = "Keep Space.keep"
+    }
+}
+
+// MARK: - DocumentRecoveryHandling
+
+extension DocumentRecoveryViewModel: DocumentRecoveryHandling {
+    public var isShowing: Bool { screen != nil }
+
+    /// Forgets the feedback once ``screen`` is gone, so a later problem doesn't open with it.
+    public func screenClosed() {
+        feedback = nil
+    }
+
+    /// It goes through the same overwrite prompt as Open Another File.
+    public func confirmIncomingFile(_ url: URL) {
+        guard url.isFileURL else {
+            CoreUtilities.Logger.shared.warning("[DocumentRecovery] ignoring a URL that isn't a file: \(url.scheme ?? "")")
+            return
+        }
+        // While an action runs, the prompt waits: Confirm only opens it once the screen is free.
+        incomingFileURL = url
     }
 }
 
@@ -241,7 +263,8 @@ private extension DocumentRecoveryViewModel {
             do {
                 try await operation()
             } catch {
-                Logger.shared.error("[DocumentRecovery] action failed: \(error)")
+                CoreUtilities.Logger.shared.error("[DocumentRecovery] action failed: \(error)")
+                deps.analytics.trackError(layer: .presentation, error: error)
                 feedback = .actionFailed
             }
             isWorking = false
