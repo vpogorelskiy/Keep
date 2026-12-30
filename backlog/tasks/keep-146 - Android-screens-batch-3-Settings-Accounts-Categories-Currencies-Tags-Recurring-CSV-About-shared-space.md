@@ -3,10 +3,11 @@ id: KEEP-146
 title: >-
   Android screens, batch 3: Settings, Accounts, Categories, Currencies, Tags,
   Recurring, CSV, About, shared space
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T10:55:00Z'
+updated_date: '2026-12-30T21:43:00Z'
 labels:
   - android
   - skip
@@ -17,6 +18,7 @@ dependencies:
   - KEEP-138
   - KEEP-142
   - KEEP-143
+  - KEEP-203
 type: feature
 project: android
 ordinal: 23000
