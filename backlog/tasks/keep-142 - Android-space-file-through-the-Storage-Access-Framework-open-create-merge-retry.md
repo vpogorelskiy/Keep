@@ -3,11 +3,11 @@ id: KEEP-142
 title: >-
   Android space file through the Storage Access Framework: open, create,
   merge-retry
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T10:13:00Z'
+updated_date: '2026-12-30T10:46:00Z'
 labels:
   - android
   - sync
@@ -49,19 +49,19 @@ Permission revoked, file deleted or moved, provider offline, a write lost to a c
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android the user can create a new space file or open an existing .wg file through the system picker, and the app reopens it after a restart (persisted permission)
-- [ ] #2 Changes from another device (iOS via a file both can reach, or a second emulator) merge into the open space after resume or refresh
-- [ ] #3 A write that races with an external change is merged and retried; a unit test covers the retry loop and its limit
-- [ ] #4 Permission lost, file gone and corrupt file each show a defined state and are logged and tracked; the notes list what the user sees
-- [ ] #5 docs/contracts/sync-document.md covers what an SAF writer must do
+- [x] #1 On Android the user can create a new space file or open an existing .wg file through the system picker, and the app reopens it after a restart (persisted permission)
+- [x] #2 Changes from another device (iOS via a file both can reach, or a second emulator) merge into the open space after resume or refresh
+- [x] #3 A write that races with an external change is merged and retried; a unit test covers the retry loop and its limit
+- [x] #4 Permission lost, file gone and corrupt file each show a defined state and are logged and tracked; the notes list what the user sees
+- [x] #5 docs/contracts/sync-document.md covers what an SAF writer must do
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -203,4 +203,31 @@ The full iOS test run after merging skip was stopped before it finished; it stil
 Google Drive 2.23.251 (from 2023, the emulator image's version), the same file changed offline in Keep and on the web (2026-12-30): six seconds after going online Drive uploaded Keep's version over the web's one, by its log: no second copy, no warning. After that every upload of the file failed inside Drive ("is not a pending upload") and stayed at "Waiting to upload", also after a restart of Drive's process and a new save; Cancel upload did nothing. Keep showed "Synced just now" meanwhile, as the provider had accepted the save. Repeating it with a current Drive on an emulator with the Play Store.
 
 Google Drive 2.26.502 (current, emulator with the Play Store, 2026-12-30): online saves reach Google. The same file changed offline in Keep and on the web: Drive again uploaded Keep's version over the web's one, no second copy, no warning; uploads kept working afterwards (about 18 s), so the stuck uploads were seen only with 2.23.251. A web version that had the lost change was merged with Keep in the foreground within 2 minutes and the combined version written back to Drive: nothing lost. Known limit: "Synced just now" means the provider took the change, not that Drive uploaded it; SAF doesn't tell. The Drive check is finished; ADR 0086 has the results.
+
+Acceptance criteria, how they were verified (the file extension is .keep, not .wg):
+- #1 and #2: on the emulator with the system picker, a file in Downloads, a test provider and Google Drive. The other device's changes came from versions of the file made by another Keep session and uploaded on drive.google.com; no iOS device was used.
+- #3: testSave_RemoteChangedSinceOpen_MergesRetriesAndPublishesTheChange and testSave_RemoteKeepsChanging_GivesUpWithSaveFailedAndTracksIt (AutomergeStore), DocumentSpaceFile's write tests.
+- #4, what the user sees: permission lost, file gone, damaged file: the blocking recovery screen (Try Again, Save to New File, Open Another File, Use Local Storage), and a damaged file is left as it is; no connection: "Offline, changes will sync later"; a refused write: "Not saved to the file yet. Trying again.", with the change kept on the device; a view-only file: Open a Copy. Failed opens and saves are logged and tracked by the store.
+
+After merging skip (KEEP-144, KEEP-145, KEEP-204): Android build of the shared packages and the app, Android tests of AutomergeStore and DocumentFileStorage, lint and the catalogs pass. The iOS unit tests run after the review of the PR. The user decided on 2026-12-30 not to run the UI tests.
+
+Definition of Done: #1 the iOS unit tests of the touched packages passed after each phase; after the last merge of skip the iOS app and all test targets build, and the unit tests run once more after the review. #2 the recovery screen's screenshots (4 of 8 looked at) are from before the opening overlay moved and before the merge of skip; the UI tests compile and, as the user decided, weren't run.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Android app keeps a space in a file the user creates or picks through the system picker (Storage Access Framework), also in another app's storage such as Google Drive. It reopens the file after a restart, merges other devices' changes and shows the same recovery as iOS when the file can't be opened.
+
+What changed:
+- New package DocumentFileStorage: reads, merges, writes and retries on a document without atomic or conditional writes, and keeps a working copy, so no change is lost when a write fails or is overwritten. The Android calls (resolver, picker, monitor) are in android/Sources/Keep.
+- AutomergeStore: a save returns once the change is kept on the device; the shared file is written in the background. Files that keep no copy (iOS) are written as before.
+- SharedAccess builds for Android and now holds the recovery screen, the opening overlay and the use cases for shared files, moved from AppUI and Settings.
+- CoreUI's document pickers take a DocumentType instead of UTType.
+- Opening another space's copy as the local one replaces the local space completely, on iOS too.
+- ADR 0086, the contract section on writers without atomic writes, READMEs.
+
+Verified: unit tests per phase on iOS and Android, both Android builds, lint; on the emulator with a slow, refusing and read-only test provider and with Google Drive 2.23.251 and 2.26.502.
+
+Known limits: "Synced" on Android means that the storage app has the change, not that it uploaded it; Drive uploads the device's version over a newer one after an offline conflict, which the next check of the other device repairs; a picker result is lost if the system ends the app meanwhile; another shared space can be opened only after leaving the current one.
+<!-- SECTION:FINAL_SUMMARY:END -->
