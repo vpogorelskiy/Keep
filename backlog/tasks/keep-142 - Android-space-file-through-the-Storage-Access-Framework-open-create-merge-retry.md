@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T09:50:00Z'
+updated_date: '2026-12-30T10:13:00Z'
 labels:
   - android
   - sync
@@ -201,4 +201,6 @@ Not finished: the same file changed offline in Keep and on the web at once (the 
 The full iOS test run after merging skip was stopped before it finished; it still has to run.
 
 Google Drive 2.23.251 (from 2023, the emulator image's version), the same file changed offline in Keep and on the web (2026-12-30): six seconds after going online Drive uploaded Keep's version over the web's one, by its log: no second copy, no warning. After that every upload of the file failed inside Drive ("is not a pending upload") and stayed at "Waiting to upload", also after a restart of Drive's process and a new save; Cancel upload did nothing. Keep showed "Synced just now" meanwhile, as the provider had accepted the save. Repeating it with a current Drive on an emulator with the Play Store.
+
+Google Drive 2.26.502 (current, emulator with the Play Store, 2026-12-30): online saves reach Google. The same file changed offline in Keep and on the web: Drive again uploaded Keep's version over the web's one, no second copy, no warning; uploads kept working afterwards (about 18 s), so the stuck uploads were seen only with 2.23.251. A web version that had the lost change was merged with Keep in the foreground within 2 minutes and the combined version written back to Drive: nothing lost. Known limit: "Synced just now" means the provider took the change, not that Drive uploaded it; SAF doesn't tell. The Drive check is finished; ADR 0086 has the results.
 <!-- SECTION:NOTES:END -->

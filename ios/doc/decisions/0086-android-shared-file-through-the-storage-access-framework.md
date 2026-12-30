@@ -41,8 +41,15 @@ good unless that device's copy is gone too (app deleted, space left).
 **Google Drive's app as the provider** (emulator, 2026-12-30): it keeps its own copy of the document on the device. Creating
 took about 2 seconds, a save about half a second, and an edit and a restart in airplane mode worked, so being offline at
 launch didn't lead to the recovery screen. A version uploaded on the web was merged when the app came back to the
-foreground; how soon it arrives while the app stays open wasn't measured, nor what Drive does when a document changes both
-offline on the device and on the web.
+foreground, and within two minutes while the app stayed open (one measurement; the app checks every 30 seconds, the rest is
+Drive's).
+
+When a document changes both offline on the device and on the web, Drive uploads the device's version over the web's one,
+without a second copy or a warning (versions 2.23.251 and 2.26.502). The changes of the web's version are then missing from
+the file until the device that made them merges its copy back, which the contract provides for; a later upload that had
+them was merged and written back. Drive 2.23.251 also stopped uploading the document after such a conflict, while its
+provider kept accepting saves; 2.26.502 didn't. The provider doesn't tell whether an upload is due, so "Synced" on Android
+means that the provider has the change, not that the cloud has it.
 
 **Rejected alternatives:**
 - *Modification date and size as the version:* providers round or omit them, so a change could be missed and overwritten.
