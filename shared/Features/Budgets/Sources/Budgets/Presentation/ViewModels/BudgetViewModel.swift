@@ -150,6 +150,6 @@ private extension BudgetViewModel {
 
     /// "November": the standalone month name.
     func monthName(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.wide))
+        date.formatted(.dateTime.month(.wide).locale(.app))
     }
 }

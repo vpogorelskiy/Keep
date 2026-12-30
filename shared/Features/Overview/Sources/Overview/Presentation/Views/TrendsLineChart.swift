@@ -46,7 +46,7 @@ struct TrendsLineChart: View {
     // MARK: - Private Variables
 
     private var axis: TrendsAxis {
-        TrendsAxis(granularity: trends.granularity, bucketStarts: trends.bucketStarts, periodKind: periodKind, calendar: .current)
+        TrendsAxis(granularity: trends.granularity, bucketStarts: trends.bucketStarts, periodKind: periodKind, calendar: .app)
     }
 
     // MARK: - Constants

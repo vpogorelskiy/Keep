@@ -23,10 +23,13 @@ public final class AppDateFormatter {
 
     /// - Parameters:
     ///   - storage: Where the selected format is persisted.
-    ///   - locale: Locale used for month names and the system formats.
-    public init(storage: UserDefaultsStorageProtocol, locale: Locale = .autoupdatingCurrent) {
+    ///   - locale: Locale used for month names and the system formats; `nil` follows `Locale.app`.
+    public init(
+        storage: UserDefaultsStorageProtocol,
+        locale: Locale? = nil
+    ) {
         self.storage = storage
-        self.locale = locale
+        self.fixedLocale = locale
         let format = storage.appDateFormat
         self.format = format
         self.formatBroadcast = ValueBroadcast(format)
@@ -90,7 +93,8 @@ public final class AppDateFormatter {
     /// `month` and `year` are components of `Calendar.current`.
     public func string(fromMonth month: Int, year: Int) -> String {
         let format = format
-        let formatter = cachedFormatter(key: "month.\(format.rawValue)", format: format) { [locale] formatter in
+        let locale = locale
+        let formatter = cachedFormatter(key: "month.\(format.rawValue)", format: format) { formatter in
             switch format.monthStyle {
             case .pattern(let pattern):
                 formatter.dateFormat = pattern
@@ -111,7 +115,7 @@ public final class AppDateFormatter {
     // MARK: - Private Variables
 
     @ObservationIgnored private var storage: UserDefaultsStorageProtocol
-    private let locale: Locale
+    private let fixedLocale: Locale?
     private let formatBroadcast: ValueBroadcast<AppDateFormat>
     /// Bumped when the system locale or time zone changed, which rebuilds the formatter cache.
     ///
@@ -122,6 +126,7 @@ public final class AppDateFormatter {
     /// Filled while views draw, so observing it would redraw every view that shows a date.
     @ObservationIgnored private var formatters: [String: DateFormatter] = [:]
     @ObservationIgnored private var environmentObservers: [NSObjectProtocol] = []
+    private var locale: Locale { fixedLocale ?? AppLocale.settings?.locale ?? .autoupdatingCurrent }
 
     private enum Constants {
         static let monthTemplate = "LLLLyyyy"

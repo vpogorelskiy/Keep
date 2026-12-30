@@ -326,7 +326,7 @@ private extension OverviewScreen {
                 amount: amountText(viewModel.trends.summary(for: line)?.amount ?? 0, line: line)
             )
         }
-        return items.formatted(.list(type: .and))
+        return items.formatted(.list(type: .and).locale(.app))
     }
 
     func formatted(_ magnitude: Decimal) -> String {
@@ -338,11 +338,13 @@ private extension OverviewScreen {
     }
 
     func percentText(_ percent: Int) -> String {
-        (Double(percent) / Constants.percentScale).formatted(.percent.precision(.fractionLength(0)))
+        (Double(percent) / Constants.percentScale).formatted(.percent.precision(.fractionLength(0)).locale(.app))
     }
 
     func changeText(_ change: Double) -> String {
-        change.formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
+        change.formatted(
+            .percent.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)).locale(.app)
+        )
     }
 
     func title(for line: TrendLine) -> String {

@@ -86,7 +86,7 @@ private extension BudgetMonthCardViewModel {
             try Task.checkCancellation()
             let newState = HomeMonthCardStateBuilder(
                 summary: summary,
-                monthName: month.formatted(.dateTime.month(.wide))
+                monthName: month.formatted(.dateTime.month(.wide).locale(.app))
             ) { BudgetMoneyFormatter.format($0, currencyCode: summary.currencyCode) }
             .build()
             // Only a real change re-renders Home: reloads are frequent and usually equal.

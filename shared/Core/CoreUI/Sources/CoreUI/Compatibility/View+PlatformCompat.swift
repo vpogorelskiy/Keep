@@ -1,4 +1,7 @@
 import Assets
+#if os(Android)
+import CoreUtilities
+#endif
 import SwiftUI
 
 // Helpers for SwiftUI API that SkipUI marks unavailable, declares ambiguously or draws differently. Shared views
@@ -443,7 +446,7 @@ extension EnvironmentValues {
 
 private struct PickerCalendarKey: EnvironmentKey {
     static var defaultValue: Calendar {
-        .current
+        .app
     }
 }
 #endif

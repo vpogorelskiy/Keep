@@ -527,6 +527,7 @@ private extension OverviewViewModel {
     ) -> String {
         let date = Calendar.current.date(from: DateComponents(year: year, month: month)) ?? Date()
         let formatter = DateFormatter()
+        formatter.locale = .app
         formatter.setLocalizedDateFormatFromTemplate(includesYear ? Constants.monthYearTemplate : Constants.monthTemplate)
         return formatter.string(from: date)
     }

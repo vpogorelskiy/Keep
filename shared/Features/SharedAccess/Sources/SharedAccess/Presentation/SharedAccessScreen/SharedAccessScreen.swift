@@ -245,7 +245,7 @@ private extension SharedAccessScreen {
             return Strings.SharedAccess.PickedFile.notWritten
         case .synced(let date):
             guard let date, Date().timeIntervalSince(date) > Constants.justNow else { return Strings.SharedAccess.syncedJustNow }
-            return Strings.SharedAccess.synced(date.formatted(.relative(presentation: .numeric, unitsStyle: .wide)))
+            return Strings.SharedAccess.synced(date.formatted(.relative(presentation: .numeric, unitsStyle: .wide).locale(.app)))
         }
     }
 

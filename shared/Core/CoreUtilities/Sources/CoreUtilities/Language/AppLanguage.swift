@@ -13,10 +13,10 @@ public struct AppLanguage: Identifiable, Hashable {
     /// Display name in the current app language (e.g. "German").
     public var displayName: String {
         guard id != "system" else {
-            return Locale.current.localizedString(forIdentifier: Locale.current.identifier)
-                ?? Locale.current.identifier
+            return Locale.app.localizedString(forIdentifier: Locale.app.identifier)
+                ?? Locale.app.identifier
         }
-        return Locale.current.localizedString(forIdentifier: id) ?? id
+        return Locale.app.localizedString(forIdentifier: id) ?? id
     }
 
     /// Native name in the target language itself (e.g. "Deutsch").

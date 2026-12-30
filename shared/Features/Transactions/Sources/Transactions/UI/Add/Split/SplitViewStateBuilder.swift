@@ -13,7 +13,7 @@ struct SplitViewStateBuilder {
     let account: SelectionRowViewModel.State
     let currency: String
     let type: TransactionType
-    var locale: Locale = .current
+    var locale: Locale = .app
 
     // MARK: - Public Methods
 

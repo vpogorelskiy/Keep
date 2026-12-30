@@ -59,7 +59,7 @@ struct TrendsAxis {
         Date.FormatStyle(
             date: .omitted,
             time: .omitted,
-            locale: calendar.locale ?? .current,
+            locale: calendar.locale ?? .app,
             calendar: calendar,
             timeZone: calendar.timeZone
         )

@@ -37,3 +37,17 @@ is added. The app module already is the only place that knows the platform.
   macOS runner with the project's Xcode; until then the APK is built locally.
 - `Locale.current` is `en_001` in native Swift on Android, whatever the device or app language. The default currency is
   read from Java (`DeviceLocale`); month names and number formats stay English until the shared formatters take a locale.
+
+**Update (2026-12-30, KEEP-201): dates and numbers follow the device and the app language.**
+- Foundation's current locale can't be set from outside, so shared code takes `Locale.app` and `Calendar.app`
+  (CoreUtilities `AppLocale`). With nothing set they are Foundation's, so iOS is unchanged.
+- Android sets them at launch and on every resume from Java: the language from the process's default locale (which
+  a per-app language changes), completed with the device's region when it names none, and the first weekday from
+  the device's region.
+- *Rejected:* a locale and calendar passed through every screen's Deps or the SwiftUI environment (every screen
+  changes, and formatters outside views still miss it); shadowing `Locale.current` with a same-name extension
+  (ambiguous between modules, and Foundation's own `formatted()` would still use `en_001`); formatting through
+  Java (two sets of formats for one app).
+- A new shared formatter passes `.app`: `.formatted(…locale(.app))`, `formatter.locale = .app`,
+  `Calendar.app` for names and weeks. Lint fails on `Locale.current` in `shared/`; it can't see a `formatted()`
+  or a formatter that sets no locale.

@@ -146,6 +146,6 @@ private extension Strings.Tags {
         _ arguments: CVarArg...
     ) -> String {
         // The variadic form of `localizedStringWithFormat` can't forward an argument list.
-        String(format: format, locale: Locale.current, arguments: arguments)
+        String(format: format, locale: Locale.app, arguments: arguments)
     }
 }
