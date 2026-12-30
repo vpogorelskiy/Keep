@@ -1,11 +1,11 @@
 ---
 id: KEEP-203
 title: 'Swift packages by app: shared/, ios/ and android/ folders'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:10:00Z'
-updated_date: '2026-12-30T20:52:00Z'
+updated_date: '2026-12-30T21:40:00Z'
 labels:
   - tech
   - android
@@ -180,6 +180,8 @@ Checked: `fastlane lint`, script tests (151 + 53), the nightly and release Ruby 
 - SwiftLint's custom rules matched `/Packages/`, so they'd have skipped `shared/`; a temporary file with violations in `shared/` confirms that they still apply.
 - Found on the way: SwiftLint's `**/.build` exclusion only works inside `ios/`, so a whole-codebase run read the build folders in `shared/` (5067 files). Excluded now.
 - Checked: `fastlane build`, `lint`, script tests (151 + 53), `build-packages.sh aarch64`. The iOS unit and UI tests run later, when the user asks.
+
+iOS unit tests on the last code commit (b3a65cf45), 2026-12-30: `test_all` three times. Run 3 is clean: 3127 passed, 4 skipped, 0 failed. Run 1 crashed in OverviewViewModelTests.testWeekLoadsTheWeekOfTheFirstWeekdaySetting (data race in the test helper MockTransactionAggregates; fix goes into KEEP-201). Run 2 failed DocumentOpenFailureTests.testCancelOpening_WhileWaitingForTheFile_LeavesTheStoreUnavailable with timedOut, most likely a gap in AutomergeStoreImpl.runCancellableOpen: a Cancel before cancelCurrentOpen is set is lost. Both are in code this task only moved or did not touch. UI: AppLaunchUITests 7 passed; the other suites are left to the nightly (user).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
