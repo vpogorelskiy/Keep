@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-29T10:10:00Z'
-updated_date: '2026-12-30T14:27:00Z'
+updated_date: '2026-12-30T15:16:00Z'
 labels:
   - tech
   - android
@@ -70,20 +70,20 @@ These look in `ios/Packages` and would still pass after a move while skipping `s
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Packages both apps ship are in shared/Packages, iOS-only ones and features not ported yet in ios/Packages, and all Swift code of android/ is under one Package.swift in Sources/ and Tests/
-- [ ] #2 Lint fails when shared/ depends on ios/ or android/, when ios/ and android/ depend on each other, and when a package in shared/ doesn't build for Android; each rule has a test
-- [ ] #3 Before and after the move, the numbers of unit tests run, Swift files linted, string catalogs checked and Android tests run are the same, apart from tests that moved platform; both sets of numbers are in the notes
+- [x] #1 Packages both apps ship are in shared/Packages, iOS-only ones and features not ported yet in ios/Packages, and all Swift code of android/ is under one Package.swift in Sources/ and Tests/
+- [x] #2 Lint fails when shared/ depends on ios/ or android/, when ios/ and android/ depend on each other, and when a package in shared/ doesn't build for Android; each rule has a test
+- [x] #3 Before and after the move, the numbers of unit tests run, Swift files linted, string catalogs checked and Android tests run are the same, apart from tests that moved platform; both sets of numbers are in the notes
 - [ ] #4 fastlane build, test_all, lint and build_ui_tests pass, the Android app builds and starts, and the Android CI run passes
-- [ ] #5 Every paths: glob in .claude/rules matches files again, and the Xcode Cloud files filter that KEEP-141 needs is written down in ADR 0054 and in KEEP-141
-- [ ] #6 An ADR records the folders, the rules and the rejected alternatives; AGENTS.md files, ARCHITECTURE and the feature-module skill use the new paths
+- [x] #5 Every paths: glob in .claude/rules matches files again, and the Xcode Cloud files filter that KEEP-141 needs is written down in ADR 0054 and in KEEP-141
+- [x] #6 An ADR records the folders, the rules and the rejected alternatives; AGENTS.md files, ARCHITECTURE and the feature-module skill use the new paths
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -127,3 +127,59 @@ No app behaviour changes, so no new user-facing errors or logging. What can fail
 ### Open
 - KEEP-152 (draft PR #27, into `skip`) is still open and touches `android/`; the task says to start when no such branch is open. Proposal: go ahead; KEEP-152 rebases onto the move.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented 2026-12-30. Two code commits: the pure move (1305 renames; doesn't build on its own), then manifests, checks and docs.
+
+**Numbers, before → after the move**
+
+| Check | Before | After | Difference |
+|---|---|---|---|
+| iOS unit tests (`test_all`) | 3219 (3215 passed, 4 skipped) | 3131 (3127 passed, 4 skipped) | 88 moved to Android: DocumentFileStorage 63, LocalFileStorage 9, Integration's SharedDocumentStoreTests 16. Compared by test name: nothing else is gone or new |
+| Android tests: CoreDomain / CoreUtilities / SQLiteStore / AutomergeStore | 135 / 67 / 376 / 143 | 135 / 67 / 376 / 143 | none |
+| Android tests: storage modules | 9 + 63 | 88 in `AndroidTests` | the 16 SharedDocumentStoreTests joined |
+| Files SwiftLint reads | 957 (337 violations, 17 serious) | 956 (same 337 and 17) | manifests of the two storage packages gone, AppLockApi's new |
+| Raw color check | 776 | 775 | manifests, as above |
+| Style check, identifier sources | 1455 | 1436 | the storage packages' sources and tests, SharedDocumentStoreTests, manifests |
+| Packages in `test_selection` (with tests) | 58 (36) | 57 (34) | two storage packages gone, AppLockApi new |
+| String catalogs | 27 | 27 | same set |
+
+The "before" Android numbers are from the CI run on `skip` (52768680500), the "after" ones from the local emulator (arm64).
+
+**Differences from the plan**
+- One Android test target, `AndroidTests`, with a folder per module, instead of three: SwiftPM builds a runner per test target and `skip android test` runs only one of them and still passes (9 of 88 tests ran). Lint now fails on a second test target.
+- The umbrella works as a target of `android/Package.swift`; `android/SharedPackages` and its `Package.resolved` are gone. Its build also compiles the app module.
+- More scripts named the old paths than the task lists: `DesignTokens/generate_colorsets.py`, `generate_split_symbol.py`, `store_screenshots/make_fixtures.py`, `mockup_texts.py`, and the Ruby test `app_store_metadata_test.rb`.
+- The nightly's path filter (`NIGHTLY_PATHSPEC`) now includes `shared/`.
+- The PR opens as a draft, because AC #4 needs its Android run; it's marked ready once that passes.
+
+**Checked locally:** `fastlane build`, `test_all`, `build_ui_tests`, `lint`; script tests (139 + 49) and the fastlane Ruby tests; `build-packages.sh aarch64`; the Android tests above; `run.sh`: the app builds, starts on the emulator and shows Home. All 42 `paths:` globs in `.claude/rules` match files.
+
+DoD #2: no screen changes, so no screenshots; the UI tests compile.
+
+**Follow-up to decide:** SwiftLint for `android/Sources/Keep`, which isn't linted (it wasn't before either).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A Swift package's folder now says which app ships it: `shared/Packages` both, `ios/Packages` only iOS, `android/Package.swift` only Android. No app behaviour changes.
+
+**What changed**
+- 40 packages moved to `shared/Packages`; 17 stay in `ios/Packages`. `AppLockApi` is a package of its own in `shared/`.
+- `android/Package.swift` is one manifest for the app, `LocalFileStorage`, `DocumentFileStorage` and the umbrella `SharedPackages`, with one test target.
+- `check_module_graph.py` checks the folder rules, in manifests and imports: `shared/` depends on neither app folder, `ios/` and `android/` not on each other, and everything in `shared/` builds for Android.
+- SwiftLint, the other checks, test selection, Fastfile, Android CI and scripts look in the new folders.
+- ADR 0087; ADRs 0054, 0083 and 0084, AGENTS.md files, ARCHITECTURE, rules and skills updated.
+
+**Why:** shared and Android-only packages were in `ios/Packages`, and only a name list in a script said which was which.
+
+**Verified:** the same tests run as before, compared by name; 88 storage tests moved from iOS to Android. Numbers are in the notes.
+
+**To know**
+- The storage modules' tests run only on Android now.
+- Xcode Cloud's files filter needs `shared/Packages` before KEEP-141 merges `skip` (ADR 0054, noted in KEEP-141).
+- Open branches on `skip` (KEEP-152) have to take the move in.
+<!-- SECTION:FINAL_SUMMARY:END -->
