@@ -38,6 +38,12 @@ Android can open the same file. The merge makes a lost race harmless as long as 
 then lacks its change until that device opens or checks the file again and merges its own copy back. Nothing is lost for
 good unless that device's copy is gone too (app deleted, space left).
 
+**Google Drive's app as the provider** (emulator, 2026-12-30): it keeps its own copy of the document on the device. Creating
+took about 2 seconds, a save about half a second, and an edit and a restart in airplane mode worked, so being offline at
+launch didn't lead to the recovery screen. A version uploaded on the web was merged when the app came back to the
+foreground; how soon it arrives while the app stays open wasn't measured, nor what Drive does when a document changes both
+offline on the device and on the web.
+
 **Rejected alternatives:**
 - *Modification date and size as the version:* providers round or omit them, so a change could be missed and overwritten.
 - *No working copy, failing the save instead:* the change would be in the local store but not in the document. The next

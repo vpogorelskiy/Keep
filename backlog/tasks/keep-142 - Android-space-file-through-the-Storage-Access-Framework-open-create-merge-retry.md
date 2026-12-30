@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-29T21:11:00Z'
+updated_date: '2026-12-30T07:38:00Z'
 labels:
   - android
   - sync
@@ -195,4 +195,8 @@ Phase 5, slow storage (checked with a throwaway test provider on the emulator, 6
 - With the keyboard open, the name sheet hides Choose Location until the keyboard is closed (SkipUI sheet height).
 - Docs: ADR 0085, contract section "Writers without atomic or conditional writes", READMEs.
 Still open: Google Drive (needs a signed-in account).
+
+Google Drive's app as the provider (emulator, 2026-12-30; this task's ADR is now 0086, KEEP-145 took 0085): create about 2 s, save about 0.5 s, reopen, leave and join ("Can edit"), edit and restart in airplane mode all work: Drive keeps its own copy on the device. A new version uploaded on drive.google.com was merged into the open space when Keep came back to the foreground.
+Not finished: the same file changed offline in Keep and on the web at once (the emulator closed before the second upload), and how soon a change arrives while Keep stays open.
+The full iOS test run after merging skip was stopped before it finished; it still has to run.
 <!-- SECTION:NOTES:END -->
