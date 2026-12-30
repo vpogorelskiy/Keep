@@ -133,22 +133,35 @@ extension DocumentSpaceFileProvider: SpaceFileProvider {
             // Changes the old document never got stay in its copy, for when the user opens it again.
             retire(previous) { [workingCopies] wasWritten in
                 if wasWritten {
-                    workingCopies.remove(for: previous)
+                    workingCopies.removeWritten(for: previous)
                 }
             }
         }
     }
 
-    /// Also removes every kept copy: the data has moved to the device-local file, or was erased.
+    /// Also removes what is kept for the document: its data has moved to the device-local file, or was erased.
+    ///
+    /// Other documents' copies stay. They can have changes that are nowhere else.
     public func unlink() {
         let previous = linkedFileURL
         userDefaultsStorage.remove(forKey: .sharedDocumentAddress)
         userDefaultsStorage.remove(forKey: .sharedDocumentName)
-        // An open document may still be written, which needs its copy. That one goes once the document is closed.
-        let openURL = openFiles().first { $0.url == previous }?.url
-        workingCopies.removeAll(except: openURL)
         if let previous {
-            retire(previous) { [workingCopies] _ in workingCopies.remove(for: previous) }
+            // An open document may still be written, which needs its copy: it goes once the document is closed.
+            retire(previous) { [workingCopies] _ in workingCopies.removeAll(for: previous) }
+        }
+    }
+
+    public func removeKeptChanges() {
+        let openFiles = openFiles()
+        workingCopies.removeAll(except: openFiles.map(\.url))
+        for file in openFiles {
+            let url = file.url
+            file.afterClosing { [weak self, workingCopies] in
+                // The user may have linked it again before it closed.
+                guard self?.linkedFileURL != url else { return }
+                workingCopies.removeAll(for: url)
+            }
         }
     }
 
@@ -220,7 +233,7 @@ private extension DocumentSpaceFileProvider {
             // The user may have linked it again before it closed.
             guard let self, linkedFileURL != url else { return }
             access.releaseAccess(to: url)
-            cleanUp(file.map { !$0.hasUnwrittenChanges } ?? false)
+            cleanUp(file.map { !$0.hasUnwrittenChanges && !$0.hasUnmergedCopy } ?? false)
         }
         if let file {
             file.afterClosing(finish)

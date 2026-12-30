@@ -51,6 +51,31 @@ final class DocumentRecoveryViewModelTests: XCTestCase {
         XCTAssertNil(picked.textAction)
     }
 
+    /// The picker closes before the new file is written, which can take a while in another app's storage.
+    func testSaveToNewFile_InAPickedFile_IsBusyUntilTheFileIsWritten() async {
+        coordinator.recoverySituation = .fileProblem
+        let picked = DocumentRecoveryViewModel(deps: RecoveryDeps(
+            storage: .pickedFile,
+            documentOpenCoordinator: coordinator,
+            documentRecovery: recovery,
+            openSharedFileUseCase: openFile,
+            analytics: NoOpAnalyticsService(),
+            previewCase: nil,
+            newFileSavedPreviewURL: nil
+        ))
+
+        picked.perform(.saveToNewFile)
+        await waitUntil { picked.exportFileURL == self.recovery.preparedURL && !picked.isWorking }
+
+        XCTAssertTrue(picked.isBusy)
+        picked.perform(.useLocalStorage)
+        XCTAssertEqual(recovery.log.filter { $0 == "useLocal" }, [])
+        let placed = URL(fileURLWithPath: "/tmp/placed.keep")
+        picked.adoptExportedFile(placed)
+        await waitUntil { picked.screen == .newFileSaved(placed) && !picked.isWorking }
+        XCTAssertFalse(picked.isBusy)
+    }
+
     func testIsShowing_FollowsTheScreen() {
         XCTAssertFalse(sut.isShowing)
 

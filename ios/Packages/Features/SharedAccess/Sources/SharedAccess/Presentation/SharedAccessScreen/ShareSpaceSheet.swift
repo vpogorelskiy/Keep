@@ -55,8 +55,8 @@ struct ShareSpaceSheet: View {
     private var shareAction: ConfirmationAction {
         ConfirmationAction(
             Strings.SharedAccess.share,
-            isEnabled: !viewModel.isWorking,
-            isLoading: viewModel.isWorking,
+            isEnabled: !viewModel.isBusy,
+            isLoading: viewModel.isBusy,
             accessibilityIdentifier: UITestIdentifiers.SharedAccess.share
         ) {
             viewModel.shareSpace(name: trimmedName)
@@ -68,8 +68,8 @@ struct ShareSpaceSheet: View {
         ConfirmationAction(
             isPickedFile ? Strings.SharedAccess.PickedFile.chooseLocation : Strings.SharedAccess.chooseLocation,
             role: isPickedFile ? .standard : .neutral,
-            isEnabled: !viewModel.isWorking,
-            isLoading: isPickedFile && viewModel.isWorking,
+            isEnabled: !viewModel.isBusy,
+            isLoading: isPickedFile && viewModel.isBusy,
             accessibilityIdentifier: UITestIdentifiers.SharedAccess.chooseLocation
         ) {
             viewModel.chooseAnotherLocation(name: trimmedName)

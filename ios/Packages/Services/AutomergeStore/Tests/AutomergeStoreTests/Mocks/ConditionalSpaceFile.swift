@@ -2,28 +2,46 @@ import Analytics
 import AutomergeStoreApi
 import Foundation
 import StorageApi
+import TestSupport
 
 /// A conditional-write space file held in memory, like a Google Drive file with an ETag: a write
 /// applies only when the caller expects the current version, otherwise it returns `.versionMismatch`
 /// with the remote bytes.
-final class ConditionalSpaceFile: SpaceFile {
+///
+/// The store writes a file that keeps its changes in the background, so the state is behind a lock.
+final class ConditionalSpaceFile: SpaceFile, @unchecked Sendable {
     // MARK: - Public Variables
 
     let url: URL
     weak var delegate: SpaceFileDelegate?
-    /// The remote file's bytes and version.
-    private(set) var remoteContents: Data
-    private(set) var remoteVersion = 1
+    /// The remote file's bytes.
+    var remoteContents: Data { locked { $0.remoteContents } }
     /// Successful writes, and writes refused as `.versionMismatch`.
-    private(set) var writeCount = 0
-    private(set) var mismatchCount = 0
+    var writeCount: Int { locked { $0.writeCount } }
+    var mismatchCount: Int { locked { $0.mismatchCount } }
+    var hasUnwrittenChanges: Bool { locked { $0.hasUnwrittenChanges } }
     /// Runs before each write: e.g. another device writing the remote file in between.
     var beforeWrite: (() -> Void)?
+    /// Holds writes back until it opens.
+    var writeGate: AsyncGate?
+
     /// Makes `write` throw.
-    var failsWrites = false
-    /// Whether it keeps what it couldn't write, like Android's shared file.
-    var keepsFailedWrites = false
-    private(set) var hasUnwrittenChanges = false
+    var failsWrites: Bool {
+        get { locked { $0.failsWrites } }
+        set { locked { $0.failsWrites = newValue } }
+    }
+
+    /// Whether it keeps the changes on this device before they are written, like Android's shared file.
+    var keepsChanges: Bool {
+        get { locked { $0.keepsChanges } }
+        set { locked { $0.keepsChanges = newValue } }
+    }
+
+    /// Makes `keepChanges` throw.
+    var failsKeeping: Bool {
+        get { locked { $0.failsKeeping } }
+        set { locked { $0.failsKeeping = newValue } }
+    }
 
     // MARK: - Constructors
 
@@ -32,38 +50,50 @@ final class ConditionalSpaceFile: SpaceFile {
         contents: Data
     ) {
         self.url = url
-        remoteContents = contents
+        state = State(remoteContents: contents)
     }
 
     // MARK: - Public Methods
 
     /// Another device wrote the file.
     func writeRemotely(_ contents: Data) {
-        remoteContents = contents
-        remoteVersion += 1
+        locked { $0.setRemote(contents) }
     }
 
     func open() async throws -> SpaceFileVersion? {
-        try delegate?.spaceFileDidOpen(with: remoteContents)
-        return version(remoteVersion)
+        let (contents, version) = locked { ($0.remoteContents, $0.version) }
+        try delegate?.spaceFileDidOpen(with: contents)
+        return version
+    }
+
+    func keepChanges() throws -> Bool {
+        try locked { state in
+            if state.failsKeeping {
+                throw DocumentOpenError.readFailed(description: "Simulated full disk")
+            }
+            state.hasUnwrittenChanges = state.keepsChanges
+            return state.keepsChanges
+        }
     }
 
     func write(expecting version: SpaceFileVersion?) async throws -> SpaceFileWriteResult {
+        await writeGate?.wait()
         beforeWrite?()
-        hasUnwrittenChanges = keepsFailedWrites
         if failsWrites {
             throw DocumentOpenError.readFailed(description: "Simulated write failure")
         }
-        guard version == self.version(remoteVersion) else {
-            mismatchCount += 1
-            return .versionMismatch(contents: remoteContents, version: self.version(remoteVersion))
-        }
         guard let delegate else { throw DocumentOpenError.readFailed(description: "No delegate") }
-        remoteContents = try delegate.spaceFileContentsForWrite()
-        remoteVersion += 1
-        writeCount += 1
-        hasUnwrittenChanges = false
-        return .written(self.version(remoteVersion))
+        let contents = try delegate.spaceFileContentsForWrite()
+        return locked { state in
+            guard version == state.version else {
+                state.mismatchCount += 1
+                return .versionMismatch(contents: state.remoteContents, version: state.version)
+            }
+            state.setRemote(contents)
+            state.writeCount += 1
+            state.hasUnwrittenChanges = false
+            return .written(state.version)
+        }
     }
 
     func setNeedsWrite() {}
@@ -81,13 +111,38 @@ final class ConditionalSpaceFile: SpaceFile {
     func close() async {}
 
     func closeDiscardingChanges() async {}
+
+    // MARK: - Private Variables
+
+    fileprivate struct State {
+        var remoteContents: Data
+        var remoteVersion = 1
+        var writeCount = 0
+        var mismatchCount = 0
+        var failsWrites = false
+        var keepsChanges = false
+        var failsKeeping = false
+        var hasUnwrittenChanges = false
+
+        var version: SpaceFileVersion { SpaceFileVersion("etag-\(remoteVersion)") }
+
+        mutating func setRemote(_ contents: Data) {
+            remoteContents = contents
+            remoteVersion += 1
+        }
+    }
+
+    private let lock = NSLock()
+    private var state: State
 }
 
 // MARK: - Private Methods
 
 private extension ConditionalSpaceFile {
-    func version(_ number: Int) -> SpaceFileVersion {
-        SpaceFileVersion("etag-\(number)")
+    func locked<T>(_ body: (inout State) throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body(&state)
     }
 }
 

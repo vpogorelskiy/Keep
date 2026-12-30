@@ -37,6 +37,27 @@ final class BackgroundWritesTests: XCTestCase {
         XCTAssertEqual(count, 2)
     }
 
+    func testCancel_DropsTheRequestsThatHaventStarted() async {
+        let sut = BackgroundWrites()
+        let gate = AsyncGate()
+        let log = WriteLog()
+        let write: () async -> Void = {
+            await log.started()
+            await gate.wait()
+        }
+        sut.request(write)
+        await log.waitForFirst()
+        sut.request(write)
+
+        sut.cancel()
+        sut.request(write)
+        await gate.open()
+        await sut.finish()
+
+        let count = await log.count
+        XCTAssertEqual(count, 1)
+    }
+
     func testFinish_WithoutARequest_Returns() async {
         await BackgroundWrites().finish()
     }

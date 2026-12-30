@@ -41,6 +41,20 @@ final class SpaceDocument {
         _ = try parse(contents)
     }
 
+    /// Reads a file's bytes.
+    ///
+    /// No bytes are what an interrupted write leaves, never a space. Automerge reads them as a new document, which
+    /// would open as an empty space and be written over the real one.
+    /// - Throws: `DocumentOpenError.unreadable` when the bytes aren't an Automerge document.
+    static func parse(_ contents: Data) throws -> Document {
+        guard !contents.isEmpty else { throw DocumentOpenError.unreadable(description: "The file is empty") }
+        do {
+            return try Document(contents)
+        } catch {
+            throw DocumentOpenError.unreadable(description: String(describing: error))
+        }
+    }
+
     /// Merges another version of the file (another device's edits).
     /// - Throws: `DocumentOpenError.unreadable` when the bytes aren't an Automerge document.
     func applyRemoteContents(_ contents: Data) throws -> RemoteMerge {
@@ -90,14 +104,6 @@ final class SpaceDocument {
 private extension SpaceDocument {
     func sharesHistory(with other: Document) -> Bool {
         other.getHistory().contains { automerge.change(hash: $0) != nil }
-    }
-
-    static func parse(_ contents: Data) throws -> Document {
-        do {
-            return try Document(contents)
-        } catch {
-            throw DocumentOpenError.unreadable(description: String(describing: error))
-        }
     }
 }
 

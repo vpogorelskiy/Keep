@@ -60,16 +60,19 @@ final class DocumentSession {
     ///   - document: a document to merge the file into when it opens, instead of reading it alone.
     ///   - onExternalChange: called with what a merge of another version brought in.
     ///   - onNeedsWrite: called when the file asks for a write.
+    ///   - onCopiesUnreadable: called when conflict copies couldn't be read or merged. They stay with the file.
     init(
         file: SpaceFile,
         document: SpaceDocument?,
         onExternalChange: @escaping (DocumentChanges) -> Void,
-        onNeedsWrite: @escaping (DocumentSession) -> Void = { _ in }
+        onNeedsWrite: @escaping (DocumentSession) -> Void = { _ in },
+        onCopiesUnreadable: @escaping (Error) -> Void = { _ in }
     ) {
         self.file = file
         self.storedDocument = document
         self.onExternalChange = onExternalChange
         self.onNeedsWrite = onNeedsWrite
+        self.onCopiesUnreadable = onCopiesUnreadable
         file.delegate = self
     }
 
@@ -93,6 +96,7 @@ final class DocumentSession {
             try file.discardConflictCopies(copies)
         } catch {
             Logger.shared.error("DocumentSession: failed to resolve conflict versions: \(error)")
+            onCopiesUnreadable(error)
             return false
         }
         guard document.automerge.heads() != headsBeforeMerge else {
@@ -119,6 +123,7 @@ final class DocumentSession {
             Logger.shared.info("DocumentSession: merged the kept changes of '\(file.url.lastPathComponent)'")
         } catch {
             Logger.shared.error("DocumentSession: failed to merge the kept changes: \(error)")
+            onCopiesUnreadable(error)
         }
     }
 
@@ -126,6 +131,7 @@ final class DocumentSession {
 
     private let onExternalChange: (DocumentChanges) -> Void
     private let onNeedsWrite: (DocumentSession) -> Void
+    private let onCopiesUnreadable: (Error) -> Void
     private let lock = NSLock()
     private var storedDocument: SpaceDocument?
     private var storedVersion: SpaceFileVersion?

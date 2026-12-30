@@ -54,6 +54,19 @@ final class SpaceDocumentTests: XCTestCase {
         XCTAssertThrowsError(try SpaceDocument.validate(Data("not automerge".utf8)))
     }
 
+    /// Automerge reads no bytes as a new document, but for a file they are an interrupted write.
+    func testEmptyFile_IsUnreadable() throws {
+        let document = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
+
+        for read in [{ _ = try SpaceDocument(contents: Data()) }, { _ = try document.applyRemoteContents(Data()) }] {
+            XCTAssertThrowsError(try read()) { error in
+                guard case .unreadable = error as? DocumentOpenError else {
+                    return XCTFail("expected .unreadable, got \(error)")
+                }
+            }
+        }
+    }
+
     func testApplyRemoteContents_UnreadableBytes_ThrowsAndChangesNothing() throws {
         let document = try SpaceDocument(contents: DocumentSchema.makeEmptyDocument().save())
         let heads = document.automerge.heads()

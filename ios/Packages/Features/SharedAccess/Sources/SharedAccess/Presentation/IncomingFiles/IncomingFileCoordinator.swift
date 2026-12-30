@@ -219,6 +219,8 @@ private extension IncomingFileCoordinator {
                 }
             } catch DocumentOpenError.cancelled {
                 CoreUtilities.Logger.shared.info("IncomingFileCoordinator: opening '\(url.lastPathComponent)' was cancelled")
+            } catch is CancellationError {
+                CoreUtilities.Logger.shared.info("IncomingFileCoordinator: opening '\(url.lastPathComponent)' was cancelled")
             } catch {
                 CoreUtilities.Logger.shared.error("IncomingFileCoordinator: opening '\(url.lastPathComponent)' failed: \(error)")
                 deps.analytics.trackError(layer: .presentation, error: error, operation: .open)

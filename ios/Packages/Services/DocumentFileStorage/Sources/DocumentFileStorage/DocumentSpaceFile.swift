@@ -24,6 +24,11 @@ final class DocumentSpaceFile: @unchecked Sendable {
         lock.withLock { state.keepsUnwrittenChanges }
     }
 
+    /// Whether there is a kept copy the store hasn't merged: it was offered only, or couldn't be read or merged.
+    var hasUnmergedCopy: Bool {
+        lock.withLock { state.earlierCopy != .none }
+    }
+
     /// Whether the file has been opened and not closed yet.
     var isOpen: Bool {
         lock.withLock { state.isOpen }
@@ -88,7 +93,7 @@ final class DocumentSpaceFile: @unchecked Sendable {
     private let timing: Timing
     /// One read or write of the document at a time.
     private let serial = SerialAccess()
-    /// Keeps a copy from being replaced by an older one. Taken before `lock`.
+    /// Keeps a copy from being replaced by an older one, and in step with the state. Taken before `lock`.
     private let keepLock = NSLock()
     private let lock = NSLock()
     private var state = State()
@@ -114,74 +119,6 @@ extension DocumentSpaceFile {
         /// Long enough for another app to finish the write that was caught halfway.
         var unreadableRetryDelay: Duration = .seconds(1)
     }
-
-    /// Metadata that proves the document unchanged until `expiry`.
-    fileprivate struct SettledMetadata {
-        let metadata: DocumentMetadata
-        let expiry: Date
-    }
-
-    fileprivate struct ReadDocument {
-        let contents: Data
-        /// What the storage said when it was read; nil when it kept changing.
-        let metadata: DocumentMetadata?
-        /// Nil when it can't prove later that the document is unchanged.
-        let settledMetadata: SettledMetadata?
-    }
-
-    /// Contents this device has kept, and a number that is higher for later ones.
-    fileprivate struct KeptContents {
-        let contents: Data
-        let number: Int
-    }
-
-    private struct State {
-        /// The document's bytes as last read or written, and a number that changes with them.
-        var knownContents: Data?
-        var revision = 0
-        /// The revision the store has merged, or wrote itself.
-        var mergedRevision = 0
-        /// The metadata `knownContents` was read with; nil when it can't prove the document is unchanged.
-        var settledMetadata: SettledMetadata?
-        /// The bytes of a write that didn't finish: the document may hold only the start of them.
-        var interruptedWrite: Data?
-        var offeredCopy: Data?
-        var documentReadAhead: ReadDocument?
-        var keptNumber = 0
-        var keepsUnwrittenChanges = false
-        var needsWrite = false
-        var isOpen = false
-        var closeActions: [() -> Void] = []
-
-        var version: SpaceFileVersion { SpaceFileVersion(String(revision)) }
-
-        mutating func setKnown(
-            _ contents: Data,
-            metadata: SettledMetadata?
-        ) {
-            settledMetadata = metadata
-            guard contents != knownContents else { return }
-            knownContents = contents
-            revision += 1
-        }
-
-        mutating func finishWrite(of kept: KeptContents) {
-            // Read again on the next check: another app may have written right after this write.
-            setKnown(kept.contents, metadata: nil)
-            mergedRevision = revision
-            interruptedWrite = nil
-            documentReadAhead = nil
-            // Changes kept while the write ran are still due.
-            guard kept.number == keptNumber else { return }
-            keepsUnwrittenChanges = false
-            needsWrite = false
-        }
-
-        /// Whether `remote` is only what an interrupted write of this device left.
-        func isInterruptedWrite(_ remote: Data) -> Bool {
-            interruptedWrite.map { remote.isStart(of: $0) } ?? false
-        }
-    }
 }
 
 // MARK: - SpaceFile
@@ -192,19 +129,20 @@ extension DocumentSpaceFile: SpaceFile {
             try Task.checkCancellation()
             let remote = try await readDocument()
             try Task.checkCancellation()
-            let kept = workingCopies.contents(for: url)
+            let copy = earlierCopy(besides: remote.contents)
             do {
                 try delegate?.spaceFileDidOpen(with: remote.contents)
-                return didOpen(remote, offering: kept == remote.contents ? nil : kept)
+                return didOpen(remote, leaving: copy)
             } catch {
-                // An interrupted write of this device leaves the start of the kept copy. Anything else that can't
+                // An interrupted write of this device leaves the start of what it wrote. Anything else that can't
                 // be read isn't ours to replace.
-                guard let kept, remote.contents.isStart(of: kept) else { throw error }
+                guard case .offered(let kept) = copy,
+                      let interrupted = interruptedWrite(thatLeft: remote.contents, keeping: kept) else { throw error }
                 Logger.shared.warning("[DocumentSpaceFile] the document holds an interrupted write; using the kept copy")
                 try delegate?.spaceFileDidOpen(with: kept)
-                let version = didOpen(remote, offering: nil)
+                let version = didOpen(remote, leaving: .none)
                 lock.withLock {
-                    state.interruptedWrite = kept
+                    state.interruptedWrite = interrupted
                     state.keepsUnwrittenChanges = true
                 }
                 return version
@@ -235,13 +173,17 @@ extension DocumentSpaceFile: SpaceFile {
 
     /// The kept copy, when it differs from the document that was opened.
     func conflictCopies() throws -> [SpaceFileConflictCopy] {
-        guard let copy = lock.withLock({ state.offeredCopy }) else { return [] }
-        return [SpaceFileConflictCopy(id: "kept", contents: copy, requiresSharedHistory: true)]
+        let copy = lock.withLock { state.earlierCopy }
+        return switch copy {
+        case .none: []
+        case .offered(let contents): [SpaceFileConflictCopy(id: "kept", contents: contents, requiresSharedHistory: true)]
+        case .unreadable(let description): throw DocumentOpenError.readFailed(description: description)
+        }
     }
 
     /// The next write replaces the kept copy.
     func discardConflictCopies(_ copies: [SpaceFileConflictCopy]) throws {
-        lock.withLock { state.offeredCopy = nil }
+        lock.withLock { state.earlierCopy = .none }
     }
 
     /// Also hands a changed document to the store for merging, and asks for a write that is still due.
@@ -318,7 +260,8 @@ private extension DocumentSpaceFile {
 
     /// Whether `metadata` proves that the document is still the known one.
     func isSettled(_ metadata: DocumentMetadata) -> Bool {
-        guard let settled = lock.withLock({ state.settledMetadata }) else { return false }
+        let settled = lock.withLock { state.mergedRevision == state.revision ? state.settledMetadata : nil }
+        guard let settled else { return false }
         return settled.metadata == metadata && timing.now() < settled.expiry
     }
 
@@ -330,32 +273,69 @@ private extension DocumentSpaceFile {
         return SettledMetadata(metadata: metadata, expiry: now.addingTimeInterval(Constants.settledMetadataLifetime))
     }
 
+    func earlierCopy(besides remote: Data) -> EarlierCopy {
+        do {
+            guard let copy = try workingCopies.contents(for: url), copy != remote else { return .none }
+            return .offered(copy)
+        } catch {
+            Logger.shared.error("[DocumentSpaceFile] can't read the kept copy: \(error)")
+            return .unreadable(description: String(describing: error))
+        }
+    }
+
+    /// Returns the bytes this device was writing when only `remote` got into the document, or `nil` when `remote`
+    /// has another origin.
+    func interruptedWrite(
+        thatLeft remote: Data,
+        keeping kept: Data
+    ) -> Data? {
+        guard !remote.isStart(of: kept) else { return kept }
+        do {
+            guard let interrupted = try workingCopies.interruptedWrite(for: url), remote.isStart(of: interrupted) else { return nil }
+            return interrupted
+        } catch {
+            Logger.shared.error("[DocumentSpaceFile] can't read what an interrupted write was writing: \(error)")
+            return nil
+        }
+    }
+
     func didOpen(
         _ remote: ReadDocument,
-        offering copy: Data?
+        leaving copy: EarlierCopy
     ) -> SpaceFileVersion {
         lock.withLock {
             state.setKnown(remote.contents, metadata: remote.settledMetadata)
             state.mergedRevision = state.revision
-            state.offeredCopy = copy
+            state.earlierCopy = copy
             state.isOpen = true
             return state.version
         }
     }
 
     /// Returns the bytes to write, once this device has kept them.
+    ///
+    /// Loses nothing kept earlier: a copy the store couldn't merge is set aside first.
     func keepContentsToWrite() throws -> KeptContents {
         guard let delegate else { throw DocumentOpenError.readFailed(description: "No delegate") }
         keepLock.lock()
         defer { keepLock.unlock() }
         let contents = try delegate.spaceFileContentsForWrite()
         do {
+            if hasUnmergedCopy {
+                try workingCopies.setAside(for: url)
+                lock.withLock { state.earlierCopy = .none }
+                Logger.shared.warning("[DocumentSpaceFile] set the kept copy aside: it was never merged")
+            }
+            if let interrupted = lock.withLock({ state.interruptedWrite }), interrupted != contents, !interrupted.isStart(of: contents) {
+                try workingCopies.saveInterruptedWrite(interrupted, for: url)
+            }
             try workingCopies.save(contents, for: url)
         } catch {
             Logger.shared.error("[DocumentSpaceFile] can't keep a copy of the changes: \(error)")
             lock.withLock {
-                state.keepsUnwrittenChanges = false
                 state.needsWrite = true
+                // A write that runs now doesn't have these changes.
+                state.keptNumber += 1
             }
             throw error
         }
@@ -386,9 +366,31 @@ private extension DocumentSpaceFile {
         with kept: KeptContents
     ) async throws -> SpaceFileVersion {
         if kept.contents != current {
-            lock.withLock { state.interruptedWrite = kept.contents }
+            try startWrite(of: kept)
             try await access.write(kept.contents, to: url)
         }
+        return finishWrite(of: kept)
+    }
+
+    /// Remembers what is written, also for the next launch: the write can end halfway.
+    ///
+    /// The kept copy usually tells. A newer one that replaced it may not begin with the bytes written now.
+    func startWrite(of kept: KeptContents) throws {
+        keepLock.lock()
+        defer { keepLock.unlock() }
+        let isReplaced = lock.withLock {
+            state.interruptedWrite = kept.contents
+            return state.keptNumber != kept.number
+        }
+        if isReplaced {
+            try workingCopies.saveInterruptedWrite(kept.contents, for: url)
+        }
+    }
+
+    func finishWrite(of kept: KeptContents) -> SpaceFileVersion {
+        keepLock.lock()
+        defer { keepLock.unlock() }
+        workingCopies.removeInterruptedWrite(for: url)
         return lock.withLock {
             state.finishWrite(of: kept)
             return state.version
@@ -443,12 +445,5 @@ private extension DocumentSpaceFile {
             return state.closeActions
         }
         actions.forEach { $0() }
-    }
-}
-
-private extension Data {
-    /// Whether `other` begins with these bytes and has more.
-    func isStart(of other: Data) -> Bool {
-        count < other.count && other.prefix(count) == self
     }
 }

@@ -78,6 +78,14 @@ public final class SharedAccessViewModel {
 
     public var storage: SharedSpaceStorage { deps.storage }
 
+    /// Whether the Share Space sheet waits for an action.
+    ///
+    /// A picked file is written while `exportFileURL` is still set: the picker closes first, and the storage can
+    /// take many seconds.
+    public var isBusy: Bool {
+        isWorking || (storage == .pickedFile && exportFileURL != nil)
+    }
+
     /// Name for a new shared space: prefilled in the Share Space sheet, its placeholder, and the name used when
     /// the field is left empty. One English name in every language, so a space shared between people with
     /// different languages has the same file name everywhere.
@@ -148,6 +156,9 @@ public final class SharedAccessViewModel {
         run {
             do {
                 try await self.deps.configureCloudSharingUseCase.execute(folderURL: url)
+            } catch let error where error is CancellationError || error as? DocumentOpenError == .cancelled {
+                // `run` logs it.
+                throw error
             } catch where self.storage == .pickedFile {
                 CoreUtilities.Logger.shared.error("SharedAccessViewModel: using the new file failed: \(error)")
                 self.deps.analytics.trackError(layer: .presentation, error: error, operation: .open)
@@ -283,6 +294,8 @@ private extension SharedAccessViewModel {
             do {
                 try await work()
             } catch DocumentOpenError.cancelled {
+                CoreUtilities.Logger.shared.info("SharedAccessViewModel: cancelled")
+            } catch is CancellationError {
                 CoreUtilities.Logger.shared.info("SharedAccessViewModel: cancelled")
             } catch let error as SharedAccessError {
                 self.error = error

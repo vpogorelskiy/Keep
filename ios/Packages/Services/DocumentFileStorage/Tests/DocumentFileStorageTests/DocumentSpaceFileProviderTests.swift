@@ -81,7 +81,7 @@ final class DocumentSpaceFileProviderTests: XCTestCase {
 
         XCTAssertEqual(access.contents(of: first), Data("first.changed.".utf8))
         XCTAssertEqual(access.persisted, [second])
-        XCTAssertNil(workingCopies.contents(for: first))
+        XCTAssertNil(try workingCopies.contents(for: first))
     }
 
     func test_link_toAnotherDocument_keepsChangesTheOldOneNeverGot() async throws {
@@ -93,7 +93,7 @@ final class DocumentSpaceFileProviderTests: XCTestCase {
         try provider.link(second)
         await file.close()
 
-        XCTAssertEqual(workingCopies.contents(for: first), Data("first.changed.".utf8))
+        XCTAssertEqual(try workingCopies.contents(for: first), Data("first.changed.".utf8))
     }
 
     func test_link_toTheSameDocumentAgainBeforeItClosed_keepsTheAccess() async throws {
@@ -110,7 +110,7 @@ final class DocumentSpaceFileProviderTests: XCTestCase {
         let (file, delegate) = try await openLinkedFile()
         delegate.contents = Data("first.changed.".utf8)
         _ = try await file.write(expecting: nil)
-        XCTAssertNotNil(workingCopies.contents(for: first))
+        XCTAssertNotNil(try workingCopies.contents(for: first))
 
         provider.unlink()
         file.setNeedsWrite()
@@ -119,22 +119,69 @@ final class DocumentSpaceFileProviderTests: XCTestCase {
         XCTAssertFalse(provider.hasLink)
         XCTAssertNil(provider.linkedFileURL)
         XCTAssertTrue(access.persisted.isEmpty)
-        XCTAssertNil(workingCopies.contents(for: first), "the copy the last write made is gone too")
+        XCTAssertNil(try workingCopies.contents(for: first), "the copy the last write made is gone too")
     }
 
     func test_unlink_whileTheDocumentIsOpen_keepsItsCopyUntilItIsClosed() async throws {
         let (file, delegate) = try await openLinkedFile()
         delegate.contents = Data("a.b.".utf8)
         _ = try file.keepChanges()
-        try workingCopies.save(Data("old.".utf8), for: second)
 
         provider.unlink()
 
-        XCTAssertNotNil(workingCopies.contents(for: first))
-        XCTAssertNil(workingCopies.contents(for: second))
+        XCTAssertNotNil(try workingCopies.contents(for: first))
         await file.close()
-        XCTAssertNil(workingCopies.contents(for: first))
+        XCTAssertNil(try workingCopies.contents(for: first))
         XCTAssertEqual(access.contents(of: first), Data("a.b.".utf8))
+    }
+
+    func test_unlink_removesACopyThatWasSetAside() throws {
+        try provider.link(first)
+        try workingCopies.save(Data("unmerged.".utf8), for: first)
+        try workingCopies.setAside(for: first)
+
+        provider.unlink()
+
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [])
+    }
+
+    /// The changes one document never got are nowhere else, so leaving another one must not take them.
+    func test_unlink_keepsTheChangesAnotherDocumentNeverGot() async throws {
+        let (file, delegate) = try await openLinkedFile()
+        delegate.contents = Data("first.changed.".utf8)
+        access.writeFailure = .unavailable(description: "offline")
+        _ = try? await file.write(expecting: nil)
+        try provider.link(second)
+        await file.close()
+
+        provider.unlink()
+
+        XCTAssertEqual(try workingCopies.contents(for: first), Data("first.changed.".utf8))
+    }
+
+    func test_link_toAnotherDocument_keepsACopyThatWasNeverMerged() async throws {
+        try workingCopies.save(Data("first.unsent.".utf8), for: first)
+        let (file, _) = try await openLinkedFile()
+
+        try provider.link(second)
+        await file.close()
+
+        XCTAssertEqual(try workingCopies.contents(for: first), Data("first.unsent.".utf8))
+    }
+
+    func test_removeKeptChanges_removesThemForEveryDocument() async throws {
+        let (file, delegate) = try await openLinkedFile()
+        delegate.contents = Data("first.changed.".utf8)
+        _ = try file.keepChanges()
+        try workingCopies.save(Data("second.unsent.".utf8), for: second)
+        provider.unlink()
+
+        provider.removeKeptChanges()
+
+        XCTAssertNil(try workingCopies.contents(for: second))
+        XCTAssertNotNil(try workingCopies.contents(for: first), "closing may still write it")
+        await file.close()
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [])
     }
 
     func test_compactOpenFile_asksForAWriteOnlyWhenTheDocumentWantsIt() async throws {

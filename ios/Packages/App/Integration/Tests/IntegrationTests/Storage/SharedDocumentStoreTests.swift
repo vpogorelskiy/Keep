@@ -44,7 +44,7 @@ final class SharedDocumentStoreTests: XCTestCase {
     func testSave_WhileTheStorageHangs_ReturnsAndWritesLater() async throws {
         let sut = try await openStore()
         let gate = AsyncGate()
-        access.readGate = gate
+        access.readGates[url] = gate
 
         try await sut.save(makeAccount("one"), id: "one")
         try await sut.save(makeAccount("two"), id: "two")
@@ -76,7 +76,48 @@ final class SharedDocumentStoreTests: XCTestCase {
 
         let accounts = try await sut.fetchAll(type: Account.self)
         XCTAssertEqual(Set(accounts.map(\.id)), ["first", "other"])
+        // Asserting that nothing is written: let a background write run if there is one.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(access.writeCount, 0)
         XCTAssertEqual(access.documents[url], shared)
+    }
+
+    /// The write of the last save is still waiting for the storage when the user opens another space.
+    func testOpenAnotherSpace_RightAfterASave_StillMergesItIntoTheOldFile() async throws {
+        let sut = try await openStore()
+        let otherURL = try addCopy(of: "elsewhere")
+        try writeOnAnotherDevice("other")
+        let gate = AsyncGate()
+        access.readGates[url] = gate
+        try await sut.save(makeAccount("mine"), id: "mine")
+
+        try await sut.openExistingSharedFile(url: otherURL)
+        await gate.open()
+
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine", "other"] }
+        XCTAssertEqual(try sharedAccountIds(), ["first", "mine", "other"])
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["elsewhere"])
+        XCTAssertEqual(sut.sharingFileURL, otherURL)
+    }
+
+    /// The document moves along, so what the last write merges must reach its new file as well.
+    func testMoveToLocal_RightAfterASave_KeepsWhatTheLastWriteMerged() async throws {
+        let sut = try await openStore()
+        try writeOnAnotherDevice("other")
+        let gate = AsyncGate()
+        access.readGates[url] = gate
+        try await sut.save(makeAccount("mine"), id: "mine")
+
+        try await sut.moveSharedDocumentToLocal()
+        await gate.open()
+
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine", "other"] && self.keptCopies().isEmpty }
+        XCTAssertEqual(try sharedAccountIds(), ["first", "mine", "other"])
+        let reopened = makeStore()
+        try await reopened.configure()
+        let accounts = try await reopened.fetchAll(type: Account.self)
+        XCTAssertEqual(Set(accounts.map(\.id)), ["first", "mine", "other"])
     }
 
     /// The write failed and the app was killed: the next launch has to bring the change back.
@@ -84,6 +125,8 @@ final class SharedDocumentStoreTests: XCTestCase {
         let killed = try await openStore()
         access.failsWrites = true
         try await killed.save(makeAccount("unsent"), id: "unsent")
+        await waitUntil { self.access.failedWriteCount > 0 }
+        try await killed.syncNow()
         XCTAssertEqual(try sharedAccountIds(), ["first"])
         access.failsWrites = false
         try writeOnAnotherDevice("other")
@@ -120,8 +163,13 @@ final class SharedDocumentStoreTests: XCTestCase {
         try add("elsewhere", to: other)
         access.documents[url] = other.save()
 
-        try await makeStore().configure()
+        let reopened = makeStore()
+        try await reopened.configure()
 
+        let accounts = try await reopened.fetchAll(type: Account.self)
+        XCTAssertEqual(accounts.map(\.id), ["elsewhere"])
+        // Asserting that nothing else is written: let a background write run if there is one.
+        try await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(try sharedAccountIds(), ["elsewhere"])
     }
 
@@ -181,6 +229,46 @@ final class SharedDocumentStoreTests: XCTestCase {
         XCTAssertEqual(accounts.map(\.id), ["elsewhere"])
         let files = try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("local").path)
         XCTAssertEqual(files.count, 1, "\(files)")
+    }
+
+    /// The app was killed right after the storage emptied the document for a write. Automerge reads no bytes as a
+    /// new document.
+    func testConfigure_WhenAnInterruptedWriteLeftTheFileEmpty_BringsTheSpaceBack() async throws {
+        let killed = try await openStore()
+        try await killed.save(makeAccount("mine"), id: "mine")
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine"] }
+        access.documents[url] = Data()
+
+        let sut = makeStore()
+        try await sut.configure()
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(Set(accounts.map(\.id)), ["first", "mine"])
+        await waitUntil { (try? self.sharedAccountIds()) == ["first", "mine"] }
+        XCTAssertEqual(try sharedAccountIds(), ["first", "mine"])
+    }
+
+    /// Leaving a space ends that space's copy, not what another one still has to get.
+    func testMoveToLocal_KeepsTheUnsentChangesOfAnotherSpace() async throws {
+        let first = try await openStore()
+        access.failsWrites = true
+        try await first.save(makeAccount("unsent"), id: "unsent")
+        try await first.syncNow()
+        let otherURL = try addCopy(of: "elsewhere")
+        // The app starts again, can't open the first space, and the user opens another one.
+        let document = access.documents.removeValue(forKey: url)
+        let second = makeStore()
+        try? await second.configure()
+        try await second.openExistingSharedFile(url: otherURL)
+        try await second.moveSharedDocumentToLocal()
+        access.documents[url] = document
+        access.failsWrites = false
+
+        let sut = makeStore()
+        try await sut.openExistingSharedFile(url: url)
+
+        let accounts = try await sut.fetchAll(type: Account.self)
+        XCTAssertEqual(Set(accounts.map(\.id)), ["first", "unsent"])
     }
 
     func testConfigure_WhenTheFileCantBeRead_WritesNothing() async throws {
@@ -260,11 +348,30 @@ private extension SharedDocumentStoreTests {
 
 // MARK: - InMemoryDocumentAccess
 
+/// The store writes in the background, so the state is behind a lock.
 private final class InMemoryDocumentAccess: DocumentAccess, @unchecked Sendable {
-    var documents: [URL: Data] = [:]
-    var failsWrites = false
-    /// Holds reads back until the gate opens.
-    var readGate: AsyncGate?
+    // MARK: - Public Variables
+
+    var documents: [URL: Data] {
+        get { locked { $0.documents } }
+        set { locked { $0.documents = newValue } }
+    }
+
+    var failsWrites: Bool {
+        get { locked { $0.failsWrites } }
+        set { locked { $0.failsWrites = newValue } }
+    }
+
+    /// Hold back the reads of a document until they open.
+    var readGates: [URL: AsyncGate] {
+        get { locked { $0.readGates } }
+        set { locked { $0.readGates = newValue } }
+    }
+
+    var writeCount: Int { locked { $0.writeCount } }
+    var failedWriteCount: Int { locked { $0.failedWriteCount } }
+
+    // MARK: - Public Methods
 
     func metadata(of url: URL) async throws -> DocumentMetadata {
         // No modification date, as from a provider that doesn't tell: every check reads the document.
@@ -272,7 +379,7 @@ private final class InMemoryDocumentAccess: DocumentAccess, @unchecked Sendable 
     }
 
     func read(_ url: URL) async throws -> Data {
-        await readGate?.wait()
+        await readGates[url]?.wait()
         return try contents(of: url)
     }
 
@@ -280,18 +387,43 @@ private final class InMemoryDocumentAccess: DocumentAccess, @unchecked Sendable 
         _ contents: Data,
         to url: URL
     ) async throws {
-        guard !failsWrites else { throw DocumentAccessError.unavailable(description: "offline") }
-        documents[url] = contents
+        try locked { state in
+            guard !state.failsWrites else {
+                state.failedWriteCount += 1
+                throw DocumentAccessError.unavailable(description: "offline")
+            }
+            state.writeCount += 1
+            state.documents[url] = contents
+        }
     }
 
     func hasPersistedAccess(to url: URL) -> Bool { true }
     func persistAccess(to url: URL) throws {}
     func releaseAccess(to url: URL) {}
+
+    // MARK: - Private Variables
+
+    fileprivate struct State {
+        var documents: [URL: Data] = [:]
+        var failsWrites = false
+        var readGates: [URL: AsyncGate] = [:]
+        var writeCount = 0
+        var failedWriteCount = 0
+    }
+
+    private let lock = NSLock()
+    private var state = State()
 }
 
 // MARK: - Private Methods
 
 private extension InMemoryDocumentAccess {
+    func locked<T>(_ body: (inout State) throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body(&state)
+    }
+
     func contents(of url: URL) throws -> Data {
         guard let contents = documents[url] else { throw DocumentAccessError.notFound }
         return contents

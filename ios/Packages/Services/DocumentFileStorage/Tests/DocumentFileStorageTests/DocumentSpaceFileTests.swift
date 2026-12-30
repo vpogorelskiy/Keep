@@ -57,7 +57,7 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertEqual(copies.map(\.requiresSharedHistory), [true])
         try file.discardConflictCopies(copies)
         XCTAssertTrue(try file.conflictCopies().isEmpty)
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.unsent."), "kept until the next write")
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.unsent."), "kept until the next write")
     }
 
     func test_open_ofAnInterruptedWriteOfThisDevice_opensTheKeptCopyAndIsBehind() async throws {
@@ -73,6 +73,74 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertEqual(access.contents(of: url), data("abc."))
     }
 
+    /// A compacting save replaced the copy while the write ran, so the document isn't the start of the copy.
+    func test_open_afterAnInterruptedWriteWithANewerCopy_opensTheCopyAndWritesIt() async throws {
+        let killed = try await openFile("a.")
+        delegate.contents = data("a.bcd.")
+        access.onRead = { [access, delegate, data = data("compact.")] in
+            access?.onRead = nil
+            delegate?.contents = data
+            XCTAssertEqual(try? killed.keepChanges(), true)
+        }
+        access.writeFailure = .unavailable(description: "killed")
+        access.bytesOfAFailingWrite = 3
+        _ = try? await killed.write(expecting: nil)
+        access.writeFailure = nil
+
+        let file = makeFile()
+        _ = try await file.open()
+
+        XCTAssertEqual(delegate.opened, data("compact."))
+        XCTAssertTrue(file.hasUnwrittenChanges)
+        _ = try await file.write(expecting: nil)
+        XCTAssertEqual(access.contents(of: url), data("compact."))
+        XCTAssertEqual(try keptFiles().count, 1, "only the copy is left")
+    }
+
+    func test_open_afterAnInterruptedWriteAndACompactingSave_opensTheCopy() async throws {
+        let killed = try await openFile("a.")
+        delegate.contents = data("a.bcd.")
+        access.writeFailure = .unavailable(description: "offline")
+        access.bytesOfAFailingWrite = 3
+        _ = try? await killed.write(expecting: nil)
+        delegate.contents = data("compact.")
+        _ = try killed.keepChanges()
+
+        _ = try await makeFile().open()
+
+        XCTAssertEqual(delegate.opened, data("compact."))
+    }
+
+    func test_open_whenTheKeptCopyCantBeRead_saysSoAndDoesntReplaceIt() async throws {
+        try breakTheKeptCopy()
+        let file = try await openFile("a.")
+
+        XCTAssertThrowsError(try file.conflictCopies()) { error in
+            guard case .readFailed = error as? DocumentOpenError else {
+                return XCTFail("expected .readFailed, got \(error)")
+            }
+        }
+        delegate.contents = data("a.b.")
+        _ = try file.keepChanges()
+
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.b."))
+        XCTAssertEqual(try keptFiles().count, 2, "the unreadable copy was set aside")
+        XCTAssertTrue(try file.conflictCopies().isEmpty)
+    }
+
+    func test_keepChanges_whenTheOfferedCopyWasntMerged_setsItAside() async throws {
+        try workingCopies.save(data("a.unsent."), for: url)
+        let file = try await openFile("a.other.")
+
+        _ = try file.keepChanges()
+
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.other."))
+        XCTAssertEqual(
+            Set(try keptFiles().map { try Data(contentsOf: $0) }),
+            [data("a.other."), data("a.unsent.")]
+        )
+    }
+
     func test_open_ofAnotherUnreadableDocument_failsAndLeavesItAlone() async throws {
         try workingCopies.save(data("abc."), for: url)
 
@@ -84,7 +152,7 @@ final class DocumentSpaceFileTests: XCTestCase {
         }
 
         XCTAssertEqual(access.contents(of: url), data("?broken"))
-        XCTAssertEqual(workingCopies.contents(for: url), data("abc."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("abc."))
     }
 
     // MARK: - Write
@@ -97,7 +165,7 @@ final class DocumentSpaceFileTests: XCTestCase {
 
         XCTAssertTrue(result.isWritten)
         XCTAssertEqual(access.contents(of: url), data("a.b."))
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.b."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.b."))
         XCTAssertFalse(file.hasUnwrittenChanges)
     }
 
@@ -142,7 +210,7 @@ final class DocumentSpaceFileTests: XCTestCase {
         }
 
         XCTAssertTrue(file.hasUnwrittenChanges)
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.b."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.b."))
         let reopened = makeFile()
         _ = try await reopened.open()
         XCTAssertEqual(try reopened.conflictCopies().map(\.contents), [data("a.b.")])
@@ -190,7 +258,7 @@ final class DocumentSpaceFileTests: XCTestCase {
 
         XCTAssertTrue(try file.keepChanges())
 
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.b."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.b."))
         XCTAssertTrue(file.hasUnwrittenChanges)
     }
 
@@ -203,6 +271,19 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertThrowsError(try file.keepChanges())
 
         XCTAssertFalse(file.hasUnwrittenChanges, "nothing kept the changes")
+    }
+
+    /// The copy kept before still has changes the document never got.
+    func test_keepChanges_whenALaterCopyCantBeKept_staysBehind() async throws {
+        let file = try await openFile("a.")
+        delegate.contents = data("a.b.")
+        _ = try file.keepChanges()
+        try FileManager.default.removeItem(at: directory)
+        try data("x").write(to: directory)
+
+        XCTAssertThrowsError(try file.keepChanges())
+
+        XCTAssertTrue(file.hasUnwrittenChanges)
     }
 
     func test_keepChanges_whileAWriteRuns_leavesThemDue() async throws {
@@ -218,7 +299,7 @@ final class DocumentSpaceFileTests: XCTestCase {
 
         XCTAssertTrue(first.isWritten)
         XCTAssertEqual(access.contents(of: url), data("a.b."))
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.b.c."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.b.c."))
         XCTAssertTrue(file.hasUnwrittenChanges)
 
         _ = try await file.write(expecting: nil)
@@ -336,6 +417,17 @@ final class DocumentSpaceFileTests: XCTestCase {
         XCTAssertEqual(access.contents(of: url), data("merged."))
     }
 
+    func test_recheck_whenAWriteFoundAChangeThatWasntMerged_handsItOver() async throws {
+        let file = try await openFile("a.")
+        access.put(data("a.other."), at: url)
+        delegate.contents = data("a.mine.")
+        _ = try await file.write(expecting: nil)
+
+        _ = await file.recheck(knownVersion: nil)
+
+        XCTAssertEqual(delegate.received, [data("a.other.")])
+    }
+
     func test_recheck_whileBehind_asksForAWrite() async throws {
         let file = try await openFile("a.")
         delegate.contents = data("a.b.")
@@ -422,7 +514,7 @@ final class DocumentSpaceFileTests: XCTestCase {
         await file.close()
 
         XCTAssertEqual(access.contents(of: url), data("a.other."))
-        XCTAssertEqual(workingCopies.contents(for: url), data("a.mine."))
+        XCTAssertEqual(try workingCopies.contents(for: url), data("a.mine."))
     }
 
     func test_closeDiscardingChanges_writesNothing() async throws {
@@ -441,6 +533,18 @@ final class DocumentSpaceFileTests: XCTestCase {
 private extension DocumentSpaceFileTests {
     func data(_ text: String) -> Data {
         Data(text.utf8)
+    }
+
+    func keptFiles() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+    }
+
+    /// Puts a folder where the copy belongs, which can't be read as a file.
+    func breakTheKeptCopy() throws {
+        try workingCopies.save(data("a.unsent."), for: url)
+        let copy = try XCTUnwrap(keptFiles().first)
+        try FileManager.default.removeItem(at: copy)
+        try FileManager.default.createDirectory(at: copy, withIntermediateDirectories: true)
     }
 
     func makeFile(clock: TestClock = TestClock(now: Date())) -> DocumentSpaceFile {

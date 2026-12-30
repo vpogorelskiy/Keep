@@ -18,10 +18,16 @@ Status: Accepted (KEEP-142). Extends 0073 (storage-provider seam); follows 0033 
 - **A working copy in the app's storage.** Everything to be written goes there first, atomically. The copy stays until the
   space is left, and is offered for merging (`conflictCopies()`) the next time the document opens. It brings back a change
   whose write failed or was cut off, and one that another device overwrote. It is merged only when it shares history with
-  the document. A document that holds just the start of the copy is this device's own interrupted write and is written
-  again; any other unreadable document is left alone.
+  the document. Leaving a space removes only that space's copy, because another one's can have changes that are nowhere
+  else; erasing all data removes every copy (`removeKeptChanges()`). A copy that can't be read or merged is tracked and
+  set aside before the next save would replace it.
+- **An interrupted write is recognized, everything else is left alone.** A document that holds just the start of what this
+  device was writing is written again. That is the copy, or the bytes of the running write, kept next to it when a
+  compacting save replaces the copy meanwhile. Any other unreadable document stays as it is. An empty file counts as
+  unreadable on every platform: a write empties the document first, and Automerge would read no bytes as a new space.
 - **A save waits only for the working copy** (`SpaceFile.keepChanges()`). The shared document is written in the background,
-  one write at a time (`BackgroundWrites`); changes made meanwhile lead to one more write. Leaving a space waits for them.
+  one write at a time (`BackgroundWrites`); changes made meanwhile lead to one more write. They also finish, merge included, after the user has switched to another
+  space.
   A write that fails isn't a failed save: saving again would duplicate the entity. Shared access says "Syncing…", then
   "Not saved to the file yet. Trying again." It is retried on resume, on the next check, the next save and on close.
 - **Other devices' changes** are looked for on resume, every 30 seconds in the foreground, and when the provider reports a
@@ -66,4 +72,6 @@ means that the provider has the change, not that the cloud has it.
 - The Kotlin class can't be unit-tested: `skip android test` starts no JVM. Its behavior is checked on an emulator.
 - A result of the system picker is lost if Android ends the app meanwhile; the user picks again.
 - A document that became view-only stays "not saved to the file yet"; the changes stay on the device.
-- iOS is unchanged except that it no longer writes a merged file back when the file already has everything.
+- iOS changes in three ways: it no longer writes a merged file back when the file already has everything, it opens an
+  empty file as damaged (recovery screen) instead of as an empty space, and it tracks conflict copies it can't merge.
+- Copies of spaces that are never opened again stay in the app's storage until all data is erased or the app is deleted.

@@ -117,8 +117,10 @@ public final class DocumentRecoveryViewModel {
         }
     }
 
+    /// A picked file is written while `exportFileURL` is still set: the picker closes first, and the storage can
+    /// take many seconds.
     var isBusy: Bool {
-        isRetrying || isWorking
+        isRetrying || isWorking || (storage == .pickedFile && exportFileURL != nil)
     }
 
     // MARK: - Constructors

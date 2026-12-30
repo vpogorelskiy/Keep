@@ -59,6 +59,12 @@ public protocol SpaceFileProvider: AnyObject {
     /// Forgets the link. The shared file itself stays.
     func unlink()
 
+    /// Removes the changes this device keeps for shared files, for when all data is erased.
+    ///
+    /// Best effort: a failure is logged. Does nothing for a provider that keeps none
+    /// (``SpaceFile/keepChanges()``).
+    func removeKeptChanges()
+
     /// Replaces the local file with `contents` and returns it, unopened.
     ///
     /// - Parameter keepingBackup: Whether to copy an existing local file to
@@ -89,4 +95,8 @@ public protocol SpaceFileProvider: AnyObject {
 
     /// Maps an error from this provider to the reason shown to the user.
     func openError(from error: Error) -> DocumentOpenError
+}
+
+public extension SpaceFileProvider {
+    func removeKeptChanges() {}
 }

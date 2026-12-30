@@ -11,12 +11,15 @@ final class DocumentLifecycle {
     /// - Parameters:
     ///   - onExternalChange: called with what a merge of another device's version brought in.
     ///   - onNeedsWrite: called when an open file asks for a write.
+    ///   - onCopiesUnreadable: called when a file's conflict copies couldn't be read or merged.
     init(
         onExternalChange: @escaping (DocumentChanges) -> Void,
-        onNeedsWrite: @escaping (DocumentSession) -> Void
+        onNeedsWrite: @escaping (DocumentSession) -> Void,
+        onCopiesUnreadable: @escaping (Error) -> Void
     ) {
         self.onExternalChange = onExternalChange
         self.onNeedsWrite = onNeedsWrite
+        self.onCopiesUnreadable = onCopiesUnreadable
     }
 
     // MARK: - Public Methods
@@ -73,6 +76,7 @@ final class DocumentLifecycle {
 
     /// Closes the context's file without writing, for a file that is gone or broken.
     func closeDiscardingChanges(_ context: DocumentContext) async {
+        context.session.backgroundWrites.cancel()
         await context.file.closeDiscardingChanges()
     }
 
@@ -86,6 +90,7 @@ final class DocumentLifecycle {
 
     private let onExternalChange: (DocumentChanges) -> Void
     private let onNeedsWrite: (DocumentSession) -> Void
+    private let onCopiesUnreadable: (Error) -> Void
 }
 
 // MARK: - Private Methods
@@ -99,7 +104,8 @@ private extension DocumentLifecycle {
             file: file,
             document: document,
             onExternalChange: onExternalChange,
-            onNeedsWrite: onNeedsWrite
+            onNeedsWrite: onNeedsWrite,
+            onCopiesUnreadable: onCopiesUnreadable
         )
     }
 }

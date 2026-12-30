@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T10:46:00Z'
+updated_date: '2026-12-30T11:07:00Z'
 labels:
   - android
   - sync
@@ -212,6 +212,19 @@ Acceptance criteria, how they were verified (the file extension is .keep, not .w
 After merging skip (KEEP-144, KEEP-145, KEEP-204): Android build of the shared packages and the app, Android tests of AutomergeStore and DocumentFileStorage, lint and the catalogs pass. The iOS unit tests run after the review of the PR. The user decided on 2026-12-30 not to run the UI tests.
 
 Definition of Done: #1 the iOS unit tests of the touched packages passed after each phase; after the last merge of skip the iOS app and all test targets build, and the unit tests run once more after the review. #2 the recovery screen's screenshots (4 of 8 looked at) are from before the opening overlay moved and before the merge of skip; the UI tests compile and, as the user decided, weren't run.
+
+Review full 2026-12-30: 2 Critical, 15 Important (7 test-gap, 3 persistence, 2 comments, 1 concurrency, 1 state, 1 silent-failure), 8 Advisory; added: rule lines in storage.md (empty file is unreadable, kept copies per space and never silently replaced, background work holds its own document)
+
+Review fixes:
+- Critical: a file left empty by an interrupted write opened as an empty space, because Automerge reads no bytes as a new document, and was then written over. Empty files are now unreadable on both platforms, and an interrupted write is brought back from the working copy.
+- Critical: leaving a shared space deleted the unsent changes kept for every other space. It now removes only its own copy; erasing all data removes all of them (removeKeptChanges()).
+- A kept copy that can't be read or merged is tracked and set aside instead of written over. A copy with unsent changes is no longer deleted after a later save couldn't keep its changes. An interrupted write is recognized also after a compacting save replaced the copy.
+- The last write of a space is finished, with a merge, after the user switches to another one.
+- Save to New File and the Share Space sheet stay disabled while Android writes the new file.
+- Android: a picker that doesn't open or returns an unusable address is tracked (openPicker); no new message on screen.
+- Tests for each, both critical ones seen failing first; missing error-tracking, cancellation and sync-status assertions added.
+Lint or a rule: the two critical findings and the copy and background-write ones got rule lines; the others need judgment.
+Left as they are: PlatformPresenters' default shareSheet, a test that would hang instead of fail when it breaks, PendingResult's place (style only). Copies of spaces never opened again stay on the device until all data is erased.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

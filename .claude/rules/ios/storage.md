@@ -68,6 +68,13 @@ Before changing hydration, sync, document open/save or repositories, read the pa
   `Double`; parse input with `Amount(string:)` / `TransactionValidation.parsedAmount`. Dates are INTEGER
   milliseconds (`StoredValue`), the document's precision.
 - **Balances are computed** (`TransactionQueries.balances`); there's no stored balance to keep in step.
+- **An empty file is unreadable, never an empty space.** Parse a file's bytes with `SpaceDocument.parse`, not
+  `Document(data)`: Automerge reads no bytes as a new document, and an interrupted write leaves none (KEEP-142).
+- **What a device keeps for one space is touched only for that space.** Leaving or switching removes or replaces that
+  space's copy alone; only Erase All Data removes everything. Before a kept copy is replaced, it is merged or set aside:
+  "can't be read" isn't "there is none" (KEEP-142).
+- Work started for one document (a background write) holds that document's session, not the store's current one: the
+  user can switch before it runs (KEEP-142).
 - A failed or cancelled document open must never write to the file being opened. While no valid
   document is open, `SyncWriteGate` refuses repository writes before they reach the store (ADR 0033).
 - Favorites, drafts, private recurring rules and reminder settings are local-only (store only), not in

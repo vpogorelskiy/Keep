@@ -41,8 +41,8 @@ public protocol SpaceFile: AnyObject {
 
     /// Whether this device keeps changes that aren't in the provider's file yet.
     ///
-    /// They survive a restart and are written later, so a ``write(expecting:)`` that failed lost nothing. Always
-    /// `false` for a provider that keeps none.
+    /// They survive a restart and are written later, so a ``write(expecting:)`` that failed lost nothing of them.
+    /// Always `false` for a provider that keeps none.
     var hasUnwrittenChanges: Bool { get }
 
     /// Reads the file and hands its bytes to the delegate.
@@ -68,7 +68,9 @@ public protocol SpaceFile: AnyObject {
     ///
     /// - Parameter version: The version the caller last saw. A conditional-write provider writes only
     ///   when the remote file still has it. A coordinated-write provider ignores it.
-    /// - Throws: An error when the write failed. The file is unchanged then.
+    /// - Throws: An error when the write failed. The file is unchanged then, unless the provider has no atomic
+    ///   writes: it may then hold only the start of the bytes, and the provider tells that apart from a damaged
+    ///   file the next time it reads it.
     func write(expecting version: SpaceFileVersion?) async throws -> SpaceFileWriteResult
 
     /// Schedules a write of a document that changed without a ``write(expecting:)`` call.

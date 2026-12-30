@@ -148,6 +148,7 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         sut.handle(url: url("Gone"))
 
         await waitUntil { self.sut.state == .decision(.unreadable(spaceName: "Gone")) }
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "read"]])
     }
 
     func testJoin_OpensTheSharedFileAndClosesTheSheet() async {
@@ -204,21 +205,25 @@ final class IncomingFileCoordinatorTests: XCTestCase {
         sut.perform(.confirm)
 
         await waitUntil { self.sut.openError == .accessDenied }
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "open"]])
         sut.clearOpenError()
         XCTAssertNil(sut.openError)
     }
 
     func testCancelledOpen_IsNotAnError() async {
-        deps.openShared.error = DocumentOpenError.cancelled
         deps.inspector.results[url("Family")] = facts("Family", isShared: true, role: .participant)
-        sut.handle(url: url("Family"))
-        await waitUntil { self.sut.state != nil }
+        for (index, error) in ([DocumentOpenError.cancelled, CancellationError()] as [Error]).enumerated() {
+            deps.openShared.error = error
+            sut.handle(url: url("Family"))
+            await waitUntil { self.sut.state != nil }
 
-        sut.perform(.confirm)
+            sut.perform(.confirm)
 
-        await sut.openTask?.value
-        XCTAssertEqual(deps.openShared.urls.count, 1)
-        XCTAssertNil(sut.openError)
+            await sut.openTask?.value
+            XCTAssertEqual(deps.openShared.urls.count, index + 1)
+            XCTAssertNil(sut.openError)
+            XCTAssertTrue(deps.recorder.metadata.isEmpty)
+        }
     }
 
     func testFailedCopy_ShowsTheError() async {
@@ -334,7 +339,8 @@ private final class FakeDeps: IncomingFileCoordinatorDeps {
     var spaceFileInspector: SpaceFileInspecting { inspector }
     var openSharedFileUseCase: OpenSharedFileUseCase { openShared }
     var openSpaceCopyUseCase: OpenSpaceCopyUseCase { openCopy }
-    var analytics: any AnalyticsService { NoOpAnalyticsService() }
+    let recorder = ErrorRecorder()
+    var analytics: any AnalyticsService { recorder }
 
     func localData() async -> LocalDataImpact { local }
     func syncNow() async { syncCount += 1 }

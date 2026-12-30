@@ -132,6 +132,7 @@ final class AnalyticsEventTaxonomyTests: XCTestCase {
         let left = AnalyticsEvent.sharedSpaceLeft(role: .participant)
         XCTAssertEqual(left.name, "shared_budget_left")
         XCTAssertEqual(left.parameters["role"], "participant")
+        XCTAssertEqual(AnalyticsEvent.sharedSpaceLeft(role: .unknown).parameters["role"], "unknown")
         let classified = AnalyticsEvent.incomingFileClassified(.viewOnlyShare)
         XCTAssertEqual(classified.name, "incoming_file_classified")
         XCTAssertEqual(classified.parameters["case"], "view_only_share")

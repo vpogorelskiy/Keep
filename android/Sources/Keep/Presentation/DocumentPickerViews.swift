@@ -1,3 +1,4 @@
+import Analytics
 import CoreUI
 import CoreUtilities
 import DocumentFileStorage
@@ -38,6 +39,7 @@ private extension OpenPickerView {
                 guard let address else { return }
                 guard let url = URL(string: address) else {
                     CoreUtilities.Logger.shared.error("[OpenPickerView] the picked address isn't a URL")
+                    track(.unusableAddress)
                     return
                 }
                 onPick(url)
@@ -45,8 +47,13 @@ private extension OpenPickerView {
         }
         if let failure {
             CoreUtilities.Logger.shared.error("[OpenPickerView] the picker didn't open: \(failure)")
+            track(.notShown)
             isPresented = false
         }
+    }
+
+    func track(_ error: DocumentPickerError) {
+        Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
     }
 }
 
@@ -155,7 +162,14 @@ private extension ExportPickerView {
     /// Deletes the empty document the picker made. One with contents may be a file the user chose to replace.
     func deleteIfEmpty(_ document: URL) async {
         do {
-            guard try await access.metadata(of: document).size == 0 else { return }
+            guard let size = try await access.metadata(of: document).size else {
+                CoreUtilities.Logger.shared.warning("[ExportPickerView] the unfinished document stays: its size is unknown")
+                return
+            }
+            guard size == 0 else {
+                CoreUtilities.Logger.shared.info("[ExportPickerView] the unfinished document stays: it has contents")
+                return
+            }
         } catch {
             CoreUtilities.Logger.shared.warning("[ExportPickerView] can't check the unfinished document: \(error)")
             return

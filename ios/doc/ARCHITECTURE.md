@@ -43,7 +43,7 @@ Keep (app target)
 | App target | `Integration`, `*Api`, Core (plus Firebase, App Intents) |
 | `App/Integration` | everything |
 | `App/AppUI`, feature implementations | `*Api`, Core, the platform services (`AppLock`, `AppReview`, `Monetization`) |
-| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. The file providers never imports Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
+| Storage implementations (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core; not each other. The file providers never import Automerge; AutomergeStore imports no UIKit, `os` or SwiftUI and uses no Apple file API (ADR 0073) |
 | `AppleSystemUI` (imported by `App/Integration` only) | Core |
 | `*Api` packages | other `*Api`, Core |
 | Core | Core |

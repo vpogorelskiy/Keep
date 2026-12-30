@@ -9,6 +9,7 @@ final class BackgroundWrites: @unchecked Sendable {
     /// Runs `write` soon, unless one that hasn't started yet already covers the request.
     func request(_ write: @escaping () async -> Void) {
         lock.withLock {
+            guard !isCancelled else { return }
             isRequested = true
             guard task == nil else { return }
             task = Task {
@@ -16,6 +17,14 @@ final class BackgroundWrites: @unchecked Sendable {
                     await write()
                 }
             }
+        }
+    }
+
+    /// Drops the writes that haven't started, and every later request.
+    func cancel() {
+        lock.withLock {
+            isCancelled = true
+            isRequested = false
         }
     }
 
@@ -30,6 +39,7 @@ final class BackgroundWrites: @unchecked Sendable {
 
     private let lock = NSLock()
     private var isRequested = false
+    private var isCancelled = false
     private var task: Task<Void, Never>?
 }
 

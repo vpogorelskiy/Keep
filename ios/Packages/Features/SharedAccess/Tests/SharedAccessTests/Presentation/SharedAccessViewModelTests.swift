@@ -267,6 +267,39 @@ final class SharedAccessViewModelTests: XCTestCase {
 
         await waitUntil { self.sut.error == .fileNotSaved }
         XCTAssertTrue(sut.isShowingShareSpace)
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "open"]])
+    }
+
+    func testPickedFile_UsingTheNewFileIsCancelled_IsNotAnError() async {
+        deps.storage = .pickedFile
+        for error in [DocumentOpenError.cancelled, CancellationError()] as [Error] {
+            deps.configure.error = error
+
+            sut.adoptExportedFile(URL(fileURLWithPath: "/tmp/Budget.keep"))
+            XCTAssertTrue(sut.isWorking)
+            await waitUntil { !self.sut.isWorking }
+
+            XCTAssertNil(sut.error)
+            XCTAssertTrue(deps.recorder.metadata.isEmpty)
+        }
+    }
+
+    /// The picker closes before the new file is written.
+    func testPickedFile_WhileTheNewFileIsWritten_IsBusy() {
+        deps.storage = .pickedFile
+        XCTAssertFalse(sut.isBusy)
+
+        sut.exportFileURL = URL(fileURLWithPath: "/tmp/Budget.keep")
+        XCTAssertTrue(sut.isBusy)
+
+        sut.exportFailed(NSError(domain: "drive", code: 1))
+        XCTAssertFalse(sut.isBusy)
+    }
+
+    func testICloudDrive_WhileThePickerIsOpen_IsNotBusy() {
+        sut.exportFileURL = URL(fileURLWithPath: "/tmp/Budget.keep")
+
+        XCTAssertFalse(sut.isBusy)
     }
 
     func testExportFailed_SaysItWasNotSaved() {
@@ -276,6 +309,7 @@ final class SharedAccessViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.error, .fileNotSaved)
         XCTAssertNil(sut.exportFileURL)
+        XCTAssertEqual(deps.recorder.metadata, [["layer": "presentation", "operation": "save"]])
     }
 
     func testPickedFile_Leaving_ReportsAnUnknownRole() async {
@@ -330,7 +364,7 @@ private extension SharedAccessViewModelTests {
 @MainActor
 private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
     var storage = SharedSpaceStorage.iCloudDrive
-    let recorder = EventRecorder()
+    let recorder = ErrorRecorder()
     let inspector = FakeInspector()
     let sharing = FakeSharing()
     let sync = AsyncStreamStub<SyncStatus>()
@@ -360,14 +394,6 @@ private final class FakeSharedAccessDeps: SharedAccessViewModelDeps {
         return folder
     }
     func openIncomingFile(_ url: URL) { openedFiles.append(url) }
-}
-
-private final class EventRecorder: AnalyticsService, @unchecked Sendable {
-    private(set) var events: [AnalyticsEvent] = []
-
-    func track(_ event: AnalyticsEvent) { events.append(event) }
-    func recordError(_ error: Error, metadata: [String: String]) {}
-    func setCollectionEnabled(_ enabled: Bool) {}
 }
 
 private final class FakeConfigure: ConfigureCloudSharingUseCase {

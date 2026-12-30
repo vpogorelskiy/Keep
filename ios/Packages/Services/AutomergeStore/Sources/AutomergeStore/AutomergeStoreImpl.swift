@@ -82,7 +82,7 @@ public final class AutomergeStoreImpl {
     public static func spaceFileContent(of data: Data) -> SpaceFileContent {
         let document: Document
         do {
-            document = try Document(data)
+            document = try SpaceDocument.parse(data)
         } catch {
             Logger.shared.warning("[AutomergeStore] the file isn't a space document: \(error)")
             return .unreadable
@@ -109,7 +109,8 @@ public final class AutomergeStoreImpl {
     // Lazy so the closures can capture `self` weakly after initialization.
     private lazy var lifecycle = DocumentLifecycle(
         onExternalChange: { [weak self] in self?.externalChangesBroadcast.send($0) },
-        onNeedsWrite: { [weak self] in self?.writeSoon($0) }
+        onNeedsWrite: { [weak self] in self?.writeSoon($0) },
+        onCopiesUnreadable: { [weak self] in self?.analytics.trackError(layer: .automerge, error: $0, operation: .read) }
     )
 
     private var context: DocumentContext?
@@ -440,6 +441,7 @@ extension AutomergeStoreImpl: CloudSharingConfigurable {
         }
         context = nil
         fileProvider.unlink()
+        fileProvider.removeKeptChanges()
         let newDocument = DocumentSchema.makeEmptyDocument()
         // An erase discards the local file's data, so no backup is kept.
         let localFile = try fileProvider.replaceLocalFile(with: newDocument.save(), keepingBackup: false)
@@ -685,9 +687,17 @@ private extension AutomergeStoreImpl {
             isKept = try ctx.file.keepChanges()
         } catch {
             Logger.shared.error("[AutomergeStore] keeping the changes to '\(ctx.fileURL.lastPathComponent)' failed: \(error)")
-            return try reportSaveFailure(of: ctx.file)
+            analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
+            throw AutomergeStoreError.saveFailed
         }
-        guard isKept else { return try await writeDocument(of: ctx) }
+        guard isKept else {
+            do {
+                return try await writeDocument(of: ctx)
+            } catch {
+                analytics.trackError(layer: .automerge, error: error, operation: .save)
+                throw error
+            }
+        }
         // A file that is behind stays reported as that until a write succeeds.
         if !isReportedBehind {
             syncStatus.send(.syncing)
@@ -700,7 +710,7 @@ private extension AutomergeStoreImpl {
     /// When a conditional-write provider finds a newer remote file, the store merges it, publishes what
     /// it brought in, and writes again, up to `Constants.maxWriteRetries` times (ADR 0073). iCloud never
     /// reports a newer file.
-    /// - Throws: `AutomergeStoreError.saveFailed`, unless the file keeps the changes to write them later.
+    /// - Throws: `AutomergeStoreError.saveFailed` when it couldn't. The reason is logged; tracking is the caller's.
     func writeDocument(of ctx: DocumentContext) async throws {
         var retries = 0
         while true {
@@ -709,13 +719,13 @@ private extension AutomergeStoreImpl {
                 result = try await ctx.file.write(expecting: ctx.session.version)
             } catch {
                 Logger.shared.error("[AutomergeStore] writing '\(ctx.fileURL.lastPathComponent)' failed: \(error)")
-                return try reportSaveFailure(of: ctx.file)
+                throw AutomergeStoreError.saveFailed
             }
             switch result {
             case .written(let version):
                 ctx.session.version = version
                 // Changes made during the write are written next.
-                if isReportedBehind || syncStatus.value == .syncing, !ctx.file.hasUnwrittenChanges {
+                if isOpen(ctx), isReportedBehind || syncStatus.value == .syncing, !ctx.file.hasUnwrittenChanges {
                     syncStatus.send(.synced)
                 }
                 Logger.shared.debug("Saved Automerge document to disk")
@@ -724,15 +734,15 @@ private extension AutomergeStoreImpl {
                 retries += 1
                 guard retries <= Constants.maxWriteRetries else {
                     Logger.shared.error("[AutomergeStore] '\(ctx.fileURL.lastPathComponent)' kept changing remotely; giving up after \(Constants.maxWriteRetries) merges")
-                    return try reportSaveFailure(of: ctx.file)
+                    throw AutomergeStoreError.saveFailed
                 }
                 do {
                     if let changes = try ctx.document.applyRemoteContents(contents).changes {
-                        externalChangesBroadcast.send(changes)
+                        publish(changes, mergedInto: ctx)
                     }
                 } catch {
                     Logger.shared.error("[AutomergeStore] the newer remote '\(ctx.fileURL.lastPathComponent)' can't be merged: \(error)")
-                    return try reportSaveFailure(of: ctx.file)
+                    throw AutomergeStoreError.saveFailed
                 }
                 ctx.session.version = version
                 Logger.shared.info("[AutomergeStore] merged a newer remote '\(ctx.fileURL.lastPathComponent)'; writing again")
@@ -740,19 +750,35 @@ private extension AutomergeStoreImpl {
         }
     }
 
-    /// Throws `saveFailed`, unless `file` keeps the changes on this device and writes them later (ADR 0086).
-    ///
-    /// Kept changes are not a failed save for the caller: saving again would duplicate the entity. `syncStatus`
-    /// says the file is behind instead. It is tracked once, not on every retry.
-    func reportSaveFailure(of file: SpaceFile) throws {
-        guard file.hasUnwrittenChanges else {
-            analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
-            throw AutomergeStoreError.saveFailed
+    /// Publishes what a write merged, unless the user has switched to another document since.
+    func publish(
+        _ changes: DocumentChanges,
+        mergedInto ctx: DocumentContext
+    ) {
+        guard let context, context.automergeDoc === ctx.automergeDoc else { return }
+        if !isOpen(ctx) {
+            // The document has moved to another file, which has to get the changes too.
+            context.file.setNeedsWrite()
         }
-        Logger.shared.warning("[AutomergeStore] '\(file.url.lastPathComponent)' is behind; its changes are kept on this device")
-        if isReportedBehind { return }
+        externalChangesBroadcast.send(changes)
+    }
+
+    /// Reports that a background write failed (ADR 0086).
+    ///
+    /// Not a failed save for the caller: saving again would duplicate the entity. `syncStatus` says the file is
+    /// behind instead. It is tracked once, not on every retry. A file the user has left has no status to change.
+    func reportBehind(_ ctx: DocumentContext) {
+        Logger.shared.warning("[AutomergeStore] '\(ctx.fileURL.lastPathComponent)' is behind; it is written later")
+        if isOpen(ctx), isReportedBehind { return }
         analytics.trackError(layer: .automerge, error: AutomergeStoreError.saveFailed, operation: .save)
-        syncStatus.send(.error("The shared file isn't up to date"))
+        if isOpen(ctx) {
+            syncStatus.send(.error("The shared file isn't up to date"))
+        }
+    }
+
+    /// Whether the store still uses the file of `ctx`. It is written once more after a switch to another one.
+    func isOpen(_ ctx: DocumentContext) -> Bool {
+        context?.session === ctx.session
     }
 
     var isReportedBehind: Bool {
@@ -764,15 +790,16 @@ private extension AutomergeStoreImpl {
         syncStatus.send(.synced)
     }
 
-    /// Writes the document of `session` in the background, if it is still the open one by then.
+    /// Writes the document of `session` in the background, also when the user switches to another one meanwhile.
     func writeSoon(_ session: DocumentSession) {
         session.backgroundWrites.request { [weak self, weak session] in
-            guard let self, let context, context.session === session else { return }
+            guard let self, let session, let document = session.document else { return }
+            let ctx = DocumentContext(session: session, document: document)
             do {
-                try await writeDocument(of: context)
+                try await writeDocument(of: ctx)
             } catch {
-                // Logged and tracked by `writeDocument`; the file asks again.
-                Logger.shared.info("[AutomergeStore] the write the file asked for failed: \(error)")
+                // `writeDocument` logged why; the file asks again.
+                reportBehind(ctx)
             }
         }
     }

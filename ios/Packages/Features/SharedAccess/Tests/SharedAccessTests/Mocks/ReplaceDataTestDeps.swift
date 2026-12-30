@@ -48,10 +48,13 @@ final class ErrorRecorder: AnalyticsService, @unchecked Sendable {
     // MARK: - Public Variables
 
     private(set) var metadata: [[String: String]] = []
+    private(set) var events: [AnalyticsEvent] = []
 
     // MARK: - Public Methods
 
-    func track(_ event: AnalyticsEvent) {}
+    func track(_ event: AnalyticsEvent) {
+        events.append(event)
+    }
 
     func recordError(_ error: Error, metadata: [String: String]) {
         self.metadata.append(metadata)
