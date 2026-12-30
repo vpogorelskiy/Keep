@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 GENERATOR = REPO / "scripts" / "icons" / "generate_ios.py"
-CATALOG = REPO / "ios" / "Packages" / "Core" / "Assets" / "Sources" / "Assets" / "Resources" / "Glyphs.xcassets"
+CATALOG = REPO / "shared" / "Core" / "Assets" / "Sources" / "Assets" / "Resources" / "Glyphs.xcassets"
 COMMAND = f"python3 -I scripts/icons/generate_ios.py --format symbolset --out {CATALOG.relative_to(REPO)}"
 
 

@@ -9,11 +9,11 @@ let package = Package(
         .library(name: "About", targets: ["About"])
     ],
     dependencies: [
-        .package(path: "../../Core/Analytics"),
-        .package(path: "../../Core/Assets"),
-        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../../../shared/Core/Analytics"),
+        .package(path: "../../../../shared/Core/Assets"),
+        .package(path: "../../../../shared/Core/CoreUI"),
         .package(path: "../../Services/Monetization"),
-        .package(path: "../AboutApi"),
+        .package(path: "../../../../shared/Features/AboutApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [

@@ -4,6 +4,8 @@ Run from ios/: python3 -I -m unittest discover -s scripts/tests -t scripts/tests
 """
 
 import importlib.util
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +27,7 @@ GROUPS = {
     "Tags": "Features",
     "SettingsApi": "Features",
     "AppLock": "Services",
+    "AppLockApi": "Services",
     "SQLiteStore": "Services",
     "AutomergeStore": "Services",
     "AppleFileStorage": "Services",
@@ -34,13 +37,24 @@ GROUPS = {
     "PreviewMocks": "Support",
     "TestSupport": "Support",
 }
+SHARED = {
+    "CoreDomain", "CoreUI", "AccountsApi", "SettingsApi", "AppLockApi", "SQLiteStore", "AutomergeStore", "StorageApi",
+    "PreviewMocks", "TestSupport",
+}
+
+
+def folder(name):
+    """The package's folder, from the repo root."""
+    return f"{'shared' if name in SHARED else 'ios/Packages'}/{GROUPS[name]}/{name}"
+
+
 # Package → its target that builds for Android.
 ANDROID_TARGETS = {
     "CoreDomain": "CoreDomain",
     "CoreUI": "CoreUI",
     "AccountsApi": "AccountsApi",
     "SettingsApi": "SettingsApi",
-    "AppLock": "AppLockApi",
+    "AppLockApi": "AppLockApi",
     "SQLiteStore": "SQLiteStore",
     "AutomergeStore": "AutomergeStore",
     "StorageApi": "StorageApi",
@@ -65,30 +79,39 @@ class GraphTestCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name).resolve() / "ios"
+        self.root = Path(tmp.name).resolve()
         for name in GROUPS:
             self.package(name)
-        (self.root / "Packages/Services/AppLock/Sources/AppLockApi").mkdir(exist_ok=True)
         for name, target in ANDROID_TARGETS.items():
             self.source(name, f"Sources/{target}/Skip/skip.yml", "skip:\n  mode: 'native'\n")
         self.umbrella(ANDROID_TARGETS)
 
     def package(self, name, *dependencies):
-        directory = self.root / "Packages" / GROUPS[name] / name
+        directory = self.root / folder(name)
         (directory / "Sources" / name).mkdir(parents=True, exist_ok=True)
-        deps = "\n".join(f'        .package(path: "../../{GROUPS[d]}/{d}"),' for d in dependencies)
+        deps = "\n".join(f'        .package(path: "{os.path.relpath(folder(d), folder(name))}"),' for d in dependencies)
         block = ANDROID_BLOCK.replace("TARGET", ANDROID_TARGETS[name]) if name in ANDROID_TARGETS else ""
         (directory / "Package.swift").write_text(
             f"let package = Package(\n    dependencies: [\n{deps}\n    ]\n)\n{block}"
         )
 
     def umbrella(self, targets):
-        file = self.root.parent / "android/SharedPackages/Package.swift"
+        products = ",\n".join(f'.product(name: "{t}", package: "{p}")' for p, t in targets.items())
+        self.android_manifest(f'.target(name: "SharedPackages", dependencies: [\n{products}\n])')
+
+    def android_manifest(self, *declarations, dependencies=()):
+        file = self.root / "android/Package.swift"
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text("".join(f'.product(name: "{t}", package: "{p}"),\n' for p, t in targets.items()))
+        paths = "\n".join(f'    .package(path: "../{folder(d)}"),' for d in dependencies)
+        file.write_text(f"let package = Package(dependencies: [\n{paths}\n], targets: [\n" + ",\n".join(declarations) + "\n])\n")
+
+    def android_source(self, path, text):
+        file = self.root / "android" / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
 
     def source(self, package, path, text):
-        file = self.root / "Packages" / GROUPS[package] / package / path
+        file = self.root / folder(package) / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text)
 
@@ -107,7 +130,7 @@ class ModuleGraphTests(GraphTestCase):
         self.package("Integration", "AppUI", "Accounts", "SQLiteStore", "AccountsApi")
         self.package("AppUI", "AccountsApi", "CoreUI", "AppLock", "TestSupport")
         self.package("Accounts", "AccountsApi", "CoreUI", "AppLock", "StorageApi", "PreviewMocks", "TestSupport")
-        self.package("SettingsApi", "AppLock", "CoreUI")
+        self.package("SettingsApi", "AppLockApi", "CoreUI")
         self.package("SQLiteStore", "StorageApi", "CoreDomain")
         self.package("PreviewMocks", "AccountsApi")
         self.assertClean()
@@ -146,6 +169,15 @@ class ModuleGraphTests(GraphTestCase):
         self.source("SettingsApi", "Sources/SettingsApi/A.swift", "import AppLock\n")
         self.assertFinding("may not import AppLock")
 
+    def test_api_may_not_depend_on_a_platform_service(self):
+        self.source("AccountsApi", "Sources/AccountsApi/A.swift", "import AppReview\n")
+        directory = self.root / "shared/Services/AppReview"
+        (directory / "Sources/AppReview/Skip").mkdir(parents=True)
+        (directory / "Sources/AppReview/Skip/skip.yml").write_text("")
+        (directory / "Package.swift").write_text(ANDROID_BLOCK.replace("TARGET", "AppReview"))
+        self.umbrella({**ANDROID_TARGETS, "AppReview": "AppReview"})
+        self.assertFinding("AccountsApi (api) may not import AppReview (platform)")
+
     def test_domain_may_not_import_ui(self):
         for module in ("SwiftUI", "UIKit", "CoreUI"):
             with self.subTest(module):
@@ -156,6 +188,136 @@ class ModuleGraphTests(GraphTestCase):
         self.source("Accounts", "Sources/Accounts/Presentation/A.swift", "import SwiftUI\nimport CoreUI\n")
         self.source("Accounts", "Tests/AccountsTests/Domain/A.swift", "import UIKit\n")
         self.assertClean()
+
+
+class FolderTests(GraphTestCase):
+    """Which app ships a package is its folder (ADR 0087)."""
+
+    def test_shared_may_not_depend_on_ios(self):
+        self.package("SettingsApi", "Accounts")
+        self.assertFinding("SettingsApi/Package.swift:3", "shared/ may not depend on ios/ (Accounts)")
+
+    def test_shared_may_not_import_from_ios(self):
+        self.source("SettingsApi", "Tests/SettingsApiTests/A.swift", "import Accounts\n")
+        self.assertFinding("A.swift:1", "shared/ may not import Accounts from ios/")
+
+    def test_shared_may_not_depend_on_android(self):
+        file = self.root / folder("CoreDomain") / "Package.swift"
+        file.write_text('let a: Package.Dependency = .package(path: "../../../android")\n' + file.read_text())
+        self.assertFinding("CoreDomain/Package.swift:1", "shared/ may not depend on android/")
+
+    def test_shared_may_not_import_from_android(self):
+        self.android_source("Sources/LocalFileStorage/Skip/skip.yml", "")
+        self.source("SQLiteStore", "Sources/SQLiteStore/A.swift", "import LocalFileStorage\n")
+        self.assertFinding("A.swift:1", "shared/ may not import LocalFileStorage from android/")
+
+    def test_ios_may_not_depend_on_android(self):
+        file = self.root / folder("Integration") / "Package.swift"
+        file.write_text('let a: Package.Dependency = .package(path: "../../../../android")\n')
+        self.assertFinding("Integration/Package.swift:1", "ios/ may not depend on android/")
+
+    def test_ios_may_not_import_from_android(self):
+        self.android_source("Sources/LocalFileStorage/Skip/skip.yml", "")
+        self.source("Integration", "Tests/IntegrationTests/A.swift", "import LocalFileStorage\n")
+        self.assertFinding("A.swift:1", "ios/ may not import LocalFileStorage from android/")
+
+    def test_android_may_not_depend_on_ios(self):
+        manifest = self.root / "android/Package.swift"
+        manifest.write_text(f'// umbrella below\nlet a = [.package(path: "../{folder("AppleFileStorage")}")]\n' + manifest.read_text())
+        self.assertFinding("android/Package.swift:2", "android/ may not depend on ios/ (AppleFileStorage)")
+
+    def test_android_may_not_import_from_ios(self):
+        for path in ("Sources/Keep/A.swift", "Tests/AndroidTests/SharedDocumentStore/A.swift"):
+            with self.subTest(path):
+                self.android_source("Sources/Keep/Skip/skip.yml", "")
+                self.android_source(path, "import CoreDomain\nimport Integration\n")
+                self.assertFinding("A.swift:2", "android/ may not import Integration from ios/")
+                (self.root / "android" / path).unlink()
+
+    def test_shared_package_that_does_not_build_for_android_is_found(self):
+        """Any package, not only the kinds that always were shared."""
+        directory = self.root / "shared/Features/Budgets"
+        (directory / "Sources/Budgets").mkdir(parents=True)
+        (directory / "Package.swift").write_text("let package = Package()\n")
+        self.assertFinding("Budgets is in shared/", "no KEEP_ANDROID block")
+
+    def test_shared_support_packages_need_no_android_part(self):
+        self.assertTrue({"PreviewMocks", "TestSupport"} <= SHARED - ANDROID_TARGETS.keys())
+        self.assertClean()
+
+
+class AndroidModuleTests(GraphTestCase):
+    """The modules of android/Package.swift follow the rules of their kind."""
+
+    def setUp(self):
+        super().setUp()
+        self.android_source("Sources/LocalFileStorage/Skip/skip.yml", "")
+
+    def test_storage_module_and_its_own_test_target_pass(self):
+        self.android_source("Sources/LocalFileStorage/A.swift", "import Foundation\nimport StorageApi\n")
+        self.android_source("Tests/AndroidTests/LocalFileStorage/T.swift", "@testable import LocalFileStorage\n")
+        self.android_source("Tests/AndroidTests/SharedDocumentStore/T.swift", "import Automerge\n@testable import AutomergeStore\n")
+        self.assertClean()
+
+    def test_storage_module_may_not_import_automerge_even_in_tests(self):
+        for path in ("Sources/LocalFileStorage/A.swift", "Tests/AndroidTests/LocalFileStorage/A.swift"):
+            with self.subTest(path):
+                self.android_source(path, "import Automerge\n")
+                self.assertFinding(path, "LocalFileStorage may not import Automerge")
+                (self.root / "android" / path).unlink()
+
+    def test_storage_module_may_not_import_an_apple_only_framework_or_combine(self):
+        self.android_source("Sources/LocalFileStorage/A.swift", "import os\nimport Combine\n")
+        findings = graph.check(self.root)
+        self.assertEqual(len(findings), 2, findings)
+
+    def test_second_test_target_is_found(self):
+        """Skip would run one of them and report success."""
+        manifest = self.root / "android/Package.swift"
+        manifest.write_text(manifest.read_text() + '.testTarget(name: "AndroidTests"),\n')
+        self.assertClean()
+        manifest.write_text(manifest.read_text() + '.testTarget(name: "KeepTests"),\n')
+        self.assertFinding("android/Package.swift: 2 test targets")
+
+    def test_unknown_module_is_found(self):
+        self.android_source("Sources/DriveFileStorage/Skip/skip.yml", "")
+        self.assertFinding("android/Sources/DriveFileStorage: no rule for this module")
+
+    def test_unknown_module_may_import_nothing_of_the_app(self):
+        self.android_source("Sources/DriveFileStorage/Skip/skip.yml", "")
+        self.android_source("Sources/DriveFileStorage/A.swift", "import SQLiteStore\n")
+        self.assertEqual(len(graph.check(self.root)), 2)
+
+    def test_test_file_outside_a_module_folder_is_found(self):
+        """The first is compiled but was never checked, the second belongs to no target and never runs."""
+        for path in ("Tests/AndroidTests/Helper.swift", "Tests/LocalFileStorageTests/T.swift", "Tests/Other/Sub/T.swift"):
+            with self.subTest(path):
+                self.android_source(path, "import Foundation\n")
+                self.assertFinding(f"android/{path}: outside the folders of android/Tests/AndroidTests")
+                (self.root / "android" / path).unlink()
+
+    def test_observable_without_skips_registrar_is_found(self):
+        self.android_source("Sources/LocalFileStorage/A.swift", "import Observation\n\n@Observable\nfinal class A {}\n")
+        self.assertFinding("LocalFileStorage/A.swift:3", "@Observable needs")
+
+    def test_dependencies_are_read_when_another_target_names_the_module_first(self):
+        manifest = self.root / "android/Package.swift"
+        manifest.write_text(
+            '.target(name: "Keep", dependencies: [.target(name: "LocalFileStorage")])\n' + manifest.read_text()
+            + '.target(name: "LocalFileStorage", dependencies: [.product(name: "AccountsApi", package: "AccountsApi")])\n'
+        )
+        self.assertFinding("LocalFileStorage (storage) may not depend on AccountsApi (api)")
+
+    def test_storage_module_may_not_depend_on_a_feature_api(self):
+        umbrella = (self.root / "android/Package.swift").read_text()
+        (self.root / "android/Package.swift").write_text(
+            umbrella + '.target(name: "LocalFileStorage", dependencies: [.product(name: "AccountsApi", package: "AccountsApi")])\n'
+        )
+        self.assertFinding("LocalFileStorage (storage) may not depend on AccountsApi (api)")
+
+    def test_missing_skip_yml_is_found(self):
+        (self.root / "android/Sources/LocalFileStorage/Skip/skip.yml").unlink()
+        self.assertFinding("android/Sources/LocalFileStorage/Skip/skip.yml", "missing")
 
 
 class SupportRulesTests(GraphTestCase):
@@ -192,8 +354,8 @@ class SupportRulesTests(GraphTestCase):
         self.assertFinding("AppleSystemUI (platform-ui)", "AccountsApi (api)")
 
     def test_support_package_needs_a_rule(self):
-        (self.root / "Packages/Support/Stubs/Sources/Stubs").mkdir(parents=True)
-        (self.root / "Packages/Support/Stubs/Package.swift").write_text("let package = Package()\n")
+        (self.root / "ios/Packages/Support/Stubs/Sources/Stubs").mkdir(parents=True)
+        (self.root / "ios/Packages/Support/Stubs/Package.swift").write_text("let package = Package()\n")
         self.assertFinding("Support/Stubs", "no rule")
 
 
@@ -248,7 +410,7 @@ class AppleOnlyImportTests(GraphTestCase):
                         self.assertFinding("A.swift:2", "a Domain/ folder may not import UIKit")
                     else:
                         self.assertFinding("A.swift:2", f"shared code may not import {module}", "ADR 0081")
-                    (self.root / "Packages" / GROUPS[package] / package / path).unlink()
+                    (self.root / folder(package) / path).unlink()
 
     def test_submodule_import_counts_as_its_framework(self):
         self.source("CoreDomain", "Sources/CoreDomain/A.swift", "import os.log\n")
@@ -295,7 +457,7 @@ class NoCombineTests(GraphTestCase):
                 with self.subTest(path=path, line=line):
                     self.source("Accounts", path, f"{line}\n")
                     self.assertFinding("A.swift:1", "ADR 0074")
-                    (self.root / "Packages/Features/Accounts" / path).unlink()
+                    (self.root / folder("Accounts") / path).unlink()
 
     def test_observable_object_and_published_fail_in_sources_and_tests(self):
         for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
@@ -303,7 +465,7 @@ class NoCombineTests(GraphTestCase):
                 with self.subTest(path=path, line=line):
                     self.source("Accounts", path, f"{line}\n")
                     self.assertFinding("A.swift:1", "ADR 0074")
-                    (self.root / "Packages/Features/Accounts" / path).unlink()
+                    (self.root / folder("Accounts") / path).unlink()
 
     def test_combine_api_without_an_import_fails(self):
         for path in ("Sources/Accounts/Presentation/A.swift", "Tests/AccountsTests/A.swift"):
@@ -315,7 +477,7 @@ class NoCombineTests(GraphTestCase):
                 with self.subTest(path=path, line=line):
                     self.source("Accounts", path, f"{line}\n")
                     self.assertFinding("A.swift:1", "ADR 0074")
-                    (self.root / "Packages/Features/Accounts" / path).unlink()
+                    (self.root / folder("Accounts") / path).unlink()
 
     def test_mentions_in_comments_and_strings_pass(self):
         self.source(
@@ -328,7 +490,7 @@ class NoCombineTests(GraphTestCase):
 
 class AndroidBuildTests(GraphTestCase):
     def manifest(self, name):
-        return self.root / "Packages" / GROUPS[name] / name / "Package.swift"
+        return self.root / folder(name) / "Package.swift"
 
     def targets(self, name, declarations):
         """Gives the package's manifest these target declarations, in front of its Android block."""
@@ -365,7 +527,7 @@ class AndroidBuildTests(GraphTestCase):
         self.assertFinding("CoreDomain/Package.swift", "no KEEP_ANDROID block with the skipstone plugin")
 
     def test_missing_skip_yml_is_found(self):
-        (self.root / "Packages/Services/AppLock/Sources/AppLockApi/Skip/skip.yml").unlink()
+        (self.root / folder("AppLockApi") / "Sources/AppLockApi/Skip/skip.yml").unlink()
         self.assertFinding("Sources/AppLockApi/Skip/skip.yml", "missing")
 
     def test_dependency_without_an_android_part_is_found(self):
@@ -386,14 +548,14 @@ class AndroidBuildTests(GraphTestCase):
         self.assertFinding("AccountsApi builds for Android", "may not depend on Tags")
 
     def test_ios_only_target_of_an_android_package_may_use_anything(self):
-        self.targets("AppLock", """.target(name: "AppLockApi", dependencies: []),
-        .target(name: "AppLock", dependencies: ["AppLockApi", "AppleSystemUI"])""")
+        self.targets("AppLockApi", """.target(name: "AppLockApi", dependencies: []),
+        .target(name: "AppLockUI", dependencies: ["AppLockApi", "AppleSystemUI"])""")
         self.assertClean()
 
     def test_android_target_may_not_depend_on_its_packages_ios_only_target(self):
-        self.targets("AppLock", """.target(name: "AppLockApi", dependencies: ["AppLock"]),
-        .target(name: "AppLock", dependencies: [])""")
-        self.assertFinding("AppLockApi builds for Android", "may not depend on AppLock")
+        self.targets("AppLockApi", """.target(name: "AppLockApi", dependencies: ["AppLockUI"]),
+        .target(name: "AppLockUI", dependencies: [])""")
+        self.assertFinding("AppLockApi builds for Android", "may not depend on AppLockUI")
 
     def test_block_that_replaces_the_targets_replaces_their_dependencies(self):
         """The form of Transactions, a feature that builds a part of itself for Android."""
@@ -441,20 +603,47 @@ if Context.environment["KEEP_ANDROID"] == "1" {
         self.assertClean()
 
     def test_umbrella_lists_exactly_the_android_set(self):
-        self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != "AppLock"})
-        self.assertFinding("android/SharedPackages/Package.swift", "add AppLockApi (package AppLock)")
+        self.umbrella({p: t for p, t in ANDROID_TARGETS.items() if p != "AppLockApi"})
+        self.assertFinding("android/Package.swift", "add AppLockApi (package AppLockApi)")
         self.umbrella({**ANDROID_TARGETS, "Tags": "Tags"})
-        self.assertFinding("android/SharedPackages/Package.swift", "remove Tags")
+        self.assertFinding("android/Package.swift", "remove Tags")
+
+    def test_product_that_only_the_app_lists_is_missing_from_the_umbrella(self):
+        products = ", ".join(f'.product(name: "{t}", package: "{p}")' for p, t in ANDROID_TARGETS.items() if p != "AppLockApi")
+        self.android_manifest(
+            '.target(name: "Keep", dependencies: [.product(name: "AppLockApi", package: "AppLockApi")])',
+            f'.target(name: "SharedPackages", dependencies: [{products}])',
+        )
+        self.assertFinding("android/Package.swift", "add AppLockApi (package AppLockApi)")
 
     def test_missing_umbrella_is_found(self):
-        (self.root.parent / "android/SharedPackages/Package.swift").unlink()
-        self.assertFinding("android/SharedPackages/Package.swift", "missing")
+        (self.root / "android/Package.swift").unlink()
+        self.assertFinding("android/Package.swift", "SharedPackages missing")
+
+
+class LockFileTests(GraphTestCase):
+    def git(self, *arguments):
+        subprocess.run(["git", "-C", str(self.root), *arguments], check=True, capture_output=True)
+
+    def test_tracked_lock_file_of_an_android_build_is_found(self):
+        self.git("init", "-q")
+        lock = self.root / folder("CoreDomain") / "Package.resolved"
+        lock.write_text('{\n  "pins" : [\n    {\n      "identity" : "skip",\n    }\n  ]\n}\n')
+        self.assertClean()
+        self.git("add", "-A")
+        self.assertFinding("CoreDomain/Package.resolved: pins Skip")
+
+    def test_tracked_lock_file_of_the_ios_build_passes(self):
+        self.git("init", "-q")
+        (self.root / folder("SQLiteStore") / "Package.resolved").write_text('{ "identity" : "grdb.swift" }\n')
+        self.git("add", "-A")
+        self.assertClean()
 
 
 class CodebaseTests(unittest.TestCase):
     def test_the_codebase_is_clean(self):
         """What `fastlane lint` runs: a new Apple-only import in shared code fails it."""
-        self.assertEqual(graph.check(graph.IOS_ROOT), [])
+        self.assertEqual(graph.check(graph.REPO_ROOT), [])
 
 
 if __name__ == "__main__":

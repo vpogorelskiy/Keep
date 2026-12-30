@@ -76,7 +76,7 @@ class AppStoreMetadataTest < Minitest::Test
   # for the country (en-GB, pt-BR).
   def test_tracked_privacy_urls_are_the_apps_policy_in_the_locales_language
     ios = File.expand_path("../..", __dir__)
-    app_links = File.read(File.join(ios, "Packages/Core/Assets/Sources/Assets/AppLinks.swift"))
+    app_links = File.read(File.join(ios, "..", "shared/Core/Assets/Sources/Assets/AppLinks.swift"))
     prefix = app_links[/privacyPolicyPrefix = "([^"]+)"/, 1]
     suffix = app_links[/privacyPolicySuffix = "([^"]+)"/, 1]
     legal = File.join(ios, "..", "docs", "legal")

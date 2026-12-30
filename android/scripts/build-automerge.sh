@@ -2,7 +2,7 @@
 # Builds automerge-swift's Rust core (UniFFI) for Android into a machine-wide cache and prints the patched package's path.
 #
 # automerge-swift ships its core only as an Apple XCFramework. This script takes automerge-swift at the revision the
-# iOS app resolves (every tracked ios/**/Package.resolved has to agree), applies android/patches/automerge-swift-android.patch
+# iOS app resolves (every tracked Package.resolved in ios/ and shared/ has to agree), applies android/patches/automerge-swift-android.patch
 # (an Android binary target next to the Apple one), cross-compiles rust/ for the app's ABIs with cargo-ndk against
 # upstream's Cargo.lock, and packs the libraries into automergeFFI-android.artifactbundle, a per-triple static library
 # (SE-0482). ADR 0077.
@@ -66,7 +66,7 @@ NDK_REVISION="${NDK_REVISION:-$ANDROID_NDK_HOME}"
 KEY_INFO="$(python3 -I - "$REPO_DIR" "$SCRIPT" "$PATCH" "$NDK_REVISION" <<'EOF'
 import hashlib, json, subprocess, sys
 repo, script, patch, ndk = sys.argv[1:]
-listed = subprocess.run(["git", "-C", repo, "ls-files", "-z", "ios/*Package.resolved"],
+listed = subprocess.run(["git", "-C", repo, "ls-files", "-z", "ios/*Package.resolved", "shared/*Package.resolved"],
                         check=True, capture_output=True).stdout.decode().split("\0")
 revisions = set()
 for path in filter(None, listed):
@@ -75,7 +75,7 @@ for path in filter(None, listed):
             if pin["identity"] == "automerge-swift":
                 revisions.add(pin["state"]["revision"])
 if len(revisions) != 1:
-    sys.exit("automerge-swift is pinned to %d different revisions in ios/: %s" % (len(revisions), sorted(revisions)))
+    sys.exit("automerge-swift is pinned to %d different revisions in ios/ and shared/: %s" % (len(revisions), sorted(revisions)))
 revision = revisions.pop()
 inputs = hashlib.sha256()
 for path in (script, patch):
@@ -84,7 +84,7 @@ for path in (script, patch):
 inputs.update(hashlib.sha256(ndk.encode()).digest())
 print(revision, "%s-%s" % (revision[:12], inputs.hexdigest()[:12]))
 EOF
-)" || fail "could not read the automerge-swift revision from ios/**/Package.resolved"
+)" || fail "could not read the automerge-swift revision from the Package.resolved files in ios/ and shared/"
 read -r REVISION KEY <<< "$KEY_INFO"
 PACKAGE="$CACHE/$KEY/automerge-swift"    # SwiftPM names a path package after its folder: it has to stay automerge-swift
 

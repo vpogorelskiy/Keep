@@ -221,5 +221,48 @@ class TestSourceExemptions(unittest.TestCase):
         self.assertEqual(len(flagged("// print(\"x\")", test_source=True)), 1)
 
 
+class CheckedFilesTests(unittest.TestCase):
+    """A folder that drops out makes the checks pass while they read less."""
+
+    def test_every_folder_with_checked_swift_is_covered(self):
+        for path in (
+            "ios/Keep/A.swift",
+            "ios/Packages/App/AppUI/Sources/AppUI/A.swift",
+            "shared/Core/CoreDomain/Sources/CoreDomain/A.swift",
+            "android/Tests/AndroidTests/LocalFileStorage/A.swift",
+        ):
+            with self.subTest(path):
+                self.assertTrue(style.is_checked(path))
+
+    def test_the_android_app_build_output_and_other_files_are_not(self):
+        for path in (
+            "android/Sources/Keep/A.swift",
+            "shared/Core/CoreDomain/.build/checkouts/A.swift",
+            "ios/build/A.swift",
+            "shared/Core/CoreDomain/README.md",
+            "web/A.swift",
+        ):
+            with self.subTest(path):
+                self.assertFalse(style.is_checked(path))
+
+    def test_every_android_module_but_the_app_is_read_by_all_checks(self):
+        colors = (SCRIPT.parent / "check_raw_colors.py").read_text(encoding="utf-8")
+        swiftlint = (style.IOS_ROOT / ".swiftlint.yml").read_text(encoding="utf-8")
+        modules = {path.name for path in (style.REPO_ROOT / "android/Sources").glob("*") if any(path.rglob("*.swift"))}
+        self.assertIn("LocalFileStorage", modules)
+        for module in modules - {"Keep", "SharedPackages"}:
+            with self.subTest(module):
+                self.assertTrue(style.is_checked(f"android/Sources/{module}/A.swift"))
+                self.assertIn(f'"android/Sources/{module}"', colors)
+                self.assertIn(f"- ../android/Sources/{module}\n", swiftlint)
+
+    def test_source_folders_exist(self):
+        """`rglob` on a missing folder finds nothing and reports nothing."""
+        for folder in style.SOURCE_DIRS:
+            with self.subTest(folder):
+                self.assertTrue((style.REPO_ROOT / folder).is_dir())
+        self.assertIn("shared", style.SOURCE_DIRS)
+
+
 if __name__ == "__main__":
     unittest.main()

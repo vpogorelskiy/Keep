@@ -7,7 +7,7 @@ set -euo pipefail
 SWIFT_VERSION="6.4.2"       # the host toolchain and the Android SDK; Xcode 27.2 has the same
 SWIFTLY_VERSION="1.2.0"
 SWIFTLY_SHA256="0b26b568811404374c7d7f07276b6aad4145db5d1893a45f307de6a94ca8d9c3"
-SKIP_VERSION="1.9.27"       # the plugin's revision in ../SharedPackages/Package.resolved
+SKIP_VERSION="1.9.27"       # the plugin's revision in ../Package.resolved
 SKIP_SHA256="4b34edb3c7ea0e2d791de524ced29184e0fea9f623ed2ff90a6ca6d1740c9149"
 
 : "${GITHUB_PATH:?run this in a GitHub workflow}" "${RUNNER_TEMP:?}"

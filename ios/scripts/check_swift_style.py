@@ -312,11 +312,21 @@ def merge_base(ref: str) -> str:
     return "HEAD"
 
 
+# What the checks cover, from the repo root: the iOS app, the shared packages and Android's storage modules with the
+# tests in android/. The Android app (android/Sources/Keep) isn't linted yet.
+CHECKED = ("ios/", "shared/", "android/Sources/DocumentFileStorage/", "android/Sources/LocalFileStorage/", "android/Tests/")
+
+
+def is_checked(relative: str) -> bool:
+    """Whether a file (its path from the repo root) is Swift that these checks cover."""
+    return (relative.endswith(".swift") and relative.startswith(CHECKED)
+            and "/.build/" not in relative and "/build/" not in relative)
+
+
 def changed_swift_files(base: str):
     names = set(git("diff", "--name-only", "--diff-filter=AMR", base).split())
     names |= set(git("ls-files", "--others", "--exclude-standard").split())
-    return [REPO_ROOT / n for n in sorted(names)
-            if n.endswith(".swift") and n.startswith("ios/") and "/.build/" not in n and "/build/" not in n]
+    return [REPO_ROOT / n for n in sorted(names) if is_checked(n)]
 
 
 # MARK: - Unit tests
@@ -353,12 +363,12 @@ QUALIFIED_NAME = re.compile(r"(\w+)(?=\.(\w+)\b)")
 
 
 # Where views and tests live; build output and checked-out dependencies are left out.
-SOURCE_DIRS = ["Packages", "Keep", "KeepUITests", "KeepTests"]
+SOURCE_DIRS = ["shared", "ios/Packages", "ios/Keep", "ios/KeepUITests", "ios/KeepTests"]
 
 
 def swift_sources_except(path: Path):
     for folder in SOURCE_DIRS:
-        for candidate in (IOS_ROOT / folder).rglob("*.swift"):
+        for candidate in (REPO_ROOT / folder).rglob("*.swift"):
             if candidate == path or any(part.startswith(".") or part == "build" for part in candidate.parts):
                 continue
             yield candidate
@@ -697,7 +707,7 @@ def main() -> int:
             return 0
         file_path = (payload.get("tool_input") or {}).get("file_path") or ""
         path = Path(file_path).resolve() if file_path else None
-        if not path or path.suffix != ".swift" or not str(path).startswith(str(IOS_ROOT)) or "/.build/" in str(path) or "/build/" in str(path):
+        if not path or not path.is_relative_to(REPO_ROOT) or not is_checked(path.relative_to(REPO_ROOT).as_posix()):
             return 0
         findings = report(path, "HEAD", all_lines=False)
         if TOOL_PROBLEMS:

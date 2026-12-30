@@ -1,6 +1,8 @@
 # 0084. Android's composition root is in the app module; the local space file has its own package (2026-12-28)
 
 Status: Accepted (KEEP-140). Part of the Android plan (ADR 0080, milestone m-8).
+Amended by ADR 0087 (2026-12-30): `LocalFileStorage` is a target of `android/Package.swift`, not a package in
+`Services/`, and its tests run on Android only.
 
 **Decision:**
 - **The composition root is `android/Sources/Keep`.** `Composition/` registers the Factory keys, `Startup/` runs the

@@ -41,8 +41,11 @@ APP_CONSOLE_PREDICATE = 'process == "Keep" ' \
 ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "120"
 ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "4"
 
+# Where the Swift packages are: iOS-only ones and the ones both apps ship (ADR 0087).
+PACKAGE_DIRS = [File.join(IOS_ROOT, "Packages"), File.join(File.dirname(IOS_ROOT), "shared")].freeze
+
 def spm_package_roots
-  Dir.glob(File.join(IOS_ROOT, "Packages", "**", "Package.swift"))
+  PACKAGE_DIRS.flat_map { |dir| Dir.glob(File.join(dir, "**", "Package.swift")) }
      .map { |file| File.dirname(file) }
      .reject { |dir| dir.split(File::SEPARATOR).any? { |part| ["build", ".build", "DerivedData", "checkouts", "SourcePackages"].include?(part) } }
 end
@@ -1092,9 +1095,9 @@ end
 # read nor move it, so the nightly notes always cover everything since the previous nightly.
 # ADR 0055, runbook doc/NIGHTLY_BETA.md.
 NIGHTLY_TAG_PREFIX = "nightly/"
-# Commits that change the app: anything under ios/ except its docs. backlog/, design/ and docs/ are
-# outside ios/ already.
-NIGHTLY_PATHSPEC = ["ios/", ":(exclude)ios/doc/"].freeze
+# Commits that change the app: anything under ios/ except its docs, and the shared packages. backlog/, design/ and
+# docs/ are outside both already.
+NIGHTLY_PATHSPEC = ["ios/", ":(exclude)ios/doc/", "shared/"].freeze
 TESTFLIGHT_NOTES_LIMIT = 4000
 NIGHTLY_NOTES_LINE_LIMIT = 160
 BACKLOG_TASK_DIRS = %w[backlog/tasks backlog/archive/tasks].freeze
@@ -1494,7 +1497,7 @@ platform :ios do
       File.join(IOS_ROOT, "fastlane", "test_output"),
       File.join(IOS_ROOT, "fastlane", "build"),
       File.join(IOS_ROOT, "build"),
-    ] + Dir.glob(File.join(IOS_ROOT, "Packages", "**", "{.build,build}"))
+    ] + PACKAGE_DIRS.flat_map { |dir| Dir.glob(File.join(dir, "**", "{.build,build}")) }
     # Package folders get `build/` and `.build/` from package-folder builds (`test_package
     # configuration:Release`, SwiftPM); both git-ignored. Nested matches go with their parent.
     artefacts = artefacts.select { |path| File.exist?(path) }
@@ -1630,7 +1633,7 @@ platform :ios do
 
   desc "Nightly TestFlight upload of this worktree's HEAD, only when the app changed since the last nightly/* tag"
   desc "Runs from ios/scripts/nightly/nightly_beta.sh (launchd) in a dedicated worktree on origin/skip (until KEEP-141); runbook doc/NIGHTLY_BETA.md"
-  desc "Changes = non-merge commits touching ios/ except ios/doc/. None: exits successfully before any test or build"
+  desc "Changes = non-merge commits touching ios/ (except ios/doc/) or shared/. None: exits successfully before any test or build"
   desc "Otherwise the full suites locally (test_all, ui_test_all; not the affected selection or Xcode Cloud), then like beta with generated \"What to Test\"; then tags HEAD nightly/keep-<version>-<build> and pushes the tag"
   desc "UI tests still run after a unit failure. Either failure creates/updates a nightly-fix task on main, to be fixed on skip, and starts a plan-only Orca workspace"
   desc "Any failure tags nothing, so the next run covers all pending changes. dry_run:true prints the notes and stops before the tests"

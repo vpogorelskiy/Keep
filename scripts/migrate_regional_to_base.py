@@ -20,7 +20,7 @@ import sys
 
 XCSTRINGS_PATH = os.path.join(
     os.path.dirname(__file__),
-    "../ios/Packages/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings",
+    "../shared/Core/Assets/Sources/Assets/Resources/Localizable.xcstrings",
 )
 
 # Maps the regional code we want to remove -> base code to promote to

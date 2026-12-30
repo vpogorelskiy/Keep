@@ -88,7 +88,7 @@ Phase by phase, then the PR, then the tests:
    code, and don't push such a commit together with a `[ci skip]` commit on top: it skips the code's run too.
 6. **A PR whose iOS changes are only Markdown** (package READMEs, `ios/doc/`): give every commit you push
    `[ci skip]` and don't run `cloud_tests`. The workflow's file filter matches folders, not file types, so a
-   README in `ios/Packages/` would otherwise start a run that only re-tests unchanged code.
+   README in `ios/Packages/` or `shared/` would otherwise start a run that only re-tests unchanged code.
 7. **Tell the user the PR is ready to merge** only when nothing is left to run: the iOS tests passed, the Android
    run of the last commit that changed tested code passed, everything is committed and pushed, the PR is
    mergeable and `check_backlog_task.py --require review` passes. `/merge-pr` relies on that and checks nothing.

@@ -2,6 +2,8 @@
 paths:
   - "ios/Packages/**/*Screen.swift"
   - "ios/Packages/**/*Sheet.swift"
+  - "shared/**/*Screen.swift"
+  - "shared/**/*Sheet.swift"
   - "ios/KeepUITests/**/*.swift"
 ---
 

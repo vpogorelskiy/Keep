@@ -8,7 +8,7 @@ Usage (the template skeleton comes from the SF Symbols app; leave it out to writ
     python3 -I ios/DesignTokens/generate_split_symbol.py <out-dir> \
         ["/Applications/SF Symbols.app/Contents/Resources/badge.plus.svg"]
 Copy <out-dir>/custom.arrow.split.svg into
-Packages/Core/Assets/Sources/Assets/Resources/Symbols.xcassets/custom.arrow.split.symbolset.
+shared/Core/Assets/Sources/Assets/Resources/Symbols.xcassets/custom.arrow.split.symbolset.
 The arrow.split.horizontal.*.svg files are 64pt previews for Penpot. split.svg is the Regular drawing on
 the 256 grid of the shared glyph set: copy it to design/icons/custom/regular/split.svg (KEEP-115).
 """

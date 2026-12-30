@@ -5,15 +5,22 @@
 included:
   - Keep
   - Packages
+  - ../shared
+  # Android's storage modules. The Android app (android/Sources/Keep) isn't linted yet.
+  - ../android/Sources/DocumentFileStorage
+  - ../android/Sources/LocalFileStorage
 
 excluded:
   - Packages/**/Tests
+  - ../shared/**/Tests
   - Build
   - DerivedData
   - .build
   - "**/.build"
   - "**/Build"
   - "**/DerivedData"
+  # The patterns above only match inside ios/.
+  - ../shared/**/.build
 
 # Opt-in rules
 opt_in_rules:
@@ -122,20 +129,20 @@ custom_rules:
   no_combine_import:
     name: "Combine import"
     regex: '^[ \t]*(?:@\w+(?:\([^)\n]*\))?[ \t]+)*(?:(?:public|internal|package|private|fileprivate)[ \t]+)?import[ \t]+(?:(?:class|struct|enum|protocol|typealias|func|var|let)[ \t]+)?(?:Combine|CombineCompat|OpenCombine\w*)\b'
-    included: ".*/Packages/.*\\.swift"
-    message: "No Combine in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
+    included: ".*/(Packages|shared|android/Sources)/.*\\.swift"
+    message: "No Combine in packages: @Observable view models and AsyncStream (ADR 0074)."
     severity: error
   no_observable_object:
     name: "ObservableObject / @Published"
     regex: '\bObservableObject\b|@Published\b'
-    included: ".*/Packages/.*\\.swift"
+    included: ".*/(Packages|shared|android/Sources)/.*\\.swift"
     excluded_match_kinds: [comment, doccomment, string]
-    message: "No ObservableObject or @Published in ios/Packages: @Observable view models and AsyncStream (ADR 0074)."
+    message: "No ObservableObject or @Published in packages: @Observable view models and AsyncStream (ADR 0074)."
     severity: error
   no_combine_api:
     name: "Combine API without an import"
     regex: '\.(?:onReceive|publisher)\s*\(|\bTimer\.publish\s*\('
-    included: ".*/Packages/.*\\.swift"
+    included: ".*/(Packages|shared|android/Sources)/.*\\.swift"
     excluded_match_kinds: [comment, doccomment, string]
     message: "This is Combine: read `NotificationCenter.events(named:)` or another AsyncStream in `.task` (ADR 0074)."
     severity: error
@@ -163,7 +170,7 @@ custom_rules:
   uikit_representable_in_shared_ui:
     name: "UIKit representable in a shared package"
     regex: '\bUI(View|ViewController)Representable\b'
-    included: ".*/Packages/(Core|Features|App/AppUI)/.*\\.swift"
+    included: ".*/(Packages|shared)/(Core|Features|App/AppUI)/.*\\.swift"
     excluded: ".*/Features/Categories/Sources/Categories/Presentation/Views/CategoriesListView\\.swift"
     excluded_match_kinds: [comment, doccomment, string]
     message: "No UIViewRepresentable or UIViewControllerRepresentable in Core, Features or AppUI: add a method to CoreUI's PlatformPresenters and implement it in Services/AppleSystemUI (ADR 0082)."

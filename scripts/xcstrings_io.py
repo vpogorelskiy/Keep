@@ -13,7 +13,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def catalog_paths():
-    paths = glob.glob(os.path.join(REPO, "ios", "Packages", "**", "*.xcstrings"), recursive=True)
+    paths = [
+        path
+        for folder in ("ios/Packages", "shared")
+        for path in glob.glob(os.path.join(REPO, folder, "**", "*.xcstrings"), recursive=True)
+    ]
     paths += glob.glob(os.path.join(REPO, "ios", "Keep", "*.xcstrings"))
     return sorted(paths)
 

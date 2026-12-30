@@ -37,7 +37,7 @@ can find (e.g. `~/Desktop/sf-symbols/`) or a scratch directory.
   substring narrow: a broad one like `Icons/` can also match icon-catalog packages whose image
   names happen to be valid symbol names ("bus", "cart"), which bloats the export. The list is only
   candidates; non-symbols (asset-catalog image names) are filtered out by the exporter.
-  In Keep, run it on `ios/Packages` with `--literals-path Assets/Sources/Assets/Icons/`.
+  In Keep, run it on `shared/` and `ios/Packages` with `--literals-path Assets/Sources/Assets/Icons/`.
   That's where all SF Symbol names live; `Core/Icons` is the image catalog.
 - **From the user**: write the names they give, one per line, to `names.txt`.
 - **Weights**: default `regular,medium,semibold,bold` covers typical apps. To be precise, check

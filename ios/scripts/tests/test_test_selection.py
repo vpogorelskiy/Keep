@@ -5,6 +5,7 @@ Run from ios/: python3 -I -m unittest discover -s scripts/tests -t scripts/tests
 
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,8 @@ PACKAGES = {
     "Tags": ("Features", ["CoreDomain"], True),
     "AppUI": ("App", ["Accounts", "AccountsApi", "Tags", "CoreDomain"], True),
 }
+# The others are in ios/.
+SHARED = {"CoreDomain", "TestSupport", "AccountsApi", "Accounts"}
 UI_SUITES = ["AppLaunchUITests", "AccountsUITests", "TagsUITests"]
 UI_MAP = {
     "smoke": "AppLaunchUITests",
@@ -34,6 +37,11 @@ UI_MAP = {
         "TagsUITests": ["Tags"],
     },
 }
+
+
+def package_path(name):
+    """The package's folder from ios/, as in the test plans."""
+    return f"{'../shared' if name in SHARED else 'Packages'}/{PACKAGES[name][0]}/{name}"
 
 
 def target(container, name):
@@ -46,17 +54,17 @@ class FixtureProject:
         self.ios = Path(self._tmp.name) / "ios"
         unit_targets = [target("container:Keep.xcodeproj", "KeepTests")]
         workspace = ['<Workspace version = "1.0">']
-        for name, (group, dependencies, has_tests) in PACKAGES.items():
-            directory = self.ios / "Packages" / group / name
+        for name, (_, dependencies, has_tests) in PACKAGES.items():
+            directory = Path(os.path.normpath(self.ios / package_path(name)))
             (directory / "Sources" / name).mkdir(parents=True)
             deps = "\n".join(
-                f'        .package(path: "../../{PACKAGES[d][0]}/{d}"),' for d in dependencies
+                f'        .package(path: "{os.path.relpath(self.ios / package_path(d), self.ios / package_path(name))}"),' for d in dependencies
             )
             (directory / "Package.swift").write_text(f"let package = Package(\n    dependencies: [\n{deps}\n    ]\n)\n")
             if has_tests:
                 (directory / "Tests").mkdir()
-                unit_targets.append(target(f"container:Packages/{group}/{name}", f"{name}Tests"))
-                workspace.append(f'   <FileRef location = "group:Packages/{group}/{name}"></FileRef>')
+                unit_targets.append(target(f"container:{package_path(name)}", f"{name}Tests"))
+                workspace.append(f'   <FileRef location = "group:{package_path(name)}"></FileRef>')
         workspace.append("</Workspace>")
         (self.ios / "Keep.xcworkspace").mkdir()
         (self.ios / ts.WORKSPACE_DATA).write_text("\n".join(workspace))
@@ -91,7 +99,7 @@ class SelectTests(unittest.TestCase):
         return ts.select(list(files), self.project.ios)
 
     def test_feature_change_runs_its_tests_its_dependents_and_its_ui_suite(self):
-        selection = self.select("ios/Packages/Features/Accounts/Sources/Accounts/View.swift")
+        selection = self.select("shared/Features/Accounts/Sources/Accounts/View.swift")
         self.assertFalse(selection.full)
         self.assertEqual(selection.changed_packages, ["Accounts"])
         self.assertEqual(selection.unit_targets, ["AccountsTests", "AppUITests"])
@@ -99,14 +107,14 @@ class SelectTests(unittest.TestCase):
         self.assertEqual(selection.local_ui_suites, ["AccountsUITests"])
 
     def test_api_change_runs_direct_dependents_but_not_their_ui_suites(self):
-        selection = self.select("ios/Packages/Features/AccountsApi/Sources/AccountsApi/Api.swift")
+        selection = self.select("shared/Features/AccountsApi/Sources/AccountsApi/Api.swift")
         self.assertEqual(selection.unit_targets, ["AccountsTests", "AppUITests"])
         # AppUI is only a dependent: its UI suites beyond the smoke suite don't run.
         self.assertEqual(selection.ui_suites, ["AppLaunchUITests", "AccountsUITests"])
         self.assertEqual(selection.local_ui_suites, ["AccountsUITests"])
 
     def test_core_change_runs_direct_dependents_only(self):
-        selection = self.select("ios/Packages/Core/CoreDomain/Sources/CoreDomain/Model.swift")
+        selection = self.select("shared/Core/CoreDomain/Sources/CoreDomain/Model.swift")
         # Direct dependents of CoreDomain: TestSupport (no tests), AccountsApi (no tests), Accounts, Tags, AppUI.
         self.assertEqual(selection.unit_targets, ["AccountsTests", "AppUITests", "CoreDomainTests", "TagsTests"])
         self.assertEqual(selection.ui_suites, ["AppLaunchUITests"])
@@ -114,7 +122,7 @@ class SelectTests(unittest.TestCase):
         self.assertIn("ask the user", selection.local_ui_reason)
 
     def test_dependent_of_a_dependent_is_not_selected(self):
-        selection = self.select("ios/Packages/Core/TestSupport/Sources/TestSupport/Fake.swift")
+        selection = self.select("shared/Core/TestSupport/Sources/TestSupport/Fake.swift")
         self.assertEqual(selection.unit_targets, ["AccountsTests"])
         self.assertNotIn("AppUITests", selection.unit_targets)
 
@@ -131,7 +139,7 @@ class SelectTests(unittest.TestCase):
 
     def test_directly_edited_suite_narrows_the_local_selection(self):
         selection = self.select(
-            "ios/Packages/Features/Accounts/Sources/Accounts/View.swift",
+            "shared/Features/Accounts/Sources/Accounts/View.swift",
             "ios/KeepUITests/TagsUITests.swift",
         )
         self.assertEqual(selection.local_ui_suites, ["TagsUITests"])
@@ -185,6 +193,8 @@ class SelectTests(unittest.TestCase):
             "ios/doc/ARCHITECTURE.md",
             "ios/fastlane/Fastfile",
             "ios/Packages/Features/Tags/README.md",
+            "shared/Features/Accounts/README.md",
+            "android/Sources/Keep/KeepApp.swift",
         )
         self.assertTrue(selection.empty)
 
@@ -233,6 +243,15 @@ class CheckTests(unittest.TestCase):
 
     def test_complete_project_passes(self):
         self.assertEqual(ts.check(self.project.ios), [])
+
+    def test_shared_package_missing_from_the_unit_plan_fails(self):
+        directory = self.project.ios.parent / "shared/Features/Budgets"
+        (directory / "Tests").mkdir(parents=True)
+        (directory / "Package.swift").write_text("let package = Package()\n")
+        self.assertIn(
+            f"BudgetsTests (container:../shared/Features/Budgets) is not in {ts.UNIT_PLAN}",
+            ts.check(self.project.ios),
+        )
 
     def test_unmapped_ui_suite_fails(self):
         ui_map = json.loads(json.dumps(UI_MAP))

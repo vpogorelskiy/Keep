@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [skip]
     paths: &paths
-      - "ios/Packages/**"
+      - "shared/**"
       # The GRDB and Automerge scripts read the workspace's and the project's pins too.
       - "ios/**/Package.resolved"
       - "android/**"
@@ -91,4 +91,4 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: android/scripts/test.sh Core/CoreDomain Core/CoreUtilities Services/SQLiteStore Services/AutomergeStore Services/LocalFileStorage Services/DocumentFileStorage
+          script: android/scripts/test.sh Core/CoreDomain Core/CoreUtilities Services/SQLiteStore Services/AutomergeStore android

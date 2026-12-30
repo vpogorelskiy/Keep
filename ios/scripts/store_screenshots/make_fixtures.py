@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 IOS = HERE.parent.parent
 FIXTURES = IOS / "Packages/Support/DevTools/Sources/DevTools/Resources/Fixtures"
-DEFAULT_CATEGORIES = IOS / "Packages/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json"
+DEFAULT_CATEGORIES = IOS.parent / "shared/Services/SQLiteStore/Sources/SQLiteStore/Resources/DefaultCategories.json"
 
 ACCOUNT_IDS = ["fixture-demo-card", "fixture-demo-cash", "fixture-demo-savings"]
 TAGS = ["work", "family", "subscription", "vacation"]

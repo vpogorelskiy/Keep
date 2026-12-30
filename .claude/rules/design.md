@@ -2,8 +2,8 @@
 paths:
   - "design/**"
   - "ios/DesignTokens/**"
-  - "ios/Packages/Core/CoreUI/Sources/CoreUI/DesignSystem/**"
-  - "ios/Packages/Core/Assets/Sources/Assets/Resources/Colors.xcassets/**"
+  - "shared/Core/CoreUI/Sources/CoreUI/DesignSystem/**"
+  - "shared/Core/Assets/Sources/Assets/Resources/Colors.xcassets/**"
 ---
 
 # Design system

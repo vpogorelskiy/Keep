@@ -12,17 +12,17 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Core/CoreDomain"),
-        .package(path: "../../Core/CoreUtilities"),
-        .package(path: "../../Core/Assets"),
-        .package(path: "../../Core/CoreUI"),
-        .package(path: "../../Support/TestSupport"),
-        .package(path: "../../Core/Analytics"),
-        .package(path: "../TransactionsApi"),
-        .package(path: "../AccountsApi"),
-        .package(path: "../CurrenciesApi"),
-        .package(path: "../CategoriesApi"),
-        .package(path: "../WalletPaymentsApi"),
+        .package(path: "../../../../shared/Core/CoreDomain"),
+        .package(path: "../../../../shared/Core/CoreUtilities"),
+        .package(path: "../../../../shared/Core/Assets"),
+        .package(path: "../../../../shared/Core/CoreUI"),
+        .package(path: "../../../../shared/Support/TestSupport"),
+        .package(path: "../../../../shared/Core/Analytics"),
+        .package(path: "../../../../shared/Features/TransactionsApi"),
+        .package(path: "../../../../shared/Features/AccountsApi"),
+        .package(path: "../../../../shared/Features/CurrenciesApi"),
+        .package(path: "../../../../shared/Features/CategoriesApi"),
+        .package(path: "../../../../shared/Features/WalletPaymentsApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
