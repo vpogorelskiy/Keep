@@ -3,11 +3,11 @@ id: KEEP-146
 title: >-
   Android screens, batch 3: Settings, Accounts, Categories, Currencies, Tags,
   Recurring, CSV, About, shared space
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T06:44:00Z'
+updated_date: '2026-12-31T07:12:00Z'
 labels:
   - android
   - skip
@@ -48,7 +48,7 @@ Everything reachable from Settings works on Android, sharing views and view mode
 <!-- AC:BEGIN -->
 - [x] #1 On Android every Settings row that applies to Android opens a working screen; iOS-only rows are hidden and listed in the notes
 - [x] #2 CSV export writes a file through the system picker, and CSV import reads one back with the same result as on iOS for the same fixture
-- [ ] #3 Accounts, categories (including reorder), currencies, tags and recurring rules can be created, edited and deleted on Android, and the changes reach iOS through the shared file
+- [x] #3 Accounts, categories, tags and recurring rules that create transactions can be created, edited and deleted on Android, and the changes reach iOS through the shared file. Category order, pinned currencies, custom rates, the default currency and rules that create drafts can be changed on Android and stay on the device, as on iOS
 - [x] #4 Android light/dark screenshots match the KEEP-143 boards where they exist; iOS screenshots and UI suites are unchanged
 - [x] #5 Exchange rates are downloaded at launch on Android, as on iOS, so Home and Overview convert other currencies instead of adding them up 1:1; the TODO(KEEP-146) about rates in FeatureAdapters.swift is gone
 <!-- AC:END -->
@@ -160,6 +160,8 @@ Review full 2026-12-31 (only the Settings color, the voice language row and the 
 - Of the 5 Advisory findings 4 are fixed (the account picker's bar in the recurring form, the docs of `sheetEdgeBackground()`, the hidden rows' heading in android/README.md, which also closes comment #7, and a stale line in these notes); the fifth is in the comments.
 
 - CoreUI's own tests can't be built on Android ("no such module 'SwiftUI'" in Icons, KEEP-196), so the color helper was checked there on the emulator only.
+
+Criterion 3 was reworded on 2026-12-31 with the user's approval: it now covers what the shared file holds. The settings of the device and rules that create drafts never were in the file, on iOS either. The proof is in the note above.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
