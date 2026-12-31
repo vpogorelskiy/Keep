@@ -223,11 +223,15 @@ struct FakeUpdateTransaction: UpdateTransactionUseCase {
 final class RecurringAnalyticsRecorder: AnalyticsService, @unchecked Sendable {
     private(set) var events: [AnalyticsEvent] = []
     private(set) var errors: [Error] = []
+    private(set) var errorMetadata: [[String: String]] = []
 
     var eventNames: [String] { events.map(\.name) }
 
     func track(_ event: AnalyticsEvent) { events.append(event) }
-    func recordError(_ error: Error, metadata: [String: String]) { errors.append(error) }
+    func recordError(_ error: Error, metadata: [String: String]) {
+        errors.append(error)
+        errorMetadata.append(metadata)
+    }
     func setCollectionEnabled(_ enabled: Bool) {}
 }
 

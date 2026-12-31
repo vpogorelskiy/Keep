@@ -281,6 +281,21 @@ final class RecurringReminderSchedulerTests: XCTestCase {
         XCTAssertEqual(deps.center.requests.count, 7)
     }
 
+    func testPermissionUpdates_reportTheChangeOnReturnFromTheSettings() async {
+        deps.authorization.current = .denied
+        sut.start()
+        await sut.rescheduleNow()
+        var reads: [RecurringReminderPermission] = []
+        let updates = sut.permissionUpdates()
+        let reader = Task { for await permission in updates { reads.append(permission) } }
+        defer { reader.cancel() }
+
+        deps.authorization.current = .quiet
+        deps.foreground.send(())
+
+        await waitUntil { reads.last == .allowed }
+    }
+
     func testReadFailure_keepsThePendingReminders_andTracksTheError() async {
         remind(.rent())
         await sut.rescheduleNow()

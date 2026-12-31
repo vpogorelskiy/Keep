@@ -228,12 +228,17 @@ public final class RepeatSettingsViewModel: Identifiable {
 
     // MARK: - Public Methods
 
-    /// Reads the notification permission for the footnote.
+    /// Keeps the notification permission for the footnote up to date, until the calling task is cancelled.
     ///
-    /// When the sheet appears and whenever the app becomes active again (notifications may have been turned
-    /// on in Settings meanwhile).
-    public func loadPermission() async {
-        permission = await reminders?.permission()
+    /// Notifications may be turned on in Settings while the sheet is open. The scheduler reads the permission again
+    /// on return, whatever the views do meanwhile: behind Android's app lock they stand still (ADR 0090).
+    public func observePermission() async {
+        guard let reminders else { return }
+        let updates = reminders.permissionUpdates()
+        permission = await reminders.permission()
+        for await newValue in updates {
+            permission = newValue
+        }
     }
 
     public func setFrequency(_ newValue: Frequency) {

@@ -95,6 +95,16 @@ private struct ContainerRecurringReminderSchedulerDeps: RecurringReminderSchedul
     }
 }
 
+@MainActor
+private struct ContainerResolveRecurringReminderDeps: ResolveRecurringReminderUseCaseImplDeps {
+    var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrencesService() }
+    var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+    var documentAvailability: DocumentAvailability { Container.shared.cloudSharingStorage().documentAvailability }
+}
+
 extension Container {
     /// One runner, so every generator call (each with its reconcile) is serialized with the others.
     ///
@@ -142,5 +152,12 @@ extension Container {
             }
         }
         .singleton
+    }
+
+    /// What a tapped reminder opens; registered here because it also reads drafts and transactions.
+    var resolveRecurringReminderUseCase: Factory<any ResolveRecurringReminderUseCase> {
+        self {
+            MainActor.assumeIsolated { ResolveRecurringReminderUseCaseImpl(deps: ContainerResolveRecurringReminderDeps()) }
+        }
     }
 }

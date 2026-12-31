@@ -1,22 +1,13 @@
-import Analytics
 import CoreDomain
 import CoreUtilities
 import Foundation
 import Observation
 import RecurringApi
 import StorageApi
-import TransactionsApi
 import UserNotifications
 
-/// What a tapped notification opens in the transaction form.
-enum NotificationTarget: Equatable {
-    /// A draft: a Siri entry, or a recurring occurrence waiting to be confirmed.
-    case draft(id: String)
-    /// A saved transaction: an automatic rule's occurrence, or one confirmed (on any device).
-    case transaction(id: String)
-    /// The occurrence was skipped, deleted or can't be read: "Couldn't open this transaction".
-    case unavailable
-}
+/// What a tapped notification opens in the transaction form: a Siri or Apple Pay entry is always a draft.
+typealias NotificationTarget = RecurringReminderTarget
 
 /// A tapped notification, read from its `userInfo` (Sendable, so it can leave the delegate callback).
 enum NotificationTap: Equatable, Sendable {
@@ -47,11 +38,7 @@ enum NotificationTap: Equatable, Sendable {
 
 @MainActor
 public protocol DraftNotificationRouterDeps {
-    var recurringOccurrences: any RecurringOccurrencesRunning { get }
-    var getRecurringRulesUseCase: GetRecurringRulesUseCase { get }
-    var getDraftsUseCase: GetDraftsUseCase { get }
-    var getTransactionsUseCase: GetTransactionsUseCase { get }
-    var analytics: any AnalyticsService { get }
+    var resolveRecurringReminderUseCase: any ResolveRecurringReminderUseCase { get }
     var documentAvailability: DocumentAvailability { get }
 }
 
@@ -60,9 +47,7 @@ public protocol DraftNotificationRouterDeps {
 /// Shows notifications while the app is open, and turns a tap on a Siri draft notification or a recurring
 /// reminder into what to open. `MainTabView` opens it in the transaction form on the Transactions tab.
 ///
-/// A reminder carries its rule and day: the router runs the occurrence generator first (so the
-/// occurrence exists, also on a cold launch), then opens its draft, else the transaction with its
-/// occurrence id, else reports it unavailable.
+/// A reminder carries its rule and day; ``ResolveRecurringReminderUseCase`` says what it opens.
 ///
 /// While the space can't be opened (`DocumentAvailability.unavailable`), a tap opens nothing: no
 /// generator run, no form, no toast, only a log entry. The recovery screen covers the app then, or
@@ -109,8 +94,8 @@ public final class DraftNotificationRouter: NSObject {
         case .draft(let id):
             targetToOpen = .draft(id: id)
         case .recurringReminder(let reference):
-            resolveTask = Task { [weak self] in
-                guard let target = await self?.resolve(reference) else { return }
+            resolveTask = Task { [weak self, deps] in
+                guard let target = await deps.resolveRecurringReminderUseCase.execute(reference: reference) else { return }
                 guard !Task.isCancelled else {
                     // A newer tap replaced this one; its own target opens instead.
                     Logger.shared.info("\(Constants.logTag) Reminder tap for rule \(reference.ruleId) on \(reference.occurrenceDay) replaced by a newer tap; dropped \(target)")
@@ -185,52 +170,5 @@ extension DraftNotificationRouter: UNUserNotificationCenterDelegate {
             userInfo: response.notification.request.content.userInfo
         )
         deliver(tap, completionHandler: completionHandler)
-    }
-}
-
-// MARK: - Private Methods
-
-private extension DraftNotificationRouter {
-    /// Returns the draft to open, or `nil` when nothing opens.
-    ///
-    /// That is the case when the tap was cancelled (a newer tap replaced this one), or when the space turned out
-    /// to be unavailable while the generator waited for it. Nothing is reported then.
-    func resolve(_ reference: RecurrenceReference) async -> NotificationTarget? {
-        let report = await deps.recurringOccurrences.runNow()
-        guard !Task.isCancelled else {
-            Logger.shared.info("\(Constants.logTag) Reminder tap for rule \(reference.ruleId) on \(reference.occurrenceDay) cancelled during the generator run")
-            return nil
-        }
-        if case .unavailable(let reason) = deps.documentAvailability {
-            // Decided: nothing opens while the space can't be opened (see the type's doc).
-            Logger.shared.info("\(Constants.logTag) Reminder tap for rule \(reference.ruleId) on \(reference.occurrenceDay) dropped: the space became unavailable (\(reason))")
-            return nil
-        }
-        if report.failedOccurrences > 0 || report.skippedSharedRules {
-            Logger.shared.info("\(Constants.logTag) Generator run for a reminder tap: \(report.failedOccurrences) occurrence(s) failed to save, shared rules skipped: \(report.skippedSharedRules)")
-        }
-        do {
-            guard let rule = try await deps.getRecurringRulesUseCase.execute(id: reference.ruleId) else {
-                Logger.shared.info("\(Constants.logTag) Reminder of rule \(reference.ruleId), which is gone")
-                return .unavailable
-            }
-            let id = rule.occurrenceId(on: reference.occurrenceDay)
-            if try await deps.getDraftsUseCase.execute(id: id) != nil {
-                return .draft(id: id)
-            }
-            if try await !deps.getTransactionsUseCase.execute(ids: [id]).isEmpty {
-                return .transaction(id: id)
-            }
-            Logger.shared.info("\(Constants.logTag) Occurrence \(id) of rule \(rule.id) on \(reference.occurrenceDay) was skipped or deleted, or not created (failed occurrences: \(report.failedOccurrences), shared rules skipped: \(report.skippedSharedRules))")
-            return .unavailable
-        } catch is CancellationError {
-            // A newer tap replaced this one: not a failure, and no toast.
-            Logger.shared.info("\(Constants.logTag) Resolving the reminder of rule \(reference.ruleId) on \(reference.occurrenceDay) was cancelled")
-            return nil
-        } catch {
-            Logger.shared.error("\(Constants.logTag) Can't find the occurrence of rule \(reference.ruleId) on \(reference.occurrenceDay): \(error)")
-            deps.analytics.trackError(layer: .presentation, error: error, entityType: .transaction, operation: .read)
-            return .unavailable
-        }
     }
 }

@@ -22,8 +22,8 @@ import SwiftUI
 /// - Reminder (while repeating): Remind me on the due day, Reminder time, and in red, when
 ///   notifications are off, a footnote saying so.
 ///
-/// Lay it out in a vertical stack on a sheet background; it reads the notification permission when it
-/// appears and again whenever the app becomes active (back from Settings, the red footnote clears). Turning Remind me on while notifications are off shows the "Notifications are off" alert,
+/// Lay it out in a vertical stack on a sheet background; it follows the notification permission while it is
+/// shown (back from Settings, the red footnote clears). Turning Remind me on while notifications are off shows the "Notifications are off" alert,
 /// whose Open Settings opens the app's notification settings.
 public struct RepeatSettingsSection<ScheduleHeader: View>: View {
     // MARK: - Constructors
@@ -76,11 +76,7 @@ public struct RepeatSettingsSection<ScheduleHeader: View>: View {
                 }
             }
         }
-        .task(id: scenePhase) {
-            // On appear, and again on return from Settings, where notifications may have been turned on.
-            guard scenePhase == .active else { return }
-            await viewModel.loadPermission()
-        }
+        .task { await viewModel.observePermission() }
         .onChange(of: viewModel.isOptionsFootnoteWarning) { _, isWarning in
             if isWarning, let warning = viewModel.optionsFootnote {
                 AccessibilityAnnouncement.post(warning)
@@ -216,10 +212,6 @@ public struct RepeatSettingsSection<ScheduleHeader: View>: View {
     // MARK: - Private Variables
 
     @Bindable private var viewModel: RepeatSettingsViewModel
-    @Environment(\.scenePhase)
-    private var scenePhase
-    @Environment(\.openURL)
-    private var openURL
     @Environment(\.analyticsService)
     private var analytics
     private let scheduleHeader: ScheduleHeader
@@ -247,7 +239,12 @@ private extension RepeatSettingsSection {
             Logger.shared.error("[RepeatSettings] The notification settings URL isn't valid")
             return
         }
-        openURL(url)
+        Task {
+            // Not the environment's `openURL`: on Android it can't open a settings screen.
+            if await !UIApplication.shared.open(url) {
+                Logger.shared.error("[RepeatSettings] Can't open the notification settings")
+            }
+        }
     }
 
     func endDateRow(_ endDate: Date) -> some View {

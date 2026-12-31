@@ -28,6 +28,7 @@ the other's main package.
 | `GenerateRecurringOccurrencesUseCase` | `RecurringOccurrencesRunner` (serialized): due drafts or automatic transactions, then the draft reconcile (`RecurringDraftReconciler`) |
 | `RecurringOccurrencesRunning` | `RecurringOccurrencesService`: triggers (launch after hydration or once the space is unavailable, foreground, day change, relevant merges), coalesced; `runNow()` for forms and notification taps (returns a `wasCancelled` report when its task is cancelled while waiting); `runCompletions()` streams the report of each finished run |
 | `RecurringRemindersScheduling` | `RecurringReminderScheduler`: local notifications ("Rent is due today", never the amount) for the next up to 7 occurrences of each reminded rule (max 60, soonest first), through `RecurringReminderNotificationCentering`; permission state for the Repeat options |
+| `ResolveRecurringReminderUseCase` | What a tapped reminder opens (`RecurringReminderTarget`: draft, transaction or unavailable), after a generator run; used by both apps |
 | `GetRecurringReminderUseCase`, `SaveRecurringReminderUseCase` | This device's reminder setting of a rule |
 | `RecurringViewsFactory` | `buildRecurringRulesView()`, `buildRecurringRuleFormView(ruleId:)` (with `RecurringRuleFormContext` for the pickers), `buildRepeatSheet(settings:startDate:onApply:)` |
 | `RepeatFormatting.frequencyName/frequencyText` | "Monthly", "Every 2 weeks": the ↻ title and a recurring draft's subtitle (strings in `Strings.Common`) |
@@ -55,7 +56,7 @@ the day.
 |------|-------------|
 | `Domain/RecurringOccurrencesRunner.swift`, `RecurringDraftReconciler.swift` | The generator and the reconcile of drafts that are no longer due |
 | `Domain/RecurringOccurrencesService.swift` | When the generator runs |
-| `Domain/RecurringReminderScheduler.swift` | Due-day reminders. The notification center is a protocol in RecurringApi (`RecurringReminderNotificationCentering`); Integration's `UserNotificationReminderCenter` implements it (ADR 0081) |
+| `Domain/RecurringReminderScheduler.swift` | Due-day reminders. The notification center is a protocol in RecurringApi (`RecurringReminderNotificationCentering`); Integration's `UserNotificationReminderCenter` implements it (ADR 0081), and Android's `ReminderAlarms` module (ADR 0091) |
 | `Domain/RecurringRuleUseCasesImpl.swift`, `RecurringRuleListBuilder.swift` | Rule list, save (edit semantics, scope moves), delete, reminder settings |
 | `Domain/SaveTransactionWithRepeatUseCaseImpl.swift` | Save with Repeat |
 | `Presentation/Views/RepeatSheet.swift`, `RepeatSettingsSection.swift` + `RepeatSettingsViewModel` | The Repeat sheet; its cards (Create as, schedule, Keep from this transaction (Repeat sheet only), Remind me, each with its footnote) are shared with the rule form; the "Notifications are off" alert (Open Settings) when Remind me is turned on while notifications are off |
