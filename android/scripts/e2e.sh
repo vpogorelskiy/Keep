@@ -122,8 +122,8 @@ prepare() {
     if [[ -n "$fixture" ]]; then
         # `run-as` works only for a debuggable app, so nothing can seed a release build (ADR 0092).
         adb shell run-as "$APP_ID" mkdir -p files
-        adb exec-in run-as "$APP_ID" sh -c 'cat > files/keep.keep' < "$E2E_DIR/fixtures/$fixture.keep"
-        # `exec-in` doesn't pass on the command's exit status.
+        # Not `exec-in`: it can return before the file is written, and it drops the command's exit status.
+        adb shell -T "run-as $APP_ID sh -c 'cat > files/keep.keep'" < "$E2E_DIR/fixtures/$fixture.keep"
         local copied
         copied="$(adb shell run-as "$APP_ID" stat -c %s files/keep.keep | tr -d '\r')"
         if [[ "$copied" != "$(wc -c < "$E2E_DIR/fixtures/$fixture.keep" | tr -d ' ')" ]]; then
