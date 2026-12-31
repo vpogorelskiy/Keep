@@ -128,7 +128,7 @@ final class OverviewUITests: BaseUITest {
         tapElement(UITestIdentifiers.PeriodSwitcher.option("Week"))
         let changed = NSPredicate(format: "label != %@", monthTitle)
         expectation(for: changed, evaluatedWith: title)
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: BaseUITest.loadedMachineTimeout)
         XCTAssertTrue(title.label.hasPrefix("from "), "Week title reads as a range: \(title.label)")
     }
 

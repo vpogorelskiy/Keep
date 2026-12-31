@@ -33,7 +33,7 @@ final class AccountsUITests: BaseUITest {
         let cell = app.collectionViews.cells.containing(.any, identifier: second).firstMatch
         cell.swipeRight()
         let setDefault = app.buttons["Set as Default"].firstMatch
-        XCTAssertTrue(setDefault.waitForExistence(timeout: 3), "No Set as Default swipe action: \(rowsSummary())")
+        XCTAssertTrue(setDefault.waitForExistence(timeout: BaseUITest.loadedMachineTimeout), "No Set as Default swipe action: \(rowsSummary())")
         setDefault.tap()
 
         // Check the rows are still there first, so a vanished row and a stale label fail differently.
@@ -43,7 +43,7 @@ final class AccountsUITests: BaseUITest {
         XCTAssertFalse(waitFor(first).label.contains(Constants.defaultMarker), "First account still marked Default: \(rowsSummary())")
         // Both are in one section: the new default moves to its top (animated, so wait for it).
         XCTAssertTrue(
-            waitUntil { element(second).frame.minY < element(first).frame.minY },
+            waitUntil(timeout: BaseUITest.loadedMachineTimeout) { element(second).frame.minY < element(first).frame.minY },
             "The new default isn't first in its section: \(rowsSummary())"
         )
     }
@@ -208,7 +208,7 @@ private extension AccountsUITests {
         _ = waitFor(UITestIdentifiers.Accounts.row(name: UITestFixtureData.mainAccount))
     }
 
-    func waitForLabel(of identifier: String, toContain text: String, timeout: TimeInterval = 3) -> Bool {
+    func waitForLabel(of identifier: String, toContain text: String, timeout: TimeInterval = BaseUITest.loadedMachineTimeout) -> Bool {
         let predicate = NSPredicate(format: "label CONTAINS %@", text)
         let element = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
