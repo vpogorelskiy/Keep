@@ -1,0 +1,11 @@
+# Starts Keep again and waits for the tab bar (it opens on the tab used last). The question on usage statistics is
+# answered once: if it came back, the tab bar wouldn't show and the flow would fail here.
+appId: com.vpogorelskiy.keep.dev
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tabBar.home"
+    timeout: 60000
+- assertNotVisible:
+    id: "analyticsConsent.screen"

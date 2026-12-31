@@ -1,6 +1,6 @@
 # Android end-to-end tests
 
-[Maestro](https://maestro.mobile.dev/) flows over the debug app on an emulator (ADR 0092).
+[Maestro](https://maestro.mobile.dev/) flows over the debug app (`com.vpogorelskiy.keep.dev`) on an emulator (ADR 0092).
 
 ```bash
 android/scripts/e2e.sh                      # builds the debug APK and runs every flow
@@ -21,7 +21,7 @@ android/scripts/e2e.sh --repeat 3           # the whole set three times in a row
 
 | Flow | Starts from | Checks |
 |---|---|---|
-| `first-launch` | a new install | Home; "Share Space" creates a file through the system picker; it is still open after a restart |
+| `first-launch` | a new install | the question on usage statistics comes first, with nothing behind it, and only once; Home; "Share Space" creates a file through the system picker; it is still open after a restart |
 | `add-transaction` | `space` | the form; the row survives a restart |
 | `edit-and-delete-transaction` | `space` | a new amount, delete by swipe; both survive a restart |
 | `search` | `space` | the search field filters rows |
@@ -41,7 +41,10 @@ android/scripts/e2e.sh --repeat 3           # the whole set three times in a row
 - A toggle's identifier is on its row and only the switch takes a tap: `point: "91%,50%"`.
 - No fixed sleeps: `extendedWaitUntil` for what takes longer than Maestro's own wait.
 - The fixtures' dates are fixed: run `subflows/open-all-time.yaml` before looking for their rows.
-- Keep opens on the tab used last, so `subflows/launch.yaml` waits for the tab bar.
+- Every flow starts with cleared data, so the question on usage statistics comes first: `subflows/launch.yaml` answers it
+  with "Not now". Never tap Share in a flow: a debug build with the Firebase config would send events.
+- After `stopApp` use `subflows/relaunch.yaml`, which fails if the question comes back. Keep opens on the tab used last,
+  so both wait for the tab bar.
 
 ## Fixtures
 

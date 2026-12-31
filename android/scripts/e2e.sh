@@ -15,7 +15,8 @@ ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 
-APP_ID="com.vpogorelskiy.keep"
+# The debug app; the release app next to it is left alone.
+APP_ID="com.vpogorelskiy.keep.dev"
 # The screen lock the App lock flow unlocks with. It is set for that flow only.
 PIN="1234"
 DOWNLOADED_FIXTURE="/sdcard/Download/keep-e2e-shared.keep"

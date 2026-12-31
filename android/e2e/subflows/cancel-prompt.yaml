@@ -1,5 +1,5 @@
 # Closes Android's PIN screen without answering it: the first Back may only close its keyboard.
-appId: com.vpogorelskiy.keep
+appId: com.vpogorelskiy.keep.dev
 ---
 - repeat:
     while:
