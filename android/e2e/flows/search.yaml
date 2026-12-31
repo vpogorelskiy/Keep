@@ -1,0 +1,29 @@
+# Search filters the period's transactions.
+# fixture: space
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/open-all-time.yaml
+- assertVisible:
+    id: "transactions.row.111"
+- tapOn:
+    id: "transactions.searchButton"
+- tapOn:
+    id: "transactions.searchField"
+- inputText: "Electricity"
+- extendedWaitUntil:
+    notVisible:
+      id: "transactions.row.111"
+    timeout: 10000
+- assertVisible:
+    id: "transactions.row.222"
+- assertNotVisible:
+    id: "transactions.row.333"
+- tapOn:
+    id: "transactions.searchCloseButton"
+- extendedWaitUntil:
+    visible:
+      id: "transactions.row.111"
+    timeout: 10000
+- assertVisible:
+    id: "transactions.row.333"

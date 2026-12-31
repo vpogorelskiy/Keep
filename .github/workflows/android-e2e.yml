@@ -1,0 +1,102 @@
+# Android end-to-end tests (android/e2e, ADR 0092). Too slow for every pull request: they run after a merge into skip,
+# nightly, on demand, and on the pull requests that change the tests themselves. A schedule only starts from the default
+# branch, so the nightly run begins when skip is merged into main (KEEP-141).
+name: Android end-to-end
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [skip]
+    paths:
+      - "shared/**"
+      - "android/**"
+      - "ios/**/Package.resolved"
+      - "scripts/merge_icons.py"
+      - ".github/workflows/android-e2e.yml"
+      - "!**/*.md"
+  pull_request:
+    branches: [skip]
+    paths:
+      - "android/e2e/**"
+      - "android/scripts/e2e.sh"
+      - "android/scripts/maestro.sh"
+      - "android/scripts/ci-setup-mac.sh"
+      - ".github/workflows/android-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-e2e-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084), so the APK is built on a Mac. Its runners can't run an
+  # Android emulator, so the tests run on Linux.
+  apk:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      # The scripts take the NDK inside the Swift Android SDK.
+      ANDROID_NDK_HOME: ""
+      # Without a device Skip builds for arm64 only; the tests' emulator is x86_64.
+      SKIP_EXPORT_ARCHS: x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Swift, Skip and the Android SDK
+        run: android/scripts/ci-setup-mac.sh
+
+      - name: Install cargo-ndk
+        run: cargo install --locked cargo-ndk@4.1.2
+
+      - name: Build the debug APK
+        run: android/scripts/build.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debug-apk
+          path: android/.build/Android/app/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+
+  flows:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: debug-apk
+          path: apk
+
+      - name: Let the runner use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the flows on an emulator
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: medium_phone
+          script: android/scripts/e2e.sh --apk apk/app-debug.apk
+
+      - name: Keep Maestro's logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-output
+          path: android/e2e/output
+          if-no-files-found: ignore
+          retention-days: 7

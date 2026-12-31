@@ -1,0 +1,51 @@
+# Edit an amount, delete a row, and both survive a restart.
+# fixture: space
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/open-all-time.yaml
+- tapOn:
+    id: "transactions.row.111"
+- extendedWaitUntil:
+    visible:
+      id: "transactions.saveButton"
+    timeout: 20000
+- tapOn:
+    id: "keypad.delete"
+- tapOn:
+    id: "keypad.delete"
+- tapOn:
+    id: "keypad.delete"
+- tapOn:
+    id: "keypad.1"
+- tapOn:
+    id: "keypad.5"
+- tapOn:
+    id: "keypad.0"
+- tapOn:
+    id: "transactions.saveButton"
+- extendedWaitUntil:
+    visible:
+      id: "transactions.row.150"
+    timeout: 20000
+- assertNotVisible:
+    id: "transactions.row.111"
+- swipe:
+    from:
+      id: "transactions.row.222"
+    direction: LEFT
+- tapOn:
+    id: "transactions.swipeDelete"
+- extendedWaitUntil:
+    notVisible:
+      id: "transactions.row.222"
+    timeout: 20000
+- stopApp
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/open-all-time.yaml
+- assertVisible:
+    id: "transactions.row.150"
+- assertVisible:
+    id: "transactions.row.333"
+- assertNotVisible:
+    id: "transactions.row.222"

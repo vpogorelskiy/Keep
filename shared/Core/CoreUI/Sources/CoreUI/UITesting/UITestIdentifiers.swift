@@ -120,6 +120,8 @@ public enum UITestIdentifiers {
         public static let summaryCard = "transactions.summaryCard"
         public static let navigationTitle = "transactions.navigationTitle"
         public static let swipeFavorite = "transactions.swipeFavorite"
+        /// Trailing swipe: Delete.
+        public static let swipeDelete = "transactions.swipeDelete"
         public static let rowPrefix = "transactions.row"
         /// Undo in the message shown after a delete.
         public static let undoButton = "transactions.undoButton"
