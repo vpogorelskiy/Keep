@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T11:25:00Z'
+updated_date: '2026-12-31T14:07:00Z'
 labels:
   - android
   - skip
@@ -173,6 +173,18 @@ The question and the switch are KEEP-114's screens, unchanged. The question was 
 
 ### Left for after KEEP-151
 PR #42 was still open. Once it is in `skip`: use `com.vpogorelskiy.keep.dev` in `android/scripts/e2e.sh` and the flows, answer the consent question (`analyticsConsent.notNow`) in the launch subflow, wait about 3 s after `pm clear` before starting the app (Android can kill the new process otherwise), and run the flows. Whichever PR merges second does this.
+
+Blank start seen once on the emulator (light.png, 11:13): not a bug in Keep. Android killed the new process ("remove task") because the app was started right after `pm clear`; with about 3 seconds in between it did not happen again.
+
+### On top of KEEP-151 (merged into `skip` as c566a7611)
+- `android/e2e` and `e2e.sh` use `com.vpogorelskiy.keep.dev`. `subflows/launch.yaml` answers the consent question with "Not now"; the new `relaunch.yaml` is for starts after a restart and fails if the question comes back. Rejected: one subflow that answers the question only when it shows, because it would hide a question that returns.
+- `first-launch` checks that the question shows, that no tab bar, add button, settings button or Home content is behind it, and that it does not come back after a restart.
+- Local result on a quiet Mac, emulator API 34, debug build with the Firebase config: 21 of 21 passed (7 flows, 3 rounds), no failure and no "Keep isn't responding"; 0 Firebase files afterwards. This replaces the section "Left for after KEEP-151".
+
+### Checks on the last code commit (d5cc01775), after the merge
+- iOS: `fastlane build` and `lint` pass; `test_all` 3201 passed, 0 failed, 5 skipped; `build_ui_tests` compiles. UI suites left to the nightly, on the user's instruction.
+- Android: `build.sh` passes; `android` 165 run, 0 failed (1 skipped: the fixture recorder); Core/Analytics, IntroGuide and ActionAnalytics pass.
+- GitHub: "Android" passes. "Android end-to-end" passes on its second attempt (7 of 7 flows); in the first one GitHub had no Mac runner for the APK job, so nothing ran.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -305,5 +317,6 @@ Android sends the same analytics events as iOS, plus crash reports, and only aft
 - **Build:** the debug app is `com.vpogorelskiy.keep.dev`. The Firebase config stays outside the repo; a release build without it fails. No advertising ID or ad services.
 - **Decisions (ADR 0093):** Firebase's Kotlin SDK; Crashlytics held at 20.0.6 because newer versions can upload heap dumps; no native crash reports and no exception messages; no `platform` parameter, Analytics has that dimension.
 - **Known gap:** from Share until the app first returns from the background, `screen_view` isn't sent.
-- **Open:** the DebugView check of AC #1 (steps in the notes), the Penpot comparison, and KEEP-151's flows once PR #42 is in `skip`.
+- **End-to-end tests:** KEEP-151's flows use the debug id and answer the question with "Not now"; `first-launch` checks the question itself.
+- **Open:** the DebugView check of AC #1 (steps in the notes) and the Penpot comparison.
 <!-- SECTION:FINAL_SUMMARY:END -->
