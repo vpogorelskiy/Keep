@@ -1,0 +1,48 @@
+# Join a space someone shared: pick its file in the system picker; its data replaces this device's.
+# fixture: space
+# needs: shared-file
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- tapOn:
+    id: "navigation.settingsButton"
+- scrollUntilVisible:
+    element:
+      id: "settings.sharingRow"
+    direction: DOWN
+- tapOn:
+    id: "settings.sharingRow"
+- tapOn:
+    id: "sharedAccess.joinSpace"
+# The system's picker: the file is found by its name, which no language changes.
+- extendedWaitUntil:
+    visible:
+      id: ".*documentsui:id/dir_list"
+    timeout: 30000
+- tapOn:
+    text: "keep-e2e-shared.keep"
+- extendedWaitUntil:
+    visible:
+      id: "incomingFile.primary"
+    timeout: 30000
+- tapOn:
+    id: "incomingFile.primary"
+- extendedWaitUntil:
+    notVisible:
+      id: "incomingFile.primary"
+    timeout: 30000
+- runFlow: ../subflows/open-all-time.yaml
+- extendedWaitUntil:
+    visible:
+      id: "transactions.row.4321"
+    timeout: 30000
+- assertNotVisible:
+    id: "transactions.row.111"
+# The space stays joined after a restart.
+- stopApp
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/open-all-time.yaml
+- extendedWaitUntil:
+    visible:
+      id: "transactions.row.4321"
+    timeout: 30000

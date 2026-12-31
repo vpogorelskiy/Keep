@@ -1,0 +1,13 @@
+# The Transactions tab, showing All time: the fixtures' dates are in the past.
+appId: com.vpogorelskiy.keep
+---
+- tapOn:
+    id: "tabBar.transactions"
+- tapOn:
+    id: "transactions.dateSwitcher"
+- tapOn:
+    id: "periodSwitcher.option.AllTime"
+- extendedWaitUntil:
+    visible:
+      id: "transactions.list"
+    timeout: 20000

@@ -1,0 +1,9 @@
+# Answers Android's PIN screen with ${CODE}.
+appId: com.vpogorelskiy.keep
+---
+- extendedWaitUntil:
+    visible:
+      id: "com.android.systemui:id/lockPassword"
+    timeout: 30000
+- inputText: ${CODE}
+- pressKey: Enter

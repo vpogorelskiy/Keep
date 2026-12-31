@@ -1,0 +1,3 @@
+# Maestro's workspace (android/scripts/e2e.sh runs one flow at a time, each on a fresh app).
+flows:
+  - "flows/*"
