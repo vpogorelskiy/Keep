@@ -14,6 +14,11 @@ import XCTest
 
 @MainActor
 final class VoiceCaptureViewModelTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
     // MARK: - Starting
 
     func testStart_records() async {
@@ -119,6 +124,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         await waitUntil { sut.phase == .noSpeech }
         XCTAssertNil(sut.action)
         XCTAssertEqual(analytics.outcomes, [.noSpeech])
+        XCTAssertEqual(analytics.failures, [])
     }
 
     func testTranscriptWithNothingRecognised_stillOpensSheet() async {
@@ -402,6 +408,8 @@ final class VoiceCaptureViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.phase, .unavailable(.permissionDenied))
         XCTAssertEqual(speech.startCount, 0)
+        XCTAssertEqual(analytics.outcomes, [.unavailable])
+        XCTAssertEqual(analytics.failures, [])
     }
 
     func testRecognizerCantStart_showsUnavailable() async {
@@ -412,6 +420,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.phase, .unavailable(.recognizerUnavailable))
         XCTAssertEqual(analytics.outcomes, [.unavailable])
+        XCTAssertEqual(analytics.failures, [.recognizerUnavailable])
     }
 
     func testMicrophoneBusy_showsAudioState() async {
@@ -421,6 +430,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         await startAndWait(sut)
 
         XCTAssertEqual(sut.phase, .unavailable(.audio))
+        XCTAssertEqual(analytics.failures, [.audio])
     }
 
     func testRecognitionFailsBeforeAnyWords_showsUnavailable() async {
@@ -430,6 +440,8 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         speech.send(.failed(.recognition))
 
         await waitUntil { sut.phase == .unavailable(.recognizerUnavailable) }
+        XCTAssertEqual(analytics.outcomes, [.unavailable])
+        XCTAssertEqual(analytics.failures, [.recognition])
     }
 
     func testRecognitionFailsAfterWords_keepsThem() async {
@@ -645,6 +657,7 @@ private final class ControlledInterpreter: VoiceTransactionInterpreting, @unchec
 
 private final class RecordingAnalytics: AnalyticsService, @unchecked Sendable {
     private(set) var outcomes: [AnalyticsVoiceOutcome] = []
+    private(set) var failures: [SpeechFailure] = []
 
     func track(_ event: AnalyticsEvent) {
         guard event.name == "voice_input_finished",
@@ -653,7 +666,10 @@ private final class RecordingAnalytics: AnalyticsService, @unchecked Sendable {
         outcomes.append(outcome)
     }
 
-    func recordError(_ error: Error, metadata: [String: String]) {}
+    func recordError(_ error: Error, metadata: [String: String]) {
+        if let failure = error as? SpeechFailure { failures.append(failure) }
+    }
+
     func setCollectionEnabled(_ enabled: Bool) {}
 }
 

@@ -52,6 +52,13 @@ extension Strings {
             bundle: .module
         ).resolvingAppName()
 
+        /// ``permissionMessage`` for Android, where recognizing speech needs no permission of its own.
+        public static let microphonePermissionMessage = String(
+            localized: "voiceInput.unavailable.permission.message.microphone",
+            defaultValue: "Allow Microphone for {appName} in Settings.",
+            bundle: .module
+        ).resolvingAppName()
+
         public static let openSettings = String(
             localized: "voiceInput.unavailable.openSettings",
             defaultValue: "Open Settings",

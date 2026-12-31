@@ -6,6 +6,11 @@ import Foundation
 import XCTest
 
 final class VoiceInterpretationTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
     // MARK: - Regex
 
     func testRegex_selectsOnlyExistingTagsAsWholeWords() {

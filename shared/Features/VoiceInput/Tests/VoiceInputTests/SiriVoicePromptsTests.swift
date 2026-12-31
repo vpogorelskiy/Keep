@@ -6,6 +6,11 @@ import XCTest
 
 @MainActor
 final class SiriVoicePromptsTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
     private var defaults: UserDefaults!
     private var suiteName: String!
 

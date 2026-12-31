@@ -1,8 +1,9 @@
 import CoreUI
 import SwiftUI
 
-/// The only level indicator while recording: bars scrolling along the card's bottom edge. With
-/// Reduce Motion, a single bar shows the current level instead.
+/// The only level indicator while recording: bars scrolling along the card's bottom edge.
+///
+/// With Reduce Motion, and on Android, whose SkipUI has no `Canvas`, a single bar shows the current level instead.
 struct VoiceWaveformView: View {
     // MARK: - Constructors
 
@@ -13,17 +14,24 @@ struct VoiceWaveformView: View {
     // MARK: - UI Structure
 
     var body: some View {
-        Group {
-            if reduceMotion {
-                staticLevel
-            } else {
-                bars
-            }
-        }
+        indicator
         .frame(height: Constants.height)
         .accessibilityHidden(true)
     }
 
+    @ViewBuilder private var indicator: some View {
+        #if os(Android)
+        staticLevel
+        #else
+        if reduceMotion {
+            staticLevel
+        } else {
+            bars
+        }
+        #endif
+    }
+
+    #if !os(Android)
     private var bars: some View {
         Canvas { context, size in
             let step = size.width / CGFloat(max(levels.count, 1))
@@ -43,6 +51,7 @@ struct VoiceWaveformView: View {
             }
         }
     }
+    #endif
 
     private var staticLevel: some View {
         GeometryReader { proxy in

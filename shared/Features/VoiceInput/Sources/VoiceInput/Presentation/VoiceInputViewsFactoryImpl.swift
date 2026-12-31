@@ -1,7 +1,13 @@
+import Foundation
 import SwiftUI
 import VoiceInputApi
 
-public protocol VoiceInputViewsFactoryImplDeps: VoiceCaptureViewModelDeps {}
+public protocol VoiceInputViewsFactoryImplDeps: VoiceCaptureViewModelDeps {
+    /// The languages the picker offers (``VoiceRecognitionLanguage/available(supported:)``).
+    var availableVoiceLocales: [Locale] { get }
+    /// The device's locale, which the picker's Default stands for.
+    var deviceLocale: Locale { get }
+}
 
 public final class VoiceInputViewsFactoryImpl: VoiceInputViewsFactory {
     // MARK: - Constructors
@@ -22,7 +28,12 @@ public final class VoiceInputViewsFactoryImpl: VoiceInputViewsFactory {
         selectedIdentifier: String?,
         onSelect: @escaping (String?) -> Void
     ) -> AnyView {
-        AnyView(VoiceLanguagePickerView(selectedIdentifier: selectedIdentifier, onSelect: onSelect))
+        AnyView(VoiceLanguagePickerView(
+            available: deps.availableVoiceLocales,
+            deviceLocale: deps.deviceLocale,
+            selectedIdentifier: selectedIdentifier,
+            onSelect: onSelect
+        ))
     }
 
     // MARK: - Private Variables
@@ -31,7 +42,7 @@ public final class VoiceInputViewsFactoryImpl: VoiceInputViewsFactory {
 }
 
 /// Owns the view model for as long as the sheet is on screen.
-private struct VoiceCaptureContainerView: View {
+struct VoiceCaptureContainerView: View {
     // MARK: - Constructors
 
     /// Creates a view model that SwiftUI keeps only the first time.

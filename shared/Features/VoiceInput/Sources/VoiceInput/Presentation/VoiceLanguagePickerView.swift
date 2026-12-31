@@ -1,25 +1,29 @@
 import Assets
 import CoreUI
 import Foundation
-import Speech
 import SwiftUI
 
 /// A settings screen that lets the user choose the speech recognition language.
 ///
-/// Displays "Default (device language)" at the top, followed by all locales from
-/// ``VoiceRecognitionLanguage/available`` grouped into Western-European and
-/// Eastern-European sections. Unavailable locales (filtered by `SFSpeechRecognizer`) are hidden.
+/// Displays "Default (device language)" at the top, followed by the available locales grouped into
+/// Western-European and Eastern-European sections.
 struct VoiceLanguagePickerView: View {
 
     // MARK: - Init
 
     /// - Parameters:
+    ///   - available: The locales to choose from.
+    ///   - deviceLocale: The locale "Default" stands for.
     ///   - selectedIdentifier: The currently stored BCP-47 identifier, or `nil` / `"default"` for device language.
     ///   - onSelect: Called with `nil` for "Default" or a BCP-47 identifier for any other row.
     init(
+        available: [Locale],
+        deviceLocale: Locale,
         selectedIdentifier: String?,
         onSelect: @escaping (String?) -> Void
     ) {
+        self.available = available
+        self.deviceLocale = deviceLocale
         self.selectedIdentifier = selectedIdentifier
         self.onSelect = onSelect
     }
@@ -31,7 +35,7 @@ struct VoiceLanguagePickerView: View {
             Section {
                 localeRow(
                     title: Strings.Common.voiceRecognitionLanguageDefault,
-                    subtitle: Locale.current.localizedString(forIdentifier: Locale.current.identifier),
+                    subtitle: VoiceRecognitionLanguage.displayName(for: deviceLocale),
                     identifier: nil
                 )
             }
@@ -48,13 +52,15 @@ struct VoiceLanguagePickerView: View {
                 }
             }
         }
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .navigationTitle(Strings.Common.voiceRecognitionLanguagePickerTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Private
 
+    private let available: [Locale]
+    private let deviceLocale: Locale
     private let selectedIdentifier: String?
     private let onSelect: (String?) -> Void
 
@@ -64,8 +70,6 @@ struct VoiceLanguagePickerView: View {
         }
         return id
     }
-
-    private var available: [Locale] { VoiceRecognitionLanguage.available }
 
     private static let westernSet: Set<String> = [
         "en-US", "en-GB", "en-AU", "en-CA", "en-IE",

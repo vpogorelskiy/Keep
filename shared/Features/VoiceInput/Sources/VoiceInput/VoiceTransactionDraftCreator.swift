@@ -3,6 +3,7 @@ import Analytics
 import Assets
 import CategoriesApi
 import CoreDomain
+import CoreUtilities
 import Foundation
 import TagsApi
 import TransactionsApi
@@ -68,7 +69,7 @@ public struct VoiceTransactionDraftCreator {
     public func makeDraft(
         noteText: String,
         overrides: Overrides = Overrides(),
-        locale: Locale = .current,
+        locale: Locale = .app,
         id: String = UUID().uuidString,
         now: Date = Date()
     ) async throws -> VoiceDraft {

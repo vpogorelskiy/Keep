@@ -1,8 +1,11 @@
 import Analytics
 import Assets
 import CoreUI
+import CoreUtilities
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 import VoiceInputApi
 
 /// The voice sheet: every state fits the same regions, so the height and the buttons never move.
@@ -33,13 +36,14 @@ struct VoiceCaptureSheet: View {
         } action: { height in
             contentHeight = height
         }
+        .keepsHeightInSheet()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(UITestIdentifiers.VoiceInput.sheet)
         .presentationDetents([.height(max(contentHeight, Constants.minimumHeight))])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(CornerRadius.sheet)
+        .sheetCornerRadius(CornerRadius.sheet)
         .trackScreen(.voiceInput)
         .task {
             viewModel.start()
@@ -88,9 +92,8 @@ struct VoiceCaptureSheet: View {
         HStack(spacing: Spacing.xs) {
             statusIcon
             Text(statusText)
-                .font(AppFonts.footnoteEmphasized)
+                .font(AppFonts.footnoteEmphasized.tabularDigits)
                 .foregroundStyle(AppColors.Text.secondary)
-                .monospacedDigit()
                 .accessibilityIdentifier(isUnderstanding ? UITestIdentifiers.VoiceInput.understanding : "")
         }
         .frame(height: Constants.statusHeight)
@@ -99,7 +102,7 @@ struct VoiceCaptureSheet: View {
     @ViewBuilder private var statusIcon: some View {
         if isUnderstanding {
             ProgressView()
-                .controlSize(.mini)
+                .miniControlSize()
         } else {
             Circle()
                 .fill(AppColors.Money.negative)
@@ -108,9 +111,8 @@ struct VoiceCaptureSheet: View {
         }
     }
 
-    /// Keeps the newest words in view once there are more than fit.
     private var transcriptView: some View {
-        ScrollView {
+        NewestLinesView(height: transcriptHeight) {
             Text(viewModel.transcript)
                 .font(Constants.transcriptFont)
                 .foregroundStyle(isUnderstanding ? AppColors.Text.secondary : AppColors.Text.primary)
@@ -118,10 +120,6 @@ struct VoiceCaptureSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(UITestIdentifiers.VoiceInput.transcript)
         }
-        .defaultScrollAnchor(.bottom)
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(height: transcriptHeight)
     }
 
     @ViewBuilder private var indicator: some View {
@@ -169,8 +167,6 @@ struct VoiceCaptureSheet: View {
     private var actionHandler
     @Environment(\.scenePhase)
     private var scenePhase
-    @Environment(\.openURL)
-    private var openURL
 
     private var isUnderstanding: Bool {
         viewModel.phase == .understanding
@@ -214,7 +210,7 @@ private extension VoiceCaptureSheet {
 
     var statusText: String {
         guard !isUnderstanding else { return Strings.VoiceInput.understanding }
-        let elapsed = Duration.seconds(viewModel.elapsedSeconds).formatted(.time(pattern: .minuteSecond))
+        let elapsed = Duration.seconds(viewModel.elapsedSeconds).formatted(.time(pattern: .minuteSecond).locale(.app))
         return Strings.VoiceInput.listening(elapsed: elapsed)
     }
 
@@ -259,7 +255,12 @@ private extension VoiceCaptureSheet {
 
     func unavailableMessage(_ reason: VoiceCaptureUnavailableReason) -> String {
         switch reason {
-        case .permissionDenied: Strings.VoiceInput.permissionMessage
+        case .permissionDenied:
+            #if os(Android)
+            Strings.VoiceInput.microphonePermissionMessage
+            #else
+            Strings.VoiceInput.permissionMessage
+            #endif
         case .recognizerUnavailable: Strings.VoiceInput.recognizerUnavailableMessage
         case .audio: Strings.VoiceInput.audioUnavailableMessage
         }
@@ -267,8 +268,13 @@ private extension VoiceCaptureSheet {
 
     func openAppSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-        openURL(url)
-        viewModel.cancel()
+        Task {
+            // Not the environment's `openURL`: on Android it can't open the settings and crashes.
+            if await !UIApplication.shared.open(url) {
+                Logger.shared.error("[VoiceCaptureSheet] Can't open the app's settings")
+            }
+            viewModel.cancel()
+        }
     }
 
     func announce(
@@ -277,9 +283,9 @@ private extension VoiceCaptureSheet {
     ) {
         switch newPhase {
         case .recording where oldPhase == .idle:
-            AccessibilityNotification.Announcement(Strings.VoiceInput.listeningAnnouncement).post()
+            AccessibilityAnnouncement.post(Strings.VoiceInput.listeningAnnouncement)
         case .understanding:
-            AccessibilityNotification.Announcement(Strings.VoiceInput.understanding).post()
+            AccessibilityAnnouncement.post(Strings.VoiceInput.understanding)
         default:
             break
         }

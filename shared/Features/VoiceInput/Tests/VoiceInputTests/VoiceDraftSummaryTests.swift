@@ -6,6 +6,11 @@ import XCTest
 
 /// The line Siri reads back and the notification shows.
 final class VoiceDraftSummaryTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
     private let locale = Locale(identifier: "en_US")
     private let card = Account(id: "card", name: "Card", type: .creditCard, currencyCode: "USD")
     private let savings = Account(id: "savings", name: "Savings", type: .savings, currencyCode: "EUR")

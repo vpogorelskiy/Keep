@@ -34,7 +34,7 @@ public struct VoiceDraftSummary: Codable, Equatable, Sendable {
         transaction: Transaction,
         accounts: [Account],
         categories: [SpendingCategory],
-        locale: Locale = .current
+        locale: Locale = .app
     ) {
         let from = accounts.first { $0.id == transaction.fromAccountId }
         let to = accounts.first { $0.id == transaction.toAccountId }

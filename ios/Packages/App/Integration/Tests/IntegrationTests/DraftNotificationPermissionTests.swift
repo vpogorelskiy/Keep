@@ -1,6 +1,6 @@
 import UserNotifications
-@testable import VoiceInput
 import XCTest
+@testable import Integration
 
 /// The app's two notification permission requests (ADR 0036) also cover the app icon badge (ADR 0069).
 @MainActor

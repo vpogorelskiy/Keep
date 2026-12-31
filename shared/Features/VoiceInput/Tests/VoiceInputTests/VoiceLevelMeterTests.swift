@@ -1,4 +1,4 @@
-@testable import VoiceInput
+import VoiceInputApi
 import XCTest
 
 final class VoiceLevelMeterTests: XCTestCase {
@@ -53,6 +53,21 @@ final class VoiceLevelMeterTests: XCTestCase {
         }
 
         XCTAssertGreaterThan(loud - dip, 0.2)
+    }
+
+    /// Android's recognizer reports loudness on a scale of its own, about -2 to 10 dB.
+    func testDecibels_ofAnotherReference_useTheScaleTheSameWay() {
+        var meter = VoiceLevelMeter()
+        var level: Float = 1
+        for _ in 0..<10 {
+            level = meter.level(forDecibels: -2)
+        }
+        XCTAssertLessThan(level, 0.1)
+
+        for _ in 0..<10 {
+            level = meter.level(forDecibels: 10)
+        }
+        XCTAssertGreaterThan(level, 0.7)
     }
 
     func testNeverExceedsOne() {
@@ -112,7 +127,7 @@ final class VoiceLevelMeterTests: XCTestCase {
 
 private extension VoiceLevelMeterTests {
     func rms(decibels: Float) -> Float {
-        pow(10, decibels / 20)
+        Float(pow(10, Double(decibels) / 20))
     }
 
     func settle(

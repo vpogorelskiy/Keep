@@ -9,6 +9,11 @@ import XCTest
 
 @MainActor
 final class SiriVoiceEntryTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
     private var store: InMemoryDraftStore!
     private var creator: StubVoiceDraftCreator!
     private var notifier: RecordingDraftNotifier!

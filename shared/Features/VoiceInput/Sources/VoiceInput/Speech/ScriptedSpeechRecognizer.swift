@@ -1,5 +1,6 @@
 import CoreUI
 import Foundation
+import VoiceInputApi
 
 /// What a UI test launch asked the voice feature to do (`AppLaunchArguments`).
 struct VoiceUITestScript {
@@ -37,10 +38,15 @@ private extension VoiceUITestScript {
 
 /// Stands in for the microphone in UI tests: "hears" the scripted transcript right away.
 @MainActor
-final class ScriptedSpeechRecognizer: SpeechRecognizing {
+public final class ScriptedSpeechRecognizer: SpeechRecognizing {
     // MARK: - Public Variables
 
-    let authorization: SpeechAuthorization = .authorized
+    /// The recognizer a UI test asked for; `nil` in normal launches.
+    public static var forUITest: ScriptedSpeechRecognizer? {
+        VoiceUITestScript.current.map(ScriptedSpeechRecognizer.init)
+    }
+
+    public let authorization: SpeechAuthorization = .authorized
 
     // MARK: - Constructors
 
@@ -50,11 +56,11 @@ final class ScriptedSpeechRecognizer: SpeechRecognizing {
 
     // MARK: - Public Methods
 
-    func requestAuthorization() async -> SpeechAuthorization {
+    public func requestAuthorization() async -> SpeechAuthorization {
         authorization
     }
 
-    func start(locale: Locale) async throws -> AsyncStream<SpeechEvent> {
+    public func start(locale: Locale) async throws -> AsyncStream<SpeechEvent> {
         guard !script.isUnavailable else { throw SpeechFailure.recognizerUnavailable }
         let (stream, continuation) = AsyncStream.makeStream(of: SpeechEvent.self)
         if !script.transcript.isEmpty {
@@ -65,14 +71,14 @@ final class ScriptedSpeechRecognizer: SpeechRecognizing {
     }
 
     /// Only the instance that started "hears" anything, like the real recognizer.
-    func finish() async -> String {
+    public func finish() async -> String {
         guard let continuation else { return "" }
         continuation.finish()
         self.continuation = nil
         return script.transcript
     }
 
-    func cancel() {
+    public func cancel() {
         continuation?.finish()
         continuation = nil
     }

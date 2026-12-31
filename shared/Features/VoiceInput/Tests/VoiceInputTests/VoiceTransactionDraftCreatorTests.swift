@@ -10,6 +10,11 @@ import VoiceInput
 import XCTest
 
 final class VoiceTransactionDraftCreatorTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
 
     // MARK: - Existing: basic parsing
 

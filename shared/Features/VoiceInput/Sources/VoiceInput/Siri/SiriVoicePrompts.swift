@@ -14,8 +14,9 @@ public final class SiriVoicePrompts {
 
     // MARK: - Constructors
 
+    // `Foundation.`: a Skip module has an internal `UserDefaults` of its own on Android.
     public init(
-        defaults: UserDefaults = .standard,
+        defaults: Foundation.UserDefaults = .standard,
         fullPromptLimit: Int = SiriVoicePrompts.standardFullPromptLimit
     ) {
         self.defaults = defaults
@@ -37,7 +38,7 @@ public final class SiriVoicePrompts {
 
     // MARK: - Private Variables
 
-    private let defaults: UserDefaults
+    private let defaults: Foundation.UserDefaults
     private let fullPromptLimit: Int
 
     // MARK: - Constants

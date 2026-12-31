@@ -2,14 +2,15 @@ import AVFoundation
 import CoreUtilities
 import Foundation
 import Speech
+import VoiceInputApi
 
 /// `SFSpeechRecognizer` on the microphone. Recognition stays on the device where the language
 /// supports it and uses Apple's servers otherwise; works on every iOS 17+ device.
 @MainActor
-public final class SpeechRecognizerService: SpeechRecognizing {
+final class SpeechRecognizerService: SpeechRecognizing {
     // MARK: - Public Variables
 
-    public var authorization: SpeechAuthorization {
+    var authorization: SpeechAuthorization {
         let speech = SFSpeechRecognizer.authorizationStatus()
         let microphone = AVAudioApplication.shared.recordPermission
         if speech == .restricted { return .restricted }
@@ -18,13 +19,18 @@ public final class SpeechRecognizerService: SpeechRecognizing {
         return .authorized
     }
 
+    /// The languages this iOS version can recognize.
+    static var supportedLocales: [Locale] {
+        Array(SFSpeechRecognizer.supportedLocales())
+    }
+
     // MARK: - Constructors
 
-    public init() {}
+    init() {}
 
     // MARK: - Public Methods
 
-    public func requestAuthorization() async -> SpeechAuthorization {
+    func requestAuthorization() async -> SpeechAuthorization {
         if SFSpeechRecognizer.authorizationStatus() == .notDetermined {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 SFSpeechRecognizer.requestAuthorization { _ in continuation.resume() }
@@ -37,7 +43,7 @@ public final class SpeechRecognizerService: SpeechRecognizing {
         return authorization
     }
 
-    public func start(locale: Locale) async throws -> AsyncStream<SpeechEvent> {
+    func start(locale: Locale) async throws -> AsyncStream<SpeechEvent> {
         tearDown()
         guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else {
             throw SpeechFailure.recognizerUnavailable
@@ -71,7 +77,7 @@ public final class SpeechRecognizerService: SpeechRecognizing {
         return stream
     }
 
-    public func finish() async -> String {
+    func finish() async -> String {
         isFinishing = true
         stopAudio()
         if recognitionTask != nil, !hasFinalResult {
@@ -89,7 +95,7 @@ public final class SpeechRecognizerService: SpeechRecognizing {
         return transcript
     }
 
-    public func cancel() {
+    func cancel() {
         startGeneration += 1
         tearDown()
     }

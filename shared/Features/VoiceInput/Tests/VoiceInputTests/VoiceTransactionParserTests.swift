@@ -4,6 +4,11 @@ import VoiceInput
 import XCTest
 
 final class VoiceTransactionParserTests: XCTestCase {
+    override class func setUp() {
+        super.setUp()
+        CompiledCatalog.prepare()
+    }
+
 
     // MARK: - Private Variables
 

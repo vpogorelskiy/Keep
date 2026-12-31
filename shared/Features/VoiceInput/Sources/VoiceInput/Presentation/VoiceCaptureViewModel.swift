@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import AccountsApi
 import Analytics
 import CategoriesApi
@@ -202,7 +205,7 @@ private extension VoiceCaptureViewModel {
         case .authorized:
             startRecording()
         case .denied, .restricted:
-            showUnavailable(.permissionDenied)
+            showPermissionDenied()
         case .notDetermined:
             requestPermissions()
         }
@@ -217,7 +220,7 @@ private extension VoiceCaptureViewModel {
             if result == .authorized {
                 self.startRecording()
             } else {
-                self.showUnavailable(.permissionDenied)
+                self.showPermissionDenied()
             }
         }
     }
@@ -253,7 +256,7 @@ private extension VoiceCaptureViewModel {
                 Logger.shared.info("[VoiceCaptureViewModel] Starting recording cancelled: \(error)")
                 return
             }
-            showUnavailable(unavailableReason(for: error as? SpeechFailure ?? .recognizerUnavailable))
+            showUnavailable(for: error as? SpeechFailure ?? .recognizerUnavailable)
         }
     }
 
@@ -273,10 +276,17 @@ private extension VoiceCaptureViewModel {
     /// Words already heard aren't thrown away: they go on to be understood.
     func handle(_ failure: SpeechFailure) {
         guard transcript.isEmpty else {
+            Logger.shared.warning("[VoiceCaptureViewModel] Recognition stopped after some words: \(failure)")
             finishRecording()
             return
         }
         speechRecognizer.cancel()
+        showUnavailable(for: failure)
+    }
+
+    func showUnavailable(for failure: SpeechFailure) {
+        Logger.shared.error("[VoiceCaptureViewModel] Can't recognize speech: \(failure)")
+        deps.analyticsService.trackError(layer: .presentation, error: failure)
         showUnavailable(unavailableReason(for: failure))
     }
 
@@ -287,6 +297,12 @@ private extension VoiceCaptureViewModel {
         case .recognizerUnavailable, .recognition:
             return .recognizerUnavailable
         }
+    }
+
+    /// The user's decision, so it is tracked as an outcome and not as an error.
+    func showPermissionDenied() {
+        Logger.shared.warning("[VoiceCaptureViewModel] No permission to record")
+        showUnavailable(.permissionDenied)
     }
 
     func showUnavailable(_ reason: VoiceCaptureUnavailableReason) {
@@ -331,6 +347,7 @@ private extension VoiceCaptureViewModel {
         guard !Task.isCancelled else { return }
         guard !spoken.isEmpty else {
             stopTasks()
+            Logger.shared.info("[VoiceCaptureViewModel] Nothing was recognized")
             deps.analyticsService.track(.voiceInputFinished(outcome: .noSpeech))
             phase = .noSpeech
             return

@@ -1,5 +1,6 @@
 import Assets
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 /// Parses recognized voice text into transaction type, account, category, amount, and description.
@@ -48,12 +49,12 @@ public enum VoiceTransactionParser {
     ///   - accounts: Available accounts to match against.
     ///   - categories: Available categories to match against.
     ///   - locale: The recognition locale used to select the correct NLP keyword set.
-    ///             Defaults to `Locale.current`.
+    ///             Defaults to `Locale.app`.
     public static func parse(
         text: String,
         accounts: [Account],
         categories: [SpendingCategory],
-        locale: Locale = .current
+        locale: Locale = .app
     ) -> ParseResult {
         let lower = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -110,8 +111,13 @@ public enum VoiceTransactionParser {
             code
         ]
         for candidate in candidates where !candidate.isEmpty {
-            if let path = assetBundle.path(forResource: candidate, ofType: "lproj"),
-               let bundle = Bundle(path: path) {
+            // Asked for by its table: Android can't look up the folder itself, which is an asset there without a file path.
+            if let table = assetBundle.url(
+                forResource: "Localizable",
+                withExtension: "strings",
+                subdirectory: nil,
+                localization: candidate
+            ), let bundle = Bundle(url: table.deletingLastPathComponent()) {
                 return bundle
             }
         }

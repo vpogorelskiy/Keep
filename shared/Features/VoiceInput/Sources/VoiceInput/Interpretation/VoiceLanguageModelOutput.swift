@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUtilities
 import Foundation
 
 /// The language model's answer, still in the user's words. `resolved` is the only way out: it
@@ -43,7 +44,7 @@ struct VoiceLanguageModelOutput: Equatable {
     func resolved(
         transcript: String,
         context: VoiceInterpretationContext,
-        calendar: Calendar = .current
+        calendar: Calendar = .app
     ) -> VoiceTransactionInterpretation {
         let spokenType = context.expectedType ?? type ?? .expense
         let category = spokenType == .transfer ? nil : matchedCategory(in: context.categories, preferring: spokenType)
