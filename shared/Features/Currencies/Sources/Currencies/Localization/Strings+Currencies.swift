@@ -175,22 +175,20 @@ extension Strings {
 
         /// "2 accounts" (pluralized in the catalog).
         public static func accountsCount(_ count: Int) -> String {
-            let format = String(
+            String(
                 localized: "currencies.accounts_count",
-                defaultValue: "%lld accounts",
+                defaultValue: "\(count) accounts",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         /// "2 accounts use this currency." (pluralized in the catalog).
         public static func accountsUseCurrency(_ count: Int) -> String {
-            let format = String(
+            String(
                 localized: "currencies.accounts_use_currency",
-                defaultValue: "%lld accounts use this currency.",
+                defaultValue: "\(count) accounts use this currency.",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
     }
 }

@@ -27,7 +27,7 @@ struct SharedAccessScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityIdentifier(UITestIdentifiers.SharedAccess.screen)
         .navigationTitle(Strings.SharedAccess.title)
         .navigationBarTitleDisplayMode(.inline)

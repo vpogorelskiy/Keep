@@ -90,6 +90,17 @@ public extension View {
         #endif
     }
 
+    /// The app's red on a destructive swipe button.
+    ///
+    /// iOS colors it by its role; SkipUI fills it with plain red.
+    func destructiveSwipeTint() -> some View {
+        #if os(Android)
+        tint(AppColors.Money.negative)
+        #else
+        self
+        #endif
+    }
+
     /// Sets the heights a sheet can rest at, with the current one in `selection`.
     ///
     /// On Android the sheet stays at `androidDetent`, whatever `selection` is.
@@ -251,6 +262,28 @@ public extension View {
         listStyle(.insetGrouped)
             .contentMargins(.horizontal, 0, for: .scrollContent)
             .contentMargins(.top, 0, for: .scrollContent)
+        #endif
+    }
+
+    /// Gives a list that keeps the system's grouped look the sheet color behind its rows.
+    ///
+    /// Android only: SkipUI fills a grouped list with a Material color that no token stands for. The rows need
+    /// ``systemListRowBackground()``.
+    func systemListBackground() -> some View {
+        #if os(Android)
+        scrollContentBackground(.hidden)
+            .sheetBackground()
+        #else
+        self
+        #endif
+    }
+
+    /// Gives the row of a list with ``systemListBackground()`` the raised surface color, on Android only.
+    func systemListRowBackground() -> some View {
+        #if os(Android)
+        listRowBackground(AppColors.Background.surfaceRaised)
+        #else
+        self
         #endif
     }
 

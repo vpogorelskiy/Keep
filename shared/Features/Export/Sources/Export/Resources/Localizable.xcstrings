@@ -967,6 +967,138 @@
         }
       }
     },
+    "export.footnote.android" : {
+      "comment" : "Android: footnote under the export summary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes dates, amounts, accounts, categories, tags and notes. You can import it back into {appName} or open it in Google Sheets or Excel."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes dates, amounts, accounts, categories, tags and notes. You can import it back into {appName} or open it in Google Sheets or Excel."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui datas, valores, contas, categorias, etiquetas e notas. Você pode importá-lo de volta no {appName} ou abri-lo no Planilhas Google ou Excel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Содержит даты, суммы, счета, категории, теги и заметки. Файл можно импортировать обратно в {appName} или открыть в Google Таблицах или Excel."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enthält Datum, Beträge, Konten, Kategorien, Tags und Notizen. Du kannst die Datei wieder in {appName} importieren oder in Google Tabellen oder Excel öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluye fechas, importes, cuentas, categorías, etiquetas y notas. Puedes volver a importarlo en {appName} o abrirlo en Hojas de cálculo de Google o Excel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprend les dates, montants, comptes, catégories, tags et notes. Vous pouvez le réimporter dans {appName} ou l'ouvrir dans Google Sheets ou Excel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include date, importi, conti, categorie, tag e note. Puoi reimportarlo in {appName} o aprirlo in Fogli Google o Excel."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclui datas, valores, contas, categorias, etiquetas e notas. Pode importá-lo de volta para o {appName} ou abri-lo no Google Sheets ou Excel."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevat datums, bedragen, rekeningen, categorieën, tags en notities. Je kunt het opnieuw importeren in {appName} of openen in Google Spreadsheets of Excel."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innehåller datum, belopp, konton, kategorier, taggar och anteckningar. Du kan importera den till {appName} igen eller öppna den i Google Kalkylark eller Excel."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inneholder datoer, beløp, kontoer, kategorier, tagger og notater. Du kan importere den til {appName} igjen eller åpne den i Google Regneark eller Excel."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indeholder datoer, beløb, konti, kategorier, tags og noter. Du kan importere den til {appName} igen eller åbne den i Google Sheets eller Excel."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisältää päivämäärät, summat, tilit, kategoriat, tunnisteet ja muistiinpanot. Voit tuoda sen takaisin {appName}iin tai avata sen Google Sheetsissä tai Excelissä."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera daty, kwoty, konta, kategorie, tagi i notatki. Możesz zaimportować go z powrotem do {appName} lub otworzyć w Arkuszach Google albo Excelu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obsahuje data, částky, účty, kategorie, štítky a poznámky. Můžete ho znovu importovat do {appName} nebo otevřít v Tabulkách Google či Excelu."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obsahuje dátumy, sumy, účty, kategórie, štítky a poznámky. Môžete ho znova importovať do {appName} alebo otvoriť v Tabuľkách Google či Exceli."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Містить дати, суми, рахунки, категорії, теги й нотатки. Файл можна імпортувати назад у {appName} або відкрити в Google Таблицях чи Excel."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include date, sume, conturi, categorii, etichete și note. Îl poți importa înapoi în {appName} sau deschide în Foi de calcul Google sau Excel."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tartalmazza a dátumokat, összegeket, számlákat, kategóriákat, címkéket és jegyzeteket. Visszaimportálhatod a {appName}-be, vagy megnyithatod a Google Táblázatokban vagy az Excelben."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadrži datume, iznose, račune, kategorije, oznake i beleške. Možeš je uvesti nazad u {appName} ili otvoriti u Google Sheets ili Excel."
+          }
+        }
+      }
+    },
     "export.from" : {
       "comment" : "Start date row of a custom period.",
       "extractionState" : "manual",

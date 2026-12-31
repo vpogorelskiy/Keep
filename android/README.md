@@ -169,6 +169,13 @@ isn't here: the iOS app is `ios/`.
 - Text can't be selected (`selectableText()` in CoreUI): SkipUI has no `textSelection(_:)`.
 - Material's `Done` key on a multi-line `TextField` submits instead of adding a line, and SwiftUI's `Layout`, `Grid` and
   `ViewThatFits` over a list don't work: see the helpers in `CoreUI/Compatibility`.
+- A string with plural forms needs its count interpolated (`defaultValue: "\(count) rows"`): with a format string the
+  catalog's raw pattern is shown. `scripts/check_xcstrings_locales.py` checks this.
+- `navigationDestination(isPresented:)` doesn't pop when its binding turns `false`: put `popsWithBinding(_:)` (CoreUI)
+  on the destination. A `LazyVStack` inside a `ScrollView` gets a height of its own, not its rows': use `LazyRows` (CoreUI).
+- A field in a row draws Material's outline without `.plainTextField()`, and a `List` Material's background without
+  `systemListBackground()` and `systemListRowBackground()` (CoreUI). A resizable image needs `.scaledToFit()` to be drawn.
+- Skip's `UserDefaults` ignores arrays and dictionaries without an error: `UserDefaultsStorage` stores them as JSON text.
 
 - In a skipstone module `UserDefaults` is Skip's SharedPreferences bridge, which needs the JVM. `skip android test`
   starts none, so code under test takes a `UserDefaultsStorageProtocol`; the app is fine.

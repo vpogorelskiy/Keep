@@ -41,7 +41,7 @@ struct ImportTransactionsScreen: View {
         .toast($viewModel.toast)
         .accessibilityIdentifier(UITestIdentifiers.Import.startScreen)
         .safeAreaInset(edge: .bottom) { pinnedAction }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Export.importScreenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .textFileImporter(isPresented: $viewModel.isPickingFile) { result in
@@ -50,6 +50,7 @@ struct ImportTransactionsScreen: View {
         .saveFileSheet(item: templateFile, onFailed: viewModel.templateSavingFailed)
         .navigationDestination(isPresented: $viewModel.showsReview) {
             ImportReviewScreen(viewModel: viewModel)
+                .popsWithBinding($viewModel.showsReview)
         }
         .task(id: viewModel.shouldClose) {
             // A screen under a pushed one doesn't update, so this runs once Review has popped.

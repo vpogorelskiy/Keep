@@ -35,7 +35,7 @@ struct ImportIssuesScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.xs)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Export.issuesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .saveFileSheet(item: issuesFile, onFailed: viewModel.issuesFileSavingFailed)
@@ -43,7 +43,7 @@ struct ImportIssuesScreen: View {
     }
 
     private var issuesCard: some View {
-        LazyVStack(spacing: 0) {
+        LazyRows {
             ForEach(Array(viewModel.issues.enumerated()), id: \.element.id) { index, issue in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(Strings.Export.rowNumber(issue.lineNumber))

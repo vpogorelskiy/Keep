@@ -20,7 +20,7 @@ public struct RecurringRulesScreen: View {
 
     public var body: some View {
         content
-            .background(AppColors.Background.sheet)
+            .sheetBackground()
             .navigationTitle(Strings.Recurring.listTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarWithoutSystemGlass {
@@ -151,6 +151,7 @@ private extension RecurringRulesScreen {
             } label: {
                 Text(Strings.Common.delete)
             }
+            .destructiveSwipeTint()
             .accessibilityIdentifier(UITestIdentifiers.Recurring.swipeDelete)
         }
     }

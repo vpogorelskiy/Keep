@@ -36,7 +36,7 @@ public struct CurrenciesScreen: View {
         .listStyle(.insetGrouped)
         .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .overlay {
             if viewModel.isSearching, viewModel.searchResults.isEmpty, case .loaded = viewModel.state {
                 ContentUnavailableView.search(text: viewModel.searchQuery)

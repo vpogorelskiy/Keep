@@ -267,6 +267,7 @@ private extension AccountsScreen {
             } label: {
                 Image(icon: Icons.Accounts.swipeDelete)
             }
+            .destructiveSwipeTint()
             .accessibilityLabel(Strings.Common.delete)
             .accessibilityIdentifier(UITestIdentifiers.Accounts.swipeDelete)
         }

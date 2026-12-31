@@ -19,9 +19,13 @@ struct ThemePickerView: View {
     var body: some View {
         List {
             themeRow(.system)
+                .systemListRowBackground()
             themeRow(.light)
+                .systemListRowBackground()
             themeRow(.dark)
+                .systemListRowBackground()
         }
+        .systemListBackground()
         .navigationTitle(Strings.Settings.theme)
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(currentTheme.colorScheme)

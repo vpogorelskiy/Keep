@@ -1981,6 +1981,138 @@
         }
       }
     },
+    "recurring.footnote.createAsDraft.android" : {
+      "comment" : "Android: footnote under the Create as card for Draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on this device. Each draft waits in Transactions until you confirm it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on this device. Each draft waits in Transactions until you confirm it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só neste aparelho. Cada rascunho fica em Transações até você confirmá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на этом устройстве. Каждый черновик ждёт в Транзакциях, пока вы его не подтвердите."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf diesem Gerät. Jeder Entwurf wartet unter Transaktionen, bis du ihn bestätigst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este dispositivo. Cada borrador espera en Transacciones hasta que lo confirmes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur cet appareil uniquement. Chaque brouillon attend dans Transactions jusqu’à ce que vous le confirmiez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo su questo dispositivo. Ogni bozza attende in Transazioni finché non la confermi."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só neste dispositivo. Cada rascunho fica em Transações até o confirmar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen op dit apparaat. Elk concept wacht in Transacties tot je het bevestigt."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endast på den här enheten. Varje utkast väntar i Transaktioner tills du bekräftar det."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare på denne enheten. Hvert utkast venter i Transaksjoner til du bekrefter det."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun på denne enhed. Hver kladde venter i Transaktioner, indtil du bekræfter den."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain tässä laitteessa. Jokainen luonnos odottaa Tapahtumissa, kunnes vahvistat sen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na tym urządzeniu. Każdy szkic czeka w Transakcjach, aż go potwierdzisz."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen na tomto zařízení. Každý koncept čeká v Transakcích, dokud ho nepotvrdíte."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Len na tomto zariadení. Každý návrh čaká v Transakciách, kým ho nepotvrdíte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише на цьому пристрої. Кожна чернетка чекає в Транзакціях, доки ви її не підтвердите."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doar pe acest dispozitiv. Fiecare schiță așteaptă în Tranzacții până o confirmi."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak ezen az eszközön. Minden piszkozat a Tranzakciók között vár, amíg meg nem erősíted."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samo na ovom uređaju. Svaki nacrt čeka u Transakcijama dok ga ne potvrdiš."
+          }
+        }
+      }
+    },
     "recurring.footnote.createAsTransaction" : {
       "comment" : "Footnote under the Create as card when Create as is Transaction: each occurrence is added as a transaction by itself, and the rule is shared with everyone in the space (the shared data file).",
       "extractionState" : "manual",
@@ -5409,6 +5541,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ostali u ovom prostoru više neće videti ovo pravilo. Njegova ponavljanja čekaće tvoj pregled na ovom iPhone-u."
+          }
+        }
+      }
+    },
+    "recurring.makeDraft.message.android" : {
+      "comment" : "Android: message of the alert that turns a shared rule into a draft rule.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other people in this space will no longer see this rule. Its occurrences will wait for your review on this device."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other people in this space will no longer see this rule. Its occurrences will wait for your review on this device."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As outras pessoas neste espaço deixarão de ver esta regra. As ocorrências dela vão aguardar sua revisão neste aparelho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие участники этого пространства больше не увидят это правило. Его повторения будут ждать вашей проверки на этом устройстве."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere in diesem Bereich sehen diese Regel nicht mehr. Ihre Termine warten auf diesem Gerät auf deine Prüfung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las demás personas de este espacio dejarán de ver esta regla. Sus repeticiones esperarán tu revisión en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autres membres de cet espace ne verront plus cette règle. Ses occurrences attendront votre validation sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le altre persone in questo spazio non vedranno più questa regola. Le sue ricorrenze attenderanno la tua revisione su questo dispositivo."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As outras pessoas neste espaço deixam de ver esta regra. As ocorrências vão aguardar a sua revisão neste dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen in deze ruimte zien deze regel niet meer. De herhalingen wachten op dit apparaat op je controle."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andra i det här utrymmet ser inte längre denna regel. Dess förekomster väntar på din granskning på den här enheten."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre i dette området ser ikke lenger denne regelen. Forekomstene venter på din gjennomgang på denne enheten."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre i dette område kan ikke længere se denne regel. Dens forekomster venter på din gennemgang på denne enhed."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muut tämän tilan jäsenet eivät enää näe tätä sääntöä. Sen toistot odottavat tarkistustasi tässä laitteessa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne osoby w tej przestrzeni nie będą już widzieć tej reguły. Jej wystąpienia będą czekać na Twoje sprawdzenie na tym urządzeniu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatní v tomto prostoru už toto pravidlo neuvidí. Jeho opakování budou čekat na vaši kontrolu na tomto zařízení."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatní v tomto priestore už toto pravidlo neuvidia. Jeho opakovania budú čakať na vašu kontrolu na tomto zariadení."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші учасники цього простору більше не бачитимуть це правило. Його повторення чекатимуть вашої перевірки на цьому пристрої."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celelalte persoane din acest spațiu nu vor mai vedea această regulă. Repetările ei vor aștepta verificarea ta pe acest dispozitiv."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tér többi tagja nem látja többé ezt a szabályt. Az ismétlődései ezen az eszközön várnak az ellenőrzésedre."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostali u ovom prostoru više neće videti ovo pravilo. Njegova ponavljanja čekaće tvoj pregled na ovom uređaju."
           }
         }
       }

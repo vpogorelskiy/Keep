@@ -36,7 +36,7 @@ struct AppLockDelayPickerView: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityIdentifier(UITestIdentifiers.Settings.appLockDelayPicker)
         .navigationTitle(Strings.Settings.appLockRequire)
         .navigationBarTitleDisplayMode(.inline)

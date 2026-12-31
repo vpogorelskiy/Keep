@@ -34,7 +34,7 @@ struct RecurringRuleFormView: View {
                 form
             }
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -249,6 +249,7 @@ struct RecurringRuleFormView: View {
                 .accessibilityHidden(true)
             Spacer(minLength: Spacing.xs)
             TextField(viewModel.namePlaceholder, text: $viewModel.name)
+                .plainTextField()
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.Text.primary)
                 .multilineTextAlignment(.trailing)

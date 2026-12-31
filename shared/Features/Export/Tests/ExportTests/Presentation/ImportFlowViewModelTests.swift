@@ -67,7 +67,7 @@ final class ImportFlowViewModelTests: XCTestCase {
         await sut.handlePickerResult(.success(fileURL))
 
         XCTAssertTrue(sut.showsReview)
-        XCTAssertNil(sut.problem)
+        XCTAssertNil(sut.fileProblem)
     }
 
     func testPickerFailure_showsProblem() async {

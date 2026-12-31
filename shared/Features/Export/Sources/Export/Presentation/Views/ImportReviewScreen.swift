@@ -24,7 +24,7 @@ struct ImportReviewScreen: View {
                 ImportResultContent(viewModel: viewModel)
             }
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(viewModel.phase != .review)

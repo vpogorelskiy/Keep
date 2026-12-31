@@ -19,7 +19,7 @@ struct TagsListScreen: View {
 
     var body: some View {
         content
-            .background(AppColors.Background.sheet)
+            .sheetBackground()
             .navigationTitle(Strings.Tags.title)
             .navigationBarTitleDisplayMode(.inline)
             .pinnedSearchField(

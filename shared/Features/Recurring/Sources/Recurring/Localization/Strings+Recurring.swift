@@ -25,22 +25,22 @@ public extension Strings {
 
         /// "1 day", "3 days": the value of the Every row.
         public static func days(_ count: Int) -> String {
-            plural(String(localized: "recurring.unit.days", defaultValue: "%lld days", bundle: .module), count)
+            String(localized: "recurring.unit.days", defaultValue: "\(count) days", bundle: .module)
         }
 
         /// "1 week", "2 weeks".
         public static func weeks(_ count: Int) -> String {
-            plural(String(localized: "recurring.unit.weeks", defaultValue: "%lld weeks", bundle: .module), count)
+            String(localized: "recurring.unit.weeks", defaultValue: "\(count) weeks", bundle: .module)
         }
 
         /// "1 month", "2 months".
         public static func months(_ count: Int) -> String {
-            plural(String(localized: "recurring.unit.months", defaultValue: "%lld months", bundle: .module), count)
+            String(localized: "recurring.unit.months", defaultValue: "\(count) months", bundle: .module)
         }
 
         /// "1 year", "2 years".
         public static func years(_ count: Int) -> String {
-            plural(String(localized: "recurring.unit.years", defaultValue: "%lld years", bundle: .module), count)
+            String(localized: "recurring.unit.years", defaultValue: "\(count) years", bundle: .module)
         }
 
         /// Start of the summary for an interval of 1.
@@ -174,11 +174,21 @@ public extension Strings {
         )
 
         /// Footnote under the Create as card for Draft: the rule stays on this device.
-        public static let footnoteCreateAsDraft = String(
-            localized: "recurring.footnote.createAsDraft",
-            defaultValue: "Only on this iPhone. Each draft waits in Transactions until you confirm it.",
-            bundle: .module
-        )
+        public static let footnoteCreateAsDraft: String = {
+            #if os(Android)
+            String(
+                localized: "recurring.footnote.createAsDraft.android",
+                defaultValue: "Only on this device. Each draft waits in Transactions until you confirm it.",
+                bundle: .module
+            )
+            #else
+            String(
+                localized: "recurring.footnote.createAsDraft",
+                defaultValue: "Only on this iPhone. Each draft waits in Transactions until you confirm it.",
+                bundle: .module
+            )
+            #endif
+        }()
 
         /// Footnote under the Create as card for Transaction: the rule is shared with everyone in the space.
         public static let footnoteCreateAsTransaction = String(
@@ -419,26 +429,25 @@ public extension Strings.Recurring {
         )
     }
 
-    static let makeDraftMessage = String(
-        localized: "recurring.makeDraft.message",
-        defaultValue: "Other people in this space will no longer see this rule. Its occurrences will wait for your review on this iPhone.",
-        bundle: .module
-    )
+    static let makeDraftMessage: String = {
+        #if os(Android)
+        String(
+            localized: "recurring.makeDraft.message.android",
+            defaultValue: "Other people in this space will no longer see this rule. Its occurrences will wait for your review on this device.",
+            bundle: .module
+        )
+        #else
+        String(
+            localized: "recurring.makeDraft.message",
+            defaultValue: "Other people in this space will no longer see this rule. Its occurrences will wait for your review on this iPhone.",
+            bundle: .module
+        )
+        #endif
+    }()
 
     static let makeDraftConfirm = String(
         localized: "recurring.makeDraft.confirm",
         defaultValue: "Make Draft",
         bundle: .module
     )
-}
-
-// MARK: - Private Methods
-
-private extension Strings.Recurring {
-    static func plural(
-        _ format: String,
-        _ count: Int
-    ) -> String {
-        String.localizedStringWithFormat(format, count)
-    }
 }

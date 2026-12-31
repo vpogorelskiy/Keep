@@ -36,7 +36,7 @@ struct ExportTransactionsScreen: View {
         .toast($viewModel.toast)
         .accessibilityIdentifier(UITestIdentifiers.Export.screen)
         .safeAreaInset(edge: .bottom) { pinnedAction }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Export.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { viewModel.start() }

@@ -110,6 +110,35 @@ final class ImportTransactionsUseCaseTests: XCTestCase {
         XCTAssertEqual(deps.transactions.created[0].fromAmount, Amount(string: "12.50"))
     }
 
+    // MARK: - Import, then export
+
+    /// Runs on iOS and on Android: the same file must give the same rows on both.
+    func testImport_mixedFile_isExportedBackAsTheSameRows() async throws {
+        let rows = [
+            "2026-12-05,income,,,,3000,USD,Checking,Bonus,Year end,\"Acme, Inc.\",,work",
+            "2026-12-08,expense,12.5,EUR,Euro Wallet,,,,Coffee,\"He said \"\"hi\"\"\",Café Zürich,,food|travel",
+            "2026-12-12,transfer,100,USD,Checking,92.5,EUR,Euro Wallet,,Exchange,,,",
+            "2026-12-10,expense,30.25,USD,Cash,,,,Coffee,,Market,split-1,home",
+            "2026-12-10,expense,9.75,USD,Cash,,,,Gifts,,Market,split-1,home"
+        ]
+        let brokenRow = "2026-12-13,expense,abc,USD,Cash,,,,Coffee,broken row,,,"
+
+        let result = try await importFile(([CSVSchema.headerRow] + rows + [brokenRow]).joined(separator: "\n"))
+
+        XCTAssertEqual(result.imported, 5)
+        XCTAssertEqual(result.issues.count, 1)
+        let split = try XCTUnwrap(deps.saveGroup.calls.first)
+        let accounts = [deps.accounts.checking, deps.accounts.savings] + deps.accounts.created
+        let exported = CSVSerializer().serialize(
+            transactions: deps.transactions.created + split.parts,
+            accounts: accounts,
+            categories: deps.categories.created
+        )
+        // An import gives a split a new id.
+        let expected = ([CSVSchema.headerRow] + rows).joined(separator: "\n")
+        XCTAssertEqual(exported.replacingOccurrences(of: split.groupId, with: "split-1"), expected)
+    }
+
     // MARK: - New and existing items
 
     func testImport_rowsSharingANewAccountAndCategory_createEachOnce() async throws {

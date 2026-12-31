@@ -28,7 +28,7 @@ struct ImportDuplicatesScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Export.duplicatesTitle)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier(UITestIdentifiers.Import.duplicatesScreen)

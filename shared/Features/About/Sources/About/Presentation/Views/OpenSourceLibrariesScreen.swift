@@ -32,7 +32,7 @@ struct OpenSourceLibrariesScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityIdentifier(UITestIdentifiers.About.librariesList)
         .navigationTitle(Strings.About.openSourceLibraries)
         .navigationBarTitleDisplayMode(.inline)

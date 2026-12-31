@@ -34,7 +34,7 @@ struct AccountTypePickerScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Accounts.formType)
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen(.accountType)

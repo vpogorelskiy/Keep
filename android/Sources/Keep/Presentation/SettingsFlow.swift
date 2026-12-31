@@ -47,6 +47,7 @@ struct SettingsFlow: View {
         } label: {
             // Material's arrow, as on the screens pushed after this one; it isn't an SF Symbol here.
             Image(systemName: "arrow.left") // swiftlint:disable:this sf_symbol_literal
+                .font(.system(size: Constants.backArrowSize))
                 .foregroundStyle(AppColors.Text.primary)
         }
         .accessibilityLabel(Strings.Common.back)
@@ -58,6 +59,12 @@ struct SettingsFlow: View {
     @State private var settings = SettingsHolder()
     @State private var path = NavigationPath()
     @Environment(\.dismiss) private var dismiss
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static let backArrowSize: CGFloat = 24
+    }
 }
 
 // MARK: - Private Methods
@@ -68,6 +75,8 @@ private extension SettingsFlow {
         switch action {
         case .openAccounts:
             AccountsListScreen { path.append($0) }
+                .toolbarBackground(AppColors.Background.grouped, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
         case .openCategories:
             CategoriesListScreen(path: $path)
         case .openCurrencies:

@@ -31,7 +31,7 @@ struct AboutScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityIdentifier(UITestIdentifiers.About.list)
         .navigationTitle(Strings.About.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -45,6 +45,7 @@ struct AboutScreen: View {
             if let icon = appInfo.icon {
                 icon
                     .resizable()
+                    .scaledToFit()
                     .frame(width: Constants.iconSize, height: Constants.iconSize)
                     .clipShape(iconShape)
                     .overlay(iconShape.stroke(AppColors.separator, lineWidth: Constants.iconOutlineWidth))

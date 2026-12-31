@@ -36,12 +36,11 @@ public extension Strings {
 
         /// "15 results": the header above the search results.
         public static func results(_ count: Int) -> String {
-            let format = String(
+            String(
                 localized: "iconpicker.results",
-                defaultValue: "%lld results",
+                defaultValue: "\(count) results",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         /// "No icons for “xyz”": the empty search result.

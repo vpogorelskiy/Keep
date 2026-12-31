@@ -39,7 +39,7 @@ struct LicenseTextScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(library.name)
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen(.licenseText)

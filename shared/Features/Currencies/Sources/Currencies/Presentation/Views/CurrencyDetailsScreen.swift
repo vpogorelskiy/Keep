@@ -32,7 +32,7 @@ public struct CurrencyDetailsScreen: View {
         .listStyle(.insetGrouped)
         .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .scrollDismissesKeyboard(.interactively)
         // No bar title: the header below shows the name, as in the mockup.
         .navigationBarTitleDisplayMode(.inline)
@@ -139,6 +139,7 @@ public struct CurrencyDetailsScreen: View {
     private var customRateField: some View {
         HStack(spacing: Spacing.xs) {
             TextField(Strings.Currencies.exchangeRate, text: $viewModel.customRateText)
+                .plainTextField()
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .padding(.horizontal, Spacing.xs)

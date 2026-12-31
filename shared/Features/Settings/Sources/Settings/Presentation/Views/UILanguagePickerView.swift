@@ -28,14 +28,17 @@ struct UILanguagePickerView: View {
         List {
             Section {
                 languageRow(AppLanguage.system)
+                    .systemListRowBackground()
             }
 
             Section {
                 ForEach(AppLanguage.available) { language in
                     languageRow(language)
+                        .systemListRowBackground()
                 }
             }
         }
+        .systemListBackground()
         .sectionSpacing(Spacing.betweenSections)
         .navigationTitle(Strings.Settings.uiLanguagePickerTitle)
         .navigationBarTitleDisplayMode(.inline)

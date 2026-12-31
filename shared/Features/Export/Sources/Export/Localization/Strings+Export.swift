@@ -78,11 +78,21 @@ extension Strings {
             bundle: .module
         )
 
-        public static let footnote = String(
-            localized: "export.footnote",
-            defaultValue: "Includes dates, amounts, accounts, categories, tags and notes. You can import it back into {appName} or open it in Numbers or Excel.",
-            bundle: .module
-        ).resolvingAppName()
+        public static let footnote: String = {
+            #if os(Android)
+            String(
+                localized: "export.footnote.android",
+                defaultValue: "Includes dates, amounts, accounts, categories, tags and notes. You can import it back into {appName} or open it in Google Sheets or Excel.",
+                bundle: .module
+            ).resolvingAppName()
+            #else
+            String(
+                localized: "export.footnote",
+                defaultValue: "Includes dates, amounts, accounts, categories, tags and notes. You can import it back into {appName} or open it in Numbers or Excel.",
+                bundle: .module
+            ).resolvingAppName()
+            #endif
+        }()
 
         public static let emptyMessage = String(
             localized: "export.empty_message",
@@ -321,111 +331,99 @@ extension Strings {
         // MARK: - Counts
 
         public static func exportButton(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "export.button",
-                defaultValue: "Export %lld transactions",
+                defaultValue: "Export \(count) transactions",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func exportedToast(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "export.toast",
-                defaultValue: "Exported %lld transactions",
+                defaultValue: "Exported \(count) transactions",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func rowCount(_ count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.row_count",
-                defaultValue: "%lld rows",
+                defaultValue: "\(count) rows",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func newAccounts(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.new_accounts",
-                defaultValue: "%lld new accounts",
+                defaultValue: "\(count) new accounts",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func newCategories(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.new_categories",
-                defaultValue: "%lld new categories",
+                defaultValue: "\(count) new categories",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func rowsWillBeSkipped(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.rows_skipped",
-                defaultValue: "%lld rows that use them will be skipped",
+                defaultValue: "\(count) rows that use them will be skipped",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func duplicatesFound(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.duplicates_found",
-                defaultValue: "%lld look like transactions you already have",
+                defaultValue: "\(count) look like transactions you already have",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func reviewDuplicates(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.review_duplicates",
-                defaultValue: "Review %lld duplicates",
+                defaultValue: "Review \(count) duplicates",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func rowsCantImport(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.rows_cant_import",
-                defaultValue: "%lld rows can't be imported",
+                defaultValue: "\(count) rows can't be imported",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func importButton(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.button",
-                defaultValue: "Import %lld transactions",
+                defaultValue: "Import \(count) transactions",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func transactionsAdded(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.transactions_added",
-                defaultValue: "%lld transactions added",
+                defaultValue: "\(count) transactions added",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func issuesFootnote(count: Int) -> String {
-            let format = String(
+            String(
                 localized: "import.issues_footnote",
-                defaultValue: "Save these rows as a new file, fix them and import it. The file has only these %lld rows, so nothing gets added twice.",
+                defaultValue: "Save these rows as a new file, fix them and import it. The file has only these \(count) rows, so nothing gets added twice.",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
         }
 
         public static func rowNumber(_ count: Int) -> String {

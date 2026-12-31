@@ -115,6 +115,7 @@ private extension CategoriesListView {
                 } label: {
                     Image(icon: Icons.Categories.delete)
                 }
+                .destructiveSwipeTint()
                 .accessibilityLabel(Strings.Common.delete)
             }
         }

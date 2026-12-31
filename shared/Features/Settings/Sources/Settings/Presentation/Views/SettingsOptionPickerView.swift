@@ -38,8 +38,10 @@ public struct SettingsOptionPickerView<Option: Identifiable & Hashable>: View {
         List {
             ForEach(options) { option in
                 optionRow(option)
+                    .systemListRowBackground()
             }
         }
+        .systemListBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

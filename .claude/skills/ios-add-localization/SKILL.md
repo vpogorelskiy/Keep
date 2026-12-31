@@ -55,6 +55,14 @@ public static let myKey = String(
 )
 ```
 
+A string with plural forms takes its count through interpolation. `String.localizedStringWithFormat` works on iOS only: on Android it shows the catalog's raw plural pattern (`check_xcstrings_locales.py` fails on it in `shared/`):
+
+```swift
+public static func rows(_ count: Int) -> String {
+    String(localized: "featurename.rows", defaultValue: "\(count) rows", bundle: .module)
+}
+```
+
 Key naming: `{featurename}.{descriptor}` — all lowercase, dots as separators. `bundle: .module` resolves to the declaring package's own resource bundle.
 
 ### Step 3 — Add translations to Localizable.xcstrings

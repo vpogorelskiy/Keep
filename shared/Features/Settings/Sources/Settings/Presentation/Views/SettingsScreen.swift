@@ -62,7 +62,7 @@ public struct SettingsScreen: View {
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .accessibilityIdentifier(UITestIdentifiers.Settings.list)
         .navigationTitle(Strings.Settings.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -340,6 +340,7 @@ public struct SettingsScreen: View {
                 if let icon = appInfo.icon {
                     icon
                         .resizable()
+                        .scaledToFit()
                         .frame(width: Constants.appIconSize, height: Constants.appIconSize)
                         .clipShape(appIconShape)
                         .overlay(appIconShape.stroke(AppColors.separator, lineWidth: Constants.appIconOutlineWidth))

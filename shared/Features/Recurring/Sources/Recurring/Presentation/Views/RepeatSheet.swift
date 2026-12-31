@@ -27,7 +27,7 @@ struct RepeatSheet: View {
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.sm)
             }
-            .background(AppColors.Background.sheet)
+            .sheetBackground()
             .navigationTitle(Strings.Common.repeatTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarWithoutSystemGlass {
