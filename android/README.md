@@ -57,6 +57,8 @@ Automerge core (2026-12-21): rustup 1.29.4, Rust 1.91.1 (pinned in the script), 
 | Work on the patch or run upstream's tests: a writable checkout in `android/automerge/` | `android/scripts/build-automerge.sh --local`, then `KEEP_AUTOMERGE_PATH=<printed path> android/scripts/<script>` |
 | Add an icon: a line in the script's table, then run it (ADR 0079; needs network) | `python3 -I android/scripts/material_symbols.py` |
 | Record the Android round-trip fixture of AutomergeStore | `android/scripts/record-roundtrip-fixture.sh` |
+| End-to-end tests on an emulator (`e2e/README.md`, ADR 0092) | `android/scripts/e2e.sh [--apk <path>] [--repeat <n>] [flow…]` |
+| Record the space files the end-to-end tests start from | `android/scripts/record-e2e-fixtures.sh` |
 
 The scripts set `KEEP_ANDROID=1`, which turns on the Android part of the shared packages (ADR 0076), and put
 back the `Package.resolved` files an Android build rewrites. They also merge the git-ignored catalogue icons
@@ -92,8 +94,9 @@ Rows of Settings and About that Android hides, most until their task is done (se
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
 CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore, VoiceInput and the ones in `Tests/` on an API 34 emulator.
-The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
-its versions are the ones under Setup, change them together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
+The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools
+(`scripts/ci-setup-mac.sh` on the Mac runner that builds the end-to-end APK);
+their versions are the ones under Setup, change all three together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
 
 Tests of those packages that don't run on Android:
 
@@ -137,6 +140,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/ReminderAlarms/` | The pending recurring reminders and the notification permission, without the Kotlin part (ADR 0091) |
 | `Sources/SpeechInput/` | Voice input's recorder over Android's speech recognition, without the Kotlin part (ADR 0089) |
 | `Tests/` | The tests of these modules |
+| `e2e/` | The end-to-end flows, their fixtures and how to write them (ADR 0092) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/AppLock/`, `Sources/Keep/Skip/DeviceOwnerAnswer.kt`, `Android/app/src/main/kotlin/AppLockWindow.kt` | App lock: Android's prompt, the bridge to the shared `AppLockController`, the window over the activity (ADR 0090) |

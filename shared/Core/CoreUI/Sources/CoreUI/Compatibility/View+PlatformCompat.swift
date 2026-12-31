@@ -57,6 +57,19 @@ public extension View {
         #endif
     }
 
+    /// Names a swipe action for the UI tests from inside its label.
+    ///
+    /// SkipUI draws a swipe action from the button's label only, so an identifier on the button is lost on Android.
+    /// On iOS this does nothing: there the button's own identifier is the one.
+    @ViewBuilder
+    func swipeLabelAccessibilityIdentifier(_ identifier: String?) -> some View {
+        #if os(Android)
+        optionalAccessibilityIdentifier(identifier)
+        #else
+        self
+        #endif
+    }
+
     /// Lets the person select and copy the text in this view.
     ///
     /// On Android the text can't be selected: SkipUI has no `textSelection(_:)`.

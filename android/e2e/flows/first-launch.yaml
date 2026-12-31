@@ -1,0 +1,50 @@
+# A new install opens on Home, and its space can be moved into a file the user creates: "Share Space".
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- assertVisible:
+    id: "home.addFirstFavorite"
+- tapOn:
+    id: "navigation.settingsButton"
+- scrollUntilVisible:
+    element:
+      id: "settings.sharingRow"
+    direction: DOWN
+- tapOn:
+    id: "settings.sharingRow"
+- tapOn:
+    id: "sharedAccess.shareSpace"
+- tapOn:
+    id: "sharedAccess.clearName"
+- tapOn:
+    id: "sharedAccess.spaceNameField"
+- inputText: ${CREATED_SPACE}
+- hideKeyboard
+- tapOn:
+    id: "sharedAccess.chooseLocation"
+# The system's picker, with the name filled in: `button1` is its Save button.
+- extendedWaitUntil:
+    visible:
+      id: "android:id/button1"
+    timeout: 30000
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible:
+      id: "sharedAccess.statusCard"
+    timeout: 60000
+# The new file is what Keep opens after a restart.
+- stopApp
+- runFlow: ../subflows/launch.yaml
+- tapOn:
+    id: "navigation.settingsButton"
+- scrollUntilVisible:
+    element:
+      id: "settings.sharingRow"
+    direction: DOWN
+- tapOn:
+    id: "settings.sharingRow"
+- extendedWaitUntil:
+    visible:
+      id: "sharedAccess.statusCard"
+    timeout: 30000

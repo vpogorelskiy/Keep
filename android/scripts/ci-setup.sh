@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs what a GitHub ubuntu-24.04 runner lacks for the Android scripts: swiftly, the Skip CLI, the host Swift
 # toolchain and the Swift Android SDK with its NDK. Downloads are pinned by version and SHA-256. Only for CI: a Mac is
-# set up by hand (../README.md). The versions are the ones listed there; change both together.
+# set up by hand (../README.md). The versions are the ones listed there and in ci-setup-mac.sh; change all of them together.
 set -euo pipefail
 
 SWIFT_VERSION="6.4.2"       # the host toolchain and the Android SDK; Xcode 27.2 has the same

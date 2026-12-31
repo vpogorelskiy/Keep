@@ -1,0 +1,52 @@
+# Settings shows the space's accounts and categories, and what is added there is kept across a restart.
+# fixture: space
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- tapOn:
+    id: "navigation.settingsButton"
+- tapOn:
+    id: "settings.accountsRow"
+- extendedWaitUntil:
+    visible:
+      id: "accounts.row.Main Card"
+    timeout: 20000
+- assertVisible:
+    id: "accounts.row.Savings"
+- back
+- tapOn:
+    id: "settings.categoriesRow"
+- extendedWaitUntil:
+    visible:
+      id: "categories.row.Food"
+    timeout: 20000
+- assertVisible:
+    id: "categories.row.Bills"
+- tapOn:
+    id: "categories.addButton"
+- tapOn:
+    id: "categories.nameField"
+- inputText: "Travel"
+- tapOn:
+    id: "categories.saveButton"
+- extendedWaitUntil:
+    visible:
+      id: "categories.row.Travel"
+    timeout: 20000
+- back
+- back
+# Out of Settings, on the tab it was opened from.
+- extendedWaitUntil:
+    visible:
+      id: "tabBar.home"
+    timeout: 20000
+- stopApp
+- runFlow: ../subflows/launch.yaml
+- tapOn:
+    id: "navigation.settingsButton"
+- tapOn:
+    id: "settings.categoriesRow"
+- extendedWaitUntil:
+    visible:
+      id: "categories.row.Travel"
+    timeout: 20000

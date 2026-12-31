@@ -101,11 +101,14 @@ private extension TransactionSectionView {
         let button = Button(role: action.isDestructive ? .destructive : nil) {
             actionHandler.handle(action.viewAction(rowId: rowId))
         } label: {
-            if let icon = action.swipeIcon {
-                Image(icon: icon)
-            } else {
-                Text(action.title)
+            Group {
+                if let icon = action.swipeIcon {
+                    Image(icon: icon)
+                } else {
+                    Text(action.title)
+                }
             }
+            .swipeLabelAccessibilityIdentifier(action.accessibilityIdentifier)
         }
         .accessibilityLabel(action.title)
         .optionalAccessibilityIdentifier(action.accessibilityIdentifier)

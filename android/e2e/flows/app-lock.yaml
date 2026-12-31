@@ -1,0 +1,87 @@
+# App lock: turned on with the device's PIN, Keep starts locked, shows nothing behind the lock, refuses a wrong
+# PIN and locks again when it is left.
+# fixture: space
+# needs: screen-lock
+appId: com.vpogorelskiy.keep
+---
+- runFlow: ../subflows/launch.yaml
+- tapOn:
+    id: "navigation.settingsButton"
+- scrollUntilVisible:
+    element:
+      id: "settings.appLockToggle"
+    direction: DOWN
+# The identifier is on the row; the switch at its end is what takes the tap.
+- tapOn:
+    id: "settings.appLockToggle"
+    point: "91%,50%"
+- runFlow:
+    file: ../subflows/enter-pin.yaml
+    env:
+      CODE: ${PIN}
+- extendedWaitUntil:
+    visible:
+      id: "settings.appLockDelayRow"
+    timeout: 20000
+
+# A fresh start asks at once, and cancelling leaves only the lock.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "com.android.systemui:id/lockPassword"
+    timeout: 60000
+- runFlow: ../subflows/cancel-prompt.yaml
+- extendedWaitUntil:
+    visible:
+      id: "appLock.screen"
+    timeout: 20000
+- assertNotVisible:
+    id: "tabBar.home"
+- assertNotVisible:
+    id: "home.balanceCard"
+
+# A wrong PIN doesn't open it.
+- tapOn:
+    id: "appLock.unlockButton"
+- runFlow:
+    file: ../subflows/enter-pin.yaml
+    env:
+      CODE: "0000"
+- runFlow: ../subflows/cancel-prompt.yaml
+- extendedWaitUntil:
+    visible:
+      id: "appLock.screen"
+    timeout: 20000
+- assertNotVisible:
+    id: "tabBar.home"
+
+# The right one does.
+- tapOn:
+    id: "appLock.unlockButton"
+- runFlow:
+    file: ../subflows/enter-pin.yaml
+    env:
+      CODE: ${PIN}
+- extendedWaitUntil:
+    visible:
+      id: "tabBar.home"
+    timeout: 30000
+- assertNotVisible:
+    id: "appLock.screen"
+
+# Leaving the app locks it again (the delay is "immediately" until changed).
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "com.android.systemui:id/lockPassword"
+    timeout: 30000
+- runFlow: ../subflows/cancel-prompt.yaml
+- extendedWaitUntil:
+    visible:
+      id: "appLock.screen"
+    timeout: 20000
+- assertNotVisible:
+    id: "tabBar.home"

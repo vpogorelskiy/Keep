@@ -176,13 +176,22 @@ struct MainTabView: View {
                 .tabItem { tabIcon(.overview) }
         }
         .tint(AppColors.accent)
-        .tabBarAccessibility(labels: [
-            ShellStrings.home,
-            Strings.Common.transactionsTitle,
-            nil,
-            Strings.Budgets.title,
-            Strings.Overview.title
-        ])
+        .tabBarAccessibility(
+            labels: [
+                ShellStrings.home,
+                Strings.Common.transactionsTitle,
+                nil,
+                Strings.Budgets.title,
+                Strings.Overview.title
+            ],
+            identifiers: [
+                UITestIdentifiers.TabBar.home,
+                UITestIdentifiers.TabBar.transactions,
+                nil,
+                UITestIdentifiers.TabBar.budget,
+                UITestIdentifiers.TabBar.overview
+            ]
+        )
     }
 
     /// The + in the middle of the bar: an action, so it is an accent circle and never a selected tab.
