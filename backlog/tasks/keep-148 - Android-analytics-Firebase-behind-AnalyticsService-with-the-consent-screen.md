@@ -1,10 +1,11 @@
 ---
 id: KEEP-148
 title: 'Android analytics: Firebase behind AnalyticsService, with the consent screen'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-31T09:35:00Z'
 labels:
   - android
   - skip
@@ -12,7 +13,8 @@ labels:
   - privacy
   - skip-branch
 milestone: m-8
-dependencies: []
+dependencies:
+  - KEEP-146
 references:
   - >-
     backlog/tasks/keep-114 -
@@ -52,6 +54,37 @@ The same analytics events as iOS (`docs/contracts/` analytics events) are sent f
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**Research (2026-12-31)**
+- Firebase BoM 35.3.0. `FirebaseInitProvider` (firebase-common) starts Firebase before any code of ours: removed from the manifest. Analytics reads its app id from the string resource `google_app_id`, so the config goes in as resources and `FirebaseOptions.fromResource` reads the same ones.
+- Crashlytics from 21.1.0 uploads **heap dumps** (Android 17+, switched on by Google's servers, no switch in the app). A heap holds amounts and names. 20.0.6 is the last version without that code, so it is pinned.
+- `deleteUnsentReports()` only covers reports of earlier launches. Errors recorded in this one stay in files and would be sent after a later Share, so Keep deletes the files too.
+
+**Approach**
+1. Move `IntroGuide` to `shared/` (move only), then its Android block. iOS doesn't change.
+2. `android/Sources/UsageReporting`: `AndroidAnalyticsService: AnalyticsService` over a `ReportingSDK` protocol. It decides everything about consent and is tested without a JVM. The Kotlin side only carries calls out.
+3. App: `FirebaseReporting` (Kotlin SDK), registered in `Composition`; consent applied in `onLaunch`; the intro in place of the tabs while it is pending (recovery first); the About switch.
+4. Gradle: SDK, `.dev` suffix for debug, resources from `~/.config/keep/android/firebase/<Release|Debug>/google-services.json` by package name; debug without it warns, release fails naming the path. Manifest: provider, AD_ID and ad services removed, collection and ad signals off.
+5. Docs: ADR 0093, contract, README, AGENTS, licenses, privacy policy. After KEEP-151: its flows.
+
+**Failure paths**
+| What fails | What the user sees | Log |
+|---|---|---|
+| No config in the build (debug only) | nothing; Share is stored, nothing is sent | info |
+| Firebase can't start | nothing; stays off, tried again at the next launch or Share | error with the reason, not tracked |
+| A call into the SDK throws | nothing | error, not tracked (it would loop) |
+| Files can't be deleted when switching off | nothing; tried again at the next launch | error |
+| Release build without config | the build stops, naming the path | Gradle |
+No new error UI: the same as iOS.
+
+**Tests per AC**
+- #1: unit tests of `AndroidAnalyticsService` (nothing before Share, start once, off, on again, failed start, no config, screen_view name, only domain, code and metadata of an error); merged manifest of the built APK; emulator with the `.dev` app: logcat, files and network before Share, after Share, after switching off. DebugView: the user, steps in the notes.
+- #2: IntroGuide and Analytics tests (iOS and Android); emulator: first launch, both answers, restart, the switch, App lock over the question.
+- #3: contract and notes.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
