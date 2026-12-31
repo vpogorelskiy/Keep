@@ -1,14 +1,18 @@
 import AboutApi
 import Foundation
 
-/// Loads the bundled library list and license texts.
+/// Loads the bundled library list and license texts. Each platform bundles its own: they link different libraries.
 enum OpenSourceLibraryCatalog {
     // MARK: - Public Methods
 
     /// Libraries sorted by name; empty if the bundled list is missing or malformed.
     static func libraries(in bundle: Bundle = .module) -> [OpenSourceLibrary] {
         guard
-            let url = bundle.url(forResource: Constants.listName, withExtension: Constants.listExtension),
+            let url = bundle.url(
+                forResource: Constants.listName,
+                withExtension: Constants.listExtension,
+                subdirectory: Constants.folder
+            ),
             let data = try? Data(contentsOf: url),
             let libraries = try? JSONDecoder().decode([OpenSourceLibrary].self, from: data)
         else { return [] }
@@ -22,7 +26,8 @@ enum OpenSourceLibraryCatalog {
     ) -> String? {
         guard let url = bundle.url(
             forResource: Constants.licensePrefix + library.id,
-            withExtension: Constants.licenseExtension
+            withExtension: Constants.licenseExtension,
+            subdirectory: Constants.folder
         ) else { return nil }
         return (try? String(contentsOf: url, encoding: .utf8)).map(reflowed)
     }
@@ -44,6 +49,12 @@ enum OpenSourceLibraryCatalog {
     // MARK: - Constants
 
     private enum Constants {
+        /// Skip keeps the folders under `Resources`; Xcode puts every file at the top of the bundle.
+        #if os(Android)
+        static let folder: String? = "LicensesAndroid"
+        #else
+        static let folder: String? = nil
+        #endif
         static let listName = "open-source-libraries"
         static let listExtension = "json"
         static let licensePrefix = "license-"

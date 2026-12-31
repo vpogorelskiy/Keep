@@ -12,7 +12,12 @@ final class OpenSourceLibraryCatalogTests: XCTestCase {
             $0.localizedCaseInsensitiveCompare($1) == .orderedAscending
         })
         XCTAssertEqual(Set(libraries.map(\.id)).count, libraries.count, "Library ids must be unique")
-        for id in ["automerge", "factory", "firebase"] {
+        #if os(Android)
+        let linkedIds = ["automerge", "factory", "skip"]
+        #else
+        let linkedIds = ["automerge", "factory", "firebase"]
+        #endif
+        for id in linkedIds {
             XCTAssertTrue(libraries.contains { $0.id == id }, "Missing \(id)")
         }
     }
