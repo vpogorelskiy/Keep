@@ -3,6 +3,7 @@ paths:
   - "ios/**/*.swift"
   - "shared/**/*.swift"
   - "android/Sources/*FileStorage/**/*.swift"
+  - "android/Sources/SpeechInput/**/*.swift"
   - "android/Tests/**/*.swift"
 ---
 
@@ -127,6 +128,8 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - `guard … else { return }` that skips required work logs or throws. `assert`/`assertionFailure` is never
   the only handling (gone in release). Resume every continuation and call every completion on error paths.
 - An error while a sheet or long operation is open still reaches the user or the log; nothing just stops.
+- A call that ends an operation (`finish()`, `stop()`) throws a failure that arrives while it ends. An empty result
+  means there was nothing, never that it failed (KEEP-147).
 
 ### Ask, don't invent UI
 

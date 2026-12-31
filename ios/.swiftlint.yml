@@ -6,9 +6,10 @@ included:
   - Keep
   - Packages
   - ../shared
-  # Android's storage modules. The Android app (android/Sources/Keep) isn't linted yet.
+  # Android's modules below the app. The Android app (android/Sources/Keep) isn't linted yet.
   - ../android/Sources/DocumentFileStorage
   - ../android/Sources/LocalFileStorage
+  - ../android/Sources/SpeechInput
 
 excluded:
   - Packages/**/Tests

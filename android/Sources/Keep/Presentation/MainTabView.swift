@@ -1,3 +1,4 @@
+import Analytics
 import Assets
 import Budgets
 import CoreDomain
@@ -72,6 +73,10 @@ struct MainTabView: View {
             FavoriteFormSheet(presented: presented)
                 .sheetEdgeBackground()
         }
+        .sheet(isPresented: $isVoiceInputPresented) {
+            VoiceCaptureSheetHost(onResult: openVoiceResult)
+                .sheetEdgeBackground()
+        }
         .sheet(isPresented: $isSettingsPresented) {
             SettingsPlaceholderScreen()
         }
@@ -100,6 +105,7 @@ struct MainTabView: View {
                 isSettingsPresented = false
                 presentedForm = nil
                 presentedFavoriteForm = nil
+                isVoiceInputPresented = false
             }
             isIncomingFilePresented = isActive
         }
@@ -173,16 +179,10 @@ struct MainTabView: View {
     ///
     /// SkipUI's tab items draw only an icon and a label, so it lies over the middle item.
     private var addButton: some View {
-        Button {
-            presentAddForm()
-        } label: {
-            Image(icon: Icons.AppUI.Tab.add, weight: .bold)
-                .font(.title2)
-                .foregroundStyle(AppColors.onAccent)
-                .frame(width: Constants.addButtonSize, height: Constants.addButtonSize)
-                .background(AppColors.accent, in: Circle())
-        }
-        .accessibilityLabel(Strings.Common.add)
+        AddButton(
+            onTap: { presentAddForm() },
+            onHold: startVoiceInput
+        )
         .padding(.bottom, Constants.addButtonBottomPadding)
     }
 
@@ -200,6 +200,7 @@ struct MainTabView: View {
     /// A message that outlives the sheet that sent it.
     @State private var toast: Toast?
     @State private var isSettingsPresented = false
+    @State private var isVoiceInputPresented = false
     @State private var isIncomingFilePresented = false
     @State private var settingsHandler = SettingsNavigationHandler()
     /// Counts the changes of the language or region that dates and numbers follow.
@@ -219,7 +220,6 @@ struct MainTabView: View {
 
     private enum Constants {
         static var navigationBarHeight: CGFloat { 64 }
-        static var addButtonSize: CGFloat { 48 }
         /// Centres the button in the 64 dp navigation bar.
         static var addButtonBottomPadding: CGFloat { 8 }
     }
@@ -234,6 +234,7 @@ private extension MainTabView {
         isSettingsPresented = false
         presentedForm = nil
         presentedFavoriteForm = nil
+        isVoiceInputPresented = false
     }
 
     /// Swiping the sheet away is a decision too: nothing changes.
@@ -270,6 +271,17 @@ private extension MainTabView {
     func presentAddForm(prefill: AddTransactionPrefill? = nil) {
         let form = prefill.map { forms.buildAddTransactionView(prefill: $0) } ?? forms.buildAddTransactionView()
         presentedForm = PresentedTransactionForm(form: form)
+    }
+
+    func startVoiceInput() {
+        Container.shared.analyticsService().track(.voiceInputStarted)
+        isVoiceInputPresented = true
+    }
+
+    /// The form takes the voice sheet's place, with what was understood filled in.
+    func openVoiceResult(_ prefill: AddTransactionPrefill) {
+        isVoiceInputPresented = false
+        presentAddForm(prefill: prefill)
     }
 
     func present(_ action: TransactionsNavigationActions) {

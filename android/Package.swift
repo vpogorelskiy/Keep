@@ -49,6 +49,7 @@ let package = Package(
         .package(path: "../shared/Features/TagsApi"),
         .package(path: "../shared/Features/Transactions"),
         .package(path: "../shared/Features/TransactionsApi"),
+        .package(path: "../shared/Features/VoiceInput"),
         .package(path: "../shared/Features/VoiceInputApi"),
         .package(path: "../shared/Features/WalletPaymentsApi"),
         .package(path: "../shared/Services/AppLockApi"),
@@ -92,8 +93,11 @@ let package = Package(
                 .product(name: "StorageApi", package: "StorageApi"),
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
+                .product(name: "VoiceInput", package: "VoiceInput"),
+                .product(name: "VoiceInputApi", package: "VoiceInputApi"),
                 "DocumentFileStorage",
                 "LocalFileStorage",
+                "SpeechInput",
                 .product(name: "SQLiteStore", package: "SQLiteStore"),
                 .product(name: "Assets", package: "Assets"),
                 .product(name: "CoreUI", package: "CoreUI")
@@ -122,6 +126,16 @@ let package = Package(
                 .product(name: "SkipFuse", package: "skip-fuse")
             ],
             exclude: ["README.md"],
+            plugins: [.plugin(name: "skipstone", package: "skip")]
+        ),
+        // Voice input's recognizer over Android's speech recognition (ADR 0089).
+        .target(
+            name: "SpeechInput",
+            dependencies: [
+                .product(name: "VoiceInputApi", package: "VoiceInputApi"),
+                .product(name: "CoreUtilities", package: "CoreUtilities"),
+                .product(name: "SkipFuse", package: "skip-fuse")
+            ],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         ),
         // Every shared package with an Android part, in one graph: scripts/build-packages.sh, locally and in CI (ADR 0083).
@@ -160,6 +174,7 @@ let package = Package(
                 .product(name: "TagsApi", package: "TagsApi"),
                 .product(name: "Transactions", package: "Transactions"),
                 .product(name: "TransactionsApi", package: "TransactionsApi"),
+                .product(name: "VoiceInput", package: "VoiceInput"),
                 .product(name: "VoiceInputApi", package: "VoiceInputApi"),
                 .product(name: "WalletPaymentsApi", package: "WalletPaymentsApi"),
                 .product(name: "AppLockApi", package: "AppLockApi"),
@@ -177,12 +192,14 @@ let package = Package(
             dependencies: [
                 "DocumentFileStorage",
                 "LocalFileStorage",
+                "SpeechInput",
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
                 .product(name: "CoreDomain", package: "CoreDomain"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "StorageApi", package: "StorageApi"),
                 .product(name: "TestSupport", package: "TestSupport"),
+                .product(name: "VoiceInputApi", package: "VoiceInputApi"),
                 .product(name: "Automerge", package: "automerge-swift")
             ]
         )
