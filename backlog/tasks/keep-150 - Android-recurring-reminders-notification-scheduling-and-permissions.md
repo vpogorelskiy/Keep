@@ -1,11 +1,11 @@
 ---
 id: KEEP-150
 title: 'Android recurring reminders: notification scheduling and permissions'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T09:07:00Z'
+updated_date: '2026-12-31T09:12:00Z'
 labels:
   - android
   - skip
@@ -14,6 +14,8 @@ milestone: m-8
 dependencies:
   - KEEP-137
   - KEEP-146
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/41
 type: feature
 project: android
 ordinal: 27000
