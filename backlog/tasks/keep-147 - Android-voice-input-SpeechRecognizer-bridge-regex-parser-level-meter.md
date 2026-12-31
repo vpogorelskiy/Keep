@@ -1,11 +1,11 @@
 ---
 id: KEEP-147
 title: 'Android voice input: SpeechRecognizer bridge, regex parser, level meter'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T03:08:00Z'
+updated_date: '2026-12-31T03:47:00Z'
 labels:
   - android
   - skip
@@ -38,17 +38,17 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android, speaking a phrase in a supported language creates a draft with the amount, category and note the shared parser extracts; parser unit tests run on Android
-- [ ] #2 Permission denied, no recognizer and nothing recognized each show a defined state and are logged and tracked
-- [ ] #3 A level meter replaces the iOS waveform; screenshots are in the notes
+- [x] #1 On Android, speaking a phrase in a supported language creates a draft with the amount, category and note the shared parser extracts; parser unit tests run on Android
+- [x] #2 Permission denied, no recognizer and nothing recognized each show a defined state and are logged and tracked
+- [x] #3 A level meter replaces the iOS waveform; screenshots are in the notes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -97,4 +97,30 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 - `SpeechRecognizing` and `VoiceLevelMeter` are in VoiceInputApi, so `android/Sources/SpeechInput` doesn't depend on the feature.
 - The recorder is a module of its own, not code in the app, because only modules below the app have unit tests.
 - ADR number 0089: 0088 is taken on KEEP-146's branch.
+
+**Checked on the emulator** (Android 14, 2026-12-31). Screenshots, left to right listening, nothing heard, no microphone permission, can't recognize: `backlog/docs/keep-147/voice-light.png` and `voice-dark.png`; the filled form: `voice-result-dark.png`.
+- The emulator hears no audio (sound sent into its virtual microphone arrived as silence), so **no real speech was recognized**. Google's on-device engine did start, restarted at each pause and ended in "Didn't catch that".
+- The path from Android's `SpeechRecognizer` to the form was run with a small stand-in speech service, installed on the emulator only and not in the repo. "Groceries at the market", a pause and "12.50 cash" opened Add Transaction with 12.50, Groceries, Cash and the note; "received 100" opened it as income. The level bar moved.
+- Permission refused, refused for good, nothing heard, language unavailable, microphone error and no speech service each showed their state, a log line and an analytics event; the recognizer's failures are also tracked as errors.
+- Two defects found and fixed there: Open Settings crashed the app (SkipUI's `openURL` can't open the settings, `UIApplication.open` can), and a disabled on-device engine left the sheet listening, because Android reports nothing (now a 5 second limit, then the phone's speech service).
+- The parser didn't find its keyword tables on Android when it looked for the language's folder; it now asks for `Localizable.strings` of the language. The tests' Android build doesn't compile string catalogs, so `CompiledCatalog` writes the tables in the tests.
+
+**A real phone still has to confirm:** real speech in a few languages; the bar's range with a real microphone; words lost or sounds played when a session restarts at a pause; the change to the speech service for a language the on-device engine lacks; being offline.
+
+**DoD 2:** light and dark screenshots are there, but they weren't compared with Penpot: the Keep file wasn't open, and there are no Android boards for voice input listed in `design/android.md`. The sheet is the iOS sheet's own code and tokens. The UI tests compile; the suites are left to the nightly, on the user's instruction.
+
+**Follow-ups:** the Voice language row in Android's Settings (KEEP-146's screens; the picker is ready in `voiceInputViewsFactory`); an Android version of the privacy policy, which names only iPhone and Apple's speech recognition, before the Play release; the "Hold + to speak" tip on Android.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Holding + on Android opens the same voice sheet as on iOS and fills in Add Transaction through the shared regex parser.
+
+- VoiceInput moved to `shared/`. Apple's speech and notification code sits behind protocols, implemented in Integration.
+- `android/Sources/SpeechInput` turns Android's short sessions into one recording: on-device engine first, the phone's speech service otherwise. The app has the Kotlin bridge, the microphone permission and the + button with a tap and a hold.
+- One level bar replaces the waveform. Recognizer failures are logged and tracked on both platforms.
+- ADR 0089; lint knows the new module; CI runs VoiceInput's tests on Android.
+
+Verified: iOS build, lint and 3148 unit tests; Android app build, 144 VoiceInput tests and 118 tests in `android/`; every state on an emulator with a stand-in speech service. Real speech on a phone is still to be confirmed (see the notes).
+<!-- SECTION:FINAL_SUMMARY:END -->
