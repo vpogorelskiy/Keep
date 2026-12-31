@@ -38,7 +38,7 @@ SCAN_ROOTS = (
     "ios/Packages/Features", "ios/Packages/Services", "ios/Packages/App", "ios/Keep",
     "android/Sources/DocumentFileStorage", "android/Sources/LocalFileStorage",
     "android/Sources/ReminderAlarms",
-    "android/Sources/SpeechInput",
+    "android/Sources/SpeechInput", "android/Sources/UsageReporting",
 )
 EXCLUDED_DIR_PARTS = {"Tests", "DesignSystem", "build", ".build", "DerivedData", "checkouts", "SourcePackages"}
 EXEMPTION = re.compile(r"//\s*raw-color:\s*\S")

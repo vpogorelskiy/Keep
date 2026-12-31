@@ -49,7 +49,7 @@ Tieto služby nezávisia od toho, ako ste sa rozhodli v súvislosti so štatisti
 
 - **Výmenné kurzy:** aplikácia ich sťahuje z [ExchangeRate-API](https://www.exchangerate-api.com), zvyčajne raz denne a keď zmeníte predvolenú menu. Požiadavka obsahuje kód vašej predvolenej meny, napríklad EUR. Ako pri každej požiadavke cez internet, poskytovateľ môže vidieť vašu IP adresu. Nedostane žiadne vaše finančné údaje.
 - **Prepitné:** ak dáte prepitné, platbu spracuje Apple podľa vlastných zásad ochrany osobných údajov. Vaše meno ani platobné údaje nedostávam.
-- **Hlásenia o zlyhaniach priamo od spoločnosti Apple:** ak ste v aplikácii Nastavenia na iPhone súhlasili so zdieľaním analytických údajov s vývojármi aplikácií, Apple mi môže posielať hlásenia o zlyhaniach a údaje o používaní aplikácie. Tam to môžete vypnúť.
+- **Hlásenia o zlyhaniach priamo od spoločnosti Apple:** ak ste v aplikácii Nastavenia na iPhone súhlasili so zdieľaním analytických údajov s vývojármi aplikácií, Apple mi môže posielať hlásenia o zlyhaniach a údaje o používaní aplikácie. Tam to môžete vypnúť. V systéme Android mi Google Play môže ukazovať hlásenia o zlyhaniach aplikácie, ak ste súhlasili so zdieľaním údajov o používaní a diagnostike so spoločnosťou Google. Vypnúť to môžete v nastaveniach telefónu.
 
 Ak mi pošlete e-mail, dostanem vašu adresu a to, čo napíšete. Aplikácia do správy doplní svoju verziu, vašu verziu iOS a model vášho zariadenia; pred odoslaním ich môžete vymazať. Tieto údaje používam len na to, aby som vám odpovedal, a vymažem ich, keď o to požiadate.
 

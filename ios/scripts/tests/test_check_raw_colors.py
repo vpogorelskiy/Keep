@@ -152,6 +152,7 @@ class CheckTests(unittest.TestCase):
             "android/Sources/DocumentFileStorage/V.swift",
             "android/Sources/ReminderAlarms/V.swift",
             "android/Sources/SpeechInput/V.swift",
+            "android/Sources/UsageReporting/V.swift",
         ):
             self.write(relative, "Color.red\n")
         self.assertEqual(len(raw_colors.check(self.root)), len(raw_colors.SCAN_ROOTS))

@@ -49,7 +49,7 @@ Disse avhenger ikke av hva du velger for bruksstatistikk.
 
 - **Valutakurser:** appen laster dem ned fra [ExchangeRate-API](https://www.exchangerate-api.com), vanligvis én gang om dagen og når du endrer standardvalutaen din. Forespørselen inneholder koden for standardvalutaen din, for eksempel EUR. Som ved alle forespørsler over internett kan leverandøren se IP-adressen din. Leverandøren mottar ingen av de økonomiske dataene dine.
 - **Tips:** hvis du gir tips, håndterer Apple betalingen i henhold til sine egne personvernregler. Jeg mottar ikke navnet ditt eller betalingsopplysningene dine.
-- **Apples egne krasjrapporter:** hvis du i Innstillinger-appen på iPhonen har samtykket i å dele analysedata med apputviklere, kan Apple sende meg krasjrapporter og brukstall for appen. Du kan slå dette av der.
+- **Apples egne krasjrapporter:** hvis du i Innstillinger-appen på iPhonen har samtykket i å dele analysedata med apputviklere, kan Apple sende meg krasjrapporter og brukstall for appen. Du kan slå dette av der. På Android kan Google Play vise meg krasjrapporter for appen hvis du har samtykket i å dele bruks- og diagnostikkdata med Google. Du kan slå dette av i telefonens innstillinger.
 
 Hvis du sender meg e-post, mottar jeg adressen din og det du skriver. Appen fyller inn sin versjon, iOS-versjonen din og enhetsmodellen din, som du kan slette før du sender. Jeg bruker dette bare til å svare deg, og jeg sletter det når du ber om det.
 

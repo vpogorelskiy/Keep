@@ -28,34 +28,26 @@ internal object FirebaseReporting {
 
     fun setCollectionEnabled(context: Context, enabled: Boolean) {
         CrashMessageFilter.isReporting = enabled
-        FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(enabled)
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+        runEach(
+            { FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(enabled) },
+            { FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled) }
+        )
     }
 
     /// `deleteUnsentReports` covers only what earlier launches left. Errors of this launch lie in files that Crashlytics
     /// would send after the next start, and reports it already handed over wait in the queue of Google's transport library.
-    fun discardUnsentData(context: Context) {
-        FirebaseAnalytics.getInstance(context).resetAnalyticsData()
-        FirebaseCrashlytics.getInstance().deleteUnsentReports()
-        cancelUploads(context)
-        val queue = context.getDatabasePath(TRANSPORT_DATABASE)
-        if (queue.exists()) {
-            SQLiteDatabase.openDatabase(queue.path, null, SQLiteDatabase.OPEN_READWRITE).use { database ->
-                database.setForeignKeyConstraintsEnabled(true)
-                database.delete("events", null, null)
-            }
-        }
-        // The open session's own file stays: Crashlytics goes on using it if sharing is turned on again.
-        val left = File(context.filesDir, CRASHLYTICS_FOLDER).walkBottomUp()
-            .filter { it.isFile && (it.name.startsWith("event") || it.parentFile?.name?.endsWith("reports") == true) }
-            .filterNot { it.delete() }
-            .count()
-        if (left > 0) throw IOException("$left crash report files couldn't be deleted")
-    }
+    fun discardUnsentData(context: Context) = runEach(
+        { FirebaseAnalytics.getInstance(context).resetAnalyticsData() },
+        { FirebaseCrashlytics.getInstance().deleteUnsentReports() },
+        { cancelUploads(context) },
+        { deleteErrorFiles(context) },
+        { emptyUploadQueue(context) }
+    )
 
     /// Everything Firebase keeps on the device, its installation ID included. Only while Firebase isn't started.
-    fun deleteStoredData(context: Context) {
-        cancelUploads(context)
+    fun deleteStoredData(context: Context) = runEach({ cancelUploads(context) }, { deleteFiles(context) })
+
+    private fun deleteFiles(context: Context) {
         val settings = File(context.filesDir, "datastore")
         val files = context.filesDir.children { it in FILES || it.startsWith("PersistedInstallation") } +
             settings.children { it.startsWith("firebase", ignoreCase = true) }
@@ -78,6 +70,32 @@ internal object FirebaseReporting {
         val keys = CustomKeysAndValues.Builder()
         metadata.forEach { (key, value) -> keys.putString("$key", "$value") }
         FirebaseCrashlytics.getInstance().recordException(ReportedError(domain, code), keys.build())
+    }
+
+    /// Runs every step, also after one failed, so that a locked database doesn't keep files from being deleted.
+    private fun runEach(vararg steps: () -> Unit) {
+        val failures = steps.mapNotNull { runCatching(it).exceptionOrNull() }
+        val first = failures.firstOrNull() ?: return
+        failures.drop(1).forEach(first::addSuppressed)
+        throw first
+    }
+
+    /// The open session's own file stays: Crashlytics goes on using it if sharing is turned on again.
+    private fun deleteErrorFiles(context: Context) {
+        val left = File(context.filesDir, CRASHLYTICS_FOLDER).walkBottomUp()
+            .filter { it.isFile && (it.name.startsWith("event") || it.parentFile?.name?.endsWith("reports") == true) }
+            .filterNot { it.delete() }
+            .count()
+        if (left > 0) throw IOException("$left crash report files couldn't be deleted")
+    }
+
+    private fun emptyUploadQueue(context: Context) {
+        val queue = context.getDatabasePath(TRANSPORT_DATABASE)
+        if (!queue.exists()) return
+        SQLiteDatabase.openDatabase(queue.path, null, SQLiteDatabase.OPEN_READWRITE).use { database ->
+            database.setForeignKeyConstraintsEnabled(true)
+            database.delete("events", null, null)
+        }
     }
 
     private fun cancelUploads(context: Context) {
@@ -110,6 +128,7 @@ private class ReportedError(domain: String, code: Long) : Exception("$domain $co
 /// Crashlytics sends the message of the exception that ended the app, and a message can quote the user's data, such as
 /// the name of the space file. It gets a copy without messages; Android's own handler gets the original.
 private object CrashMessageFilter {
+    /// Set by Swift's `AndroidAnalyticsService`, together with the SDK's own switches.
     @Volatile
     var isReporting = false
 

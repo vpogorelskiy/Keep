@@ -49,7 +49,7 @@ Nämä eivät riipu siitä, mitä olet valinnut käyttötilastoista.
 
 - **Vaihtokurssit:** sovellus lataa ne palvelusta [ExchangeRate-API](https://www.exchangerate-api.com), yleensä kerran päivässä ja kun vaihdat oletusvaluuttasi. Pyyntö sisältää oletusvaluuttasi koodin, esimerkiksi EUR. Kuten minkä tahansa internetpyynnön kohdalla, palveluntarjoaja voi nähdä IP-osoitteesi. Se ei saa mitään taloustiedoistasi.
 - **Tipit:** jos annat tipin, Apple käsittelee maksun oman tietosuojakäytäntönsä mukaisesti. En saa nimeäsi enkä maksutietojasi.
-- **Applen omat kaatumisraportit:** jos olet iPhonen Asetuksissa hyväksynyt analyysitietojen jakamisen sovelluskehittäjille, Apple voi lähettää minulle sovelluksen kaatumisraportteja ja käyttölukuja. Voit laittaa tämän pois päältä samassa paikassa.
+- **Applen omat kaatumisraportit:** jos olet iPhonen Asetuksissa hyväksynyt analyysitietojen jakamisen sovelluskehittäjille, Apple voi lähettää minulle sovelluksen kaatumisraportteja ja käyttölukuja. Voit laittaa tämän pois päältä samassa paikassa. Androidissa Google Play voi näyttää minulle sovelluksen kaatumisraportteja, jos olet hyväksynyt käyttö- ja diagnostiikkatietojen jakamisen Googlelle. Voit laittaa tämän pois päältä puhelimen asetuksissa.
 
 Jos lähetät minulle sähköpostia, saan osoitteesi ja sen, mitä kirjoitat. Sovellus täyttää viestiin versionsa, iOS-versiosi ja laitemallisi, jotka voit poistaa ennen lähettämistä. Käytän näitä tietoja vain vastatakseni sinulle, ja poistan ne, kun pyydät.
 

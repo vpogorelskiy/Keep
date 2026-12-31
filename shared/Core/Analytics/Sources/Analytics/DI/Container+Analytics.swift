@@ -14,7 +14,8 @@ extension Container {
         .singleton
     }
 
-    /// The user's answer to "Share usage statistics" (ADR 0050). Started from `AppLaunchTasks.runBeforeFirstFrame()`.
+    /// The user's answer to "Share usage statistics" (ADR 0050). Started before the first
+    /// frame: by `AppLaunchTasks.runBeforeFirstFrame()` on iOS, by `KeepAppDelegate.onLaunch()` on Android.
     public var analyticsConsentController: Factory<AnalyticsConsentController> {
         self { MainActor.assumeIsolated { AnalyticsConsentController(deps: ContainerAnalyticsConsentControllerDeps()) } }
             .singleton

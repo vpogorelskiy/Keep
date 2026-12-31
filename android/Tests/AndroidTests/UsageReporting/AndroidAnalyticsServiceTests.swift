@@ -6,8 +6,6 @@ import XCTest
 
 /// What reaches Firebase, and when, for each answer to "Share usage statistics" (ADR 0050, 0093).
 final class AndroidAnalyticsServiceTests: XCTestCase {
-    private let event = AnalyticsEvent(name: "screen_view", parameters: ["screen_name": "home"])
-
     // MARK: - Without consent
 
     func testBeforeAnyAnswer_NothingReachesFirebase() {
@@ -39,8 +37,7 @@ final class AndroidAnalyticsServiceTests: XCTestCase {
         consent.choose(shared: false)
         sut.track(event)
 
-        XCTAssertFalse(sdk.calls.contains(.start))
-        XCTAssertFalse(sdk.calls.contains(.event("screen_view", ["screen_name": "home"])))
+        XCTAssertEqual(sdk.calls, [.deleteStoredData, .deleteStoredData], "only what an earlier launch left is touched")
     }
 
     // MARK: - Share
@@ -138,8 +135,11 @@ final class AndroidAnalyticsServiceTests: XCTestCase {
 
         sut.setCollectionEnabled(true)
         sut.track(event)
-
         XCTAssertEqual(sdk.calls, [.start, .collection(true)])
+
+        sdk.forgetCalls()
+        sut.setCollectionEnabled(false)
+        XCTAssertEqual(sdk.calls, [.collection(false), .discardUnsentData], "Firebase runs, so it has to be stopped")
     }
 
     func testFailureWhileTurningOff_StillDiscardsAndStops() {
@@ -151,6 +151,55 @@ final class AndroidAnalyticsServiceTests: XCTestCase {
 
         XCTAssertEqual(sdk.calls, [.collection(false), .discardUnsentData])
     }
+
+    func testDataThatCannotBeDiscarded_IsDiscardedBeforeSharingAgain() {
+        let (sut, sdk) = makeShared()
+        sdk.failing = { $0 == .discardUnsentData }
+        sut.setCollectionEnabled(false)
+        sut.track(event)
+        XCTAssertEqual(sdk.calls, [.collection(false), .discardUnsentData])
+
+        sdk.forgetCalls()
+        sut.setCollectionEnabled(true)
+        sut.track(event)
+        XCTAssertEqual(sdk.calls, [.discardUnsentData], "it stays off while old data would be sent")
+
+        sdk.forgetCalls()
+        sdk.failing = { _ in false }
+        sut.setCollectionEnabled(true)
+        XCTAssertEqual(sdk.calls, [.discardUnsentData, .collection(true)])
+    }
+
+    func testFilesThatCannotBeDeleted_AreDeletedBeforeFirebaseStarts() {
+        let (sut, sdk) = makeSUT()
+        sdk.failing = { $0 == .deleteStoredData }
+        sut.setCollectionEnabled(false)
+        sut.setCollectionEnabled(true)
+        XCTAssertEqual(sdk.calls, [.deleteStoredData, .deleteStoredData])
+
+        sdk.forgetCalls()
+        sdk.failing = { _ in false }
+        sut.setCollectionEnabled(true)
+        XCTAssertEqual(sdk.calls, [.deleteStoredData, .start, .collection(true)])
+    }
+
+    func testEventOrErrorThatFails_IsNotReportedAndTheNextOneIsSent() {
+        let (sut, sdk) = makeShared()
+        let error = FakeReportingSDK.Call.error(ErrorReport(domain: "Test.Secret", code: 7, metadata: [:]))
+        let sent = FakeReportingSDK.Call.event("screen_view", ["screen_name": "home"])
+        sdk.failing = { _ in true }
+        sut.track(event)
+        sut.recordError(SecretError(), metadata: [:])
+        XCTAssertEqual(sdk.calls, [sent, error])
+
+        sdk.failing = { _ in false }
+        sut.track(event)
+        XCTAssertEqual(sdk.calls, [sent, error, sent])
+    }
+
+    // MARK: - Private Variables
+
+    private let event = AnalyticsEvent(name: "screen_view", parameters: ["screen_name": "home"])
 }
 
 // MARK: - Private Methods

@@ -49,7 +49,7 @@ Disse afhænger ikke af dit valg om brugsstatistik.
 
 - **Valutakurser:** appen henter dem fra [ExchangeRate-API](https://www.exchangerate-api.com), som regel en gang om dagen og når du ændrer din standardvaluta. Forespørgslen indeholder koden for din standardvaluta, for eksempel EUR. Som ved enhver forespørgsel over internettet kan udbyderen se din IP-adresse. Den modtager ingen af dine økonomiske data.
 - **Drikkepenge:** hvis du giver drikkepenge, håndterer Apple betalingen i henhold til sin egen privatlivspolitik. Jeg modtager ikke dit navn eller dine betalingsoplysninger.
-- **Apples egne nedbrudsrapporter:** hvis du i Indstillinger på din iPhone har accepteret at dele analysedata med appudviklere, kan Apple sende mig nedbrudsrapporter og brugstal for appen. Du kan slå det fra samme sted.
+- **Apples egne nedbrudsrapporter:** hvis du i Indstillinger på din iPhone har accepteret at dele analysedata med appudviklere, kan Apple sende mig nedbrudsrapporter og brugstal for appen. Du kan slå det fra samme sted. På Android kan Google Play vise mig nedbrudsrapporter for appen, hvis du har accepteret at dele brugs- og diagnosticeringsdata med Google. Du kan slå det fra i telefonens indstillinger.
 
 Hvis du sender mig en e-mail, modtager jeg din adresse og det, du skriver. Appen udfylder selv sin version, din iOS-version og din enhedsmodel, som du kan slette, før du sender. Jeg bruger det kun til at svare dig, og jeg sletter det, når du beder om det.
 

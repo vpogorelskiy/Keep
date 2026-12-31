@@ -49,7 +49,7 @@ Estos no dependen de lo que elijas sobre las estadísticas de uso.
 
 - **Tipos de cambio:** la app los descarga de [ExchangeRate-API](https://www.exchangerate-api.com), normalmente una vez al día y cuando cambias tu moneda predeterminada. La solicitud contiene el código de tu moneda predeterminada, como EUR. Como en cualquier solicitud por internet, el proveedor puede ver tu dirección IP. No recibe ninguno de tus datos financieros.
 - **Propinas:** si dejas una propina, Apple gestiona el pago según su propia política de privacidad. Yo no recibo tu nombre ni tus datos de pago.
-- **Informes de fallos propios de Apple:** si aceptaste en Ajustes del iPhone compartir análisis con los desarrolladores de apps, Apple puede enviarme informes de fallos y cifras de uso de la app. Puedes desactivarlo allí.
+- **Informes de fallos propios de Apple:** si aceptaste en Ajustes del iPhone compartir análisis con los desarrolladores de apps, Apple puede enviarme informes de fallos y cifras de uso de la app. Puedes desactivarlo allí. En Android, Google Play puede mostrarme informes de fallos de la app si aceptaste compartir datos de uso y diagnóstico con Google. Puedes desactivarlo en los ajustes del teléfono.
 
 Si me escribes un correo, recibo tu dirección y lo que escribas. La app rellena su versión, tu versión de iOS y el modelo de tu dispositivo, que puedes borrar antes de enviarlo. Uso esto solo para responderte, y lo elimino cuando me lo pidas.
 

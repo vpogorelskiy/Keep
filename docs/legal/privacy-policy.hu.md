@@ -49,7 +49,7 @@ Ezek nem függnek attól, hogyan döntöttél a használati statisztikákról.
 
 - **Árfolyamok:** az alkalmazás az [ExchangeRate-API](https://www.exchangerate-api.com) szolgáltatásból tölti le őket, általában naponta egyszer, valamint amikor módosítod az alapértelmezett pénznemet. A kérés tartalmazza az alapértelmezett pénznemed kódját, például EUR. Mint minden internetes kérésnél, a szolgáltató láthatja az IP-címedet. A pénzügyi adataidból semmit nem kap meg.
 - **Borravaló:** ha borravalót adsz, a fizetést az Apple kezeli a saját adatvédelmi szabályzata szerint. Nem kapom meg a nevedet és a fizetési adataidat.
-- **Az Apple saját összeomlási jelentései:** ha az iPhone Beállítások alkalmazásában hozzájárultál az elemzési adatok megosztásához az alkalmazásfejlesztőkkel, az Apple küldhet nekem összeomlási jelentéseket és használati adatokat az alkalmazásról. Ezt ott ki is kapcsolhatod.
+- **Az Apple saját összeomlási jelentései:** ha az iPhone Beállítások alkalmazásában hozzájárultál az elemzési adatok megosztásához az alkalmazásfejlesztőkkel, az Apple küldhet nekem összeomlási jelentéseket és használati adatokat az alkalmazásról. Ezt ott ki is kapcsolhatod. Androidon a Google Play megmutathatja nekem az alkalmazás összeomlási jelentéseit, ha hozzájárultál a használati és diagnosztikai adatok Google-lal való megosztásához. Ezt a telefon beállításaiban kapcsolhatod ki.
 
 Ha e-mailt írsz nekem, megkapom a címedet és azt, amit írsz. Az alkalmazás kitölti a saját verzióját, az iOS-verziódat és az eszközöd modelljét, ezeket küldés előtt törölheted. Ezeket csak arra használom, hogy válaszoljak neked, és a kérésedre törlöm őket.
 

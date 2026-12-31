@@ -171,7 +171,7 @@ adb logcat -s FA FA-SVC FirebaseCrashlytics FirebaseSessions TransportRuntime Ge
 adb shell run-as com.vpogorelskiy.keep.dev find . -iname '*firebase*' -o -iname 'PersistedInst*' -o -iname '*crashlytics*' -o -iname '*measurement*' -o -iname '*datatransport*'
 ```
 
-Before Share the second command's output has no line of a Google tag and the last lists nothing. After Share `FA` logs each event
+Before Share the log (third command) has no line of a Google tag and the last lists nothing. After Share `FA` logs each event
 and "Successful upload". `screen_view` starts only after the app has been in the background once (ADR 0093). The Firebase console shows them live in DebugView after
 `adb shell setprop debug.firebase.analytics.app com.vpogorelskiy.keep.dev`.
 

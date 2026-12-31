@@ -7,8 +7,8 @@ import IntroGuideApi
 import Observation
 
 /// Which intro steps are still pending, derived from where each step keeps its answer, and how to answer
-/// them. One per app (`Container+IntroGuide`), shared by `AppRootView` (whether to show the intro) and the
-/// intro's own screen.
+/// them. One per app (`Container+IntroGuide`), shared by the app's root view (whether to show the intro)
+/// and the intro's own screen.
 @MainActor
 @Observable
 final class IntroGuideCoordinator {

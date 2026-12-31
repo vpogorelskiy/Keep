@@ -49,7 +49,7 @@ One ne zavise od vašeg izbora u vezi sa statistikom korišćenja.
 
 - **Kursevi valuta:** aplikacija ih preuzima sa [ExchangeRate-API](https://www.exchangerate-api.com), obično jednom dnevno i kada promenite podrazumevanu valutu. Zahtev sadrži oznaku vaše podrazumevane valute, na primer EUR. Kao i kod svakog zahteva preko interneta, dobavljač može da vidi vašu IP adresu. Ne dobija nijedan vaš finansijski podatak.
 - **Napojnice:** ako ostavite napojnicu, Apple obrađuje plaćanje u skladu sa sopstvenom politikom privatnosti. Ne dobijam vaše ime ni podatke o plaćanju.
-- **Apple-ovi sopstveni izveštaji o padovima:** ako ste u Podešavanjima na iPhone-u pristali da delite analitiku sa programerima aplikacija, Apple može da mi šalje izveštaje o padovima i podatke o korišćenju aplikacije. To možete da isključite na istom mestu.
+- **Apple-ovi sopstveni izveštaji o padovima:** ako ste u Podešavanjima na iPhone-u pristali da delite analitiku sa programerima aplikacija, Apple može da mi šalje izveštaje o padovima i podatke o korišćenju aplikacije. To možete da isključite na istom mestu. Na Androidu Google Play može da mi prikaže izveštaje o padovima aplikacije ako ste pristali da delite podatke o korišćenju i dijagnostici sa Google-om. To možete da isključite u podešavanjima telefona.
 
 Ako mi pošaljete imejl, dobijam vašu adresu i ono što napišete. Aplikacija sama upisuje svoju verziju, vašu verziju iOS-a i model uređaja, što možete da obrišete pre slanja. To koristim samo da bih vam odgovorio i brišem kada to zatražite.
 

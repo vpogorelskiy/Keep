@@ -315,7 +315,8 @@ def merge_base(ref: str) -> str:
 # What the checks cover, from the repo root: the iOS app, the shared packages and Android's storage modules with the
 # tests in android/. The Android app (android/Sources/Keep) isn't linted yet.
 CHECKED = ("ios/", "shared/", "android/Sources/DocumentFileStorage/", "android/Sources/LocalFileStorage/",
-           "android/Sources/ReminderAlarms/", "android/Sources/SpeechInput/", "android/Tests/")
+           "android/Sources/ReminderAlarms/", "android/Sources/SpeechInput/", "android/Sources/UsageReporting/",
+           "android/Tests/")
 
 
 def is_checked(relative: str) -> bool:

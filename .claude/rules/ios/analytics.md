@@ -5,6 +5,8 @@ paths:
   - "shared/**/Presentation/**/*.swift"
   - "shared/**/*Screen.swift"
   - "shared/Core/Analytics/**/*.swift"
+  - "shared/Services/ActionAnalytics/**/*.swift"
+  - "android/Sources/Keep/**/*.swift"
   - "ios/Packages/App/**/*.swift"
   - "ios/Keep/**/*.swift"
 ---
@@ -90,7 +92,7 @@ Button(Strings.Common.cancel) {
 
 ## Accessing analytics in Views
 
-Use `@Environment(\.analyticsService)` — installed at the tree root by `MainTabView`:
+Use `@Environment(\.analyticsService)` — installed at the tree root (`AppRootView`, on Android `KeepRootView`):
 
 ```swift
 @Environment(\.analyticsService) private var analytics: any AnalyticsService

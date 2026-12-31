@@ -49,7 +49,7 @@ Ces services ne dépendent pas de votre choix concernant les statistiques d’ut
 
 - **Taux de change :** l’app les télécharge depuis [ExchangeRate-API](https://www.exchangerate-api.com), généralement une fois par jour et lorsque vous changez votre devise par défaut. La requête contient le code de votre devise par défaut, par exemple EUR. Comme pour toute requête sur Internet, le fournisseur peut voir votre adresse IP. Il ne reçoit aucune de vos données financières.
 - **Pourboires :** si vous laissez un pourboire, Apple traite le paiement conformément à sa propre politique de confidentialité. Je ne reçois ni votre nom ni vos informations de paiement.
-- **Rapports de plantage d’Apple :** si vous avez accepté, dans les Réglages de l’iPhone, de partager des données d’analyse avec les développeurs d’apps, Apple peut m’envoyer des rapports de plantage et des chiffres d’utilisation de l’app. Vous pouvez désactiver cette option au même endroit.
+- **Rapports de plantage d’Apple :** si vous avez accepté, dans les Réglages de l’iPhone, de partager des données d’analyse avec les développeurs d’apps, Apple peut m’envoyer des rapports de plantage et des chiffres d’utilisation de l’app. Vous pouvez désactiver cette option au même endroit. Sur Android, Google Play peut me montrer des rapports de plantage de l’app si vous avez accepté de partager des données d’utilisation et de diagnostic avec Google. Vous pouvez désactiver cette option dans les paramètres du téléphone.
 
 Si vous m’envoyez un e-mail, je reçois votre adresse et ce que vous écrivez. L’app y ajoute sa version, votre version d’iOS et le modèle de votre appareil, que vous pouvez supprimer avant l’envoi. Je ne les utilise que pour vous répondre, et je les supprime si vous me le demandez.
 

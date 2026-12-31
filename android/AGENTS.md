@@ -41,7 +41,7 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   content's recomposition, so SkipUI opens no sheet over it (ADR `../ios/doc/decisions/0090`). Don't open a platform `Dialog`
   or add a view to the window manager, and don't let work that must go on while locked hang on `onChange` or a new `.task`.
 - Nothing may reach Google before the user chose Share (ADR `../ios/doc/decisions/0093`): Firebase is called only through
-  `AndroidAnalyticsService`. Don't update Crashlytics past 20.0.6 (later ones upload heap dumps), and after any update of a
+  `AndroidAnalyticsService`. Don't update Crashlytics past 20.0.6 (20.1.0 and later prepare heap dumps, 21.1.0 and later upload them), and after any update of a
   Firebase library check the merged manifest and the files it writes (`README.md`, Analytics).
 - The debug app is `com.vpogorelskiy.keep.dev`. Never send test events from the release id.
 - No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s

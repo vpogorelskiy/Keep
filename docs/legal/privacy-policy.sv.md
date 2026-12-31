@@ -49,7 +49,7 @@ Dessa beror inte på vad du väljer om användningsstatistik.
 
 - **Växelkurser:** appen hämtar dem från [ExchangeRate-API](https://www.exchangerate-api.com), oftast en gång om dagen och när du ändrar din standardvaluta. Förfrågan innehåller koden för din standardvaluta, till exempel EUR. Som vid alla förfrågningar över internet kan leverantören se din IP-adress. Leverantören får inga av dina ekonomiska uppgifter.
 - **Dricks:** om du ger dricks hanterar Apple betalningen enligt sin egen integritetspolicy. Jag får inte ditt namn eller dina betalningsuppgifter.
-- **Apples egna kraschrapporter:** om du i appen Inställningar på din iPhone har godkänt att analysdata delas med apputvecklare kan Apple skicka kraschrapporter och användningssiffror för appen till mig. Du kan stänga av det där.
+- **Apples egna kraschrapporter:** om du i appen Inställningar på din iPhone har godkänt att analysdata delas med apputvecklare kan Apple skicka kraschrapporter och användningssiffror för appen till mig. Du kan stänga av det där. På Android kan Google Play visa mig kraschrapporter för appen om du har godkänt att användnings- och diagnostikdata delas med Google. Du kan stänga av det i telefonens inställningar.
 
 Om du mejlar mig får jag din adress och det du skriver. Appen fyller i sin version, din iOS-version och din enhetsmodell, som du kan radera innan du skickar. Jag använder det bara för att svara dig, och jag raderar det när du ber om det.
 

@@ -17,7 +17,8 @@ outside the repo) to Android.
   An update needs this checked again.
 - **Turning the switch off deletes more than the SDK does.** `deleteUnsentReports()` covers only reports of earlier launches. Keep also
   deletes the error files of the running launch, empties the queue of Google's transport library and cancels its upload jobs. The
-  next launch without consent deletes every file Firebase left, its installation ID included.
+  next launch without consent deletes every file Firebase left, its installation ID included. If deleting fails, sharing stays off
+  until it works, so old data is never sent by a later Share.
 - **Both apps take the events of view actions from one place:** `ViewActionAnalyticsMapper` is now `shared/Services/ActionAnalytics`.
 - **Reports carry no messages.** `recordError` sends domain, code and the app's metadata. Of a crash, Crashlytics gets the types and
   stack traces of the exceptions without their messages, which can quote a file name; logcat keeps the original.

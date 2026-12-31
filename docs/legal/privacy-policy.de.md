@@ -49,7 +49,7 @@ Diese hängen nicht davon ab, wie du dich bei den Nutzungsstatistiken entscheide
 
 - **Wechselkurse:** Die App lädt sie von [ExchangeRate-API](https://www.exchangerate-api.com) herunter, meist einmal am Tag und wenn du deine Standardwährung änderst. Die Anfrage enthält den Code deiner Standardwährung, zum Beispiel EUR. Wie bei jeder Anfrage über das Internet kann der Anbieter deine IP-Adresse sehen. Er erhält keine deiner Finanzdaten.
 - **Trinkgeld:** Wenn du ein Trinkgeld gibst, wickelt Apple die Zahlung gemäß seiner eigenen Datenschutzrichtlinie ab. Ich erhalte weder deinen Namen noch deine Zahlungsdaten.
-- **Apples eigene Absturzberichte:** Wenn du in der Einstellungen-App deines iPhone zugestimmt hast, Analysedaten mit App-Entwicklern zu teilen, kann Apple mir Absturzberichte und Nutzungszahlen der App senden. Du kannst das dort ausschalten.
+- **Apples eigene Absturzberichte:** Wenn du in der Einstellungen-App deines iPhone zugestimmt hast, Analysedaten mit App-Entwicklern zu teilen, kann Apple mir Absturzberichte und Nutzungszahlen der App senden. Du kannst das dort ausschalten. Unter Android kann Google Play mir Absturzberichte der App zeigen, wenn du zugestimmt hast, Nutzungs- und Diagnosedaten mit Google zu teilen. Du kannst das in den Einstellungen des Telefons ausschalten.
 
 Wenn du mir eine E-Mail schreibst, erhalte ich deine Adresse und das, was du schreibst. Die App fügt ihre Version, deine iOS-Version und dein Gerätemodell ein, die du vor dem Senden löschen kannst. Ich nutze das nur, um dir zu antworten, und ich lösche es, wenn du darum bittest.
 

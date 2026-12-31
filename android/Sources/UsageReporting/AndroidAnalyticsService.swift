@@ -55,6 +55,8 @@ public final class AndroidAnalyticsService: AnalyticsService, @unchecked Sendabl
     private var collecting = false
     /// Used only by `setCollectionEnabled`.
     private var isStarted = false
+    /// Turning sharing off couldn't delete everything. Used only by `setCollectionEnabled`.
+    private var hasLeftovers = false
 }
 
 // MARK: - Private Methods
@@ -69,11 +71,14 @@ private extension AndroidAnalyticsService {
     }
 
     func turnOn() {
+        guard sdk.hasConfiguration else {
+            Logger.shared.info("[Analytics] no Firebase config in this build; analytics stays off")
+            return
+        }
+        // Or data from before the user turned sharing off would be sent now.
+        if hasLeftovers { discard() }
+        guard !hasLeftovers else { return }
         if !isStarted {
-            guard sdk.hasConfiguration else {
-                Logger.shared.info("[Analytics] no Firebase config in this build; analytics stays off")
-                return
-            }
             Logger.shared.info("[Analytics] starting Firebase after consent")
             guard attempt("start Firebase", { try sdk.start() }) else { return }
             isStarted = true
@@ -85,13 +90,20 @@ private extension AndroidAnalyticsService {
     func turnOff() {
         // First of all, so nothing is added to what is deleted below.
         setCollecting(false)
-        guard isStarted else {
+        if isStarted {
+            attempt("turn collection off") { try sdk.setCollectionEnabled(false) }
+        }
+        discard()
+    }
+
+    func discard() {
+        let isDone = if isStarted {
+            attempt("discard unsent data") { try sdk.discardUnsentData() }
+        } else {
             // Firebase of an earlier launch may have left files, such as reports it had no network for.
             attempt("delete what Firebase stored") { try sdk.deleteStoredData() }
-            return
         }
-        attempt("turn collection off") { try sdk.setCollectionEnabled(false) }
-        attempt("discard unsent data") { try sdk.discardUnsentData() }
+        hasLeftovers = !isDone
     }
 
     /// Whether `work` succeeded; a failure is logged.

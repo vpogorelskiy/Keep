@@ -10,7 +10,7 @@ import Observation
 final class IntroGuideViewModel {
     // MARK: - Public Variables
 
-    /// The step to show; `nil` once every step is answered (the intro is then removed by `AppRootView`).
+    /// The step to show; `nil` once every step is answered (the intro is then removed by the app's root view).
     var currentStep: IntroGuideStep? {
         coordinator.pendingSteps.first
     }
