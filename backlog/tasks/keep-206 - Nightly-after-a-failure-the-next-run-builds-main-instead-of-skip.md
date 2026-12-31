@@ -1,11 +1,11 @@
 ---
 id: KEEP-206
 title: 'Nightly: after a failure the next run builds main instead of skip'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T07:18:00Z'
-updated_date: '2026-12-31T07:24:00Z'
+updated_date: '2026-12-31T07:26:00Z'
 labels:
   - skip-branch
   - tech
