@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T06:49:00Z'
+updated_date: '2026-12-31T07:10:00Z'
 labels:
   - android
   - skip
@@ -145,6 +145,8 @@ No approval step: the user handed milestone m-8 to the coordinator on 2026-12-30
 - iOS UI suites weren't run: left to the nightly on the user's instruction.
 
 Review full 2026-12-31: 0 Critical, 17 Important (1 state, 1 concurrency, 2 silent-failure, 3 test-gap, 2 project-rule, 1 privacy, 7 comments), 6 Advisory; added: none (needs judgment; the rule on `onChange` while locked is in android/AGENTS.md)
+
+**GitHub's Android run on f7418c365** (52918611184): build and tests pass: CoreDomain 135, CoreUtilities 91, AppLock 61, SQLiteStore 376 (1 skipped), AutomergeStore 143 (2 skipped), VoiceInput 148, android 129. The iOS lock screen's screenshots, light and dark, are as before; its icon now comes from `appInfo`.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
