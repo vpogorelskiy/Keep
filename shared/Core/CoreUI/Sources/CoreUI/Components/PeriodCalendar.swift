@@ -1,3 +1,4 @@
+import CoreUtilities
 import Foundation
 
 /// The calendar a `DateSwitcherViewModel` computes weeks with.
@@ -8,8 +9,8 @@ import Foundation
 public struct PeriodCalendar {
     // MARK: - Public Variables
 
-    /// `Calendar.current`: previews, tests, and switchers without weeks.
-    public static let standard = PeriodCalendar { .current }
+    /// `Calendar.app`: previews, tests, and switchers without weeks.
+    public static let standard = PeriodCalendar { .app }
 
     public let current: () -> Calendar
 

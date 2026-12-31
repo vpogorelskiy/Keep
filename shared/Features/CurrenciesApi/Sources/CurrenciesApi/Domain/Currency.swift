@@ -1,3 +1,4 @@
+import CoreUtilities
 import Foundation
 
 /// A currency, with its exchange rate against the default currency.
@@ -32,7 +33,7 @@ public struct Currency: Identifiable, Codable, Hashable, Sendable {
 
 public extension Currency {
     var localizedName: String {
-        Locale.current.localizedString(forCurrencyCode: id) ?? name
+        Locale.app.localizedString(forCurrencyCode: id) ?? name
     }
 
     /// False when the rates service had no rate for this currency. Rates are stored as 0 then,

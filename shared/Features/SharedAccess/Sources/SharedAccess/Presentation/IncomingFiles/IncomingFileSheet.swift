@@ -301,7 +301,7 @@ private extension IncomingFileSheet {
             ConfirmationDetail(
                 icon: Icons.SharedAccess.lastChange,
                 title: Strings.IncomingFile.lastChange,
-                value: $0.formatted(date: .abbreviated, time: .shortened)
+                value: $0.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(.app))
             )
         }
     }

@@ -392,6 +392,7 @@ enum BudgetAmountText {
         let digits = Amount.fractionDigits(currencyCode: currencyCode)
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
+        formatter.locale = .app
         formatter.minimumFractionDigits = digits
         formatter.maximumFractionDigits = digits
         return formatter.string(from: amount.decimal as NSDecimalNumber) ?? amount.plainString(fractionDigits: digits)

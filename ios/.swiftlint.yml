@@ -147,6 +147,16 @@ custom_rules:
     message: "This is Combine: read `NotificationCenter.events(named:)` or another AsyncStream in `.task` (ADR 0074)."
     severity: error
 
+  # Foundation on Android always reports en_001, so shared code formats with `Locale.app` (AppLocale).
+  shared_current_locale:
+    name: "Locale.current in shared code"
+    regex: '\bLocale\.(?:current|autoupdatingCurrent)\b|\blocale: \.current\b'
+    included: ".*/shared/.*/Sources/.*\\.swift"
+    excluded: ".*/AppLocale\\.swift"
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Use Locale.app: Locale.current is always en_001 on Android."
+    severity: error
+
   account_type_raw_value_init:
     name: "AccountType(rawValue:)"
     regex: 'AccountType\(rawValue:'

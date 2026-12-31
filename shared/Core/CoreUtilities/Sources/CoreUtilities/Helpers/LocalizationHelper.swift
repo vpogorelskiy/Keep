@@ -4,7 +4,7 @@ import Foundation
 public enum LocalizationHelper {
     /// Current app language code.
     public static var currentLanguage: String {
-        Locale.current.language.languageCode?.identifier ?? "en"
+        Locale.app.language.languageCode?.identifier ?? "en"
     }
 
     /// Checks if current language is RTL.
@@ -21,7 +21,7 @@ public enum LocalizationHelper {
     public static func formatNumber(_ number: Double, style: NumberFormatter.Style = .decimal) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = style
-        formatter.locale = Locale.current
+        formatter.locale = .app
         return formatter.string(from: number as NSNumber) ?? "\(number)"
     }
 }

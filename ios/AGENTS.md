@@ -142,6 +142,8 @@ find). Claude Code loads both on any `.swift` file; other agents read them befor
 - Every key has all 21 locales: en, en-GB, pt-BR, ru, de, es, fr, it, pt, nl, sv, nb, da, fi, pl, cs,
   sk, uk, ro, hu, sr-Latn (Serbian, Latin script only). Check with `python3 -I scripts/check_xcstrings_locales.py`.
   Workflow: the `ios-add-localization` skill.
+- Shared code formats dates, numbers and names with `Locale.app` and `Calendar.app` (CoreUtilities): Android's
+  `Locale.current` is always `en_001`. So `.formatted(….locale(.app))` and `formatter.locale = .app`.
 - The app's name is `AppConstants.name` (Assets). Strings hold the token `{appName}` and their accessor ends in
   `.resolvingAppName()`; never type the name into a string (the skill lists the three exceptions).
 - Icon names: `Icons.<Feature>.*` in `shared/Core/Assets/Sources/Assets/Icons/Icons+<Feature>.swift`.

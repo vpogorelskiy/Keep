@@ -20,7 +20,7 @@ public final class AppCalendar {
 
     public private(set) var firstWeekday: FirstWeekday
 
-    /// `Calendar.current` with `firstWeekday` applied. Read it each time: it follows locale and
+    /// `Calendar.app` with `firstWeekday` applied. Read it each time: it follows locale and
     /// time zone changes.
     public var calendar: Calendar {
         Self.calendar(firstWeekday: firstWeekday)
@@ -75,9 +75,9 @@ public final class AppCalendar {
         calendarBroadcast.send(Self.calendar(firstWeekday: newValue))
     }
 
-    /// `Calendar.current` with `firstWeekday` applied (`.system` keeps the device's).
+    /// `Calendar.app` with `firstWeekday` applied (`.system` keeps the device's).
     public static func calendar(firstWeekday: FirstWeekday) -> Calendar {
-        var calendar = Calendar.current
+        var calendar = Calendar.app
         if let weekday = firstWeekday.weekday {
             calendar.firstWeekday = weekday
         }
@@ -94,7 +94,7 @@ public final class AppCalendar {
 // MARK: - Private Methods
 
 private extension AppCalendar {
-    /// A locale or time zone change replaces `Calendar.current`; the first weekday stays.
+    /// A locale or time zone change replaces `Calendar.app`; the chosen first weekday stays.
     func environmentDidChange() {
         calendarBroadcast.send(Self.calendar(firstWeekday: firstWeekday))
     }

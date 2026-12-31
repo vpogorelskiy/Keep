@@ -22,7 +22,7 @@ struct HomeBalanceCardState: Equatable {
 
     init(
         summary: AccountsSummary,
-        locale: Locale = .current
+        locale: Locale = .app
     ) {
         func format(_ amount: Decimal) -> String {
             CurrencyFormatter.format(amount: amount.magnitude, currencyCode: summary.currencyCode, locale: locale)

@@ -65,13 +65,14 @@ final class PlainFormViewModel {
         )
     }
 
-    static let rateFormatter: NumberFormatter = {
+    static var rateFormatter: NumberFormatter {
         let formatter = NumberFormatter()
+        formatter.locale = .app
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = Constants.rateFractionDigits
         return formatter
-    }()
+    }
 
     // MARK: - Constructors
 

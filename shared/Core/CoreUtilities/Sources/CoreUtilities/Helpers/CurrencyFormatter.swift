@@ -11,7 +11,7 @@ public enum CurrencyFormatter {
     public static func format(
         amount: Decimal,
         currencyCode: String,
-        locale: Locale = .current
+        locale: Locale = .app
     ) -> String {
         let formatter = currencyFormatter(currencyCode: currencyCode, locale: locale)
         return formatter.string(from: amount as NSDecimalNumber) ?? "\(amount) \(currencyCode)"
@@ -24,7 +24,7 @@ public enum CurrencyFormatter {
     public static func formatCompact(
         amount: Decimal,
         currencyCode: String,
-        locale: Locale = .current
+        locale: Locale = .app
     ) -> String {
         guard amount.magnitude >= Constants.compactThreshold else {
             return format(amount: amount, currencyCode: currencyCode, locale: locale)
@@ -38,7 +38,7 @@ public enum CurrencyFormatter {
     public static func formatCompactNotation(
         amount: Decimal,
         currencyCode: String,
-        locale: Locale = .current
+        locale: Locale = .app
     ) -> String {
         if #available(iOS 18, macOS 15, *) {
             return systemCompactNotation(amount: amount, currencyCode: currencyCode, locale: locale)

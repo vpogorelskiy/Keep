@@ -19,7 +19,7 @@ extension Strings {
                     defaultValue: "Delete account %@?",
                     bundle: .module
                 ),
-                locale: .current,
+                locale: .app,
                 accountName
             )
         }
@@ -269,7 +269,7 @@ extension Strings {
                 defaultValue: "%1$@ · %2$@",
                 bundle: .module
             )
-            return String(format: format, locale: .current, typeName, currencyCode)
+            return String(format: format, locale: .app, typeName, currencyCode)
         }
 
         // Loading
