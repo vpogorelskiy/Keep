@@ -1,11 +1,11 @@
 ---
 id: KEEP-148
 title: 'Android analytics: Firebase behind AnalyticsService, with the consent screen'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T11:08:00Z'
+updated_date: '2026-12-31T11:25:00Z'
 labels:
   - android
   - skip
@@ -20,6 +20,7 @@ references:
     backlog/tasks/keep-114 -
     Ask-for-analytics-consent-on-first-launch-Share-Not-now-and-add-a-Settings-toggle.md
   - https://skip.dev/docs/modules/skip-firebase/
+  - https://github.com/vpogorelskiy/Keep/pull/43
 type: feature
 project: android
 ordinal: 25000
@@ -43,16 +44,16 @@ The same analytics events as iOS (`docs/contracts/` analytics events) are sent f
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Android sends the contract's events through AnalyticsService only after consent; with consent off nothing is sent (checked in Firebase DebugView)
-- [ ] #2 The consent screen and Settings toggle from KEEP-114 work on Android
-- [ ] #3 The analytics event contract in docs/contracts/ mentions the platform property; the Data safety answers are in the notes
+- [x] #2 The consent screen and Settings toggle from KEEP-114 work on Android
+- [x] #3 The analytics event contract in docs/contracts/ mentions the platform property; the Data safety answers are in the notes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -158,6 +159,20 @@ Added "Firebase Android SDK" (Apache 2.0) to Android's list. The Analytics libra
 Review full 2026-12-31: 0 Critical, 11 Important (4 comments, 3 project-rule, 2 test-gap, 1 silent-failure, 1 privacy), 13 Advisory; added: UsageReporting in the lint, raw-color and style checks; ActionAnalytics and the Android app in the paths of analytics.md
 All Important ones are fixed. One is fixed by a comment only: the crash filter in Kotlin has an `if (isReporting)`, but Swift passes the value and its tests cover it, so Kotlin decides nothing.
 Privacy policy, second change: Google Play can show crash reports of the app when the user shares diagnostics with Google; now stated in all 21 languages, next to the sentence on Apple's.
+
+Changed after the review (failure path "Files can't be deleted when switching off"): sharing now also stays off after a new Share until the deletion has worked, so old data is never sent with a new consent. The app tries again at the next launch and at the next Share.
+
+### Checks on the last code commit (b68378510)
+- iOS: `fastlane build`, `lint` pass; `test_all` 3201 passed, 0 failed, 5 skipped; `build_ui_tests` compiles.
+- Android: `build.sh` passes; `android` 164, Core/Analytics 38, IntroGuide 9, ActionAnalytics 18 tests, 0 failures.
+- Emulator, repeated after the review fixes: offline crash and error, switched off, back online, relaunched: event files 1 → 0, queue 2 → 0, no data sent, 0 Firebase files.
+- The iOS UI suites were not run: left to the nightly, on the user's instruction.
+
+### Definition of Done #2, open
+The question and the switch are KEEP-114's screens, unchanged. The question was looked at in light and dark on the emulator, About only in dark. The comparison with Penpot was **not done**: no Penpot session was connected.
+
+### Left for after KEEP-151
+PR #42 was still open. Once it is in `skip`: use `com.vpogorelskiy.keep.dev` in `android/scripts/e2e.sh` and the flows, answer the consent question (`analyticsConsent.notNow`) in the launch subflow, wait about 3 s after `pm clear` before starting the app (Android can kill the new process otherwise), and run the flows. Whichever PR merges second does this.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -280,3 +295,15 @@ Advisory (review, privacy; there before this task): the privacy policy still int
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Android sends the same analytics events as iOS, plus crash reports, and only after **Share**. Firebase doesn't start before that; switching off stops it, resets the ID and deletes what wasn't sent.
+
+- **Code:** `UsageReporting` holds all consent decisions, with unit tests; a thin Kotlin file calls Firebase. The question and the Settings switch are the shared screens. `ActionAnalytics` gives both apps one definition of the tap events. `trackScreen` did nothing on Android and now works.
+- **Build:** the debug app is `com.vpogorelskiy.keep.dev`. The Firebase config stays outside the repo; a release build without it fails. No advertising ID or ad services.
+- **Decisions (ADR 0093):** Firebase's Kotlin SDK; Crashlytics held at 20.0.6 because newer versions can upload heap dumps; no native crash reports and no exception messages; no `platform` parameter, Analytics has that dimension.
+- **Known gap:** from Share until the app first returns from the background, `screen_view` isn't sent.
+- **Open:** the DebugView check of AC #1 (steps in the notes), the Penpot comparison, and KEEP-151's flows once PR #42 is in `skip`.
+<!-- SECTION:FINAL_SUMMARY:END -->
