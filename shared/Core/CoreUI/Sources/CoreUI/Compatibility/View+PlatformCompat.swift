@@ -93,7 +93,8 @@ public extension View {
 
     /// Gives everything SkipUI draws in a sheet the sheet color: navigation stacks, bars and the edge below them.
     ///
-    /// Apply it to the view right inside `.sheet`: SkipUI looks for the edge color only there. Does nothing on iOS.
+    /// Screens with ``sheetBackground()`` get it back too, when the sheet opens from ``fullScreenBackground()``. Apply it to
+    /// the view right inside `.sheet`: SkipUI looks for the edge color only there. Does nothing on iOS.
     func sheetEdgeBackground() -> some View {
         #if os(Android)
         environment(\.sheetBackgroundColor, AppColors.Background.sheet)
@@ -548,8 +549,7 @@ private struct PickerCalendarKey: EnvironmentKey {
 
 /// Fills a screen and its navigation bar with the color its surroundings ask for.
 struct SheetBackgroundModifier: ViewModifier {
-    @Environment(\.sheetBackgroundColor)
-    private var color
+    // MARK: - UI Structure
 
     func body(content: Content) -> some View {
         content
@@ -557,6 +557,11 @@ struct SheetBackgroundModifier: ViewModifier {
             .toolbarBackground(color, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
     }
+
+    // MARK: - Private Variables
+
+    @Environment(\.sheetBackgroundColor)
+    private var color
 }
 
 extension EnvironmentValues {

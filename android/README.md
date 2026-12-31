@@ -79,7 +79,8 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 | DevTools | Developer screens of the iOS app |
 | Help, IntroGuide | They move to `shared/` with their screens (milestone m-8) |
 
-Settings rows Android hides, each until its task is done (`Composition/Container+Settings.swift`):
+Rows of Settings and About that Android hides, most until their task is done (services left out in `Composition/`, and
+`SettingsViewModel` and `AppLinks`):
 
 | Row | Why |
 |---|---|
