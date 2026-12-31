@@ -7,12 +7,14 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T02:33:00Z'
-updated_date: '2026-12-31T02:35:00Z'
+updated_date: '2026-12-31T05:49:00Z'
 labels:
   - nightly-fix
   - tech
 milestone: m-1
 dependencies: []
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/38
 priority: high
 type: bug
 project: ios
@@ -45,9 +47,9 @@ UI tests:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Fix the cause so this passes: KeepUITests/AccountsUITests/testDefaultMarkerFollowsDefaultAccount(): XCTAssertTrue failed - Second account isn't marked Default: accounts.row.Second Account = "Second Account, Default account, Cash · USD, $0.00"; accounts.row.First Account = "First Account, Cash · USD, $0.00"
-- [ ] #2 Fix the cause so this passes: KeepUITests/OverviewUITests/testPeriodMenuSwitchesToWeek(): Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "Expect predicate `label != "December 2026"` for object "overview.dateSwitcher.title" Button".
-- [ ] #3 Fix the cause so this passes: KeepUITests/AccountsUITests/testPickedIconIsSavedAndSelectedOnEdit(): XCTAssertTrue failed
+- [x] #1 Fix the cause so this passes: KeepUITests/AccountsUITests/testDefaultMarkerFollowsDefaultAccount(): XCTAssertTrue failed - Second account isn't marked Default: accounts.row.Second Account = "Second Account, Default account, Cash · USD, $0.00"; accounts.row.First Account = "First Account, Cash · USD, $0.00"
+- [x] #2 Fix the cause so this passes: KeepUITests/OverviewUITests/testPeriodMenuSwitchesToWeek(): Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: "Expect predicate `label != "December 2026"` for object "overview.dateSwitcher.title" Button".
+- [x] #3 Fix the cause so this passes: KeepUITests/AccountsUITests/testPickedIconIsSavedAndSelectedOnEdit(): XCTAssertTrue failed
 <!-- AC:END -->
 
 ## Definition of Done
@@ -93,3 +95,9 @@ No app behaviour changes. A real UI defect still fails the same assertion, only 
 - AC2: `ui_test_suite suite:OverviewUITests test:testPeriodMenuSwitchesToWeek`
 - AC3: `ui_test_suite suite:AccountsUITests test:testPickedIconIsSavedAndSelectedOnEdit`
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Verified 2026-12-31: the three tests pass locally (ui_test_suite single tests), with load averages of about 150-230 shortly after the run, so under heavier load than the nightly had at its end. The tests took 35-87 s each. Lint passes.
+<!-- SECTION:NOTES:END -->
