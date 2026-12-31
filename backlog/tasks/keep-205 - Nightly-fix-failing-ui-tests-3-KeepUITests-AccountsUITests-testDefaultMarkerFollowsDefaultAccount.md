@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T02:33:00Z'
-updated_date: '2026-12-31T05:49:00Z'
+updated_date: '2026-12-31T06:10:00Z'
 labels:
   - nightly-fix
   - tech
@@ -100,4 +100,6 @@ No app behaviour changes. A real UI defect still fails the same assertion, only 
 
 <!-- SECTION:NOTES:BEGIN -->
 Verified 2026-12-31: the three tests pass locally (ui_test_suite single tests), with load averages of about 150-230 shortly after the run, so under heavier load than the nightly had at its end. The tests took 35-87 s each. Lint passes.
+
+PR #38: Xcode Cloud started no run (checked for a3d356e6 and eea6d6c5; App Store Connect listed no open PR for the branch). Local fallback 2026-12-31: unit tests passed (2883 passed, 2 skipped, 0 failed). Its UI part did not run: it needs a go-ahead for the AccountsUITests and OverviewUITests suites (ADR 0063). PR stays draft until then.
 <!-- SECTION:NOTES:END -->
