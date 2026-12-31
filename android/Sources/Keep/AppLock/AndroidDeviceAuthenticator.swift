@@ -12,17 +12,13 @@ final class AndroidDeviceAuthenticator: DeviceAuthenticating {
     // MARK: - Public Methods
 
     func availability() -> AppLockAvailability? {
-        switch prompt.method() {
-        case Constants.noScreenLock: return .unavailable
-        case Constants.fingerprint: return .available(.fingerprint)
-        case Constants.face: return .available(.face)
-        case Constants.biometrics: return .available(.biometrics)
-        case Constants.screenLock: return .available(.passcode)
-        case let failure:
+        let method = prompt.method()
+        guard let availability = AppLockAvailability(deviceOwnerMethod: method) else {
             // Not "no screen lock": that would turn App lock off on its own.
-            CoreUtilities.Logger.shared.error("[AppLock] Can't tell whether the device has a screen lock: \(failure)")
+            CoreUtilities.Logger.shared.error("[AppLock] Can't tell whether the device has a screen lock: \(method)")
             return nil
         }
+        return availability
     }
 
     func authenticate(reason: String) async -> DeviceAuthenticationResult {
@@ -37,6 +33,8 @@ final class AndroidDeviceAuthenticator: DeviceAuthenticating {
         let result = DeviceAuthenticationResult(biometricPromptError: code)
         if case .failed = result {
             CoreUtilities.Logger.shared.error("[AppLock] Authentication failed: \(code)")
+        } else {
+            CoreUtilities.Logger.shared.info("[AppLock] The prompt ended with \(result): \(code)")
         }
         return result
     }
@@ -47,15 +45,9 @@ final class AndroidDeviceAuthenticator: DeviceAuthenticating {
 
     // MARK: - Constants
 
-    /// The answers of `DeviceOwnerPrompt`, which is Kotlin and shares no types with this file.
     private enum Constants {
-        static let noScreenLock = "none"
-        static let screenLock = "screenLock"
-        static let fingerprint = "fingerprint"
-        static let face = "face"
-        static let biometrics = "biometrics"
         static let success = 0
-        /// No code of `BiometricPrompt`: the app had no activity to show the prompt in.
+        /// No code of `BiometricPrompt`: the prompt couldn't be shown; the log says why.
         static let notShown = -1
     }
 }

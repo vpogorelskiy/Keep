@@ -31,8 +31,9 @@ final class ContinuousUptimeClockTests: XCTestCase {
     }
 
     #else
-    /// `CLOCK_BOOTTIME` counts the time asleep, `CLOCK_MONOTONIC` doesn't, so the first is never behind.
-    func testIncludesTimeAsleep() {
+    /// `CLOCK_BOOTTIME` counts the time asleep, `CLOCK_MONOTONIC` doesn't, so the first is never behind. A device that
+    /// hasn't slept shows no difference, so this doesn't prove that sleep is counted.
+    func testIsNeverBehindTheClockThatStopsAsleep() {
         var awake = timespec()
         XCTAssertEqual(clock_gettime(CLOCK_MONOTONIC, &awake), 0)
 

@@ -35,7 +35,7 @@ Každý, koho pozvete, môže v priestore vidieť a meniť všetko. Môže si ti
 Aplikácia žiada o povolenie len pre funkciu, ktorá ho potrebuje. Svoje odpovede môžete zmeniť v aplikácii Nastavenia na iPhone.
 
 - **Mikrofón a rozpoznávanie reči:** na pridanie transakcie hlasom. Reč sa rozpoznáva vo vašom zariadení, ak podporuje váš jazyk. Inak nahrávku dostane Apple a prevedie ju na text. V systéme Android môže nahrávku dostať služba rozpoznávania reči vo vašom telefóne, napríklad od Googlu. Aplikácia nahrávku neukladá.
-- **Face ID:** na odomknutie aplikácie, ak zapnete „Zámok aplikácie“. Vašu tvár overuje Apple; aplikácia sa dozvie len to, či sa zhodovala.
+- **Face ID:** na odomknutie aplikácie, ak zapnete „Zámok aplikácie“. Vašu tvár overuje Apple; aplikácia sa dozvie len to, či sa zhodovala. V Androide overuje váš odtlačok prsta, tvár alebo zámku obrazovky telefón; aplikácia sa dozvie len to, či overenie prebehlo úspešne.
 - **Hlásenia:** na upozornenie na uložené návrhy a pripomenutie opakovaných platieb. Vytvárajú sa vo vašom zariadení.
 
 Dve ďalšie funkcie spolupracujú s inými časťami vášho iPhonu:

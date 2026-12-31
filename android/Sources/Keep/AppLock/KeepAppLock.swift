@@ -17,10 +17,8 @@ import SwiftUI
     /// below answer. Only the first call does something.
     /* SKIP @bridge */public func start(onChange: @escaping () -> Void) {
         MainActor.assumeIsolated {
-            guard controller.onStateChange == nil else { return }
-            Container.shared.deviceAuthenticator.register {
-                MainActor.assumeIsolated { AndroidDeviceAuthenticator() }
-            }
+            guard !hasStarted else { return }
+            hasStarted = true
             controller.onStateChange = { _ in onChange() }
             controller.onEnabledChange = { _ in onChange() }
             controller.start()
@@ -53,6 +51,7 @@ import SwiftUI
         MainActor.assumeIsolated { controller.sceneDidChange(to: .background) }
     }
 
+    @MainActor private var hasStarted = false
     @MainActor private var controller: AppLockController { Container.shared.appLockController() }
 }
 

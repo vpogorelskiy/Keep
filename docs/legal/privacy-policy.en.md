@@ -35,7 +35,7 @@ Everyone you invite can see and change everything in the space. They can also ke
 The app asks for a permission only for the feature that needs it. You can change your answers in the iPhone's Settings.
 
 - **Microphone and speech recognition:** to add a transaction by voice. Speech is recognized on your device when it supports your language. Otherwise Apple receives the recording and turns it into text. On Android, your phone's speech recognition service, for example Google's, may receive the recording. The app doesn't save the recording.
-- **Face ID:** to unlock the app, if you turn on App lock. Apple checks your face; the app learns only whether it matched.
+- **Face ID:** to unlock the app, if you turn on App lock. Apple checks your face; the app learns only whether it matched. On Android, your phone checks your fingerprint, face or screen lock; the app learns only whether it matched.
 - **Notifications:** to tell you about saved drafts and to remind you of recurring payments. They are created on your device.
 
 Two more features work with other parts of your iPhone:

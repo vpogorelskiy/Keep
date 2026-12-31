@@ -5,7 +5,7 @@ import CoreUtilities
 import FactoryKit
 
 public extension Container {
-    /// The one App lock controller; `start()` runs from `AppLaunchTasks.runBeforeFirstFrame()`.
+    /// The one App lock controller. The app calls its `start()` before the first frame.
     var appLockController: Factory<AppLockController> {
         self { MainActor.assumeIsolated { AppLockController(deps: ContainerAppLockControllerDeps()) } }
             .singleton

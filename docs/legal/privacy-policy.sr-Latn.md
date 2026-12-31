@@ -35,7 +35,7 @@ Svi koje pozovete mogu da vide i menjaju sve u prostoru. Mogu i da sačuvaju kop
 Aplikacija traži dozvolu samo za funkciju kojoj je ona potrebna. Svoje odgovore možete da promenite u Podešavanjima na iPhone-u.
 
 - **Mikrofon i prepoznavanje govora:** da biste dodali transakciju glasom. Govor se prepoznaje na vašem uređaju kada on podržava vaš jezik. U suprotnom Apple dobija snimak i pretvara ga u tekst. Na Androidu snimak može da dobije usluga prepoznavanja govora na vašem telefonu, na primer Google-ova. Aplikacija ne čuva snimak.
-- **Face ID:** da biste otključali aplikaciju, ako uključite „Zaključavanje aplikacije“. Vaše lice proverava Apple; aplikacija saznaje samo da li se poklopilo.
+- **Face ID:** da biste otključali aplikaciju, ako uključite „Zaključavanje aplikacije“. Vaše lice proverava Apple; aplikacija saznaje samo da li se poklopilo. Na Androidu vaš telefon proverava otisak prsta, lice ili zaključavanje ekrana; aplikacija saznaje samo da li je provera uspela.
 - **Obaveštenja:** da bi vas aplikacija obavestila o sačuvanim nacrtima i podsetila na ponavljajuća plaćanja. Kreiraju se na vašem uređaju.
 
 Još dve funkcije rade sa drugim delovima vašeg iPhone-a:

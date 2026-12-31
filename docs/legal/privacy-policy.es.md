@@ -35,7 +35,7 @@ Todas las personas a las que invites pueden ver y cambiar todo lo que hay en el 
 La app pide cada permiso solo para la función que lo necesita. Puedes cambiar tus respuestas en Ajustes del iPhone.
 
 - **Micrófono y reconocimiento de voz:** para añadir una transacción con la voz. El habla se reconoce en tu dispositivo cuando este admite tu idioma. Si no, Apple recibe la grabación y la convierte en texto. En Android, el servicio de reconocimiento de voz de tu teléfono, por ejemplo el de Google, puede recibir la grabación. La app no guarda la grabación.
-- **Face ID:** para desbloquear la app, si activas Bloqueo de la app. Apple comprueba tu cara; la app solo sabe si ha coincidido.
+- **Face ID:** para desbloquear la app, si activas Bloqueo de la app. Apple comprueba tu cara; la app solo sabe si ha coincidido. En Android, tu teléfono comprueba tu huella, tu cara o el bloqueo de pantalla; la app solo sabe si ha coincidido.
 - **Notificaciones:** para avisarte de los borradores guardados y recordarte los pagos recurrentes. Se crean en tu dispositivo.
 
 Otras dos funciones trabajan con otras partes de tu iPhone:

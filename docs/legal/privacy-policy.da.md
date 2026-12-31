@@ -35,7 +35,7 @@ Alle, du inviterer, kan se og ændre alt i området. De kan også beholde en kop
 Appen beder kun om en tilladelse til den funktion, der har brug for den. Du kan ændre dine svar i Indstillinger på din iPhone.
 
 - **Mikrofon og talegenkendelse:** til at tilføje en transaktion med stemmen. Talen genkendes på din enhed, når den understøtter dit sprog. Ellers modtager Apple optagelsen og omdanner den til tekst. På Android kan telefonens tjeneste til talegenkendelse, for eksempel Googles, modtage optagelsen. Appen gemmer ikke optagelsen.
-- **Face ID:** til at låse appen op, hvis du slår Applås til. Apple kontrollerer dit ansigt; appen får kun at vide, om det passede.
+- **Face ID:** til at låse appen op, hvis du slår Applås til. Apple kontrollerer dit ansigt; appen får kun at vide, om det passede. På Android kontrollerer din telefon dit fingeraftryk, dit ansigt eller din skærmlås; appen får kun at vide, om det lykkedes.
 - **Notifikationer:** til at fortælle dig om gemte kladder og minde dig om tilbagevendende betalinger. De oprettes på din enhed.
 
 Yderligere to funktioner arbejder sammen med andre dele af din iPhone:

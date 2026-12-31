@@ -6,7 +6,8 @@ Status: Accepted (KEEP-149). Part of the Android plan (ADR 0080, milestone m-8).
 **Decision:**
 - **One package, `shared/Services/AppLock`.** The controller, `AppLockPolicy`, the preferences, the strings and both screens are
   shared. iOS's `LocalDeviceAuthenticator` and `UIWindow` presenter are in it behind `#if os(iOS)`. Android's part is in the
-  app: `Sources/Keep/AppLock` (authentication, bridge) and `AppLockWindow.kt` (the window).
+  app: `Sources/Keep/AppLock` (authentication, bridge), `Sources/Keep/Skip/DeviceOwnerAnswer.kt` (the prompt's answer) and
+  `AppLockWindow.kt` (the window).
 - **The lock is a full-screen dialog of the activity.** SkipUI draws every sheet, full-screen cover (Settings) and alert in a
   dialog window above the root view, and of two such windows the later one is on top.
 - **While it is up, the content doesn't recompose.** The activity's content runs in a recomposer whose frame clock
@@ -47,7 +48,7 @@ would drift from the first.
 - A window the app opens without Compose (a platform `Dialog`, a view added to the window manager) would lie over the lock. Use
   SkipUI's presentations, or teach `AppLockWindow` about it.
 - What must happen while the app is locked can't hang on a view's update (`onChange`, a new `.task`): it waits for the unlock.
-  Listen in a running `.task` instead, as the voice sheet does to stop the microphone: Android's `onStop` posts
+  A `.task` that already ran before the lock goes on, so listen there, as the voice sheet does to stop the microphone: Android's `onStop` posts
   `appDidEnterBackground`.
 - Android 9 and 10 ask for the PIN on a screen of its own that sends the app to the background. `promptMayLeaveApp` keeps a
   cancel there from starting the next prompt.

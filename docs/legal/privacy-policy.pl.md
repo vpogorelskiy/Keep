@@ -35,7 +35,7 @@ Każda osoba, którą zaprosisz, może widzieć i zmieniać wszystko w przestrze
 Aplikacja prosi o uprawnienie tylko na potrzeby funkcji, która go wymaga. Swoje odpowiedzi możesz zmienić w aplikacji Ustawienia na iPhonie.
 
 - **Mikrofon i rozpoznawanie mowy:** aby dodać transakcję głosem. Mowa jest rozpoznawana na Twoim urządzeniu, jeśli obsługuje ono Twój język. W przeciwnym razie Apple otrzymuje nagranie i zamienia je na tekst. Na Androidzie nagranie może otrzymać usługa rozpoznawania mowy w Twoim telefonie, na przykład usługa Google. Aplikacja nie zapisuje nagrania.
-- **Face ID:** aby odblokować aplikację, jeśli włączysz opcję „Blokada aplikacji”. Apple sprawdza Twoją twarz; aplikacja dowiaduje się tylko, czy twarz została rozpoznana.
+- **Face ID:** aby odblokować aplikację, jeśli włączysz opcję „Blokada aplikacji”. Apple sprawdza Twoją twarz; aplikacja dowiaduje się tylko, czy twarz została rozpoznana. Na Androidzie telefon sprawdza Twój odcisk palca, twarz lub blokadę ekranu; aplikacja dowiaduje się tylko, czy weryfikacja się powiodła.
 - **Powiadomienia:** aby informować Cię o zapisanych szkicach i przypominać o płatnościach cyklicznych. Są tworzone na Twoim urządzeniu.
 
 Dwie kolejne funkcje współpracują z innymi częściami Twojego iPhone'a:

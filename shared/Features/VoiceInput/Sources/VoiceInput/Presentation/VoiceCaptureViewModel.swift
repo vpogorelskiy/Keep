@@ -132,6 +132,14 @@ public final class VoiceCaptureViewModel {
         cancel()
     }
 
+    /// `appLeftForeground()` for each event, until the reading task is cancelled. For a platform on which a view can't
+    /// notice that the app is left.
+    func follow(leavingTheApp events: AsyncStream<Void>) async {
+        for await _ in events {
+            appLeftForeground()
+        }
+    }
+
     // MARK: - Private Variables
 
     private let deps: Deps

@@ -35,7 +35,7 @@ Alle, die du einlädst, können alles im Bereich sehen und ändern. Sie können 
 Die App fragt nach einer Berechtigung nur für die Funktion, die diese Berechtigung braucht. Du kannst deine Antworten in der Einstellungen-App deines iPhone ändern.
 
 - **Mikrofon und Spracherkennung:** um eine Transaktion per Sprache hinzuzufügen. Das Gesprochene wird auf deinem Gerät erkannt, wenn es deine Sprache unterstützt. Andernfalls erhält Apple die Aufnahme und wandelt sie in Text um. Unter Android kann der Spracherkennungsdienst deines Telefons, zum Beispiel der von Google, die Aufnahme erhalten. Die App speichert die Aufnahme nicht.
-- **Face ID:** um die App zu entsperren, wenn du die App-Sperre einschaltest. Apple prüft dein Gesicht; die App erfährt nur, ob es übereinstimmt.
+- **Face ID:** um die App zu entsperren, wenn du die App-Sperre einschaltest. Apple prüft dein Gesicht; die App erfährt nur, ob es übereinstimmt. Unter Android prüft dein Telefon deinen Fingerabdruck, dein Gesicht oder deine Displaysperre; die App erfährt nur, ob es geklappt hat.
 - **Mitteilungen:** um dich über gespeicherte Entwürfe zu informieren und dich an wiederkehrende Zahlungen zu erinnern. Sie werden auf deinem Gerät erstellt.
 
 Zwei weitere Funktionen arbeiten mit anderen Teilen deines iPhone zusammen:

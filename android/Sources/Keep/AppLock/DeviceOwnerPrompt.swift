@@ -11,12 +11,12 @@ import SwiftUI
 
 /// Android's prompt for a fingerprint, a face or the screen lock, called from native Swift.
 ///
-/// `DeviceOwnerAnswer` (Skip/DeviceOwnerAnswer.kt) reports how a prompt ended.
+/// `DeviceOwnerAnswer` (Sources/Keep/Skip/DeviceOwnerAnswer.kt) reports how a prompt ended.
 public final class DeviceOwnerPrompt: @unchecked Sendable {
     public init() {}
 
     /// What the prompt can ask for: "none" (the device has no screen lock), "screenLock", "fingerprint", "face" or
-    /// "biometrics". Any other text says why that isn't known.
+    /// "biometrics"; `AppLockAvailability(deviceOwnerMethod:)` reads it. Any other text says why that isn't known.
     public func method() -> String {
         do {
             let context = ProcessInfo.processInfo.androidContext.applicationContext
@@ -46,8 +46,8 @@ public final class DeviceOwnerPrompt: @unchecked Sendable {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.R
     }
 
-    /// Shows the prompt. `onResult` runs once: 0 when the owner authenticated, otherwise an error code of
-    /// `BiometricPrompt`. Returns why the prompt couldn't be shown, or nil when it is showing.
+    /// Shows the prompt. `onResult` runs once: 0 when the owner authenticated, an error code of
+    /// `BiometricPrompt`, or -1 when the prompt ended without an answer. Returns why the prompt couldn't be shown, or nil when it is showing.
     public func show(_ reason: String, onResult: @escaping (Int) -> Void) -> String? {
         do {
             guard let activity = UIApplication.shared.androidActivity as? FragmentActivity else {

@@ -159,6 +159,25 @@ final class AppLockControllerTests: XCTestCase {
         XCTAssertEqual(authenticator.reasons.count, 1)
     }
 
+    func testLeavingTheAppDuringAPromptOverItIsANewVisit() async {
+        authenticator.holdsPrompts = true
+        authenticator.results = [.cancelled, .success]
+        let sut = makeStartedLockedSUT()
+        sut.sceneDidChange(to: .active)
+        await waitUntil { sut.isAuthenticating && authenticator.reasons.count == 1 }
+
+        sut.sceneDidChange(to: .inactive)
+        sut.sceneDidChange(to: .background)
+        authenticator.finishPendingPrompt()
+        await waitUntil { !sut.isAuthenticating }
+        sut.sceneDidChange(to: .active)
+        await waitUntil { authenticator.reasons.count == 2 && sut.isAuthenticating }
+        authenticator.finishPendingPrompt()
+
+        await waitUntil { sut.state == .unlocked }
+        XCTAssertEqual(authenticator.reasons.count, 2)
+    }
+
     func testFailedUnlockStaysLocked() async {
         let sut = makeStartedLockedSUT()
         authenticator.results = [.failed(code: Self.notInteractive)]
@@ -430,6 +449,27 @@ final class AppLockControllerTests: XCTestCase {
         XCTAssertEqual(sut.state, .unlocked)
     }
 
+    /// Android 9 and 10: the app is active again, and locked, before the PIN screen's answer arrives.
+    func testTurningOffWithAPromptThatLeavesTheAppLeavesItUnlocked() async {
+        let sut = await makeUnlockedEnabledSUT()
+
+        let changed = await setEnabledWithAPromptThatLeavesTheApp(sut, false, result: .success)
+
+        XCTAssertTrue(changed)
+        XCTAssertFalse(sut.isEnabled)
+        XCTAssertEqual(sut.state, .unlocked)
+    }
+
+    func testCancellingToTurnOffWithAPromptThatLeavesTheAppStaysLocked() async {
+        let sut = await makeUnlockedEnabledSUT()
+
+        let changed = await setEnabledWithAPromptThatLeavesTheApp(sut, false, result: .cancelled)
+
+        XCTAssertFalse(changed)
+        XCTAssertTrue(sut.isEnabled)
+        XCTAssertEqual(sut.state, .locked)
+    }
+
     func testTurningOnWhenThePasscodeWasRemovedLeavesItOff() async {
         let sut = makeSUT()
         sut.start()
@@ -473,6 +513,24 @@ private extension AppLockControllerTests {
         let storage: UserDefaultsStorageProtocol
         let analytics: any AnalyticsService
         let clock: any AppLockClock
+    }
+
+    func setEnabledWithAPromptThatLeavesTheApp(
+        _ sut: AppLockController,
+        _ isEnabled: Bool,
+        result: DeviceAuthenticationResult
+    ) async -> Bool {
+        authenticator.promptMayLeaveApp = true
+        authenticator.holdsPrompts = true
+        authenticator.results = [result]
+        let change = Task { await sut.setEnabled(isEnabled, reason: "change") }
+        await waitUntil { sut.isAuthenticating }
+        sut.sceneDidChange(to: .inactive)
+        sut.sceneDidChange(to: .background)
+        sut.sceneDidChange(to: .active)
+        XCTAssertEqual(sut.state, .locked)
+        authenticator.finishPendingPrompt()
+        return await change.value
     }
 
     func makeSUT() -> AppLockController {

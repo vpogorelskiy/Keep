@@ -75,8 +75,8 @@ public final class AppLockController {
 
     // MARK: - Public Methods
 
-    /// Reads the stored option and locks if it's on. Runs before the first frame
-    /// (`AppLaunchTasks.runBeforeFirstFrame()`), so the app's content never shows unlocked.
+    /// Reads the stored option and locks if it's on. Runs before the first frame (iOS:
+    /// `AppLaunchTasks.runBeforeFirstFrame()`, Android: `KeepAppLock.start` in `onCreate`), so the app's content never shows unlocked.
     public func start() {
         guard !hasStarted else { return }
         hasStarted = true
@@ -162,9 +162,7 @@ extension AppLockController: AppLockSettingsManaging {
         availability = current
         if availability == .unavailable && isEnabled {
             Logger.shared.error("[AppLock] The device has no passcode any more; turning App lock off")
-            setStoredEnabled(false)
-            state = .unlocked
-            policy.reset()
+            turnOff()
         }
     }
 
@@ -182,7 +180,11 @@ extension AppLockController: AppLockSettingsManaging {
             }
             return false
         }
-        setStoredEnabled(isEnabled)
+        if isEnabled {
+            setStoredEnabled(true)
+        } else {
+            turnOff()
+        }
         deps.analytics.track(.appLockChanged(enabled: isEnabled, delay: delay.rawValue))
         return true
     }
@@ -198,6 +200,13 @@ extension AppLockController: AppLockSettingsManaging {
 // MARK: - Private Methods
 
 private extension AppLockController {
+    /// Nothing stays locked without App lock. The app can be: a prompt that leaves it locks it on the way back.
+    func turnOff() {
+        setStoredEnabled(false)
+        state = .unlocked
+        policy.reset()
+    }
+
     func becameActive() {
         if state != .locked && policy.shouldLock(at: deps.clock.now, delay: delay) {
             lock()

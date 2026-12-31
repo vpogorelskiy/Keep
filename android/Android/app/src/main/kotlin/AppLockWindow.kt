@@ -31,7 +31,8 @@ import skip.ui.ComposeContext
 /// still while the window is up: a sheet that becomes due meanwhile is only made after the unlock.
 ///
 /// Everything here fails closed. The content is hidden before the window is made and shown again only when the app is
-/// unlocked, so without the window the screen is empty.
+/// unlocked. Sheets that are already open are windows of their own, which only the lock's window covers: it can fail to
+/// show just when the activity is going away, and they go with it.
 internal class AppLockWindow(private val activity: ComponentActivity) : DefaultLifecycleObserver {
     private val lock = KeepAppLock.shared
     private val contentClock = PausableMonotonicFrameClock(
