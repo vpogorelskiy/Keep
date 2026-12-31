@@ -38,6 +38,9 @@ Smaller adaptations on the boards:
 - Pickers that open from a form (Favorite Picker, Tags) open expanded, though the board shows Favorite Picker
   partially expanded: a sheet has one height, and at half of it the keyboard would hide the search results. Add
   Transaction opens expanded, because the keypad needs the height.
+- Voice input is the iOS sheet with one height. A single level bar in `accent` takes the waveform's place, and the
+  permission text names only the microphone, because Android asks for nothing else. There are no Android boards for it: the
+  iOS boards on "Voice Input" apply.
 - Search moves from the keyboard-anchored bar to the top: the search bar replaces the top app bar, with a
   back arrow and a clear button, and the navigation bar hides while searching.
 - Platform wording: "Unlock" instead of "Unlock with Face ID" (the system biometric prompt names the method),

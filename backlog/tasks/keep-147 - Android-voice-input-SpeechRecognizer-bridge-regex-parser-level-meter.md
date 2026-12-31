@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T02:56:00Z'
+updated_date: '2026-12-31T03:08:00Z'
 labels:
   - android
   - skip
@@ -85,3 +85,16 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 - #2: `AndroidSpeechRecognizerTests` for every error, on-device fallback, restart limit, permission; `VoiceCaptureViewModelTests` for state, log and tracking; emulator screenshots of denied, no recognizer, nothing recognized.
 - #3: `VoiceLevelMeterTests` for decibels; light and dark screenshots in the notes.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Decisions** (rejected alternatives in ADR 0089):
+- One level bar instead of a waveform in a Compose canvas: iOS already shows it with Reduce Motion.
+- Android's sessions are restarted at each pause and joined; stopping on silence is rejected in ADR 0032, segmented sessions need Android 13.
+- The microphone is the only permission, with its own text (`voiceInput.unavailable.permission.message.microphone`, 21 languages); the shared text also names Speech Recognition, which Android doesn't have.
+- Voice input doesn't ask to show notifications on Android: they announce Siri drafts. `SilentDraftNotifier` stands in.
+- `SpeechRecognizing` and `VoiceLevelMeter` are in VoiceInputApi, so `android/Sources/SpeechInput` doesn't depend on the feature.
+- The recorder is a module of its own, not code in the app, because only modules below the app have unit tests.
+- ADR number 0089: 0088 is taken on KEEP-146's branch.
+<!-- SECTION:NOTES:END -->

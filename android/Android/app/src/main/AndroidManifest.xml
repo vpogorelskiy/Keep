@@ -9,6 +9,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Shared Access says when the device is offline -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Voice input; asked for when it is first used -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Not every phone has a microphone, and the app works without one -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Lets the app see the phone's speech recognition service -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:label="${PRODUCT_NAME}"

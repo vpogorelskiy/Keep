@@ -279,6 +279,13 @@ class AndroidModuleTests(GraphTestCase):
         manifest.write_text(manifest.read_text() + '.testTarget(name: "KeepTests"),\n')
         self.assertFinding("android/Package.swift: 2 test targets")
 
+    def test_speech_module_may_import_apis_but_no_implementation(self):
+        self.android_source("Sources/SpeechInput/Skip/skip.yml", "")
+        self.android_source("Sources/SpeechInput/A.swift", "import CoreDomain\nimport StorageApi\n")
+        self.assertClean()
+        self.android_source("Sources/SpeechInput/A.swift", "import SQLiteStore\n")
+        self.assertFinding("A.swift", "may not import SQLiteStore")
+
     def test_unknown_module_is_found(self):
         self.android_source("Sources/DriveFileStorage/Skip/skip.yml", "")
         self.assertFinding("android/Sources/DriveFileStorage: no rule for this module")

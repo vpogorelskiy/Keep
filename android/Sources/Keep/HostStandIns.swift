@@ -34,4 +34,22 @@ final class DocumentPicker: Sendable {
     func create(_ name: String, onResult: @escaping (String?) -> Void) -> String? { "Only on Android" }
     func delete(_ address: String) -> String? { "Only on Android" }
 }
+
+final class SpeechBridge: Sendable {
+    func isMicrophoneAllowed() -> Bool { false }
+    func isOnDeviceAvailable() -> Bool { false }
+    func isServiceAvailable() -> Bool { false }
+    func requestMicrophone(onResult: @escaping (Bool) -> Void) -> String? { "Only on Android" }
+    func start(
+        _ languageTag: String,
+        onDevice: Bool,
+        onReady: @escaping () -> Void,
+        onLoudness: @escaping (Float) -> Void,
+        onPartial: @escaping (String) -> Void,
+        onResult: @escaping (String) -> Void,
+        onError: @escaping (Int) -> Void
+    ) -> String? { "Only on Android" }
+    func stop() {}
+    func cancel() {}
+}
 #endif
