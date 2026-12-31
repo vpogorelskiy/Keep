@@ -89,7 +89,7 @@
       location = "group:Packages/Features/WalletPayments">
    </FileRef>
    <FileRef
-      location = "group:Packages/Services/AppLock">
+      location = "group:../shared/Services/AppLock">
    </FileRef>
    <FileRef
       location = "group:Packages/Services/AppleFileStorage">

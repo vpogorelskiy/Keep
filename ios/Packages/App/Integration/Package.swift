@@ -59,7 +59,7 @@ let package = Package(
         .package(path: "../../../../shared/Features/WalletPaymentsApi"),
         .package(path: "../../Services/AppleFileStorage"),
         .package(path: "../../Services/AppleSystemUI"),
-        .package(path: "../../Services/AppLock"),
+        .package(path: "../../../../shared/Services/AppLock"),
         .package(path: "../../../../shared/Services/AppLockApi"),
         .package(path: "../../../../shared/Services/AppReview"),
         .package(path: "../../../../shared/Services/AutomergeStore"),

@@ -14,12 +14,12 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../../../shared/Services/AppLockApi"),
-        .package(path: "../../../../shared/Core/Analytics"),
-        .package(path: "../../../../shared/Core/Assets"),
-        .package(path: "../../../../shared/Core/CoreUI"),
-        .package(path: "../../../../shared/Core/CoreUtilities"),
-        .package(path: "../../../../shared/Support/TestSupport"),
+        .package(path: "../../Services/AppLockApi"),
+        .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Support/TestSupport"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [

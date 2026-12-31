@@ -251,7 +251,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Services/AppLock",
+        "containerPath" : "container:../shared/Services/AppLock",
         "identifier" : "AppLockTests",
         "name" : "AppLockTests"
       }
