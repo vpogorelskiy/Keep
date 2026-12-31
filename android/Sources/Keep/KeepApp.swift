@@ -77,6 +77,8 @@ extension AppInfo {
 
     /* SKIP @bridge */public func onStop() {
         logger.debug("onStop")
+        // Views can't be relied on to notice: with App lock on they stand still from now on (ADR 0090).
+        NotificationCenter.default.post(name: .appDidEnterBackground, object: nil)
     }
 
     /* SKIP @bridge */public func onDestroy() {

@@ -64,6 +64,14 @@ struct VoiceCaptureSheet: View {
                 viewModel.appLeftForeground()
             }
         }
+        #if os(Android)
+        // App lock holds back `onChange` until the unlock, and the microphone can't wait for that (ADR 0090).
+        .task {
+            for await _ in NotificationCenter.default.events(named: .appDidEnterBackground) {
+                viewModel.appLeftForeground()
+            }
+        }
+        #endif
     }
 
     @ViewBuilder private var mainContent: some View {

@@ -47,5 +47,7 @@ would drift from the first.
 - A window the app opens without Compose (a platform `Dialog`, a view added to the window manager) would lie over the lock. Use
   SkipUI's presentations, or teach `AppLockWindow` about it.
 - What must happen while the app is locked can't hang on a view's update (`onChange`, a new `.task`): it waits for the unlock.
+  Listen in a running `.task` instead, as the voice sheet does to stop the microphone: Android's `onStop` posts
+  `appDidEnterBackground`.
 - Android 9 and 10 ask for the PIN on a screen of its own that sends the app to the background. `promptMayLeaveApp` keeps a
   cancel there from starting the next prompt.
