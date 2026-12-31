@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T05:38:00Z'
+updated_date: '2026-12-31T05:44:00Z'
 labels:
   - android
   - skip
@@ -128,6 +128,8 @@ Review full 2026-12-31: 0 Critical, 11 Important (3 comments, 2 silent-failure, 
 On that commit `android/scripts/build.sh` first failed with "the package at …/CoreUI cannot be accessed" and passed when run once more. VoiceInput's local tests first failed with "missing required module 'CJNI'" (a leftover `.build` of my clean-build loop, KEEP-195) and passed from a clean folder. `build_ui_tests` passed on the commit before; this one changes only the Android part of a manifest.
 
 The PR's Android run passed on that commit (52907761977).
+
+**Penpot comparison (coordinator, 2026-12-31):** the screenshots match the "Voice Input" boards (iOS boards; there are none for Android) in Listening and Permission Denied light and Permission Denied dark: sheet, texts, buttons and colors. The level bar in place of the waveform is AC 3. The other states were not compared with a board. The limit in the DoD 2 note above is closed; the one in AC 1 (no real speech yet) stays.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
