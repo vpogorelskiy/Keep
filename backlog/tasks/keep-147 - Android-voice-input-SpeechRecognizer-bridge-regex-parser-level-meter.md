@@ -1,7 +1,7 @@
 ---
 id: KEEP-147
 title: 'Android voice input: SpeechRecognizer bridge, regex parser, level meter'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
