@@ -1,10 +1,11 @@
 ---
 id: KEEP-149
 title: 'Android app lock: BiometricPrompt, lock overlay and FLAG_SECURE'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-31T05:16:00Z'
 labels:
   - android
   - skip
@@ -13,6 +14,7 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-136
+  - KEEP-146
 references:
   - https://developer.android.com/training/sign-in/biometric-auth
 type: feature
@@ -50,3 +52,43 @@ The app lock (ADR 0035) works on Android with the same shared policy (`AppLockPo
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+No approval step: the user handed milestone m-8 to the coordinator on 2026-12-30.
+
+### Phases
+1. **Move only:** `ios/Packages/Services/AppLock` to `shared/Services/AppLock` (paths in manifests, workspace, test plans).
+2. **The shared package builds for Android:** gated Skip block, umbrella; `AppLockWindowPresenter`, `.appLockScene` and `LocalDeviceAuthenticator` stay iOS only; the clock counts through sleep on Android too (`CLOCK_BOOTTIME`); methods fingerprint, face and biometrics; Android wording of Settings' footnotes; icons.
+3. **Android:** authentication with androidx `BiometricPrompt`, the lock window, `FLAG_SECURE`, the scene phases, Settings' rows and the Require picker. In files of their own.
+4. Emulator checks, ADR 0090, docs, review.
+
+### Decisions
+- **The lock is a window of its own (a full-screen dialog of the activity), not a Compose overlay in the root.** SkipUI draws every sheet, full-screen cover (Settings) and alert in a dialog window above the root view, so an overlay there would lie under them. Same reason as ADR 0035.
+- **Nothing new can open above it:** the content's recomposition stands still while the lock or the privacy cover is up, so a sheet or alert that becomes due (a picked shared file) is only created after the unlock. The content view is also hidden. Rejected: a second activity (it starts a moment after the content is back on screen, and it would lie over the system's file picker).
+- **`FLAG_SECURE` on the activity as long as App lock is on,** not only while locked: the system can take the recents picture before the app hears it was left. Cost: no screenshots of Keep while App lock is on. The lock window itself has no data and stays without the flag.
+- **Biometrics of class 2 (weak) or the device credential,** in one prompt: the counterpart of `deviceOwnerAuthentication`, and the only combination Android 9 and 10 offer with a credential.
+- **No screen lock on the device:** App lock is unavailable, and turns itself off if the screen lock is removed (ADR 0035). Only `KeyguardManager.isDeviceSecure == false` counts; every other failure keeps the lock.
+- Returning from a system picker counts as a return from the background, so with Immediately the app asks again. Rejected: an exception for pickers, because the phone can be left lying there.
+
+### Failure paths
+| What fails | What the user sees | Logged / tracked |
+|---|---|---|
+| Prompt cancelled, timed out, app left | lock screen with Unlock | info |
+| Too many attempts, sensor unavailable, other errors | the system's own message or its PIN screen; then the lock screen with Unlock | Logger, `AppLockAuthenticationError` |
+| The prompt can't be shown (no activity, activity stopped or destroyed) | lock screen with Unlock; the call always ends | Logger, tracked |
+| No biometrics enrolled | the prompt asks for PIN, pattern or password | not an error |
+| No screen lock | the switch is disabled with a footnote; a lock that was on turns off | Logger |
+| Can't tell whether there is a screen lock | nothing changes; locked stays locked | Logger |
+| The lock window can't be shown | an empty screen: the content is hidden first | Logger |
+| The clock can't be read | locked | Logger |
+| Process killed | locked at the next launch, before the first frame | not an error |
+
+### Tests per AC
+| AC | Proof |
+|---|---|
+| #1 | AppLock's unit tests (iOS and Android), policy tests for unreadable time; emulator: launch, delay not reached, delay reached, PIN and fingerprint, process killed |
+| #2 | emulator: recents picture and `screencap` with the lock on; lock over a sheet, an alert, Settings, an incoming file |
+| #3 | authenticator result mapping tests; emulator: no biometrics, wrong fingerprints up to the lockout, cancel, no PIN; list in the notes |
+<!-- SECTION:PLAN:END -->
