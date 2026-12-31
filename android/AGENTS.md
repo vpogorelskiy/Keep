@@ -21,7 +21,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - A task's Android tests are CI's run on its PR: wait for it with the iOS tests at the end of the implementation,
   not at merge time (`backlog-task` skill, step Work).
 - `no such module 'SwiftUI'` in a dependency, when a package is built on its own: Skip renamed the module for that
-  package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`).
+  package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`,
+  `VoiceInput`).
+- `missing required module 'CJNI'` in Factory: the package's `.build` is left over from another kind of build. Build from a clean one.
 - AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into
   `~/Library/Caches/Keep-automerge/<key>/`, and the scripts call it, so a missing core is built on first use
   (ADR `../ios/doc/decisions/0077`). Never edit a cached key (read-only); patch work uses `--local` (`README.md`).

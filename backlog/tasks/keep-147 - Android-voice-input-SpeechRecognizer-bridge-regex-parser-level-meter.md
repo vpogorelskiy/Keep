@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T04:20:00Z'
+updated_date: '2026-12-31T05:38:00Z'
 labels:
   - android
   - skip
@@ -122,6 +122,12 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 Review full 2026-12-31: 0 Critical, 11 Important (3 comments, 2 silent-failure, 2 test-gap, 1 project-rule, 1 appearance, 1 privacy, 1 a11y), 11 Advisory; added: rule line on calls that end an operation (swift-correctness.md); the missing sheet edge already has a rule line, the rest needs judgment
 
 **Follow-ups:** the Voice language row in Android's Settings (KEEP-146's screens; the picker is ready in `voiceInputViewsFactory`); an Android version of the privacy policy before the Play release: it now says who can get the recording on Android, but still describes an iPhone app; the "Hold + to speak" tip on Android.
+
+**CI failure fixed (2026-12-31):** the PR's second Android run (52900545041) couldn't build VoiceInput's tests: "no such module 'SwiftUI'" in Assets. The first run had passed; it is the random failure of KEEP-196. VoiceInput no longer declares SkipFuseUI itself; it comes through CoreUI. Clean builds of the tests on the Mac: 1 of 6 failed with the old manifest, 0 of 6 with the new one. Rejected: only running CI again, which would leave the job unreliable for every PR.
+
+On that commit `android/scripts/build.sh` first failed with "the package at …/CoreUI cannot be accessed" and passed when run once more. VoiceInput's local tests first failed with "missing required module 'CJNI'" (a leftover `.build` of my clean-build loop, KEEP-195) and passed from a clean folder. `build_ui_tests` passed on the commit before; this one changes only the Android part of a manifest.
+
+The PR's Android run passed on that commit (52907761977).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
