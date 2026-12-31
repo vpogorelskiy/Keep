@@ -87,6 +87,7 @@ main() {
 
   step="worktree check"
   cd $repo || fail "No nightly worktree at $repo (run ios/scripts/nightly/install_nightly.sh)" $log
+  remove_merged_icons
   step="git fetch"
   git fetch origin --tags --prune --quiet || fail "git fetch failed" $log
   local dirty
@@ -94,6 +95,8 @@ main() {
   [[ -z $dirty ]] || fail "The nightly worktree has local changes; clean $repo" $log
   step="git checkout"
   git checkout --detach --quiet $target || fail "Couldn't check out $target" $log
+  # A switch between main and skip leaves the other layout's merged icons unignored.
+  remove_merged_icons
   print "Target: $(git log -1 --format='%h %s')"
 
   step="bundle"
@@ -137,6 +140,25 @@ main() {
   fi
   write_last_run "$result" "$step" "$reason" "$summary" "$log" "$started_at" "$started_epoch" "$log_dir"
   print "=== Done $(date '+%H:%M:%S')"
+}
+
+# scripts/merge_icons.py copies the private icons into the Icons package, which is in ios/Packages on main
+# and in shared on skip; each branch ignores only its own copies. Deletes an untracked file there only when
+# the private folder holds the very same file; anything else stays and stops the run.
+remove_merged_icons() {
+  local source_dir=$HOME/.config/keep/icons/ColorfulIcons.xcassets/Colorful
+  local resources=Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful
+  local file copy removed=0
+  git ls-files -z --others --exclude-standard -- ios/Packages/$resources shared/$resources |
+    while IFS= read -r -d '' file; do
+      copy=$source_dir/${file#*/Colorful/}
+      if [[ -f $file && ! -L $file ]] && cmp -s -- $file $copy; then
+        rm -f -- $file && (( ++removed ))
+        rmdir -- ${file:h} 2>/dev/null
+      fi
+    done
+  (( removed )) && print "Removed $removed merged private icon files left by another branch"
+  return 0
 }
 
 # Atomic last-run record. The fix task is the durable after-night report; this file is the local record

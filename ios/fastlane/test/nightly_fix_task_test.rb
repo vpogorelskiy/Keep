@@ -64,7 +64,9 @@ class NightlyFixTaskTest < Minitest::Test
     @runner = FakeRunner.new
     @logs = []
     @runner.on(["git", "fetch"], ok)
-    @runner.on(["git", "checkout"], ok)
+    # Like git, leaves a folder behind, so the module has something to remove.
+    @runner.on(["git", "worktree", "add"]) { |args| Dir.mkdir(args[-2]) && ok }
+    @runner.on(["git", "worktree", "remove"], ok)
     @runner.on(["git", "add"], ok)
     @runner.on(["git", "diff", "--cached", "--quiet"], command_failure)
     @runner.on(["git", "commit"], ok)
@@ -281,29 +283,61 @@ class NightlyFixTaskTest < Minitest::Test
     assert_includes result.status_suffix, "no backlog changes to commit"
   end
 
-  def test_conflicted_rebase_is_aborted_before_cleanup
+  def backlog_dir
+    @runner.commands("git", "worktree", "add").fetch(0)[-2]
+  end
+
+  def assert_checkout_untouched
+    %w[checkout reset clean switch].each { |verb| assert_empty @runner.commands("git", verb) }
+    assert_equal [["git", "worktree", "remove", "--force", backlog_dir]], @runner.commands("git", "worktree", "remove")
+    refute_path_exists File.dirname(backlog_dir)
+  end
+
+  def test_the_task_is_written_in_a_temporary_worktree_of_main
+    result = create
+    refute result.failed?, result.reason
+    assert_equal "origin/main", @runner.commands("git", "worktree", "add").fetch(0).last
+    refute_equal REPO, backlog_dir
+    writes = @runner.calls.select do |call|
+      call[:args][0] == "backlog" || %w[add diff commit push rebase].include?(call[:args][1])
+    end
+    refute_empty writes
+    assert_equal [backlog_dir], writes.map { |call| call[:chdir] }.uniq
+    assert_checkout_untouched
+  end
+
+  def test_conflicted_rebase_drops_the_temporary_worktree
     @runner.on(["git", "push"], command_failure("", "rejected"))
     @runner.on(["git", "rebase"], command_failure("", "conflict"))
-    @runner.on(["git", "rebase", "--abort"], ok)
-    @runner.on(["git", "reset"], ok)
-    @runner.on(["git", "clean"], ok)
     result = create
     assert result.failed?
     assert_equal "git rebase origin/main", result.failed_step, @runner.calls.inspect
     refute result.task_pushed
-    assert_equal 1, @runner.commands("git", "rebase", "--abort").length
-    assert_equal 1, @runner.commands("git", "reset").length
-    assert_equal 1, @runner.commands("git", "clean").length
+    assert_checkout_untouched
   end
 
-  def test_failed_commit_cleans_uncommitted_backlog_changes
+  def test_failed_commit_drops_the_temporary_worktree
     @runner.on(["git", "commit"], command_failure("", "commit failed"))
-    @runner.on(["git", "reset"], ok)
-    @runner.on(["git", "clean"], ok)
     result = create
     assert result.failed?
     assert_equal "git commit backlog", result.failed_step
-    assert_equal 1, @runner.commands("git", "reset").length
-    assert_equal 1, @runner.commands("git", "clean").length
+    assert_checkout_untouched
+  end
+
+  def test_worktree_add_failure_names_the_step_and_touches_nothing
+    @runner.on(["git", "worktree", "add"], command_failure("", "no origin/main"))
+    result = create
+    assert result.failed?
+    assert_equal "git worktree add origin/main", result.failed_step
+    assert_empty @runner.commands("backlog")
+    assert_empty @runner.commands("git", "worktree", "remove")
+    refute_path_exists File.dirname(backlog_dir)
+  end
+
+  def test_a_failed_worktree_removal_is_only_a_warning
+    @runner.on(["git", "worktree", "remove"], command_failure("", "locked"))
+    result = create
+    refute result.failed?, result.reason
+    assert_includes @logs.join("\n"), "couldn't remove the temporary worktree: locked"
   end
 end

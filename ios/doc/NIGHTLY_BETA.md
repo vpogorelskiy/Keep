@@ -27,7 +27,8 @@ Work merged into `main` isn't in the nightly until `main` is synced into `skip` 
    - checks the installed launchd plist with `install_nightly.sh --check`; a stale plist is a warning,
      not a failed run;
    - checks the API key (except for `--dry-run`), runs `git fetch origin --tags`, checks that the worktree
-     is clean, then checks out a detached `origin/skip`;
+     is clean, then checks out a detached `origin/skip`. Before the check and after the checkout it removes
+     merged private icons left by a switch between `main` and `skip` (below);
    - runs `bundle install` if gems are missing.
 2. `fastlane nightly_beta`:
    - Finds the newest `nightly/*` tag in HEAD's history and the non-merge commits since it that touch
@@ -42,7 +43,8 @@ Work merged into `main` isn't in the nightly until `main` is synced into `skip` 
      updates one `nightly-fix` backlog task. The task contains the failures and messages, nightly log,
      `test_output/unit/` and `test_output/ui/` paths, tested commit and `<nightly tag>..<sha>` range. An open
      task covering the same tests gets a dated recurrence note instead of a duplicate. The task is committed
-     and pushed to `main`, then a new Orca workspace from `origin/skip` starts a Claude agent with instructions
+     and pushed to `main` from a temporary worktree of `origin/main`, removed afterwards, so the nightly
+     worktree stays on the tested commit, clean, also when a step fails. Then a new Orca workspace from `origin/skip` starts a Claude agent with instructions
      to take the task file from `main`, research,
      write the plan in the task, and wait for the user's approval before changing code.
    - Tags HEAD `nightly/keep-<version>-<build>` and pushes the tag only after a fully successful run.
@@ -52,6 +54,14 @@ Work merged into `main` isn't in the nightly until `main` is synced into `skip` 
    the step and log path; a dark-wake notification can be missed, so the log remains the fallback. There is
    no morning-report agent. An upload or a night without changes shows no notification because TestFlight
    announces new builds itself. A battery skip is recorded in `last-run.json` and the log.
+
+### Merged icons of the other branch
+
+`scripts/merge_icons.py` copies the private icons into the Icons package, which is in `ios/Packages/` on
+`main` and in `shared/` on `skip`, and each branch ignores only its own copies. After a switch the other
+copies show up as untracked files. The wrapper deletes an untracked file in those two icon folders only when
+`~/.config/keep/icons` holds the very same file. A file that differs (an icon replaced there since the merge)
+stays, and the run stops with "local changes".
 
 ## Install (once per Mac)
 
@@ -142,7 +152,7 @@ once with `launchctl kickstart …`.
 | Notification says | Do |
 |---|---|
 | `… isn't set` / `Can't read the API key file` | Fix `~/.zshenv` or `~/.config/keep/nightly.env` |
-| `The nightly worktree has local changes` | `git -C ~/Developer/keep-nightly status`, then discard the changes there |
+| `The nightly worktree has local changes` | `git -C ~/Developer/keep-nightly status --untracked-files=all`, then discard the changes there |
 | `unit tests failed` / `UI tests failed` / `unit tests and UI tests failed` | Open the `nightly-fix` task named in the status line. A new one has an Orca workspace whose agent is planning only; approve its plan before it changes code. Logs and result bundles are in the worktree's `fastlane/test_output/` |
 | `fix task: <step> failed` | Read the dated log. If it names a `KEEP-<n>` on `main`, start that task by hand; otherwise the backlog task wasn't created or pushed. The nightly still exits failed and tags nothing |
 | `skipped: on battery` | Plug in AC power and keep the lid open. The skip is in `last-run.json` and the dated log; the next night retries all pending changes |
