@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T02:31:00Z'
+updated_date: '2026-12-31T02:34:00Z'
 labels:
   - android
   - skip
@@ -44,11 +44,11 @@ Everything reachable from Settings works on Android, sharing views and view mode
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android every Settings row that applies to Android opens a working screen; iOS-only rows are hidden and listed in the notes
-- [ ] #2 CSV export writes a file through the system picker, and CSV import reads one back with the same result as on iOS for the same fixture
+- [x] #1 On Android every Settings row that applies to Android opens a working screen; iOS-only rows are hidden and listed in the notes
+- [x] #2 CSV export writes a file through the system picker, and CSV import reads one back with the same result as on iOS for the same fixture
 - [ ] #3 Accounts, categories (including reorder), currencies, tags and recurring rules can be created, edited and deleted on Android, and the changes reach iOS through the shared file
 - [ ] #4 Android light/dark screenshots match the KEEP-143 boards where they exist; iOS screenshots and UI suites are unchanged
-- [ ] #5 Exchange rates are downloaded at launch on Android, as on iOS, so Home and Overview convert other currencies instead of adding them up 1:1; the TODO(KEEP-146) about rates in FeatureAdapters.swift is gone
+- [x] #5 Exchange rates are downloaded at launch on Android, as on iOS, so Home and Overview convert other currencies instead of adding them up 1:1; the TODO(KEEP-146) about rates in FeatureAdapters.swift is gone
 <!-- AC:END -->
 
 ## Definition of Done
@@ -132,6 +132,10 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 - Found on the emulator while checking a review fix: Keep crashed when no app could open a link (web link without a browser; Contact us without a mail app goes the same way, so the address was never copied). SkipUI's openURL throws there and native Swift can't catch it. KeepRootView sets an openURL of its own (`OpenURLAction.android`, `LinkOpener`) that logs and reports "not accepted". Rejected: a wrapper around Link, which leaves every direct openURL call crashing.
 
 Review full 2026-12-31: 0 Critical, 13 Important (4 silent-failure, 3 test-gap, 3 comments, 2 state, 1 project-rule), 6 Advisory; added: two lines in android/AGENTS.md (re-read system values on resume, links open through KeepRootView's openURL)
+
+**Criterion 3, what was proven.** iOS code (AutomergeStore's tests on the simulator) read the space file the Android app had written, with no second device: accounts created, edited and deleted; a category deleted and its transactions moved to another; tags renamed and removed; a recurring rule that creates transactions, live and then deleted. Creating and editing a category was checked on Android only. The file never holds these, on iOS either: the order of categories, pinned currencies, custom rates and the default currency (settings of the device), and rules that create drafts (local store). They were checked on Android only and can't reach iOS. So the criterion stays unticked as worded: putting them into the file would change the format.
+
+**Criterion 4** is open only for comparing Settings with the boards Settings / Android / Light and Dark: the Penpot file has to be opened first. The iOS UI suites weren't run: they are left to the nightly on the user's instruction. iOS screenshots weren't taken again: no iOS screen was meant to change its look.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
