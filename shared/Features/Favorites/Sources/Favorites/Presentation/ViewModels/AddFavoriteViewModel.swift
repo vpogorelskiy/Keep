@@ -56,6 +56,9 @@ public final class AddFavoriteViewModel {
     public var description: String = ""
     public var tags: [String] = []
     public private(set) var error: String?
+    /// Whether the form can't be saved yet.
+    ///
+    /// Stays `true` when loading failed, so a favorite that couldn't be read isn't saved as a new one.
     public private(set) var isLoading = true
 
     @ObservationIgnored public lazy var categoryRowViewModel: SelectionRowViewModel = {
@@ -174,6 +177,10 @@ public final class AddFavoriteViewModel {
     }
 
     public func saveFavorite() async -> Bool {
+        guard !isLoading else {
+            Logger.shared.info("[AddFavorite] Not saved: the form hasn't loaded")
+            return false
+        }
         guard isFormValid, let fromAccountId else {
             error = type == .transfer ? Strings.Favorites.errorAccountRequired : Strings.Favorites.errorCategoryRequired
             return false
@@ -316,8 +323,8 @@ private extension AddFavoriteViewModel {
             case .edit(let favoriteId):
                 let existingFavorites = try await deps.getFavoritesUseCase.execute()
                 guard let favorite = existingFavorites.first(where: { $0.id == favoriteId }) else {
+                    Logger.shared.info("[AddFavorite] Favorite \(favoriteId) no longer exists")
                     error = Strings.Favorites.errorFavoriteNotFound
-                    isLoading = false
                     return
                 }
                 editingOriginal = favorite
@@ -360,7 +367,6 @@ private extension AddFavoriteViewModel {
             Logger.shared.error("[AddFavorite] Can't load the form: \(error)")
             deps.analytics.trackError(layer: .presentation, error: error, entityType: .favorite, operation: .read)
             self.error = error.localizedDescription
-            isLoading = false
         }
     }
 

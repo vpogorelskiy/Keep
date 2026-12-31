@@ -64,13 +64,9 @@ enum TransactionRowAction: Identifiable, Equatable {
 
     /// The actions of a swipe to the right.
     ///
-    /// - Parameter offersFavorite: Drafts never offer it: the favorite form reads saved transactions only (ADR 0037).
-    static func leading(
-        isDraft: Bool,
-        offersFavorite: Bool = Constants.offersFavorite
-    ) -> [TransactionRowAction] {
-        if isDraft { return [.confirm] }
-        return offersFavorite ? [.favorite] : []
+    /// Drafts never offer Favorite: the favorite form reads saved transactions only (ADR 0037).
+    static func leading(isDraft: Bool) -> [TransactionRowAction] {
+        isDraft ? [.confirm] : [.favorite]
     }
 
     /// The actions of a swipe to the left, from the row's edge inwards.
@@ -89,16 +85,5 @@ enum TransactionRowAction: Identifiable, Equatable {
         case .copy: .copyTransaction(id: rowId)
         case .delete, .skip: .deleteTransaction(id: rowId)
         }
-    }
-
-    // MARK: - Constants
-
-    enum Constants {
-        // TODO(KEEP-202): offer it on Android once the favorite form is there.
-        #if os(Android)
-        static let offersFavorite = false
-        #else
-        static let offersFavorite = true
-        #endif
     }
 }

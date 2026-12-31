@@ -251,6 +251,32 @@ final class AddFavoriteViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "save")
     }
 
+    func testEditOfAMissingFavoriteNeverSavesANewOne() async {
+        await makeFailedSut(.edit(favoriteId: "gone"))
+        sut.setCategory(categoryId: "cat-1")
+        await waitUntil { self.sut.isFormValid }
+
+        let ok = await sut.saveFavorite()
+
+        XCTAssertFalse(ok)
+        XCTAssertTrue(sut.isLoading)
+        XCTAssertTrue(mockCreateFavorite.createdFavorites.isEmpty)
+    }
+
+    func testEditThatCannotReadTheFavoriteNeverSavesANewOne() async {
+        mockGetFavorites.shouldThrowError = true
+        await makeFailedSut(.edit(favoriteId: "fav-1"))
+        sut.setCategory(categoryId: "cat-1")
+        await waitUntil { self.sut.isFormValid }
+
+        let ok = await sut.saveFavorite()
+
+        XCTAssertFalse(ok)
+        XCTAssertTrue(sut.isLoading)
+        XCTAssertTrue(mockCreateFavorite.createdFavorites.isEmpty)
+        XCTAssertEqual(analytics.errorEvents.first?.parameters["operation"], "read")
+    }
+
     func testDeleteDoesNothingForANewFavorite() async {
         await makeStartedSut(.create(prefill: AddFavoritePrefill()))
 
@@ -327,7 +353,20 @@ final class AddFavoriteViewModelTests: XCTestCase {
 private extension AddFavoriteViewModelTests {
     /// Builds the view model, starts it and waits until it has loaded.
     func makeStartedSut(_ mode: AddFavoriteViewModel.Mode) async {
-        sut = AddFavoriteViewModel(
+        sut = makeSut(mode)
+        appear()
+        await waitUntil { !self.sut.isLoading }
+    }
+
+    /// Starts a form whose load fails, and waits until it says so.
+    func makeFailedSut(_ mode: AddFavoriteViewModel.Mode) async {
+        sut = makeSut(mode)
+        appear()
+        await waitUntil { self.sut.error != nil }
+    }
+
+    func makeSut(_ mode: AddFavoriteViewModel.Mode) -> AddFavoriteViewModel {
+        AddFavoriteViewModel(
             deps: AddFavoriteTestDeps(
                 createFavoriteUseCase: mockCreateFavorite,
                 updateFavoriteUseCase: mockUpdateFavorite,
@@ -343,8 +382,6 @@ private extension AddFavoriteViewModelTests {
             ),
             mode: mode
         )
-        appear()
-        await waitUntil { !self.sut.isLoading }
     }
 
     /// Follows the data as the screen does while it's shown.

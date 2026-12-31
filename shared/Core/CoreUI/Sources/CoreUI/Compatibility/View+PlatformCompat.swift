@@ -326,6 +326,18 @@ public extension View {
         #endif
     }
 
+    /// Makes room for the system keyboard, which takes the place of this view on Android.
+    ///
+    /// Android resizes a sheet above the keyboard and ignores `ignoresSafeArea(.keyboard)`, so an on-screen keypad
+    /// would squeeze the rest of a form. Does nothing on iOS, where the keyboard covers it.
+    func hiddenBehindKeyboard() -> some View {
+        #if os(Android)
+        composeModifier { KeyboardHiddenModifier() }
+        #else
+        self
+        #endif
+    }
+
     /// Places a screen's search bar while `isPresented`: above the keyboard, or on Android at the top, instead of
     /// the navigation bar.
     func screenSearchBar<Bar: View>(
