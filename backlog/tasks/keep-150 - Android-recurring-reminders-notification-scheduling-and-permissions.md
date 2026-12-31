@@ -1,10 +1,11 @@
 ---
 id: KEEP-150
 title: 'Android recurring reminders: notification scheduling and permissions'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-23T09:57:00Z'
+updated_date: '2026-12-31T07:23:00Z'
 labels:
   - android
   - skip
@@ -47,3 +48,36 @@ Recurring-transaction reminders fire on Android at the same moments as on iOS (`
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**Approach.** The shared `RecurringReminderScheduler` decides what is reminded and when; Android gets the pieces behind KEEP-137's seam. Decision record: ADR 0091.
+
+1. **Shared (Recurring, both platforms)**
+   - `ResolveRecurringReminderUseCase` (RecurringApi, implemented in Recurring): what a tapped reminder opens (generator run, then draft, else transaction, else unavailable; nothing while the space can't be opened). Moved out of iOS's `DraftNotificationRouter`, so both apps open the same thing. The router keeps its behavior.
+   - `RecurringRemindersScheduling.permissionUpdates()`: the permission each time the scheduler read it again. The reminder section follows it instead of `scenePhase`: behind App lock the views stand still, so a scene phase that goes active, background, active is no change for `.task(id:)` and the red footnote would stay after a trip to the settings.
+   - `RepeatSettingsSection.openNotificationSettings()` goes through `UIApplication.open`; Android wording for the two notifications-off texts.
+2. **`android/Sources/ReminderAlarms`** (plain Swift, tested in CI like SpeechInput): `AndroidReminderCenter`, the `RecurringReminderNotificationCentering` over a small `ReminderAlarmService`. It keeps the reminders in a file, sets one alarm for the earliest, posts what is due when it fires and sets the next. Permission mapping is there too.
+3. **App:** Kotlin for AlarmManager, the notification with its channel and icon, the receiver (alarm, boot, time, time zone, update), the POST_NOTIFICATIONS prompt; a tap router; wiring in `Composition/` and `AndroidLaunchTasks`; the row shows.
+4. Docs: ADR 0091, android/README.md, ARCHITECTURE, UI_STRUCTURE, Recurring README, lint lists. Privacy policy check.
+
+**Alarms.** For the earliest reminder: `setWindow` with the 10-minute minimum, and `setAndAllowWhileIdle` for a phone in Doze, which holds window alarms back. The first one posts, the second finds nothing left. No exact-alarm permission. While the process lives a timer posts on time.
+
+**Failure paths**
+- Rules or reminders can't be read: pending ones stay (existing, logged and tracked).
+- The reminder file can't be written: `add` throws, the scheduler logs and tracks it. A failed removal is logged; the list in memory is right while the process lives.
+- The reminder file can't be read: logged, start with none; the next launch or foreground fills it again.
+- An alarm can't be set: `add` throws (logged, tracked).
+- Notifications off (permission, the app's switch or the channel): the existing red footnote and alert; a reminder that falls due is dropped and logged.
+- The prompt can't be shown or the activity goes away: logged, counts as not asked.
+- The phone was off or the alarm late: posted while the due day lasts (plus one hour), dropped and logged after that, because the text says "today".
+- The settings can't be opened: logged.
+- A tap on a reminder whose rule or occurrence is gone: the existing toast "Couldn't open this transaction". Space unavailable: nothing opens, logged.
+- Force stop: Android removes the alarms and starts nothing until the user opens Keep; the launch sets them again.
+
+**Tests per AC**
+- #1: `AndroidReminderCenterTests` (what is posted, when, after a restart, a time-zone change, late, removal, write failure); emulator: a real reminder, reboot, time-zone change, clock change, app update, delete, force stop.
+- #2: `ResolveRecurringReminderUseCaseTests` on both platforms (draft, transaction, unavailable, cancelled, space unavailable), `DraftNotificationRouterTests` stay green; emulator: cold tap, warm tap, tap with App lock.
+- #3: `RepeatSettingsViewModelTests` (existing denied states, permission updates), `RecurringReminderSchedulerTests` on both platforms, permission mapping tests; emulator: deny, Open Settings, allow, return, with and without App lock.
+<!-- SECTION:PLAN:END -->
