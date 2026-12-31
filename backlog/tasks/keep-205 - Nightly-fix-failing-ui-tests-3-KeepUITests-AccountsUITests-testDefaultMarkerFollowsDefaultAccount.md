@@ -3,9 +3,11 @@ id: KEEP-205
 title: >-
   Nightly: fix failing ui tests (3):
   KeepUITests/AccountsUITests/testDefaultMarkerFollowsDefaultAccount()
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-31T02:33:00Z'
+updated_date: '2026-12-31T02:35:00Z'
 labels:
   - nightly-fix
   - tech
@@ -55,3 +57,39 @@ UI tests:
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Findings
+
+No app bug and no code regression found. The three failures are UI-test timeouts on an overloaded Mac.
+
+- UI run: 8564 s for 216 tests; the earlier runs since 2026-12-12 took 5157-5314 s. Some suites ran 2-2.5x slower.
+- Load average right after the run (03:34): 13 / 45 / 99 (1/5/15 min) on 8 cores, 16 GB RAM, 10 of 11 GB swap used.
+- KEEP-146, KEEP-201 and KEEP-202 Android work ran during the nightly: Gradle builds from 01:21 to 03:31 and an emulator. The machine-wide xcodebuild lock does not cover Gradle, the emulator or Android Swift builds.
+- testDefaultMarkerFollowsDefaultAccount: the recording shows the star moving within ~1.5 s. One label query took over 2 s, so the 3 s wait expired; the failure message itself prints the correct labels.
+- testPeriodMenuSwitchesToWeek: the title already read "Dec 27, 2026 - Jan 2, 2027". The single predicate check took over 4 s of the 5 s wait.
+- testPickedIconIsSavedAndSelectedOnEdit: saving took ~20 s from the tap (app log: the document write alone took ~15 s; in the other test a save took under 1 s). The row appeared after the 5 s wait had expired; it is in the failure's hierarchy snapshot.
+
+The load is correlated in time, not reproduced: the slow save has not been re-created on an idle machine.
+
+### Plan
+
+1. `KeepUITests/Support/BaseUITest.swift`: raise the default timeout of `waitFor` and `waitForButton` from 5 s to 30 s. Both assert existence and return as soon as the element appears, so passing runs are not slower; a real failure takes up to 25 s longer to report.
+2. `KeepUITests/AccountsUITests.swift`: `waitForLabel` default 3 s to 30 s; same for the "Set as Default" wait and the row-order `waitUntil` in testDefaultMarkerFollowsDefaultAccount.
+3. `KeepUITests/OverviewUITests.swift`: period-change expectation 5 s to 30 s.
+4. Run the three tests, then lint. No app code changes.
+
+Rejected: changing app code (no defect found); retrying failed tests in the nightly (hides real flakiness).
+
+Not in this task (follow-up, if wanted): make Android builds and the emulator take the machine-wide lock or wait while the nightly runs. It lives on `skip`, and timeouts alone will not protect the other 213 tests from the same load.
+
+### Failure paths
+No app behaviour changes. A real UI defect still fails the same assertion, only later. If the load is worse than on 2026-12-31, these or other tests can fail again.
+
+### Tests per AC
+- AC1: `ui_test_suite suite:AccountsUITests test:testDefaultMarkerFollowsDefaultAccount`
+- AC2: `ui_test_suite suite:OverviewUITests test:testPeriodMenuSwitchesToWeek`
+- AC3: `ui_test_suite suite:AccountsUITests test:testPickedIconIsSavedAndSelectedOnEdit`
+<!-- SECTION:PLAN:END -->
