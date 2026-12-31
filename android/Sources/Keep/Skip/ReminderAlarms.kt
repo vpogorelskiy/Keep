@@ -97,6 +97,8 @@ internal object ReminderAlarms {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(tap(context, identifier, ruleId, day))
             .setAutoCancel(true)
+            // A group of its own: Android bundles ungrouped notifications, and a tap on a bundle only starts the app.
+            .setGroup(identifier)
             .build()
         context.getSystemService(NotificationManager::class.java).notify(identifier, 0, notification)
     }

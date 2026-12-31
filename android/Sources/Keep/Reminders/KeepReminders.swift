@@ -33,6 +33,7 @@ import SkipFuse
             CoreUtilities.Logger.shared.error("[Reminders] A tapped reminder has no valid day: \(day)")
             return
         }
+        CoreUtilities.Logger.shared.info("[Reminders] Tapped: rule \(ruleId), \(day)")
         MainActor.assumeIsolated {
             Container.shared.reminderTapRouter()
                 .open(RecurrenceReference(ruleId: ruleId, occurrenceDay: occurrenceDay))

@@ -19,6 +19,8 @@ ADR 0081.
 - **The text is iOS's, without an amount, as the notification's title.** Its visibility is private: whether the lock screen of the
   phone shows it is the phone's setting for sensitive notifications, as "Show Previews" is on iOS. App lock doesn't change that, on
   either platform.
+- **Each reminder is a group of its own.** Android bundles two or more ungrouped notifications of an app, and a tap on the
+  bundle only starts the app, without saying which one was meant.
 - **A tap waits for the unlock.** The receiver of the tap only resolves the target; `MainTabView` opens it, and its views don't
   update behind App lock (ADR 0090).
 - **"Denied" is worked out.** Android doesn't say whether it was ever asked, so Keep stores that the prompt was answered, together with the

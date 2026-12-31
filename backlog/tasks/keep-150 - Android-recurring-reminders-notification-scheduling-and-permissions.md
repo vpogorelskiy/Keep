@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T07:38:00Z'
+updated_date: '2026-12-31T08:32:00Z'
 labels:
   - android
   - skip
@@ -90,4 +90,12 @@ Rejected: a WorkManager schedule (SkipUI's notification center), the scheduling 
 Privacy policy: checked, its line on notifications ("created on your device") is true for Android as well; no change in any language.
 A rule has no "pause": Remind me off, an end date and deleting are what stops its reminders.
 KeepApp.onStop posted a notification name that only exists on Android, so the module did not compile for iOS (from KEEP-149; the Gradle build logs it and goes on). Guarded with #if os(Android) here, one line.
+
+Checked on the emulator (API 34, debug build), 2026-12-31:
+- AC #1: reminder at 9:00 after a reboot without opening Keep, into a dead process: posted once, 201 s late. With Keep running: 0 s. In forced Doze: 67 s late, phone still idle (the window alarm had been pushed back about an hour, so the second alarm is needed). Time-zone change (New York and back) keeps 9:00 local; clock change, app update: alarms set again. Remind me off, a new time and deleting the rule: the alarms follow, the file is empty after a delete. Force stop: no alarm left, nothing posted; opening Keep posted the reminder of that day and set the next.
+- AC #2: cold tap, warm tap over an open Add form, over Settings, and with App lock on (warm and with the process killed): the draft form opens on Transactions, after the unlock when locked. Deleted rule: the toast.
+- AC #3: prompt on the first Remind me; denied: red footnote, alert with Open Settings, which opens the notification settings of Keep; allowed there and back: the footnote is gone, also behind App lock.
+- Lock screen of the phone: the text with "show sensitive notifications" on, only "Keep" with it off.
+Found and fixed on the way: a tap kept an already open form (sheet identity); Android bundles two or more reminders and a tap on the bundle only starts the app (each reminder is its own group now); the toast of the Android tab view was squeezed to its icon (since KEEP-144).
+Follow-up, both platforms: the toast "Couldn't open this transaction" after a tap is under an open Settings or form sheet, so it is not seen there. Left as on iOS.
 <!-- SECTION:NOTES:END -->

@@ -51,8 +51,9 @@ struct MainTabView: View {
             if !(selectedTab == .transactions && transactions.isSearchActive) {
                 addButton
             }
+            // The toast's space: SkipUI gives an overlay no more height than the view under it has.
             Color.clear
-                .frame(height: 0)
+                .frame(height: Constants.toastAreaHeight)
                 .toast($toast)
                 .padding(.bottom, Constants.navigationBarHeight)
             if recovery.isShowing {
@@ -67,6 +68,8 @@ struct MainTabView: View {
         .environment(\.truncationMode, .tail)
         .sheet(item: $presentedForm) { presented in
             TransactionFormSheet(form: presented.form)
+                // A tapped reminder can replace an open form. Without this the sheet keeps the state of the first one.
+                .id(presented.id)
                 .sheetEdgeBackground()
         }
         .sheet(item: $presentedFavoriteForm) { presented in
@@ -228,6 +231,8 @@ struct MainTabView: View {
 
     private enum Constants {
         static var navigationBarHeight: CGFloat { 64 }
+        /// Two lines of text at a large font size.
+        static var toastAreaHeight: CGFloat { 160 }
         /// Centres the button in the 64 dp navigation bar.
         static var addButtonBottomPadding: CGFloat { 8 }
     }
