@@ -1,3 +1,4 @@
+#if os(iOS)
 @testable import AppLock
 import AppLockApi
 import LocalAuthentication
@@ -26,3 +27,4 @@ final class LocalDeviceAuthenticatorTests: XCTestCase {
         XCTAssertNil(LocalDeviceAuthenticator.availability(whenCanEvaluateFailedWith: foreign))
     }
 }
+#endif

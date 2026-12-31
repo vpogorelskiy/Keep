@@ -10,8 +10,8 @@ import XCTest
 final class AppLockControllerTests: XCTestCase {
     // MARK: - Public Methods
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         authenticator = FakeDeviceAuthenticator()
         storage = InMemoryUserDefaultsStorage()
         analytics = SpyAnalyticsService()
@@ -136,6 +136,27 @@ final class AppLockControllerTests: XCTestCase {
 
         await waitUntil { sut.state == .unlocked }
         XCTAssertEqual(authenticator.reasons.count, 2)
+    }
+
+    /// Android 9 and 10 ask for the PIN on a screen of its own, which sends the app to the background.
+    func testCancellingAPromptThatLeavesTheAppDoesNotPromptAgainByItself() async {
+        authenticator.promptMayLeaveApp = true
+        authenticator.holdsPrompts = true
+        authenticator.results = [.cancelled]
+        let sut = makeStartedLockedSUT()
+        sut.sceneDidChange(to: .active)
+        await waitUntil { sut.isAuthenticating && authenticator.reasons.count == 1 }
+
+        sut.sceneDidChange(to: .inactive)
+        sut.sceneDidChange(to: .background)
+        authenticator.finishPendingPrompt()
+        await waitUntil { !sut.isAuthenticating }
+        sut.sceneDidChange(to: .active)
+        // Let a (wrong) second automatic prompt start, if there were one.
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        XCTAssertEqual(sut.state, .locked)
+        XCTAssertEqual(authenticator.reasons.count, 1)
     }
 
     func testFailedUnlockStaysLocked() async {
@@ -312,6 +333,21 @@ final class AppLockControllerTests: XCTestCase {
         XCTAssertEqual(sut.state, .unlocked, "Turning it on doesn't lock the app that's in use")
         XCTAssertEqual(analytics.events.last?.name, "app_lock_changed")
         XCTAssertEqual(analytics.events.last?.parameters["enabled"], "true")
+    }
+
+    func testEnabledChangeHandlerRunsForEveryChangeOnly() async {
+        let sut = makeSUT()
+        var changes: [Bool] = []
+        sut.onEnabledChange = { changes.append($0) }
+        sut.start()
+
+        _ = await sut.setEnabled(true, reason: "on")
+        _ = await sut.setEnabled(true, reason: "on")
+        XCTAssertEqual(changes, [true])
+
+        authenticator.availabilityValue = .unavailable
+        sut.refreshAvailability()
+        XCTAssertEqual(changes, [true, false], "a removed passcode turns it off too")
     }
 
     func testCancelledAuthenticationKeepsTheSetting() async {

@@ -1,3 +1,4 @@
+#if os(iOS)
 import AppLockApi
 import CoreUtilities
 import Foundation
@@ -67,3 +68,4 @@ private extension LocalDeviceAuthenticator {
         }
     }
 }
+#endif

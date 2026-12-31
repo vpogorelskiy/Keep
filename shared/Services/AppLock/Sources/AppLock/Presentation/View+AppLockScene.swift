@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -91,3 +92,4 @@ private extension AppLockScenePhase {
         }
     }
 }
+#endif

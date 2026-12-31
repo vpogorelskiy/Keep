@@ -1,4 +1,5 @@
 import AppLockApi
+import CoreUtilities
 import Foundation
 
 /// A monotonic clock for measuring time in the background. Changing the device's date and time
@@ -8,14 +9,25 @@ public protocol AppLockClock {
     var now: TimeInterval { get }
 }
 
-/// `CLOCK_MONOTONIC`: time since boot that keeps counting while the device sleeps (the clock behind
-/// Swift's `ContinuousClock`). Not `ProcessInfo.systemUptime`: it stops while the phone sleeps, so a
-/// phone left locked for an hour could come back with a minute counted and skip the Require delay.
+/// Time since boot that keeps counting while the device sleeps, the clock behind Swift's `ContinuousClock`:
+/// `CLOCK_MONOTONIC` on Apple's systems, `CLOCK_BOOTTIME` on Android, whose `CLOCK_MONOTONIC` stops. Not
+/// `ProcessInfo.systemUptime`: it stops while the phone sleeps, so a phone left locked for an hour could come back
+/// with a minute counted and skip the Require delay.
 struct ContinuousUptimeClock: AppLockClock {
     // MARK: - Public Variables
 
+    /// Not a number when the clock can't be read; ``AppLockPolicy`` locks then.
     var now: TimeInterval {
-        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / Constants.nanosecondsPerSecond
+        #if canImport(Darwin)
+        return TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / Constants.nanosecondsPerSecond
+        #else
+        var time = timespec()
+        guard clock_gettime(CLOCK_BOOTTIME, &time) == 0 else {
+            Logger.shared.error("[AppLock] The clock can't be read")
+            return .nan
+        }
+        return TimeInterval(time.tv_sec) + TimeInterval(time.tv_nsec) / Constants.nanosecondsPerSecond
+        #endif
     }
 
     // MARK: - Constants
@@ -44,9 +56,13 @@ struct AppLockPolicy {
     }
 
     /// Whether returning to the foreground at `time` needs an unlock.
+    ///
+    /// Only a trip that is known to be shorter than the delay needs none: a time that isn't a number or runs
+    /// backwards locks.
     func shouldLock(at time: TimeInterval, delay: AppLockDelay) -> Bool {
         guard let backgroundedAt else { return false }
-        return time - backgroundedAt >= delay.interval
+        let elapsed = time - backgroundedAt
+        return !(elapsed >= 0 && elapsed < delay.interval)
     }
 
     /// Back in the foreground: the next trip to the background starts a new count.

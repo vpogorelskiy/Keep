@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Analytics
 import AppLockApi
 import Assets
@@ -48,14 +51,21 @@ public final class AppLockController {
             onStateChange?(state)
         }
     }
-    public private(set) var isEnabled = false
+    public private(set) var isEnabled = false {
+        didSet {
+            guard isEnabled != oldValue else { return }
+            onEnabledChange?(isEnabled)
+        }
+    }
     public private(set) var delay: AppLockDelay = .immediately
     public private(set) var availability: AppLockAvailability = .unavailable
     /// A system authentication prompt is on screen (it makes the app inactive).
     public private(set) var isAuthenticating = false
     /// Called synchronously after every state change, before the setter returns: the privacy cover
-    /// must be up before the app switcher snapshot takes one. ``AppLockWindowPresenter`` sets it.
+    /// must be up before the app switcher snapshot takes one. The platform's lock window sets it.
     @ObservationIgnored public var onStateChange: ((AppLockState) -> Void)?
+    /// Called synchronously after App lock was turned on or off, before the setter returns.
+    @ObservationIgnored public var onEnabledChange: ((Bool) -> Void)?
 
     // MARK: - Constructors
 
@@ -92,8 +102,11 @@ public final class AppLockController {
             }
         case .background:
             policy.didEnterBackground(at: deps.clock.now)
-            // Coming back is a new visit: Face ID may start by itself again, even after a cancel.
-            hasPromptedSinceLock = false
+            // Coming back is a new visit: Face ID may start by itself again, even after a cancel. Not when our own
+            // prompt covers the app: cancelling it would start the next one, forever.
+            if !(isAuthenticating && deps.authenticator.promptMayLeaveApp) {
+                hasPromptedSinceLock = false
+            }
             if state == .unlocked {
                 state = .privacyCovered
             }

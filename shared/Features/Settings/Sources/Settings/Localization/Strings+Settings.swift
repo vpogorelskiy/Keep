@@ -185,17 +185,55 @@ extension Strings {
             bundle: .module
         ).resolvingAppName()
 
-        public static let appLockFootnotePasscode = String(
-            localized: "settings.app_lock_footnote_passcode",
-            defaultValue: "Asks for your passcode to open {appName}. Siri can still add drafts while it’s locked.",
+        public static let appLockFootnoteFingerprint = String(
+            localized: "settings.app_lock_footnote_fingerprint",
+            defaultValue: "Asks for your fingerprint or your screen lock to open {appName}.",
             bundle: .module
         ).resolvingAppName()
 
-        public static let appLockUnavailable = String(
-            localized: "settings.app_lock_unavailable",
-            defaultValue: "To use App lock, set a passcode in the iOS Settings app.",
+        public static let appLockFootnoteFace = String(
+            localized: "settings.app_lock_footnote_face",
+            defaultValue: "Asks for your face or your screen lock to open {appName}.",
             bundle: .module
-        )
+        ).resolvingAppName()
+
+        public static let appLockFootnoteBiometrics = String(
+            localized: "settings.app_lock_footnote_biometrics",
+            defaultValue: "Asks for biometrics or your screen lock to open {appName}.",
+            bundle: .module
+        ).resolvingAppName()
+
+        public static let appLockFootnotePasscode: String = {
+            #if os(Android)
+            String(
+                localized: "settings.app_lock_footnote_passcode.android",
+                defaultValue: "Asks for your screen lock to open {appName}.",
+                bundle: .module
+            ).resolvingAppName()
+            #else
+            String(
+                localized: "settings.app_lock_footnote_passcode",
+                defaultValue: "Asks for your passcode to open {appName}. Siri can still add drafts while it’s locked.",
+                bundle: .module
+            ).resolvingAppName()
+            #endif
+        }()
+
+        public static let appLockUnavailable: String = {
+            #if os(Android)
+            String(
+                localized: "settings.app_lock_unavailable.android",
+                defaultValue: "To use App lock, set a screen lock in your device’s settings.",
+                bundle: .module
+            )
+            #else
+            String(
+                localized: "settings.app_lock_unavailable",
+                defaultValue: "To use App lock, set a passcode in the iOS Settings app.",
+                bundle: .module
+            )
+            #endif
+        }()
 
         public static let appLockDelayFootnote = String(
             localized: "settings.app_lock_delay_footnote",

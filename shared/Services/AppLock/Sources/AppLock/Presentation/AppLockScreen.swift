@@ -68,28 +68,30 @@ struct AppLockScreen: View {
         case .faceID: Strings.AppLock.unlockWithFaceID
         case .touchID: Strings.AppLock.unlockWithTouchID
         case .opticID: Strings.AppLock.unlockWithOpticID
-        case .passcode, nil: Strings.AppLock.unlock
+        // Android's own prompt names the method (design/android.md).
+        case .fingerprint, .face, .biometrics, .passcode, nil: Strings.AppLock.unlock
         }
     }
 
     private var unlockIcon: String {
         switch method {
-        case .faceID: Icons.AppLock.faceID
-        case .touchID: Icons.AppLock.touchID
+        case .faceID, .face: Icons.AppLock.faceID
+        case .touchID, .fingerprint, .biometrics: Icons.AppLock.touchID
         case .opticID: Icons.AppLock.opticID
         case .passcode, nil: Icons.AppLock.passcode
         }
     }
 }
 
-/// The app's own icon with the iOS corner shape, as on the About screen.
+/// The app's own icon with rounded corners, as on the About screen.
 struct AppIconView: View {
     // MARK: - UI Structure
 
     var body: some View {
-        if let icon = Self.primaryIcon {
-            Image(uiImage: icon)
+        if let icon = appInfo.icon {
+            icon
                 .resizable()
+                .scaledToFit()
                 .frame(width: Constants.size, height: Constants.size)
                 .clipShape(shape)
                 .overlay(shape.stroke(AppColors.separator, lineWidth: Constants.outlineWidth))
@@ -99,19 +101,12 @@ struct AppIconView: View {
 
     // MARK: - Private Variables
 
+    @Environment(\.appInfo)
+    private var appInfo
+
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Constants.cornerRadius, style: .continuous)
     }
-
-    private static let primaryIcon: UIImage? = {
-        guard
-            let icons = Bundle.main.infoDictionary?[Constants.iconsKey] as? [String: Any],
-            let primaryIcon = icons[Constants.primaryIconKey] as? [String: Any],
-            let iconFiles = primaryIcon[Constants.iconFilesKey] as? [String],
-            let iconName = iconFiles.last
-        else { return nil }
-        return UIImage(named: iconName)
-    }()
 
     // MARK: - Constants
 
@@ -119,9 +114,6 @@ struct AppIconView: View {
         static let size: CGFloat = 96
         static let cornerRadius: CGFloat = 22
         static let outlineWidth: CGFloat = 1
-        static let iconsKey = "CFBundleIcons"
-        static let primaryIconKey = "CFBundlePrimaryIcon"
-        static let iconFilesKey = "CFBundleIconFiles"
     }
 }
 
@@ -143,16 +135,16 @@ struct PrivacyCoverView: View {
 }
 
 /// What the App lock window shows for each state.
-struct AppLockRootView: View {
+public struct AppLockRootView: View {
     // MARK: - Constructors
 
-    init(controller: AppLockController) {
+    public init(controller: AppLockController) {
         self.controller = controller
     }
 
     // MARK: - UI Structure
 
-    var body: some View {
+    public var body: some View {
         content
             // A window of its own doesn't inherit the theme `AppRootView` applies.
             .preferredColorScheme(AppColorScheme(rawValue: storedThemeRaw)?.colorScheme)

@@ -49,6 +49,23 @@ final class AppLockPolicyTests: XCTestCase {
         XCTAssertFalse(policy.shouldLock(at: 1_000, delay: .immediately))
     }
 
+    func testAnUnreadableClockLocks() {
+        var unreadableStart = AppLockPolicy()
+        unreadableStart.didEnterBackground(at: .nan)
+        var unreadableEnd = AppLockPolicy()
+        unreadableEnd.didEnterBackground(at: 100)
+
+        XCTAssertTrue(unreadableStart.shouldLock(at: 101, delay: .fiveMinutes))
+        XCTAssertTrue(unreadableEnd.shouldLock(at: .nan, delay: .fiveMinutes))
+    }
+
+    func testAClockThatRunsBackwardsLocks() {
+        var policy = AppLockPolicy()
+        policy.didEnterBackground(at: 100)
+
+        XCTAssertTrue(policy.shouldLock(at: 99, delay: .fiveMinutes))
+    }
+
     func testDelayIntervals() {
         XCTAssertEqual(AppLockDelay.immediately.interval, 0)
         XCTAssertEqual(AppLockDelay.oneMinute.interval, 60)

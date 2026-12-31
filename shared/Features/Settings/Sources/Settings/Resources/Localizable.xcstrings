@@ -8573,6 +8573,666 @@
           }
         }
       }
+    },
+    "settings.app_lock_footnote_fingerprint" : {
+      "comment" : "Footnote under the App lock toggle on Android phones with a fingerprint reader. 'Screen lock' is Android's name for the PIN, pattern or password. {appName} is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při otevření {appName} vyžaduje otisk prstu nebo zámek obrazovky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver dit fingeraftryk eller din skærmlås for at åbne {appName}."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach deinem Fingerabdruck oder der Displaysperre, um {appName} zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your fingerprint or your screen lock to open {appName}."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your fingerprint or your screen lock to open {appName}."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide tu huella digital o el bloqueo de pantalla para abrir {appName}."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysyy sormenjälkeä tai näytön lukitusta, kun {appName} avataan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande votre empreinte digitale ou le verrouillage de l’écran pour ouvrir {appName}."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A {appName} megnyitásához ujjlenyomat vagy a képernyőzár feloldása szükséges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede l’impronta o il blocco schermo per aprire {appName}."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever fingeravtrykket ditt eller skjermlåsen for å åpne {appName}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraagt om je vingerafdruk of je schermvergrendeling om {appName} te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga odcisku palca lub blokady ekranu, aby otworzyć {appName}."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede a impressão digital ou o bloqueio de ecrã para abrir o {appName}."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede a impressão digital ou o bloqueio de tela para abrir o {appName}."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cere amprenta sau blocarea ecranului pentru a deschide {appName}."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивает отпечаток пальца или блокировку экрана при открытии {appName}."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri otvorení {appName} vyžaduje odtlačok prsta alebo zámku obrazovky."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži otisak prsta ili zaključavanje ekrana za otvaranje aplikacije {appName}."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver ditt fingeravtryck eller skärmlåset för att öppna {appName}."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитує відбиток пальця або блокування екрана під час відкриття {appName}."
+          }
+        }
+      }
+    },
+    "settings.app_lock_footnote_face" : {
+      "comment" : "Footnote under the App lock toggle on Android phones with face unlock only. 'Screen lock' is Android's name for the PIN, pattern or password. {appName} is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při otevření {appName} vyžaduje rozpoznání obličeje nebo zámek obrazovky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver dit ansigt eller din skærmlås for at åbne {appName}."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach deinem Gesicht oder der Displaysperre, um {appName} zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your face or your screen lock to open {appName}."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your face or your screen lock to open {appName}."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide tu cara o el bloqueo de pantalla para abrir {appName}."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysyy kasvoja tai näytön lukitusta, kun {appName} avataan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande votre visage ou le verrouillage de l’écran pour ouvrir {appName}."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A {appName} megnyitásához arcfelismerés vagy a képernyőzár feloldása szükséges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede il volto o il blocco schermo per aprire {appName}."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever ansiktet ditt eller skjermlåsen for å åpne {appName}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraagt om je gezicht of je schermvergrendeling om {appName} te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga rozpoznania twarzy lub blokady ekranu, aby otworzyć {appName}."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede o rosto ou o bloqueio de ecrã para abrir o {appName}."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede o rosto ou o bloqueio de tela para abrir o {appName}."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cere recunoașterea feței sau blocarea ecranului pentru a deschide {appName}."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивает распознавание лица или блокировку экрана при открытии {appName}."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri otvorení {appName} vyžaduje rozpoznanie tváre alebo zámku obrazovky."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži prepoznavanje lica ili zaključavanje ekrana za otvaranje aplikacije {appName}."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver ditt ansikte eller skärmlåset för att öppna {appName}."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитує розпізнавання обличчя або блокування екрана під час відкриття {appName}."
+          }
+        }
+      }
+    },
+    "settings.app_lock_footnote_biometrics" : {
+      "comment" : "Footnote under the App lock toggle on Android phones that can use a fingerprint or a face. 'Screen lock' is Android's name for the PIN, pattern or password. {appName} is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při otevření {appName} vyžaduje biometrické ověření nebo zámek obrazovky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver biometri eller din skærmlås for at åbne {appName}."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach biometrischen Daten oder der Displaysperre, um {appName} zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for biometrics or your screen lock to open {appName}."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for biometrics or your screen lock to open {appName}."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide datos biométricos o el bloqueo de pantalla para abrir {appName}."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysyy biometrista tunnistetta tai näytön lukitusta, kun {appName} avataan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande la biométrie ou le verrouillage de l’écran pour ouvrir {appName}."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A {appName} megnyitásához biometrikus azonosítás vagy a képernyőzár feloldása szükséges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede la biometria o il blocco schermo per aprire {appName}."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever biometri eller skjermlåsen for å åpne {appName}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraagt om biometrie of je schermvergrendeling om {appName} te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga danych biometrycznych lub blokady ekranu, aby otworzyć {appName}."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede a biometria ou o bloqueio de ecrã para abrir o {appName}."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede a biometria ou o bloqueio de tela para abrir o {appName}."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cere date biometrice sau blocarea ecranului pentru a deschide {appName}."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивает биометрию или блокировку экрана при открытии {appName}."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri otvorení {appName} vyžaduje biometrické overenie alebo zámku obrazovky."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži biometriju ili zaključavanje ekrana za otvaranje aplikacije {appName}."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver biometri eller skärmlåset för att öppna {appName}."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитує біометричні дані або блокування екрана під час відкриття {appName}."
+          }
+        }
+      }
+    },
+    "settings.app_lock_footnote_passcode.android" : {
+      "comment" : "Footnote under the App lock toggle on Android devices without biometrics. 'Screen lock' is Android's name for the PIN, pattern or password. {appName} is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při otevření {appName} vyžaduje zámek obrazovky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver din skærmlås for at åbne {appName}."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach der Displaysperre, um {appName} zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your screen lock to open {appName}."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for your screen lock to open {appName}."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide el bloqueo de pantalla para abrir {appName}."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysyy näytön lukitusta, kun {appName} avataan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande le verrouillage de l’écran pour ouvrir {appName}."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A {appName} megnyitásához a képernyőzár feloldása szükséges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede il blocco schermo per aprire {appName}."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever skjermlåsen for å åpne {appName}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraagt om je schermvergrendeling om {appName} te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga blokady ekranu, aby otworzyć {appName}."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede o bloqueio de ecrã para abrir o {appName}."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pede o bloqueio de tela para abrir o {appName}."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cere blocarea ecranului pentru a deschide {appName}."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашивает блокировку экрана при открытии {appName}."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri otvorení {appName} vyžaduje zámku obrazovky."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži zaključavanje ekrana za otvaranje aplikacije {appName}."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver skärmlåset för att öppna {appName}."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запитує блокування екрана під час відкриття {appName}."
+          }
+        }
+      }
+    },
+    "settings.app_lock_unavailable.android" : {
+      "comment" : "Footnote under the disabled App lock toggle when an Android device has no screen lock (PIN, pattern or password).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zámek aplikace nastavte zámek obrazovky v nastavení zařízení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstil en skærmlås i enhedens indstillinger for at bruge applås."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in den Geräteeinstellungen eine Displaysperre fest, um die App-Sperre zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use App lock, set a screen lock in your device’s settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use App lock, set a screen lock in your device’s settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para usar el bloqueo de la app, configura un bloqueo de pantalla en los ajustes del dispositivo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota sovelluslukitus käyttöön asettamalla näytön lukitus laitteen asetuksissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour utiliser le verrouillage, définissez un verrouillage de l’écran dans les paramètres de l’appareil."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az alkalmazászár használatához állítson be képernyőzárat az eszköz beállításaiban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per usare il blocco app, imposta un blocco schermo nelle impostazioni del dispositivo."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angi en skjermlås i enhetsinnstillingene for å bruke applås."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel een schermvergrendeling in via de apparaatinstellingen om appvergrendeling te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby używać blokady aplikacji, ustaw blokadę ekranu w ustawieniach urządzenia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para usar o bloqueio da app, defina um bloqueio de ecrã nas definições do dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para usar o bloqueio do app, defina um bloqueio de tela nas configurações do dispositivo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentru a folosi blocarea aplicației, setează o blocare a ecranului în setările dispozitivului."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы включить блокировку, настройте блокировку экрана в настройках устройства."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak chcete používať zámok aplikácie, nastavte zámku obrazovky v nastaveniach zariadenia."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da bi koristio zaključavanje aplikacije, podesi zaključavanje ekrana u podešavanjima uređaja."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ in ett skärmlås i enhetens inställningar för att använda applås."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб увімкнути блокування, налаштуйте блокування екрана в налаштуваннях пристрою."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -12,6 +12,7 @@ final class FakeDeviceAuthenticator: DeviceAuthenticating {
     var results: [DeviceAuthenticationResult] = []
     var defaultResult: DeviceAuthenticationResult = .success
     var holdsPrompts = false
+    var promptMayLeaveApp = false
     private(set) var reasons: [String] = []
 
     // MARK: - Public Methods

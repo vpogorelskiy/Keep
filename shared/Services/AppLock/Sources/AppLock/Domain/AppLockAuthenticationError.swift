@@ -1,6 +1,6 @@
 import Foundation
 
-/// A Face ID or passcode check that failed for a technical reason.
+/// A biometric or passcode check that failed for a technical reason.
 ///
 /// A cancel or a missing passcode is not one. The error is reported to analytics so real devices show
 /// how often it happens. The user sees nothing: the toggle snaps back, or the lock screen stays.
@@ -15,7 +15,7 @@ struct AppLockAuthenticationError: CustomNSError, Equatable {
     static let errorDomain = "AppLock.Authentication"
 
     let stage: Stage
-    /// The `LAError.Code` (or other error code) LocalAuthentication gave.
+    /// The system's error code: `LAError.Code` on iOS, `BiometricPrompt`'s on Android.
     let code: Int
 
     var errorCode: Int { code }

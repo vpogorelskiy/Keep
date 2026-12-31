@@ -16,6 +16,7 @@ final class ContinuousUptimeClockTests: XCTestCase {
         XCTAssertLessThan(elapsed, 5)
     }
 
+    #if canImport(Darwin)
     func testIncludesTimeAsleep() throws {
         // On a virtual machine (Xcode Cloud) the two clocks come from different sources and drift apart by
         // up to a second, so the comparison only means something on real hardware.
@@ -29,6 +30,17 @@ final class ContinuousUptimeClockTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ContinuousUptimeClock().now + tolerance, uptime)
     }
 
+    #else
+    /// `CLOCK_BOOTTIME` counts the time asleep, `CLOCK_MONOTONIC` doesn't, so the first is never behind.
+    func testIncludesTimeAsleep() {
+        var awake = timespec()
+        XCTAssertEqual(clock_gettime(CLOCK_MONOTONIC, &awake), 0)
+
+        XCTAssertGreaterThanOrEqual(ContinuousUptimeClock().now, TimeInterval(awake.tv_sec))
+    }
+    #endif
+
+    #if canImport(Darwin)
     // MARK: - Private Variables
 
     private static var isVirtualMachine: Bool {
@@ -46,4 +58,5 @@ final class ContinuousUptimeClockTests: XCTestCase {
         /// The most time sync slows a clock down: 500 ppm.
         static let maxTimeSyncSlew = 0.000_5
     }
+    #endif
 }

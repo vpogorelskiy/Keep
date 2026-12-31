@@ -15,6 +15,7 @@ public extension Container {
         self { MainActor.assumeIsolated { self.appLockController() as any AppLockSettingsManaging } }
     }
 
+    #if os(iOS)
     var appLockWindowPresenter: Factory<AppLockWindowPresenter> {
         self {
             MainActor.assumeIsolated {
@@ -23,16 +24,22 @@ public extension Container {
         }
         .singleton
     }
+    #endif
 
-    internal var deviceAuthenticator: Factory<any DeviceAuthenticating> {
+    /// Android's composition root registers its own, before the controller is first used.
+    var deviceAuthenticator: Factory<any DeviceAuthenticating> {
         self {
             MainActor.assumeIsolated {
+                #if os(iOS)
                 #if DEBUG
                 if let mode = UITestLaunchConfigurator.appLockMode.flatMap(UITestDeviceAuthenticator.Mode.init) {
                     return UITestDeviceAuthenticator(mode: mode) as any DeviceAuthenticating
                 }
                 #endif
                 return LocalDeviceAuthenticator() as any DeviceAuthenticating
+                #else
+                preconditionFailure("The app registers no DeviceAuthenticating: it can't be unlocked")
+                #endif
             }
         }
         .singleton

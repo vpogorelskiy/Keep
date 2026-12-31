@@ -611,8 +611,8 @@ private extension SettingsScreen {
 
     func appLockIcon(for availability: AppLockAvailability) -> String {
         switch availability.method {
-        case .faceID: Icons.AppLock.faceID
-        case .touchID: Icons.AppLock.touchID
+        case .faceID, .face: Icons.AppLock.faceID
+        case .touchID, .fingerprint, .biometrics: Icons.AppLock.touchID
         case .opticID: Icons.AppLock.opticID
         case .passcode, nil: Icons.AppLock.passcode
         }
@@ -623,6 +623,9 @@ private extension SettingsScreen {
         case .faceID: String(format: Strings.Settings.appLockFootnoteFormat, Constants.faceID)
         case .touchID: String(format: Strings.Settings.appLockFootnoteFormat, Constants.touchID)
         case .opticID: String(format: Strings.Settings.appLockFootnoteFormat, Constants.opticID)
+        case .fingerprint: Strings.Settings.appLockFootnoteFingerprint
+        case .face: Strings.Settings.appLockFootnoteFace
+        case .biometrics: Strings.Settings.appLockFootnoteBiometrics
         case .passcode: Strings.Settings.appLockFootnotePasscode
         case nil: Strings.Settings.appLockUnavailable
         }

@@ -5,7 +5,13 @@ public enum AppLockMethod: Equatable, Sendable {
     case faceID
     case touchID
     case opticID
-    /// No biometrics enrolled: the device passcode only.
+    /// An Android device whose only biometric sensor reads fingerprints.
+    case fingerprint
+    /// An Android device that can only recognise a face.
+    case face
+    /// An Android device with several kinds of biometrics: Android doesn't say which one the user set up.
+    case biometrics
+    /// No biometrics enrolled: the device passcode only (on Android the PIN, pattern or password).
     case passcode
 }
 

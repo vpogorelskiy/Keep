@@ -1,3 +1,4 @@
+#if os(iOS)
 import Analytics
 import CoreUtilities
 import SwiftUI
@@ -89,3 +90,4 @@ private extension AppLockWindowPresenter {
         }
     }
 }
+#endif
