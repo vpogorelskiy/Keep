@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T09:35:00Z'
+updated_date: '2026-12-31T11:02:00Z'
 labels:
   - android
   - skip
@@ -90,4 +90,68 @@ No new error UI: the same as iOS.
 
 <!-- SECTION:NOTES:BEGIN -->
 Also depends on KEEP-114 (analytics consent). It has no task file in the repo, so it is not listed as a dependency.
+
+### Decisions (ADR 0093)
+- **Firebase's Kotlin SDK, not SkipFirebase.** Size: 1.0 MB of bytecode in the 216 MB release APK (all of `com.google`). SkipFirebase's size is an estimate, not a build: the same libraries plus its bridge. Same Google libraries underneath; SkipFirebase pins its own BoM, pulls the Firebase iOS SDK into the Android graph and sends an error's description.
+- **Crashlytics held at 20.0.6** (Analytics 24.0.0): from 21.1.0 it can upload a heap dump on Android 17+, controlled by Google's servers with no switch in the app. Rejected: the current version with the console switch off.
+- **No reports of native (Swift) crashes** (`firebase-crashlytics-ndk`): minidumps hold stack memory, where amounts and names can be. They are in Play Console's Android vitals. Rejected: adding it to match iOS.
+- **Crash reports carry no exception messages**; logcat keeps the original.
+- **`ViewActionAnalyticsMapper` moved from AppUI to `shared/Services/ActionAnalytics`**, so the tap events have one definition. Android's shell now also sends `home` and `sheet_dismissed`, which it never did. Rejected: a copy in `android/`.
+- **Bug found:** `trackScreen` did nothing on Android. Its file was inside `#if canImport(SwiftUI)`, and Skip generates no bridge for code in there. The guard is gone.
+- **Known gap, accepted:** from Share until the app first returns from the background, the SDK drops `screen_view` (it starts after the activity and thinks the app is in the background). Other events are sent. Rejected: restarting the activity (visible) and an invisible helper activity.
+- **No `platform` parameter:** Analytics has the dimension Platform, from the data stream.
+- The question replaces the tabs instead of covering them; the config becomes string resources without the google-services plugin.
+
+### Checked on the emulator (`.dev` app, verbose SDK logs, packets of the app's UID)
+| State | Result |
+|---|---|
+| First launch, no answer | only the exchange-rate host; 0 Firebase files; 0 Google SDK log lines |
+| Share | Firebase starts only now; contract events logged with `origin=app` (`screen_view`, `sheet_dismissed`, `favorite_add_tapped`, `document_opened`), "Successful upload" 204 |
+| Not now | nothing sent, 0 files |
+| Switch off (Settings › About) | collection off, ID reset, upload queue and jobs empty; then 0 bytes sent while the app was used |
+| Offline crash and recorded error, then off, then online and relaunched | event files 1 → 0, queue 2 → 0, 0 bytes sent, 0 Firebase files |
+| Recorded error | `StorageApi.DocumentOpenError 1`, `layer`, `operation`, nothing else |
+| Crash | type and stack without the message; logcat has the original |
+| Relaunch while sharing | collection on from the first screen |
+| App lock | covers the question at launch and the switch after a return |
+| Debug build without the config | one warning, runs, Share sends nothing |
+| Release code with R8 (temporary build with the `.dev` id) | same results: silent before Share, events after, off works |
+| Release build without the config | fails and names the path |
+| Debug APK's merged manifest | no `AD_ID`, no ad services, no `FirebaseInitProvider`, no install referrer |
+
+### Open part of AC #1: DebugView, for the user
+1. Install the debug app: `android/scripts/run.sh`.
+2. `adb shell setprop debug.firebase.analytics.app com.vpogorelskiy.keep.dev`
+3. Firebase console › the project of the iOS apps › Analytics › DebugView; pick the app `com.vpogorelskiy.keep.dev` and the device.
+4. First launch: DebugView stays empty while the question shows. Tap **Share**.
+5. Go to the home screen and back to Keep (see the known gap), then open Settings and Add. `screen_view`, `sheet_dismissed` appear within seconds.
+6. Settings › About › Share usage statistics **off**; use the app: nothing new appears.
+7. `adb shell setprop debug.firebase.analytics.app .none.`
+8. Crashlytics (optional): sharing on, `adb shell am crash com.vpogorelskiy.keep.dev`, open the app again; the crash is listed without a message.
+
+### Privacy policy
+Android sends the same kinds of data as iOS, so only the sentence that named the iOS version changed, to "iOS or Android", in all 21 languages.
+
+### Licences
+Added "Firebase Android SDK" (Apache 2.0) to Android's list. The Analytics library is under Google's Android SDK licence, not open source, so it isn't listed.
+
+### Follow-ups
+- KEEP-152: Crashlytics Gradle plugin, mapping file (and native symbols for Play); then drop `res/values/crashlytics.xml`.
+- iOS: `deleteUnsentReports` has the same limit there (errors of the running session stay on disk after switching off). Not checked on iOS, not changed here.
+- Both apps show the same name and icon on the launcher.
+
+**Play Console › Data safety, the answers** (from Firebase's and Analytics' disclosure pages, read 2026-12-31; the user checks and submits them)
+- Does the app collect or share user data: **yes**. All of it encrypted in transit: **yes** (HTTPS/TLS). Can users ask for deletion: **yes**, the switch resets the ID and deletes what wasn't sent; what was sent expires (2 months, crash reports 90 days), and the policy names an email address. No account, so no account deletion.
+- **Shared: no** for every type. Google processes it for Keep (a service provider), Google Signals, Ads links and data sharing settings stay off.
+- Every type below: collected, **optional** (only after Share), not processed ephemerally, purpose **Analytics** (crash types: Analytics; "App functionality" isn't ticked, because nothing in the app depends on it).
+| Play's type | Collected | What it is |
+|---|---|---|
+| App activity › App interactions | yes | screens and the contract's events |
+| App info and performance › Crash logs | yes | Kotlin crashes and app freezes: exception types and stack traces, no messages |
+| App info and performance › Diagnostics | yes | recorded errors (domain, code, our metadata), device model, versions |
+| Device or other IDs | yes | the random app-instance ID, installation ID and Crashlytics ID. No advertising ID, no Android ID |
+| Location › Approximate location | yes | city level, worked out by Google from the IP address; the app reads no location |
+| Financial info (amounts, purchases), Contacts, Files, Messages, Photos, Audio, Personal info | no | amounts and names never leave the device; nothing is sold on Android |
+- Audio: voice input goes to the phone's own speech service on the user's command, not to Keep's developer: not declared as collected. The exchange-rate request holds only a currency code.
+- Advertising ID declaration (App content): **no**, the app doesn't use it.
 <!-- SECTION:NOTES:END -->
