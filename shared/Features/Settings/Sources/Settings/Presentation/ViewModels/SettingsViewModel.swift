@@ -100,8 +100,6 @@ public final class SettingsViewModel {
     public var appLockDelay: AppLockDelay { appLock.delay }
     /// Transactions › Apple Pay: Wallet's transaction trigger needs iOS 27.
     public let showsApplePay: Bool
-    /// General › Voice input language.
-    let showsVoiceLanguage = SettingsViewModel.isVoiceInputAvailable
 
     var defaultCurrencyId: String {
         _ = storageRevision
@@ -159,16 +157,6 @@ public final class SettingsViewModel {
             return true
         }
         return false
-        #endif
-    }
-
-    /// Whether the app has voice input on this platform.
-    nonisolated static var isVoiceInputAvailable: Bool {
-        #if os(Android)
-        // TODO(KEEP-147): show the row with voice input.
-        false
-        #else
-        true
         #endif
     }
 

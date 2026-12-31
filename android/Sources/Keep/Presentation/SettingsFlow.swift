@@ -10,6 +10,7 @@ import SharedAccess
 import SharedAccessApi
 import SwiftUI
 import TagsApi
+import VoiceInputApi
 
 /// Settings and everything it pushes: a full screen over the tabs, with a back arrow (`design/android.md`).
 ///
@@ -107,6 +108,13 @@ private extension SettingsFlow {
                 settings.result.context.selectUILanguage(language)
                 path.removeLastIfPresent()
             }
+        case .selectVoiceLanguage:
+            Container.shared.voiceInputViewsFactory().buildVoiceLanguagePickerView(
+                selectedIdentifier: settings.result.context.voiceRecognitionLanguageIdentifier
+            ) { identifier in
+                settings.result.context.setVoiceRecognitionLanguage(identifier)
+                path.removeLastIfPresent()
+            }
         case .openSharing:
             Container.shared.sharedAccessViewsFactory().buildSharedAccessView()
         case .exportCSV:
@@ -122,8 +130,8 @@ private extension SettingsFlow {
                     settings.result.context.selectAppLockDelay(delay)
                     path.removeLastIfPresent()
                 }
-        case .selectVoiceLanguage, .openApplePay, .openAddTransactions,
-             .openDocumentRecoveryTools, .openDataStoreInspector:
+        case .openApplePay, .openAddTransactions, .openDocumentRecoveryTools,
+             .openDataStoreInspector:
             // Settings hides these rows on Android.
             EmptyView()
         }

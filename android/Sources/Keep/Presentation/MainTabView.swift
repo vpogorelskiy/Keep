@@ -77,9 +77,9 @@ struct MainTabView: View {
                 .sheetEdgeBackground()
         }
         .fullScreenCover(isPresented: $isSettingsPresented) {
-            // Its screens draw on the sheet color, as in the iOS app's Settings sheet.
+            // Its screens are sheets on iOS, and full screens here (design/android.md).
             SettingsFlow()
-                .sheetEdgeBackground()
+                .fullScreenBackground()
         }
         .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
             Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()

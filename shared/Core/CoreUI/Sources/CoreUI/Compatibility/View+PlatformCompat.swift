@@ -70,23 +70,35 @@ public extension View {
 
     /// Fills a sheet, or a screen pushed in one, with the sheet color.
     ///
-    /// On Android it also colors the navigation bar, which SkipUI would fill with the color of a full screen.
+    /// On Android it also colors the navigation bar, which SkipUI would fill with a color of its own. Inside
+    /// ``fullScreenBackground()`` both get the color of a full screen.
     func sheetBackground() -> some View {
         #if os(Android)
-        background(AppColors.Background.sheet)
-            .toolbarBackground(AppColors.Background.sheet, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+        modifier(SheetBackgroundModifier())
         #else
         background(AppColors.Background.sheet)
         #endif
     }
 
+    /// Gives screens with ``sheetBackground()`` the color of a full screen, where Android shows them outside a sheet.
+    ///
+    /// A sheet opened from one of them has the sheet color again, through ``sheetEdgeBackground()``. Does nothing on iOS.
+    func fullScreenBackground() -> some View {
+        #if os(Android)
+        environment(\.sheetBackgroundColor, AppColors.Background.grouped)
+        #else
+        self
+        #endif
+    }
+
     /// Gives everything SkipUI draws in a sheet the sheet color: navigation stacks, bars and the edge below them.
     ///
-    /// Apply it to the view right inside `.sheet`: SkipUI looks for the edge color only there. Does nothing on iOS.
+    /// Screens with ``sheetBackground()`` get it back too, when the sheet opens from ``fullScreenBackground()``. Apply it to
+    /// the view right inside `.sheet`: SkipUI looks for the edge color only there. Does nothing on iOS.
     func sheetEdgeBackground() -> some View {
         #if os(Android)
-        composeModifier { MaterialSheetSurface() }
+        environment(\.sheetBackgroundColor, AppColors.Background.sheet)
+            .composeModifier { MaterialSheetSurface() }
             .presentationBackground(AppColors.Background.sheet)
         #else
         self
@@ -532,6 +544,37 @@ extension EnvironmentValues {
 private struct PickerCalendarKey: EnvironmentKey {
     static var defaultValue: Calendar {
         .app
+    }
+}
+
+/// Fills a screen and its navigation bar with the color its surroundings ask for.
+struct SheetBackgroundModifier: ViewModifier {
+    // MARK: - UI Structure
+
+    func body(content: Content) -> some View {
+        content
+            .background(color)
+            .toolbarBackground(color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    // MARK: - Private Variables
+
+    @Environment(\.sheetBackgroundColor)
+    private var color
+}
+
+extension EnvironmentValues {
+    /// What `sheetBackground()` fills a screen with: the sheet color, unless `fullScreenBackground()` changed it.
+    var sheetBackgroundColor: Color {
+        get { self[SheetBackgroundColorKey.self] }
+        set { self[SheetBackgroundColorKey.self] = newValue }
+    }
+}
+
+private struct SheetBackgroundColorKey: EnvironmentKey {
+    static var defaultValue: Color {
+        AppColors.Background.sheet
     }
 }
 #endif

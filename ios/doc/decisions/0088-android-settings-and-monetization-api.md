@@ -13,7 +13,8 @@ Status: Accepted (KEEP-146). Part of the Android plan (ADR 0080, milestone m-8).
   as `showsAppLock` and `showsReminder`, with tests of the hidden state; About has no view model, its screen checks the
   optional. So screens have no `#if`. The rows Android hides are listed in `android/README.md`.
 - **Settings is a full-screen cover over the tab bar,** with its own `NavigationStack` and a back arrow on the root
-  (`design/android.md`). iOS keeps its sheet.
+  (`design/android.md`). iOS keeps its sheet. The same screens draw the color of a full screen there, through
+  `fullScreenBackground()` (CoreUI) on the cover; a sheet opened from them has the sheet color again.
 - **The app language on Android is the per-app language** of `LocaleManager` (Android 13 and later), and the list offers
   the languages the app is translated into. iOS writes `AppleLanguages`. Both go through `setAppLanguage` in Settings' deps.
 - **Files leave and enter through `PlatformPresenters`** (ADR 0082). Saving a CSV and picking one use the system's document
@@ -41,7 +42,7 @@ platforms, and an absent service says "not on this platform" where it is wired, 
 - *AppUI's routers on Android:* AppUI builds only for iOS (ADR 0084).
 
 **Consequence:**
-- A task that brings a missing service to Android (KEEP-147 to KEEP-150, KEEP-153) registers it in
+- A task that brings a missing service to Android (KEEP-148 to KEEP-150, KEEP-153) registers it in
   `android/Sources/Keep/Composition` and the row appears.
 - A new `SettingsActions`, `AccountsActions` or `CategoriesActions` case needs a destination in AppUI's router and in the one
   in `android/Sources/Keep/Presentation`.

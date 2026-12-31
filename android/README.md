@@ -3,9 +3,10 @@
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with
-split, transfers and its account, category, tag and favorite pickers, voice input, Settings with everything it opens (accounts,
-categories, currencies, tags, recurring rules, CSV export and import, App lock, About; ADR 0088, 0090), and Shared access with the recovery
-screen. The space file is in the app's storage or a document the user picked, for example in Google Drive (ADR 0086).
+split, transfers and its account, category, tag and favorite pickers, voice input, Settings with everything it opens
+(accounts, categories, currencies, tags, recurring rules, CSV export and import, App lock, About; ADR 0088, 0090), and
+Shared access with the recovery screen. The space file is in the app's storage or a document the user picked, for example in Google Drive
+(ADR 0086).
 
 ## Setup (Apple Silicon Mac)
 
@@ -75,14 +76,14 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 | Monetization (its `MonetizationApi` is shared) | StoreKit |
 | Integration, AppUI | The iOS app's wiring and shell |
 | DevTools | Developer screens of the iOS app |
-| Help, IntroGuide, VoiceInput | They move to `shared/` with their screens (milestone m-8) |
+| Help, IntroGuide | They move to `shared/` with their screens (milestone m-8) |
 
-Settings rows Android hides, each until its task is done (`Composition/Container+Settings.swift`):
+Rows of Settings and About that Android hides, most until their task is done (services left out in `Composition/`, and
+`SettingsViewModel` and `AppLinks`):
 
 | Row | Why |
 |---|---|
 | Apple Pay | WalletPayments is iOS only |
-| Voice input language | No voice input yet (KEEP-147) |
 | Share usage statistics | No analytics yet (KEEP-148) |
 | Reminder in the recurring form | No reminders yet (KEEP-150) |
 | Support Keep | Nothing is sold on Android; tips are KEEP-153 |

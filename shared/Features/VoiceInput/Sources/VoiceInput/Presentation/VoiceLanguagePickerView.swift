@@ -38,6 +38,7 @@ struct VoiceLanguagePickerView: View {
                     subtitle: VoiceRecognitionLanguage.displayName(for: deviceLocale),
                     identifier: nil
                 )
+                .systemListRowBackground()
             }
 
             if !westernLocales.isEmpty {
@@ -52,6 +53,7 @@ struct VoiceLanguagePickerView: View {
                 }
             }
         }
+        .systemListBackground()
         .sectionSpacing(Spacing.betweenSections)
         .navigationTitle(Strings.Common.voiceRecognitionLanguagePickerTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -98,6 +100,7 @@ struct VoiceLanguagePickerView: View {
             subtitle: VoiceRecognitionLanguage.nativeDisplayName(for: locale),
             identifier: locale.identifier
         )
+        .systemListRowBackground()
     }
 
     @ViewBuilder

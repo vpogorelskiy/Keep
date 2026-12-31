@@ -70,6 +70,8 @@ struct RecurringRuleFormHost: View {
                         holder.result.context.setAccount(accountId: id)
                         path.removeLastIfPresent()
                     }
+                    .toolbarBackground(AppColors.Background.grouped, for: .navigationBar)
+                    .toolbarBackground(.visible, for: .navigationBar)
                 case .selectCategory(let categoryType):
                     CategoryPickerScreen(type: categoryType) { id in
                         holder.result.context.setCategory(categoryId: id)

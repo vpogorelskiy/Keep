@@ -16,8 +16,8 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 ## Packages (`shared/`, `ios/Packages/`)
 
 The folder says which app ships a package (ADR 0087). `shared/`: Core, every `*Api` package, `SQLiteStore`,
-`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide`
-and `WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
+`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide` and
+`WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
 Android's storage modules and `SpeechInput` are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
 those two never on each other.
 

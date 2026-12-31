@@ -1,6 +1,6 @@
 # Penpot conventions (file "Keep")
 
-The file is still named **"Wage"** in Penpot (the app's earlier name); it is the same file.
+The file is named **"Keep"** in Penpot, in Personal projects, project "Keep".
 
 ## Pages
 
