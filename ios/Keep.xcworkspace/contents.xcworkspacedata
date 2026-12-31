@@ -62,7 +62,7 @@
       location = "group:../shared/Features/IconPicker">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/IntroGuide">
+      location = "group:../shared/Features/IntroGuide">
    </FileRef>
    <FileRef
       location = "group:../shared/Features/Overview">
