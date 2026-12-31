@@ -43,6 +43,7 @@ let package = Package(
             name: "ExportTests",
             dependencies: [
                 "Export",
+                "Analytics",
                 "Assets",
                 "TestSupport",
                 .product(name: "TransactionsApi", package: "TransactionsApi")

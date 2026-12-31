@@ -1,5 +1,6 @@
 import About
 import AboutApi
+import Analytics
 import AppLockApi
 import CoreDomain
 import CoreUtilities
@@ -88,6 +89,7 @@ private struct AndroidSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
 
 private struct AndroidExportViewsFactoryDeps: ExportViewsFactoryImplDeps {
     let uiTestImportFileURL: URL? = nil
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
     var importTransactionsUseCase: ImportTransactionsUseCase { Container.shared.importTransactionsUseCase() }
     var exportTransactionsUseCase: ExportTransactionsUseCase { Container.shared.exportTransactionsUseCase() }
     var exportExampleCSVUseCase: ExportExampleCSVUseCase { Container.shared.exportExampleCSVUseCase() }

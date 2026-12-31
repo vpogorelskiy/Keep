@@ -631,7 +631,7 @@ sheet follows: people are invited in the app that stores the file. The active sc
 inviting, and Leave Shared Space ("Not saved to the file yet. Trying again." on the card while a write to the file has
 failed), without the owner, access, Invite People and Show in Files rows. A picked file gets the
 Join, Switch, View only, Downloading, Couldn't Open or Update sheet, with texts that don't mention iCloud; one that can't
-be read shows an alert with the reason. The way in is a row in the placeholder Settings sheet until Settings is on Android.
+be read shows an alert with the reason. The way in is Settings › Shared access.
 
 ### Incoming-file sheet (`SheetDestination.incomingFile`, from `onOpenURL` or Join a Shared Space…)
 

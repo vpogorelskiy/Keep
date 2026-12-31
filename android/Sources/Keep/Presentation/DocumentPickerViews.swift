@@ -12,6 +12,8 @@ struct OpenPickerView: View {
 
     @Binding var isPresented: Bool
     let onPick: (URL) -> Void
+    /// The picker didn't open or gave no usable address. Without it the error is only tracked.
+    var onFailed: ((Error) -> Void)?
 
     // MARK: - UI Structure
 
@@ -39,7 +41,7 @@ private extension OpenPickerView {
                 guard let address else { return }
                 guard let url = URL(string: address) else {
                     CoreUtilities.Logger.shared.error("[OpenPickerView] the picked address isn't a URL")
-                    track(.unusableAddress)
+                    fail(.unusableAddress)
                     return
                 }
                 onPick(url)
@@ -47,13 +49,17 @@ private extension OpenPickerView {
         }
         if let failure {
             CoreUtilities.Logger.shared.error("[OpenPickerView] the picker didn't open: \(failure)")
-            track(.notShown)
             isPresented = false
+            fail(.notShown)
         }
     }
 
-    func track(_ error: DocumentPickerError) {
-        Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
+    func fail(_ error: DocumentPickerError) {
+        if let onFailed {
+            onFailed(error)
+        } else {
+            Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
+        }
     }
 }
 
@@ -67,9 +73,11 @@ struct ImportPickerView: View {
     // MARK: - UI Structure
 
     var body: some View {
-        OpenPickerView(isPresented: $isPresented) { url in
-            Task { await copy(url) }
-        }
+        OpenPickerView(
+            isPresented: $isPresented,
+            onPick: { url in Task { await copy(url) } },
+            onFailed: { onPick(.failure($0)) }
+        )
     }
 
     // MARK: - Private Variables
@@ -98,7 +106,6 @@ private extension ImportPickerView {
             )))
         } catch {
             CoreUtilities.Logger.shared.error("[ImportPickerView] reading the picked file failed: \(error)")
-            Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
             onPick(.failure(error))
         }
     }

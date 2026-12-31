@@ -22,6 +22,7 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
         MainTabView()
             .environment(\.platformPresenters, AndroidPlatformPresenters())
             .environment(\.appInfo, appInfo)
+            .environment(\.openURL, .android)
             .preferredColorScheme(AppColorScheme(rawValue: storedTheme)?.colorScheme)
             .task {
                 await AndroidLaunchTasks.shared.run()

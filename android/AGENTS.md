@@ -31,6 +31,10 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - `Locale.current` is always `en_001` here. Shared code shows dates, numbers and names with `Locale.app` and
   `Calendar.app`: `.formatted(….locale(.app))`, `formatter.locale = .app` (ADR `../ios/doc/decisions/0084`, update).
   `CurrencyFormatter` and `AppDateFormatter` already do, so a screen using them needs nothing.
+- The user can change Keep's language in Android's settings while it runs, with tags of its own (`de`, not `de-DE`): what
+  is read from the system at launch is read again in `AndroidLaunchTasks.appResumed()`.
+- Links open through the `openURL` that `KeepRootView` sets (`OpenURLAction.android`). SkipUI's own crashes the app when no
+  app takes the link, so a new root view has to set it too.
 - No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
   (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
 - A file with `@Observable` imports SwiftUI, or SkipFuse behind `#if canImport(SkipFuse)`. With `Observation` alone it

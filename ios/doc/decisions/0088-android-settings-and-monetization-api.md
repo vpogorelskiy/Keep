@@ -9,8 +9,9 @@ Status: Accepted (KEEP-146). Part of the Android plan (ADR 0080, milestone m-8).
   environment. Without them tips are unavailable, so Android shows no way to them and sells nothing (tips there:
   KEEP-153).
 - **A service a platform lacks is `nil` in the feature's deps, and its row is hidden.** `appLockSettings` (Settings),
-  `recurringReminders` (Recurring) and `usageStatistics` (About) are optional. The view models expose it as `shows…`, so
-  screens have no `#if` and tests cover the hidden state. The rows Android hides are listed in `android/README.md`.
+  `recurringReminders` (Recurring) and `usageStatistics` (About) are optional. Settings' and Recurring's view models expose it
+  as `showsAppLock` and `showsReminder`, with tests of the hidden state; About has no view model, its screen checks the
+  optional. So screens have no `#if`. The rows Android hides are listed in `android/README.md`.
 - **Settings is a full-screen cover over the tab bar,** with its own `NavigationStack` and a back arrow on the root
   (`design/android.md`). iOS keeps its sheet.
 - **The app language on Android is the per-app language** of `LocaleManager` (Android 13 and later), and the list offers

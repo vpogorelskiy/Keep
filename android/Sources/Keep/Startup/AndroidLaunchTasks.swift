@@ -40,9 +40,10 @@ final class AndroidLaunchTasks {
         await Container.shared.refreshCurrencyRatesIfNeededUseCase().execute()
     }
 
-    /// Retries a failed open and re-reads an open file.
+    /// Retries a failed open, re-reads an open file and picks up a language chosen in Android's settings meanwhile.
     func appResumed() {
         guard isStarted else { return }
+        syncAppLanguage()
         documentOpener.appResumed()
         resumed.send(())
     }
@@ -83,7 +84,7 @@ private extension AndroidLaunchTasks {
     /// Shows in Settings the language chosen in Android's own settings, which can change it too.
     func syncAppLanguage() {
         var storage = Container.shared.userDefaultsStorage()
-        let language = AppLanguageSetting().current()
+        let language = AppLanguageSetting().current().map(AppLanguage.curatedId)
         if storage.appUILanguage != language {
             storage.appUILanguage = language
         }

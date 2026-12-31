@@ -1,3 +1,4 @@
+import Analytics
 import Assets
 import CoreUI
 import CoreUtilities
@@ -7,6 +8,7 @@ import SwiftUI
 public protocol ImportFlowViewModelDeps {
     var importTransactionsUseCase: ImportTransactionsUseCase { get }
     var exportExampleCSVUseCase: ExportExampleCSVUseCase { get }
+    var analytics: any AnalyticsService { get }
     var uiTestImportFileURL: URL? { get }
     func formattedDay(_ date: Date) -> String
 }
@@ -134,6 +136,7 @@ final class ImportFlowViewModel {
             await loadPreview(url: url)
         case .failure(let error):
             Logger.shared.error("CSV file picker failed: \(error.localizedDescription)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .open)
             fileProblem = ImportFileProblem(error: ImportTransactionsError.fileUnreadable)
         }
     }
@@ -151,6 +154,7 @@ final class ImportFlowViewModel {
             showsReview = true
         } catch {
             Logger.shared.error("CSV preview failed: \(error.localizedDescription)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .read)
             fileProblem = ImportFileProblem(error: error)
         }
     }
@@ -219,6 +223,7 @@ final class ImportFlowViewModel {
             templateFileURL = try await deps.exportExampleCSVUseCase.execute()
         } catch {
             Logger.shared.error("CSV template failed: \(error.localizedDescription)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .create)
             toast = Toast(message: Strings.Export.templateFailed)
         }
     }
@@ -226,6 +231,7 @@ final class ImportFlowViewModel {
     /// The template couldn't be written where the user wanted it (Android).
     func templateSavingFailed(_ error: Error) {
         Logger.shared.error("Saving the CSV template failed: \(error)")
+        deps.analytics.trackError(layer: .presentation, error: error, operation: .save)
         toast = Toast(message: Strings.Export.templateFailed)
     }
 
@@ -242,6 +248,7 @@ final class ImportFlowViewModel {
             issuesFileURL = try await deps.importTransactionsUseCase.writeIssuesFile(preview: preview, issues: issues)
         } catch {
             Logger.shared.error("CSV issues file failed: \(error.localizedDescription)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .create)
             toast = Toast(message: Strings.Export.issuesFileFailed)
         }
     }
@@ -249,6 +256,7 @@ final class ImportFlowViewModel {
     /// The file of rows to fix couldn't be written where the user wanted it (Android).
     func issuesFileSavingFailed(_ error: Error) {
         Logger.shared.error("Saving the CSV issues file failed: \(error)")
+        deps.analytics.trackError(layer: .presentation, error: error, operation: .save)
         toast = Toast(message: Strings.Export.issuesFileFailed)
     }
 
@@ -290,6 +298,7 @@ private extension ImportFlowViewModel {
 
     func handleImportFailure(_ error: Error) {
         Logger.shared.error("CSV import failed: \(error.localizedDescription)")
+        deps.analytics.trackError(layer: .presentation, error: error, operation: .write)
         isCancelling = false
         phase = .review
         let isIncomplete = (error as? ImportTransactionsError) == .rollbackIncomplete

@@ -2,6 +2,7 @@ import AboutApi
 import Analytics
 import Assets
 import CoreUI
+import CoreUtilities
 import FactoryKit
 import MonetizationApi
 import SwiftUI
@@ -278,6 +279,7 @@ private extension AboutScreen {
     }
 
     func copySupportAddress() {
+        CoreUtilities.Logger.shared.warning("About: no mail app opened, the support address was copied")
         UIPasteboard.general.string = AboutLinks.supportEmailAddress
         toast = Toast(message: Strings.About.emailCopied, icon: Icons.About.copied)
     }

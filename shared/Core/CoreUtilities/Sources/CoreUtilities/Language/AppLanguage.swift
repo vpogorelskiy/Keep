@@ -72,13 +72,18 @@ public struct AppLanguage: Identifiable, Hashable {
         return candidates.compactMap { $0 }.first(where: Constants.translations.contains) ?? Constants.fallback
     }
 
-    private enum Constants {
-        static let fallback = "en"
-        /// `regional` ones keep their region or script in the catalogs, the other languages are there without it.
-        static let regional: Set<String> = ["en-GB", "pt-BR", "sr-Latn"]
-        static let translations = regional.union(
-            curated.map(\.id).filter { !regional.contains($0) }.map { String($0.prefix(2)) }
-        )
+    /// The id in ``curated`` for a language tag of the system: `"de"` is `"de-DE"`, `"en"` is `"en-US"`. A tag of a
+    /// language the app isn't translated into comes back as it is.
+    ///
+    /// Android's own language settings offer the catalogs' tags, not the ids of ``curated``.
+    public static func curatedId(for tag: String) -> String {
+        guard !curated.contains(where: { $0.id == tag }) else { return tag }
+        let locale = Locale(identifier: tag)
+        let match = curated.first {
+            $0.locale.language.languageCode == locale.language.languageCode
+                && translation(for: $0.locale) == translation(for: locale)
+        }
+        return match?.id ?? tag
     }
 
     // MARK: - Runtime filtering
@@ -99,5 +104,16 @@ public struct AppLanguage: Identifiable, Hashable {
                 || bundleLocalizations.contains(language.id)
         }
         #endif
+    }
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static let fallback = "en"
+        /// `regional` ones keep their region or script in the catalogs, the other languages are there without it.
+        static let regional: Set<String> = ["en-GB", "pt-BR", "sr-Latn"]
+        static let translations = regional.union(
+            curated.map(\.id).filter { !regional.contains($0) }.map { String($0.prefix(2)) }
+        )
     }
 }

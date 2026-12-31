@@ -8,19 +8,6 @@ final class CurrenciesStoreTests: XCTestCase {
     var sut: CurrenciesStore!
     var testBundle: Foundation.Bundle!
 
-    /// Android's test process has no home folder, so its caches folder (`/.cache`) can't be created. The app has one.
-    private func skipWithoutCachesFolder() throws {
-        #if os(Android)
-        throw XCTSkip("No caches folder in the test process")
-        #endif
-    }
-
-    private func clearCurrenciesCache() {
-        if let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
-            try? FileManager.default.removeItem(at: cachesDir.appendingPathComponent("currencies.json"))
-        }
-    }
-
     override func setUp() {
         super.setUp()
         clearCurrenciesCache()
@@ -80,5 +67,22 @@ final class CurrenciesStoreTests: XCTestCase {
         let currencies = try await sut.getCurrencies()
 
         await waitUntil { recorder.values.last?.count == currencies.count }
+    }
+}
+
+// MARK: - Private Methods
+
+private extension CurrenciesStoreTests {
+    /// Android's test process has no home folder, so its caches folder (`/.cache`) can't be created. The app has one.
+    func skipWithoutCachesFolder() throws {
+        #if os(Android)
+        throw XCTSkip("No caches folder in the test process")
+        #endif
+    }
+
+    func clearCurrenciesCache() {
+        if let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            try? FileManager.default.removeItem(at: cachesDir.appendingPathComponent("currencies.json"))
+        }
     }
 }

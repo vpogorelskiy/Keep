@@ -1,3 +1,4 @@
+import AboutApi
 import CoreUI
 import XCTest
 @testable import About
@@ -26,6 +27,25 @@ final class OpenSourceLibraryCatalogTests: XCTestCase {
         for library in OpenSourceLibraryCatalog.libraries() {
             let text = OpenSourceLibraryCatalog.licenseText(for: library)
             XCTAssertFalse(text?.isEmpty ?? true, "No bundled license for \(library.id)")
+        }
+    }
+
+    /// Android's list, read from the sources: About's tests can't be built for Android (`android/AGENTS.md`), and the
+    /// iOS bundle leaves the folder out. Skipped where the sources aren't there (Xcode Cloud).
+    func testAndroidLibraries_HaveUniqueIdsAndALicenseEach() throws {
+        var package = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { package.deleteLastPathComponent() }
+        let folder = package.appendingPathComponent("Sources/About/Resources/LicensesAndroid")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: folder.path), "No sources at \(folder.path)")
+
+        let list = try Data(contentsOf: folder.appendingPathComponent("open-source-libraries.json"))
+        let ids = try JSONDecoder().decode([OpenSourceLibrary].self, from: list).map(\.id)
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".txt") }
+
+        XCTAssertEqual(Set(ids).count, ids.count)
+        XCTAssertEqual(Set(files), Set(ids.map { "license-\($0).txt" }))
+        for file in files {
+            XCTAssertFalse(try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8).isEmpty, file)
         }
     }
 }

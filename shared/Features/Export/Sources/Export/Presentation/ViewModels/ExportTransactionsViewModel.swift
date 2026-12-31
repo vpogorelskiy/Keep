@@ -1,6 +1,7 @@
 #if canImport(SkipFuse)
 import SkipFuse
 #endif
+import Analytics
 import Assets
 import CoreUI
 import CoreUtilities
@@ -10,6 +11,7 @@ import Observation
 
 public protocol ExportTransactionsViewModelDeps {
     var exportTransactionsUseCase: ExportTransactionsUseCase { get }
+    var analytics: any AnalyticsService { get }
     func formattedDay(_ date: Date) -> String
 }
 
@@ -110,6 +112,7 @@ final class ExportTransactionsViewModel {
         } catch {
             exportError = Strings.Export.exportFailedMessage
             Logger.shared.error("CSV export failed: \(error.localizedDescription)")
+            deps.analytics.trackError(layer: .presentation, error: error, operation: .create)
         }
     }
 
@@ -124,6 +127,7 @@ final class ExportTransactionsViewModel {
     /// The exported file couldn't be written where the user wanted it (Android).
     func savingFailed(_ error: Error) {
         Logger.shared.error("Saving the exported CSV failed: \(error)")
+        deps.analytics.trackError(layer: .presentation, error: error, operation: .save)
         clearExportedFile()
         exportError = Strings.Export.exportFailedMessage
     }

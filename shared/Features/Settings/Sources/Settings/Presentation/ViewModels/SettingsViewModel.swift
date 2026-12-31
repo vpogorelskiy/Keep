@@ -40,16 +40,13 @@ public protocol SettingsViewModelDeps {
 public extension SettingsViewModelDeps {
     /// Overrides the app's languages, which iOS reads at launch (ADR 0007).
     func setAppLanguage(_ identifier: String?) {
+        let key = "AppleLanguages"
         guard let identifier else {
-            UserDefaults.standard.removeObject(forKey: Constants.appleLanguagesKey)
+            UserDefaults.standard.removeObject(forKey: key)
             return
         }
-        UserDefaults.standard.set([identifier], forKey: Constants.appleLanguagesKey)
+        UserDefaults.standard.set([identifier], forKey: key)
     }
-}
-
-private enum Constants {
-    static let appleLanguagesKey = "AppleLanguages"
 }
 #endif
 

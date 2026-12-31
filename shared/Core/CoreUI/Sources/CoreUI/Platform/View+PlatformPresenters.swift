@@ -55,8 +55,9 @@ public extension View {
     /// Lets the user save `item`'s file where they choose, while `item` isn't `nil`, and sets it to `nil` afterwards.
     ///
     /// iOS shows the share sheet, whose Save to Files does it, and Android its picker for a new document.
-    /// `onComplete` gets whether the file left the app and runs before `item` is cleared. `onFailed` runs instead
-    /// when the file couldn't be saved, which iOS never reports.
+    /// `onComplete` gets whether the file left the app and runs before `item` is cleared. On Android
+    /// it runs only after saving: closing the picker just clears `item`. `onFailed` runs instead when the file couldn't be
+    /// saved, which iOS never reports.
     func saveFileSheet(
         item: Binding<URL?>,
         onComplete: @escaping (Bool) -> Void = { _ in },

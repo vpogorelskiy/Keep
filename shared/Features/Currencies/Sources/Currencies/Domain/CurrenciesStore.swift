@@ -8,7 +8,10 @@ private let currenciesFileName = "currencies.json"
 public final class CurrenciesStore: CurrenciesStoreProtocol {
     // MARK: - Constructors
 
-    public init(fileManager: FileManager = .default, bundle: Foundation.Bundle = AssetsBundle.bundle) {
+    public init(
+        fileManager: FileManager = .default,
+        bundle: Foundation.Bundle = AssetsBundle.bundle
+    ) {
         self.fileManager = fileManager
         self.bundle = bundle
     }

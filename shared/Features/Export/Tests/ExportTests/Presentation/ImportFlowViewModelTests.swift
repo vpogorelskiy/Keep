@@ -1,3 +1,4 @@
+import Analytics
 import CoreDomain
 import Assets
 import ExportApi
@@ -12,6 +13,7 @@ final class ImportFlowViewModelTests: XCTestCase {
 
     private var useCase: MockImportUseCase!
     private var template: MockTemplateUseCase!
+    private var analytics: MockAnalyticsService!
 
     // MARK: - Lifecycle
 
@@ -19,11 +21,13 @@ final class ImportFlowViewModelTests: XCTestCase {
         try await super.setUp()
         useCase = MockImportUseCase()
         template = MockTemplateUseCase()
+        analytics = MockAnalyticsService()
     }
 
     override func tearDown() async throws {
         useCase = nil
         template = nil
+        analytics = nil
         try await super.tearDown()
     }
 
@@ -48,6 +52,7 @@ final class ImportFlowViewModelTests: XCTestCase {
 
         XCTAssertFalse(sut.showsReview)
         XCTAssertNotNil(sut.fileProblem)
+        XCTAssertEqual(analytics.recordedErrors.count, 1)
         XCTAssertTrue(sut.fileProblem?.detail.contains("type") == true)
     }
 
@@ -216,6 +221,7 @@ final class ImportFlowViewModelTests: XCTestCase {
 
         sut.templateSavingFailed(TestError.generic)
 
+        XCTAssertEqual(analytics.recordedErrors.count, 1)
         XCTAssertEqual(sut.toast?.message, Strings.Export.templateFailed)
     }
 
@@ -224,6 +230,7 @@ final class ImportFlowViewModelTests: XCTestCase {
 
         sut.issuesFileSavingFailed(TestError.generic)
 
+        XCTAssertEqual(analytics.recordedErrors.count, 1)
         XCTAssertEqual(sut.toast?.message, Strings.Export.issuesFileFailed)
     }
 
@@ -245,7 +252,7 @@ private extension ImportFlowViewModelTests {
     var fileURL: URL { URL(fileURLWithPath: "/tmp/file.csv") }
 
     func makeSUT() -> ImportFlowViewModel {
-        ImportFlowViewModel(deps: StubDeps(importTransactionsUseCase: useCase, exportExampleCSVUseCase: template))
+        ImportFlowViewModel(deps: StubDeps(importTransactionsUseCase: useCase, exportExampleCSVUseCase: template, analytics: analytics))
     }
 
     func makeLoadedSUT() async -> ImportFlowViewModel {
@@ -301,6 +308,7 @@ private enum TestError: Error {
 private struct StubDeps: ImportFlowViewModelDeps {
     let importTransactionsUseCase: ImportTransactionsUseCase
     let exportExampleCSVUseCase: ExportExampleCSVUseCase
+    let analytics: any AnalyticsService
     var uiTestImportFileURL: URL? { nil }
     func formattedDay(_ date: Date) -> String { "day" }
 }

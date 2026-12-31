@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T02:11:00Z'
+updated_date: '2026-12-31T02:31:00Z'
 labels:
   - android
   - skip
@@ -126,4 +126,68 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 - Settings checked against design/android.md on a 411 dp wide emulator, light and dark: pushed full screen, back arrow, centred title, no navigation bar, bg.sheet with raised cards. Screenshots: backlog/docs/keep-146/. Still open: comparing Settings with the boards Settings / Android / Light and Dark, for which the Penpot file has to be opened.
 
 - Deleting an account on Android, proven the same way: iOS code read the file before (6 accounts, 0 deleted) and after (5, 1 tombstone; Credit Card gone).
+
+- Review decision: when the import picker can't open, or gives no usable address, the import screen shows its existing "file can't be read" error, as the export screen does for its own picker. Rejected: only logging it, which leaves a button that does nothing.
+- Export and import now track their errors on both platforms (error_occurred with the error's type), as the plan's failure table says. Before, neither view model tracked anything.
+- Found on the emulator while checking a review fix: Keep crashed when no app could open a link (web link without a browser; Contact us without a mail app goes the same way, so the address was never copied). SkipUI's openURL throws there and native Swift can't catch it. KeepRootView sets an openURL of its own (`OpenURLAction.android`, `LinkOpener`) that logs and reports "not accepted". Rejected: a wrapper around Link, which leaves every direct openURL call crashing.
+
+Review full 2026-12-31: 0 Critical, 13 Important (4 silent-failure, 3 test-gap, 3 comments, 2 state, 1 project-rule), 6 Advisory; added: two lines in android/AGENTS.md (re-read system values on resume, links open through KeepRootView's openURL)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, test-gap): SettingsViewModelDeps.setAppLanguage's default, which writes AppleLanguages on iOS, has no test; the test deps override it. Add an iOS-only test with a conformer that uses the default.
+
+---
+
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, test-gap): RecurringOccurrencesServiceTests' check that day changes are observed before start() returns is compiled out on Android. Testing it by posting NSCalendarDayChanged right after start() would work on both platforms.
+
+---
+
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, test-gap): plural_format_errors in scripts/check_xcstrings_locales.py has no test in scripts/tests/.
+
+---
+
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, persistence): CollectionPreferenceCoding.text(for:) returns nil for a Set or a collection that isn't Encodable, so Android would drop it without a log. Nothing stores one today.
+
+---
+
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, state): SettingsHolder in SettingsFlow.swift builds the Settings screen's view model eagerly on every redraw of the cover, though its comment says once. RecurringRuleFormHolder shows the lazy form.
+
+---
+
+author: @claude
+created: 2026-12-31T02:18:00Z
+
+---
+
+Advisory (review, other): KeepApp.swift repeats the key and default of appColorScheme as text; UserDefaultsKey.appColorScheme.rawValue would follow a rename.
+
+---
+<!-- COMMENTS:END -->

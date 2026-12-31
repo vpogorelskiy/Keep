@@ -80,24 +80,3 @@ private extension ShareSheetView {
 enum FileSharingError: Error {
     case notShown(String)
 }
-
-/// Single files in folders of the app's cache.
-enum TemporaryFiles {
-    /// Writes `contents` to a file in `folder` and deletes what the folder had before.
-    static func replace(
-        in folder: String,
-        name: String,
-        contents: Data
-    ) throws -> URL {
-        let directory = URL.cachesDirectory.appendingPathComponent(folder, isDirectory: true)
-        if FileManager.default.fileExists(atPath: directory.path) {
-            try FileManager.default.removeItem(at: directory)
-        }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        // Another app chose the name: without separators it can't leave the folder.
-        let safeName = name.replacingOccurrences(of: "/", with: "_")
-        let file = directory.appendingPathComponent(safeName.hasPrefix("..") ? "_" + safeName : safeName)
-        try contents.write(to: file)
-        return file
-    }
-}

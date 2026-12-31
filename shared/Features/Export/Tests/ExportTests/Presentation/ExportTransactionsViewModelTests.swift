@@ -1,3 +1,4 @@
+import Analytics
 import Assets
 import ExportApi
 import Foundation
@@ -10,16 +11,19 @@ final class ExportTransactionsViewModelTests: XCTestCase {
     // MARK: - Private Variables
 
     private var useCase: MockExportUseCase!
+    private var analytics: MockAnalyticsService!
 
     // MARK: - Lifecycle
 
     override func setUp() async throws {
         try await super.setUp()
         useCase = MockExportUseCase()
+        analytics = MockAnalyticsService()
     }
 
     override func tearDown() async throws {
         useCase = nil
+        analytics = nil
         try await super.tearDown()
     }
 
@@ -41,7 +45,7 @@ final class ExportTransactionsViewModelTests: XCTestCase {
         useCase.rangeSummary = makeSummary(count: 3)
         let calendar = utcCalendar
         let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 9)))
-        let sut = ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase), now: now, calendar: calendar)
+        let sut = ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase, analytics: analytics), now: now, calendar: calendar)
 
         sut.period = .thisYear
         await sut.waitForSummary()
@@ -134,7 +138,7 @@ final class ExportTransactionsViewModelTests: XCTestCase {
         let start = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
         useCase.rangeSummary = makeSummary(count: 2)
         useCase.fileURL = URL(fileURLWithPath: "/tmp/year.csv")
-        let sut = ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase), now: now, calendar: calendar)
+        let sut = ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase, analytics: analytics), now: now, calendar: calendar)
         sut.period = .thisYear
         await sut.waitForSummary()
 
@@ -192,6 +196,7 @@ final class ExportTransactionsViewModelTests: XCTestCase {
 
         sut.savingFailed(TestError.generic)
 
+        XCTAssertEqual(analytics.recordedErrors.count, 1)
         XCTAssertEqual(sut.exportError, Strings.Export.exportFailedMessage)
         XCTAssertNil(sut.toast)
         XCTAssertNil(sut.exportedFileURL)
@@ -221,7 +226,7 @@ private extension ExportTransactionsViewModelTests {
     }
 
     func makeSUT() -> ExportTransactionsViewModel {
-        ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase))
+        ExportTransactionsViewModel(deps: StubDeps(exportTransactionsUseCase: useCase, analytics: analytics))
     }
 
     func makeExportedSUT() async throws -> ExportTransactionsViewModel {
@@ -249,6 +254,7 @@ private enum TestError: Error {
 
 private struct StubDeps: ExportTransactionsViewModelDeps {
     let exportTransactionsUseCase: ExportTransactionsUseCase
+    let analytics: any AnalyticsService
     func formattedDay(_ date: Date) -> String { "day" }
 }
 
