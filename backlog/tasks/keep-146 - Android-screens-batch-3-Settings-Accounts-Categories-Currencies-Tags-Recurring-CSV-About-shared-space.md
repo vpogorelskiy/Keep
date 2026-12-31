@@ -3,7 +3,7 @@ id: KEEP-146
 title: >-
   Android screens, batch 3: Settings, Accounts, Categories, Currencies, Tags,
   Recurring, CSV, About, shared space
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
