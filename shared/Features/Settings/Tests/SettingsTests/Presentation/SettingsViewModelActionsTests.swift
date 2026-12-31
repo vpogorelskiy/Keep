@@ -1,6 +1,7 @@
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
+import Foundation
 import HelpApi
 @testable import Settings
 import SettingsApi
@@ -10,18 +11,18 @@ import XCTest
 /// `.skipped` (already running), and always clear their busy flag.
 @MainActor
 final class SettingsViewModelActionsTests: XCTestCase {
-    private var defaults: UserDefaults!
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "SettingsViewModelActionsTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Developer › Preview Tips
@@ -92,11 +93,15 @@ final class SettingsViewModelActionsTests: XCTestCase {
 
     func testApplePayRow_byDefault_onlyOnIOS27() {
         let expected: Bool
+        #if os(Android)
+        expected = false
+        #else
         if #available(iOS 27, *) {
             expected = true
         } else {
             expected = false
         }
+        #endif
         XCTAssertEqual(makeSUT(seedDefaultDataUseCase: SeedDefaultDataUseCaseSpy()).showsApplePay, expected)
     }
 }

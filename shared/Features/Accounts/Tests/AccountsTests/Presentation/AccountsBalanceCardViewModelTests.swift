@@ -3,6 +3,7 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import CurrenciesApi
+import Foundation
 import TestSupport
 import XCTest
 @testable import Accounts
@@ -21,8 +22,8 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
     /// Stands in for the section's `.task`.
     var observation: Task<Void, Never>?
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         mockObserveAccounts = MockObserveAccountsUseCase()
         mockUserDefaults = MockUserDefaultsStorage()
         mockUserDefaults.defaultCurrencyId = "USD"
@@ -31,7 +32,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         mockAnalytics = MockAnalyticsService()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         observation?.cancel()
         observation = nil
         mockObserveAccounts = nil
@@ -39,7 +40,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         mockObserveCurrencies = nil
         mockGetCurrencies = nil
         mockAnalytics = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Tests
@@ -109,7 +110,7 @@ final class AccountsBalanceCardViewModelTests: XCTestCase {
         await waitUntil { sut.state == self.state(accounts, currencyCode: "USD", rates: ["USD": 1, "EUR": 0.5]) }
 
         mockUserDefaults.defaultCurrencyId = "EUR"
-        NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: nil)
+        NotificationCenter.default.post(name: Foundation.UserDefaults.didChangeNotification, object: nil)
 
         let expected = state(accounts, currencyCode: "EUR", rates: ["USD": 1, "EUR": 0.5])
         await waitUntil { sut.state == expected }

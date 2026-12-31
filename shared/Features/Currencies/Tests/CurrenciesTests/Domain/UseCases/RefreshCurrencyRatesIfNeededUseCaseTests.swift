@@ -1,6 +1,7 @@
 import XCTest
 import CurrenciesApi
 import CoreUtilities
+import Foundation
 @testable import Currencies
 
 final class RefreshCurrencyRatesIfNeededUseCaseTests: XCTestCase {
@@ -18,7 +19,7 @@ final class RefreshCurrencyRatesIfNeededUseCaseTests: XCTestCase {
             userDefaults: mockUserDefaults,
             getExchangeRatesUseCase: mockRates,
             currenciesStore: mockStore,
-            bundle: Bundle.module
+            bundle: Foundation.Bundle.module
         )
     }
 

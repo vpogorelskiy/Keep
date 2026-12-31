@@ -69,12 +69,14 @@ final class RecurringOccurrencesServiceTests: XCTestCase {
         await waitUntil { self.deps.generator.runCount == 2 }
     }
 
+    #if !os(Android)
     func testStart_observesDayChangesBeforeItReturns() {
         sut.start()
 
         // A day change posted before the reader's task first runs would otherwise be missed.
         XCTAssertEqual(deps.center.observedNames, [.NSCalendarDayChanged])
     }
+    #endif
 
     func testDayChangeDuringARun_makesOneMoreRun() async {
         deps.generator.holdsRuns = true
@@ -183,7 +185,8 @@ private final class CountingGenerator: GenerateRecurringOccurrencesUseCase {
     }
 }
 
-/// Records the names it is asked to observe.
+#if !os(Android)
+/// Records the names it is asked to observe. Android's Foundation doesn't let `addObserver` be overridden.
 private final class RecordingNotificationCenter: NotificationCenter, @unchecked Sendable {
     private(set) var observedNames: [Notification.Name?] = []
 
@@ -197,13 +200,18 @@ private final class RecordingNotificationCenter: NotificationCenter, @unchecked 
         return super.addObserver(forName: name, object: object, queue: queue, using: block)
     }
 }
+#endif
 
 @MainActor
 private final class ServiceDeps: RecurringOccurrencesServiceDeps {
     let generator = CountingGenerator()
     let changes = EventBroadcast<DocumentChanges>()
     let foreground = EventBroadcast<Void>()
+    #if os(Android)
+    let center = NotificationCenter()
+    #else
     let center = RecordingNotificationCenter()
+    #endif
 
     var generateRecurringOccurrencesUseCase: GenerateRecurringOccurrencesUseCase { generator }
     var notificationCenter: NotificationCenter { center }

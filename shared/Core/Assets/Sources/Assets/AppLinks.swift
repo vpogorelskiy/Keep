@@ -9,7 +9,17 @@ import Foundation
 public enum AppLinks {
     // MARK: - Public Variables
 
-    public static let termsOfUse = url(Constants.termsOfUse)
+    /// The terms of use (About › Terms of use).
+    ///
+    /// `nil` on Android, which hides the row: the text is Apple's license agreement for App Store apps, and Keep has no
+    /// terms of its own yet. Return their address here once it does.
+    public static let termsOfUse: URL? = {
+        #if os(Android)
+        nil
+        #else
+        url(Constants.termsOfUse)
+        #endif
+    }()
     /// Keep's numeric App Store id, from the main bundle (see the type's documentation).
     public static let appStoreId = appStoreId(in: .main)
     /// Keep's store page (About › Share Keep; the incoming-file sheet's update button).

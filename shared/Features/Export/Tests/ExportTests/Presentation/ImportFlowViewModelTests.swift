@@ -15,16 +15,16 @@ final class ImportFlowViewModelTests: XCTestCase {
 
     // MARK: - Lifecycle
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         useCase = MockImportUseCase()
         template = MockTemplateUseCase()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         useCase = nil
         template = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Choosing a file

@@ -10,7 +10,7 @@ public final class RefreshCurrencyRatesIfNeededUseCaseImpl {
         userDefaults: UserDefaultsStorageProtocol,
         getExchangeRatesUseCase: GetExchangeRatesUseCase,
         currenciesStore: CurrenciesStoreProtocol,
-        bundle: Bundle = AssetsBundle.bundle
+        bundle: Foundation.Bundle = AssetsBundle.bundle
     ) {
         self.userDefaults = userDefaults
         self.getExchangeRatesUseCase = getExchangeRatesUseCase
@@ -73,7 +73,7 @@ public final class RefreshCurrencyRatesIfNeededUseCaseImpl {
     private let userDefaults: UserDefaultsStorageProtocol
     private let getExchangeRatesUseCase: GetExchangeRatesUseCase
     private let currenciesStore: CurrenciesStoreProtocol
-    private let bundle: Bundle
+    private let bundle: Foundation.Bundle
 
     // MARK: - Constants
 

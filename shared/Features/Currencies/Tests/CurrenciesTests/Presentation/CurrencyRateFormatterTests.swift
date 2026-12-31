@@ -7,7 +7,9 @@ final class CurrencyRateFormatterTests: XCTestCase {
 
     func testFormatsByMagnitude() {
         XCTAssertEqual(sut.format(117.1834), "117.18")
+        XCTAssertEqual(sut.format(1_084.216), "1,084.22")
         XCTAssertEqual(sut.format(1.08421), "1.0842")
+        XCTAssertEqual(sut.format(1.5), "1.50")
         XCTAssertEqual(sut.format(0.0085337), "0.00853")
     }
 

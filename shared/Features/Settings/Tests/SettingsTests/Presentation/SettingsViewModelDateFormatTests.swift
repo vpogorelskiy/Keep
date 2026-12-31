@@ -2,27 +2,28 @@ import CoreDomain
 import CoreUtilities
 import CurrenciesApi
 @testable import Settings
+import Foundation
 import SettingsApi
 import XCTest
 
 @MainActor
 final class SettingsViewModelDateFormatTests: XCTestCase {
-    private var defaults: UserDefaults!
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
     private var appDateFormatter: AppDateFormatter!
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "SettingsViewModelDateFormatTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
         appDateFormatter = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Tests

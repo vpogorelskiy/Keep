@@ -1,5 +1,6 @@
 import CoreUtilities
 import CurrenciesApi
+import Foundation
 import Observation
 @testable import Settings
 import SettingsApi
@@ -10,24 +11,24 @@ import XCTest
 /// storage. 1.0 doesn't show iCloud's sharing status there.
 @MainActor
 final class SettingsViewModelSharedAccessTests: XCTestCase {
-    private var defaults: UserDefaults!
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
     private var folder: URL!
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "SettingsViewModelSharedAccessTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(suiteName, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
         try FileManager.default.removeItem(at: folder)
-        try super.tearDownWithError()
+        try await super.tearDown()
     }
 
     func testOwnStorage_IsDisabled() {
@@ -80,7 +81,7 @@ final class SettingsViewModelSharedAccessTests: XCTestCase {
     func testLinkRemoved_DisabledOnRefresh() throws {
         try linkFile()
         let sut = makeSUT()
-        storage.iCloudSharingBookmark = nil
+        unlinkFile()
 
         sut.refreshCloudSharingStatus()
 
@@ -99,7 +100,16 @@ private extension SettingsViewModelSharedAccessTests {
     func linkFile() throws {
         let file = folder.appendingPathComponent("Budget.keep")
         try Data().write(to: file)
+        #if os(Android)
+        storage.set(file.absoluteString, forKey: .sharedDocumentAddress)
+        #else
         storage.iCloudSharingBookmark = try file.bookmarkData()
+        #endif
+    }
+
+    func unlinkFile() {
+        storage.remove(forKey: .sharedDocumentAddress)
+        storage.iCloudSharingBookmark = nil
     }
 }
 

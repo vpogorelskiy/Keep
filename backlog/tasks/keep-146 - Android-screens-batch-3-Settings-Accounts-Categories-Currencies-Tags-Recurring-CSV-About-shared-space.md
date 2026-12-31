@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T01:22:00Z'
+updated_date: '2026-12-31T02:11:00Z'
 labels:
   - android
   - skip
@@ -118,4 +118,12 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 - About lists the libraries the Android app links, with their license texts. Before, the list was empty on Android, and it named Firebase, which Android doesn't link.
 
 **Limits found in Skip** are in `android/README.md` (plurals, `navigationDestination(isPresented:)`, nested lazy stacks, preferences, swipe colors). `scripts/check_xcstrings_locales.py` now fails on a plural string with a format specifier in `shared/`.
+
+- About > Terms of use is hidden on Android until Keep has terms of its own; iOS keeps the row. Decided by the coordinator, not the user. Rejected: keep the link to Apple's EULA, a contract about App Store apps. The one place to change it: `AppLinks.termsOfUse` (Assets).
+
+- Android unit tests of the packages this task moved, run on the emulator for the first time (test process without a JVM): CoreUtilities 86, Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped: no caches folder there), Tags 51, Recurring 189: 0 failures. About, Assets and Icons can't be built on their own (Skip's "no such module 'SwiftUI'", known since KEEP-196; Assets' tests also need UIKit), so their tests ran on iOS only. CI doesn't run these eight feature packages. Rejected: adding them to CI, a decision about CI time for its own task.
+- That run found a bug: rates showed 3 decimals (1.084 instead of 1.0842), because Android's NumberFormatter ignores the maximum next to a minimum above zero. CurrencyRateFormatter uses FormatStyle now, same text on both platforms. The CSV writer has a minimum of 0 and isn't affected (compared on macOS and Android).
+- Settings checked against design/android.md on a 411 dp wide emulator, light and dark: pushed full screen, back arrow, centred title, no navigation bar, bg.sheet with raised cards. Screenshots: backlog/docs/keep-146/. Still open: comparing Settings with the boards Settings / Android / Light and Dark, for which the Penpot file has to be opened.
+
+- Deleting an account on Android, proven the same way: iOS code read the file before (6 accounts, 0 deleted) and after (5, 1 tombstone; Credit Card gone).
 <!-- SECTION:NOTES:END -->

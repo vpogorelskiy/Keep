@@ -10,16 +10,25 @@ import TestSupport
 final class CategoriesViewModelTests: XCTestCase {
     var sut: CategoriesViewModel!
     var mockRepository: MockCategoryRepository!
-    var userDefaults: UserDefaults!
+    var userDefaults: Foundation.UserDefaults!
     var userDefaultsSuiteName: String!
+
+    // Read the way the app does: Android keeps collections as text.
+    private var savedCategoryOrder: [String: Int]? {
+        UserDefaultsStorage(defaults: userDefaults).value(forKey: "categoryOrder")
+    }
+
+    private var savedCollapsedIds: [String]? {
+        UserDefaultsStorage(defaults: userDefaults).value(forKey: "collapsedCategoryIds")
+    }
     /// The screens' `.task`s, which follow the categories.
     var followingTasks: [Task<Void, Never>] = []
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         userDefaultsSuiteName = "CategoriesViewModelTests-\(UUID().uuidString)"
         mockRepository = MockCategoryRepository()
-        userDefaults = UserDefaults(suiteName: userDefaultsSuiteName)!
+        userDefaults = Foundation.UserDefaults(suiteName: userDefaultsSuiteName)!
         let observeCategoriesUseCase = ObserveCategoriesUseCaseImpl(repository: mockRepository)
         let deleteCategoryUseCase = DeleteCategoryUseCaseImpl(repository: mockRepository)
         sut = CategoriesViewModel(
@@ -29,14 +38,14 @@ final class CategoriesViewModelTests: XCTestCase {
         )
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         userDefaults.removePersistentDomain(forName: userDefaultsSuiteName)
         userDefaults = nil
         userDefaultsSuiteName = nil
         followingTasks.forEach { $0.cancel() }
         sut = nil
         mockRepository = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Initial State Tests
@@ -207,7 +216,7 @@ final class CategoriesViewModelTests: XCTestCase {
         } else {
             XCTFail("Expected loaded state, got \(sut.state)")
         }
-        XCTAssertEqual(userDefaults.object(forKey: "categoryOrder") as? [String: Int], ["1": 0, "2": 1])
+        XCTAssertEqual(savedCategoryOrder, ["1": 0, "2": 1])
     }
 
     func testMoveCategoryMovesWholeSubtree() async {
@@ -274,7 +283,7 @@ final class CategoriesViewModelTests: XCTestCase {
         } else {
             XCTFail("Expected loaded state, got \(sut.state)")
         }
-        XCTAssertEqual(userDefaults.object(forKey: "categoryOrder") as? [String: Int], nil)
+        XCTAssertEqual(savedCategoryOrder, nil)
     }
 
     func testReorderedOrderPersistsToUserDefaults() async {
@@ -321,7 +330,7 @@ final class CategoriesViewModelTests: XCTestCase {
         } else {
             XCTFail("Expected loaded state, got \(sut.state)")
         }
-        XCTAssertEqual(userDefaults.object(forKey: "categoryOrder") as? [String: Int], ["b": 0, "c": 1, "a": 2])
+        XCTAssertEqual(savedCategoryOrder, ["b": 0, "c": 1, "a": 2])
     }
 
     func testMoveChildReordersWithinSection() async {
@@ -495,7 +504,7 @@ extension CategoriesViewModelTests {
         followCategories()
         await waitUntil { if case .loaded(let sections) = self.sut.state { !sections.isEmpty } else { false } }
         sut.toggleCollapsed(id: "p")
-        XCTAssertEqual(userDefaults.stringArray(forKey: "collapsedCategoryIds"), ["p"])
+        XCTAssertEqual(savedCollapsedIds, ["p"])
         sut.searchText = "Food"
         sut.isReordering = true
         XCTAssertEqual(sut.searchText, "")

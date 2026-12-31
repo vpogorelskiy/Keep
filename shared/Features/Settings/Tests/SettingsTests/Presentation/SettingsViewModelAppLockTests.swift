@@ -3,6 +3,7 @@ import Assets
 import CoreUtilities
 import CurrenciesApi
 @testable import Settings
+import Foundation
 import SettingsApi
 import XCTest
 
@@ -11,15 +12,15 @@ import XCTest
 final class SettingsViewModelAppLockTests: XCTestCase {
     // MARK: - Public Methods
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "SettingsViewModelAppLockTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Refresh
@@ -127,7 +128,7 @@ final class SettingsViewModelAppLockTests: XCTestCase {
 
     // MARK: - Private Variables
 
-    private var defaults: UserDefaults!
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
 }
 

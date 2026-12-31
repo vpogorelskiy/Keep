@@ -1,11 +1,19 @@
 import CurrenciesApi
+import Foundation
 import TestSupport
 import XCTest
 @testable import Currencies
 
 final class CurrenciesStoreTests: XCTestCase {
     var sut: CurrenciesStore!
-    var testBundle: Bundle!
+    var testBundle: Foundation.Bundle!
+
+    /// Android's test process has no home folder, so its caches folder (`/.cache`) can't be created. The app has one.
+    private func skipWithoutCachesFolder() throws {
+        #if os(Android)
+        throw XCTSkip("No caches folder in the test process")
+        #endif
+    }
 
     private func clearCurrenciesCache() {
         if let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
@@ -16,7 +24,7 @@ final class CurrenciesStoreTests: XCTestCase {
     override func setUp() {
         super.setUp()
         clearCurrenciesCache()
-        testBundle = Bundle.module
+        testBundle = Foundation.Bundle.module
         sut = CurrenciesStore(fileManager: .default, bundle: testBundle)
     }
 
@@ -36,6 +44,7 @@ final class CurrenciesStoreTests: XCTestCase {
     }
 
     func testGetCurrenciesReturnsCachedAfterUpdate() async throws {
+        try skipWithoutCachesFolder()
         _ = try await sut.getCurrencies()
 
         let updated = [
@@ -51,6 +60,7 @@ final class CurrenciesStoreTests: XCTestCase {
 
     @MainActor
     func testUpdatesStartWithTheCurrentListThenSendChanges() async throws {
+        try skipWithoutCachesFolder()
         let recorder = StreamRecorder(sut.currenciesUpdates())
         defer { recorder.stop() }
         await waitUntil { recorder.values == [[]] }

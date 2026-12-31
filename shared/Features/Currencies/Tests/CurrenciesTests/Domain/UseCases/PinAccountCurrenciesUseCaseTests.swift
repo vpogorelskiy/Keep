@@ -10,16 +10,16 @@ final class PinAccountCurrenciesUseCaseTests: XCTestCase {
     private var deps: PinDeps!
     private var sut: PinAccountCurrenciesUseCaseImpl!
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         deps = PinDeps()
         sut = PinAccountCurrenciesUseCaseImpl(deps: deps)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         sut = nil
         deps = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testDoesNothingBeforeStart() {

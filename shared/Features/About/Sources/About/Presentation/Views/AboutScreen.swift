@@ -124,11 +124,13 @@ struct AboutScreen: View {
                     Strings.About.privacyPolicy,
                     icon: Icons.About.privacyPolicy,
                     accessory: .external,
-                    showsSeparator: true
+                    showsSeparator: AboutLinks.termsOfUse != nil
                 )
             }
-            externalLink(AboutLinks.termsOfUse, identifier: UITestIdentifiers.About.termsOfUseRow) {
-                FormRow(Strings.About.termsOfUse, icon: Icons.About.termsOfUse, accessory: .external)
+            if let termsOfUse = AboutLinks.termsOfUse {
+                externalLink(termsOfUse, identifier: UITestIdentifiers.About.termsOfUseRow) {
+                    FormRow(Strings.About.termsOfUse, icon: Icons.About.termsOfUse, accessory: .external)
+                }
             }
         }
     }

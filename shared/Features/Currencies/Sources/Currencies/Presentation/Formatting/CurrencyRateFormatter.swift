@@ -23,20 +23,15 @@ struct CurrencyRateFormatter {
 
     /// "117.18", "1.0842", "0.00853": two decimals from 100, four below, three significant digits under 1.
     func format(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .decimal
-        if value >= Constants.largeValue {
-            formatter.minimumFractionDigits = Constants.largeFractionDigits
-            formatter.maximumFractionDigits = Constants.largeFractionDigits
+        // Not `NumberFormatter`: on Android its decimal style ignores the maximum next to a minimum above zero.
+        let precision: NumberFormatStyleConfiguration.Precision = if value >= Constants.largeValue {
+            .fractionLength(Constants.largeFractionDigits)
         } else if value >= 1 {
-            formatter.minimumFractionDigits = Constants.largeFractionDigits
-            formatter.maximumFractionDigits = Constants.mediumFractionDigits
+            .fractionLength(Constants.largeFractionDigits...Constants.mediumFractionDigits)
         } else {
-            formatter.usesSignificantDigits = true
-            formatter.maximumSignificantDigits = Constants.smallSignificantDigits
+            .significantDigits(1...Constants.smallSignificantDigits)
         }
-        return formatter.string(from: NSNumber(value: value)) ?? String(value)
+        return value.formatted(.number.precision(precision).locale(locale))
     }
 
     /// "1 EUR = 117.18 RSD", or nil when `basePerUnit` is nil.

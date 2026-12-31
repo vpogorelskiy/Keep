@@ -89,6 +89,7 @@ Settings rows Android hides, each until its task is done (`Composition/Container
 | Reminder in the recurring form | No reminders yet (KEEP-150) |
 | Support Keep | Nothing is sold on Android; tips are KEEP-153 |
 | Developer section | DevTools is iOS only |
+| Terms of use (About) | They are Apple's agreement for App Store apps; Keep has none of its own yet (`AppLinks.termsOfUse`) |
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
@@ -190,7 +191,11 @@ isn't here: the iOS app is `ios/`.
   say `Foundation.UserDefaults`.
 - `NumberFormatter` outside Apple platforms reports 2 fraction digits for every currency, and shows HUF with 2 where
   iOS shows none. Take the digits from `Amount.fractionDigits`, as `CurrencyFormatter` does on Android. Its
-  `number(from:)` also ignores `generatesDecimalNumbers` and returns a plain `NSNumber`.
+  `number(from:)` also ignores `generatesDecimalNumbers` and returns a plain `NSNumber`. With the decimal style it
+  ignores `maximumFractionDigits` (shows up to 3) once `minimumFractionDigits` is above zero: use
+  `value.formatted(.number.precision(.fractionLength(2...4)).locale(.app))`, as `CurrencyRateFormatter` does.
+- The test process has no JVM and no home folder: strings come from their default values (no plural forms), and the
+  caches folder can't be written.
 - On Android's XCTest a plain `setUp()` or `tearDown()` isn't on the main actor, even in a `@MainActor` test class:
   override the `async` form.
 - Incremental builds don't always pick up a new folder of resources in the app module (a new symbol set stays out

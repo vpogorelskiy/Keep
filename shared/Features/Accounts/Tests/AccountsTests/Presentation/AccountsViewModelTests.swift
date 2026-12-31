@@ -3,6 +3,7 @@ import Assets
 import CoreDomain
 import CoreUtilities
 import CurrenciesApi
+import Foundation
 import TestSupport
 import XCTest
 @testable import Accounts
@@ -21,8 +22,8 @@ final class AccountsViewModelTests: XCTestCase {
     /// Stands in for the screen's `.task(id: observationId)`.
     var observation: Task<Void, Never>?
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         mockObserveAccounts = MockObserveAccountsUseCase()
         mockUserDefaults = MockUserDefaultsStorage()
         mockDeleteAccount = MockDeleteAccountUseCase()
@@ -31,7 +32,7 @@ final class AccountsViewModelTests: XCTestCase {
         mockAnalytics = MockAnalyticsService()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         observation?.cancel()
         observation = nil
         sut = nil
@@ -41,7 +42,7 @@ final class AccountsViewModelTests: XCTestCase {
         mockObserveCurrencies = nil
         mockGetCurrencies = nil
         mockAnalytics = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Initial State
@@ -122,7 +123,7 @@ final class AccountsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.summary?.currencyCode, "USD")
 
         mockUserDefaults.defaultCurrencyId = "EUR"
-        NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: nil)
+        NotificationCenter.default.post(name: Foundation.UserDefaults.didChangeNotification, object: nil)
         await waitUntil { self.sut.summary?.currencyCode == "EUR" }
 
         XCTAssertEqual(sut.summary?.currencyCode, "EUR")
@@ -154,7 +155,7 @@ final class AccountsViewModelTests: XCTestCase {
         await waitUntil { self.sut.state.accounts.count == 2 }
 
         sut.setDefaultAccount(id: "2")
-        NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: nil)
+        NotificationCenter.default.post(name: Foundation.UserDefaults.didChangeNotification, object: nil)
         // Nothing to wait for: the notification sink only re-reads values. Let it run.
         try await Task.sleep(nanoseconds: 50_000_000)
 

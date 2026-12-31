@@ -13,19 +13,19 @@ final class CurrenciesViewModelTests: XCTestCase {
     /// Stands in for the screen's `.task`.
     private var observation: Task<Void, Never>?
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         domain = TestCurrenciesDeps(currencies: TestCurrencies.all, defaultCurrencyId: "RSD")
         domain.preferences.seedPinsIfNeeded(["RSD", "EUR", "USD"])
         deps = TestCurrenciesViewModelDeps(domain: domain)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         observation?.cancel()
         observation = nil
         deps = nil
         domain = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testPickerShowsPinnedOnlyInPinnedSection() async {

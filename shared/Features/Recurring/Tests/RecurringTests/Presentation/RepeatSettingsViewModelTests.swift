@@ -110,7 +110,10 @@ final class RepeatSettingsViewModelTests: XCTestCase {
 
     func testIntervalText_IsPluralAware() {
         let sut = makeSut()
+        #if !os(Android)
+        // Android's test process has no string catalog, only the default values; the app has it.
         XCTAssertEqual(sut.intervalText, "1 month")
+        #endif
 
         sut.setFrequency(.repeats(.weekly))
         sut.setInterval(3)
@@ -260,7 +263,12 @@ final class RepeatSettingsViewModelTests: XCTestCase {
         let sut = makeSut()
 
         XCTAssertEqual(sut.createAsFootnote, Strings.Recurring.footnoteCreateAsDraft)
-        XCTAssertEqual(sut.createAsFootnote, "Only on this iPhone. Each draft waits in Transactions until you confirm it.")
+        #if os(Android)
+        let device = "device"
+        #else
+        let device = "iPhone"
+        #endif
+        XCTAssertEqual(sut.createAsFootnote, "Only on this \(device). Each draft waits in Transactions until you confirm it.")
         XCTAssertEqual(sut.keepFootnote, "Turned-off fields stay empty in each draft.")
         XCTAssertNil(sut.optionsFootnote)
 

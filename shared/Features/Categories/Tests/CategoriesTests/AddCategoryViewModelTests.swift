@@ -13,18 +13,18 @@ final class AddCategoryViewModelTests: XCTestCase {
     /// The screens' `.task`s, which follow the categories.
     var followingTasks: [Task<Void, Never>] = []
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         mockRepository = MockCategoryRepository()
         mockRecordIconUsage = MockRecordIconUsageUseCase()
         sut = AddCategoryViewModel(deps: makeDeps())
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         followingTasks.forEach { $0.cancel() }
         sut = nil
         mockRepository = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Initial State Tests

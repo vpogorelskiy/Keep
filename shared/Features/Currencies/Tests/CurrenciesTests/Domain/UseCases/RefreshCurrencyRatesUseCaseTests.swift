@@ -1,6 +1,7 @@
 import XCTest
 import CurrenciesApi
 import CoreUtilities
+import Foundation
 @testable import Currencies
 
 final class RefreshCurrencyRatesUseCaseTests: XCTestCase {
@@ -18,7 +19,7 @@ final class RefreshCurrencyRatesUseCaseTests: XCTestCase {
             userDefaults: mockUserDefaults,
             getExchangeRatesUseCase: mockRates,
             currenciesStore: mockStore,
-            bundle: Bundle.module
+            bundle: Foundation.Bundle.module
         )
     }
 
@@ -57,7 +58,7 @@ final class RefreshCurrencyRatesUseCaseTests: XCTestCase {
     }
 
     func testExecuteThrowsWhenBundleLoadFails() async {
-        let bundleWithoutResource = Bundle.main
+        let bundleWithoutResource = Foundation.Bundle.main
         sut = RefreshCurrencyRatesUseCaseImpl(
             userDefaults: mockUserDefaults,
             getExchangeRatesUseCase: mockRates,
@@ -82,7 +83,7 @@ final class RefreshCurrencyRatesUseCaseTests: XCTestCase {
             userDefaults: mockUserDefaults,
             getExchangeRatesUseCase: mockRates,
             currenciesStore: mockStore,
-            bundle: Bundle.module
+            bundle: Foundation.Bundle.module
         )
 
         do {

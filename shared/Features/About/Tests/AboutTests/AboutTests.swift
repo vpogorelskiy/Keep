@@ -69,6 +69,14 @@ final class AboutLinksTests: XCTestCase {
         XCTAssertEqual(Set(languages), AppLinks.privacyPolicyLanguages)
     }
 
+    func testTermsOfUse_OnlyOnIOS() {
+        #if os(Android)
+        XCTAssertNil(AboutLinks.termsOfUse)
+        #else
+        XCTAssertEqual(AboutLinks.termsOfUse?.host, "www.apple.com")
+        #endif
+    }
+
     func testIcons8LinkPointsAtIcons8() {
         XCTAssertEqual(AboutLinks.icons8.host, "icons8.com")
     }

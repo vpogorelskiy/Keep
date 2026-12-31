@@ -11,8 +11,8 @@ final class CurrencyDetailsViewModelTests: XCTestCase {
     private var domain: TestCurrenciesDeps!
     private var deps: TestCurrenciesViewModelDeps!
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         // Default RSD. EUR rate 0.008 → 1 EUR = 125 RSD.
         let eur = Currency(id: "EUR", name: "Euro", symbol: "€", country: "Eurozone", exchangeRate: 0.008)
         domain = TestCurrenciesDeps(currencies: [TestCurrencies.rsd, eur], defaultCurrencyId: "RSD")
@@ -20,10 +20,10 @@ final class CurrencyDetailsViewModelTests: XCTestCase {
         deps = TestCurrenciesViewModelDeps(domain: domain)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         deps = nil
         domain = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testShowsRateInBothDirections() async {

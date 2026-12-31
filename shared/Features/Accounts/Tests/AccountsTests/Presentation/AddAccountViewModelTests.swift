@@ -16,8 +16,8 @@ final class AddAccountViewModelTests: XCTestCase {
     var mockAnalytics: MockAnalyticsService!
     var mockRecordIconUsage: MockRecordIconUsageUseCase!
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         mockCreateAccount = MockCreateAccountUseCase()
         mockGetAccount = MockGetAccountUseCase()
         mockGetAccounts = MockGetAccountsUseCase()
@@ -28,7 +28,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockRecordIconUsage = MockRecordIconUsageUseCase()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         mockCreateAccount = nil
         mockGetAccount = nil
         mockGetAccounts = nil
@@ -36,7 +36,7 @@ final class AddAccountViewModelTests: XCTestCase {
         mockDeleteAccount = nil
         mockAnalytics = nil
         mockRecordIconUsage = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - Create Mode

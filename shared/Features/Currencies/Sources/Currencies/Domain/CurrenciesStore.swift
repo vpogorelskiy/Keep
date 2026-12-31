@@ -8,7 +8,7 @@ private let currenciesFileName = "currencies.json"
 public final class CurrenciesStore: CurrenciesStoreProtocol {
     // MARK: - Constructors
 
-    public init(fileManager: FileManager = .default, bundle: Bundle = AssetsBundle.bundle) {
+    public init(fileManager: FileManager = .default, bundle: Foundation.Bundle = AssetsBundle.bundle) {
         self.fileManager = fileManager
         self.bundle = bundle
     }
@@ -59,7 +59,7 @@ public final class CurrenciesStore: CurrenciesStoreProtocol {
     // MARK: - Private Variables
 
     private let fileManager: FileManager
-    private let bundle: Bundle
+    private let bundle: Foundation.Bundle
     /// Empty until the first load or update.
     private let currencies = ValueBroadcast<[Currency]>([])
     private let queue = DispatchQueue(label: "CurrenciesStore.sync", qos: .userInitiated)

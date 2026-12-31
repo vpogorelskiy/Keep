@@ -1,5 +1,6 @@
 import CoreUtilities
 import CurrenciesApi
+import Foundation
 import Observation
 @testable import Settings
 import SettingsApi
@@ -8,16 +9,16 @@ import XCTest
 
 @MainActor
 final class SettingsViewModelCurrencyTests: XCTestCase {
-    private var defaults: UserDefaults!
+    private var defaults: Foundation.UserDefaults!
     private var suiteName: String!
     private var storage: UserDefaultsStorage!
     private var setDefault: SpySetDefaultCurrency!
     private var sut: SettingsViewModel!
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
+    override func setUp() async throws {
+        try await super.setUp()
         suiteName = "SettingsViewModelCurrencyTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suiteName)
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
         storage = UserDefaultsStorage(defaults: defaults)
         storage.set("USD", forKey: .defaultCurrencyId)
 
@@ -31,10 +32,10 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
         )
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         sut = nil
         defaults.removePersistentDomain(forName: suiteName)
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testChangingTheDefaultGoesThroughTheUseCaseOnce() async {
