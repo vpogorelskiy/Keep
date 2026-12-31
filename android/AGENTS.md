@@ -20,6 +20,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   tests of CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore, VoiceInput and `Tests/` on an emulator. It doesn't build the app: run `scripts/build.sh` after changing shared code (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
 - A task's Android tests are CI's run on its PR: wait for it with the iOS tests at the end of the implementation,
   not at merge time (`backlog-task` skill, step Work).
+- End-to-end tests are Maestro flows in `e2e/`: `scripts/e2e.sh` runs them on an emulator; how to write one is in
+  `e2e/README.md` (ADR `../ios/doc/decisions/0092`). CI runs them after a merge into `skip`, not on every PR: after a
+  change to a flow's screens, run them yourself.
 - `no such module 'SwiftUI'` in a dependency, when a package is built on its own: Skip renamed the module for that
   package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`,
   `VoiceInput`).
