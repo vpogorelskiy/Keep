@@ -235,7 +235,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/VoiceInput",
+        "containerPath" : "container:../shared/Features/VoiceInput",
         "identifier" : "VoiceInputTests",
         "name" : "VoiceInputTests"
       }

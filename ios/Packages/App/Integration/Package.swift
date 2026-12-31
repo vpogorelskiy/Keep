@@ -53,7 +53,7 @@ let package = Package(
         .package(path: "../../../../shared/Features/TagsApi"),
         .package(path: "../../../../shared/Features/Transactions"),
         .package(path: "../../../../shared/Features/TransactionsApi"),
-        .package(path: "../../Features/VoiceInput"),
+        .package(path: "../../../../shared/Features/VoiceInput"),
         .package(path: "../../../../shared/Features/VoiceInputApi"),
         .package(path: "../../Features/WalletPayments"),
         .package(path: "../../../../shared/Features/WalletPaymentsApi"),

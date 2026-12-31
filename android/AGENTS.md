@@ -6,7 +6,7 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
 - `Package.swift` holds everything only Android ships: the app (`Sources/Keep`), its storage modules (`Sources/LocalFileStorage`,
-  `Sources/DocumentFileStorage`, tests in `Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
+  `Sources/DocumentFileStorage`), voice input's recognizer (`Sources/SpeechInput`), their tests (`Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
   (ADR `../ios/doc/decisions/0087`).
 - Shared code is in `../shared/` and imports no Apple-only framework: the platform's part sits behind a protocol
   that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`).
@@ -17,11 +17,13 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
   `Package.swift`, `Sources/<Target>/Skip/skip.yml` and two lines in `Package.swift` (the path, and the product in `SharedPackages`). It needs `SkipFuse`
   among its dependencies (skiptools/skip#154). `fastlane lint` checks all of it, and that its dependencies build too.
 - After changing shared code run `scripts/build-packages.sh`. CI does it on PRs into `skip` for every ABI, with the
-  tests of CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore and `Tests/` on an emulator. It doesn't build the app: run `scripts/build.sh` after changing shared code (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
+  tests of CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore, VoiceInput and `Tests/` on an emulator. It doesn't build the app: run `scripts/build.sh` after changing shared code (`.github/workflows/android.yml`, ADR `../ios/doc/decisions/0083`).
 - A task's Android tests are CI's run on its PR: wait for it with the iOS tests at the end of the implementation,
   not at merge time (`backlog-task` skill, step Work).
 - `no such module 'SwiftUI'` in a dependency, when a package is built on its own: Skip renamed the module for that
-  package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`).
+  package's `SkipFuseUI`. If a dependency already brings `SkipFuseUI`, leave it out of the package (`IconPickerApi`,
+  `VoiceInput`).
+- `missing required module 'CJNI'` in Factory: the package's `.build` is left over from another kind of build. Build from a clean one.
 - AutomergeStore links automerge-swift's Rust core. `scripts/build-automerge.sh` builds it once per machine into
   `~/Library/Caches/Keep-automerge/<key>/`, and the scripts call it, so a missing core is built on first use
   (ADR `../ios/doc/decisions/0077`). Never edit a cached key (read-only); patch work uses `--local` (`README.md`).

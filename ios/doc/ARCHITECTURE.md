@@ -16,9 +16,9 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 ## Packages (`shared/`, `ios/Packages/`)
 
 The folder says which app ships a package (ADR 0087). `shared/`: Core, every `*Api` package, `SQLiteStore`,
-`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide`,
-`VoiceInput` and `WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
-Android's storage modules are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
+`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide`
+and `WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
+Android's storage modules and `SpeechInput` are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
 those two never on each other.
 
 | Layer | Packages | Contents |
@@ -191,7 +191,9 @@ iCloud change / conflict ──▶ merge ──▶ DocumentChanges ──▶ Loc
 
 ## Voice input
 
-Holding "+" (`AddTabHitArea`, which also anchors the "Hold + to speak" tip, retired once voice is opened: ADR 0062) opens `VoiceCaptureSheet`, whose `VoiceCaptureViewModel` records from the start (ADR 0032). `SpeechRecognizerService` produces the transcript, on the device where the language allows it and through Apple's servers otherwise. `FallbackVoiceInterpreter` turns it into fields with Foundation Models when available for that language and the regex parser otherwise, and the result replaces the sheet with Add Transaction, as an `AddTransactionPrefill` with `source: .voice` whose note is the transcript prefixed with "Voice: " (localized; Siri drafts get "Siri: ").
+Holding "+" (`AddTabHitArea`, which also anchors the "Hold + to speak" tip, retired once voice is opened: ADR 0062) opens `VoiceCaptureSheet`, whose `VoiceCaptureViewModel` records from the start (ADR 0032). `SpeechRecognizerService` produces the transcript, on the device where the language allows it and through Apple's servers otherwise; it sits in Integration's `Platform/` behind `SpeechRecognizing` (VoiceInputApi). `FallbackVoiceInterpreter` turns it into fields with Foundation Models when available for that language and the regex parser otherwise, and the result replaces the sheet with Add Transaction, as an `AddTransactionPrefill` with `source: .voice` whose note is the transcript prefixed with "Voice: " (localized; Siri drafts get "Siri: ").
+
+Android has the same sheet with its own recognizer (`AndroidSpeechRecognizer`, `android/Sources/SpeechInput`), the regex parser alone and one level bar instead of the waveform (ADR 0089).
 
 Siri (ADR 0036) uses the same interpreter: App Shortcut phrases in `Keep/AppShortcuts.xcstrings`
 start a two-turn intent (Siri's question from `SiriVoicePrompts`; a typed shortcut's type is passed to the

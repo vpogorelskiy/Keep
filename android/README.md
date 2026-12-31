@@ -3,7 +3,7 @@
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with
-split, transfers and its account, category, tag and favorite pickers, Settings with everything it opens (accounts,
+split, transfers and its account, category, tag and favorite pickers, voice input, Settings with everything it opens (accounts,
 categories, currencies, tags, recurring rules, CSV export and import, App lock, About; ADR 0088, 0090), and Shared access with the recovery
 screen. The space file is in the app's storage or a document the user picked, for example in Google Drive (ADR 0086).
 
@@ -91,7 +91,7 @@ Settings rows Android hides, each until its task is done (`Composition/Container
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore and the ones in `Tests/` on an API 34 emulator.
+CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore, VoiceInput and the ones in `Tests/` on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
 
@@ -133,10 +133,13 @@ unstripped ("Unable to strip the following libraries").
 |---|---|
 | `Package.swift` | One manifest for everything only Android ships |
 | `Sources/Keep/` | The app module (SwiftUI) |
-| `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/`, `Tests/` | The storage providers (the space file on the device, or a document in another app's storage) and their tests (ADR 0084, 0086) |
+| `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/` | The storage providers: the space file on the device, or a document in another app's storage (ADR 0084, 0086) |
+| `Sources/SpeechInput/` | Voice input's recorder over Android's speech recognition, without the Kotlin part (ADR 0089) |
+| `Tests/` | The tests of these three modules |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/AppLock/`, `Skip/DeviceOwnerAnswer.kt`, `Android/app/src/main/kotlin/AppLockWindow.kt` | App lock: Android's prompt, the bridge to the shared `AppLockController`, the window over the activity (ADR 0090) |
+| `Sources/Keep/VoiceInput/` | The Kotlin bridge to `SpeechRecognizer`, the microphone permission, the voice sheet and the + button that opens it (ADR 0089) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the sheets of the transaction and favorite forms with their routes; the Settings flow over the tabs (ADR 0088) |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |

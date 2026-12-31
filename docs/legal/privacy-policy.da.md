@@ -1,6 +1,6 @@
 # Privatlivspolitik
 
-Senest opdateret: 6. december 2026
+Senest opdateret: 31. december 2026
 
 Keep: Family Budget (»appen«) er en app til registrering af udgifter og indtægter på iPhone, lavet af Vyacheslav Pogorelskiy (»jeg«). Denne politik forklarer, hvad der sker med dine data, når du bruger appen.
 
@@ -34,7 +34,7 @@ Alle, du inviterer, kan se og ændre alt i området. De kan også beholde en kop
 
 Appen beder kun om en tilladelse til den funktion, der har brug for den. Du kan ændre dine svar i Indstillinger på din iPhone.
 
-- **Mikrofon og talegenkendelse:** til at tilføje en transaktion med stemmen. Talen genkendes på din enhed, når den understøtter dit sprog. Ellers modtager Apple optagelsen og omdanner den til tekst. Appen gemmer ikke optagelsen.
+- **Mikrofon og talegenkendelse:** til at tilføje en transaktion med stemmen. Talen genkendes på din enhed, når den understøtter dit sprog. Ellers modtager Apple optagelsen og omdanner den til tekst. På Android kan telefonens tjeneste til talegenkendelse, for eksempel Googles, modtage optagelsen. Appen gemmer ikke optagelsen.
 - **Face ID:** til at låse appen op, hvis du slår Applås til. Apple kontrollerer dit ansigt; appen får kun at vide, om det passede.
 - **Notifikationer:** til at fortælle dig om gemte kladder og minde dig om tilbagevendende betalinger. De oprettes på din enhed.
 

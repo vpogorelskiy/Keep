@@ -41,14 +41,16 @@ with a different hash on each platform would corrupt the synced file.
   | App icon badge | `AppBadgeSetting` (CoreUtilities) | `UserNotificationBadgeSetter` |
   | Background time after an intent | `BackgroundTaskExtending` (CoreUtilities) | `UIApplicationBackgroundTasks` |
   | Recurring reminders | `RecurringReminderNotificationCentering`, `RecurringReminderRequest` (RecurringApi) | `UserNotificationReminderCenter` |
+  | Speech recognition | `SpeechRecognizing` (VoiceInputApi, since KEEP-147) | `SpeechRecognizerService` |
+  | Voice draft notifications | `DraftNotifying`, `NotificationAuthorizing` (VoiceInput, since KEEP-147) | `UserNotificationDraftNotifier` |
   | Apple Pay payment notifications | `NotificationPosting`, `PaymentNotificationRequest` (WalletPayments) | `UserNotificationPaymentPoster` |
 
 - `ConnectivityService` is a stream, and SharedAccess reads it directly since KEEP-136.
 
 **Out of scope, and why:** CoreUI and AppUI (the UI layer: Android has its own, ADR 0080), AppleFileStorage (Apple
 file access by design, ADR 0073), the AppLock, AppReview and Monetization services, DevTools, and the feature
-`Presentation`, `Speech` and `Siri` folders. VoiceInput's Speech and AVFoundation code stays where it is until
-the Android voice input (KEEP-147) shows what its seam needs.
+`Presentation` and `Siri` folders. VoiceInput's Speech and AVFoundation code moved behind its seam with the Android voice
+input (KEEP-147, ADR 0089).
 
 **Closed gaps:** TipKit was in `HelpApi`, because features anchor tips through it. KEEP-193 moved it to `Help`:
 `.featureTip` hands the view to the `FeatureTipAnchoring` in the SwiftUI environment, and Integration sets the TipKit

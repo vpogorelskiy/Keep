@@ -812,4 +812,6 @@ The icon follows the type until the user picks one of their own.
 
 Done closes the sheet and opens the **Add Transaction sheet** with what was recognised and the transcript in Note. Fields voice filled get an accent outline that fades. Recording stops by itself after 60s. The language is chosen in Settings.
 
+Android shows the same sheet and states. Its level is one bar instead of the waveform, the transcript keeps its newest lines in view without scrolling back, and the permission text names only the microphone.
+
 ---

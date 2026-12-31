@@ -10,6 +10,12 @@ enum ShellStrings {
         bundle: .module
     )
 
+    static let voiceTransaction = String(
+        localized: "shell.voice_transaction",
+        defaultValue: "Voice Transaction",
+        bundle: .module
+    )
+
     static func spaceUpToDate(_ space: String) -> String {
         String(
             format: String(localized: "shell.space_up_to_date", defaultValue: "“%@” is up to date", bundle: .module),

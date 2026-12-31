@@ -91,4 +91,4 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: android/scripts/test.sh Core/CoreDomain Core/CoreUtilities Services/AppLock Services/SQLiteStore Services/AutomergeStore android
+          script: android/scripts/test.sh Core/CoreDomain Core/CoreUtilities Services/AppLock Services/SQLiteStore Services/AutomergeStore Features/VoiceInput android

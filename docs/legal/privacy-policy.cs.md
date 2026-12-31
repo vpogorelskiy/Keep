@@ -1,6 +1,6 @@
 # Zásady ochrany osobních údajů
 
-Poslední aktualizace: 6. prosince 2026
+Poslední aktualizace: 31. prosince 2026
 
 Keep: Family Budget („aplikace“) je aplikace pro iPhone na sledování výdajů a příjmů, jejímž autorem je Vyacheslav Pogorelskiy („já“). Tyto zásady vysvětlují, co se děje s vašimi daty, když aplikaci používáte.
 
@@ -34,7 +34,7 @@ Každý, koho pozvete, může v prostoru vidět a měnit všechno. Může si tak
 
 Aplikace žádá o oprávnění jen pro funkci, která ho potřebuje. Své odpovědi můžete změnit v aplikaci Nastavení na iPhonu.
 
-- **Mikrofon a rozpoznávání řeči:** pro přidání transakce hlasem. Řeč se rozpoznává ve vašem zařízení, pokud podporuje váš jazyk. Jinak nahrávku obdrží Apple a převede ji na text. Aplikace nahrávku neukládá.
+- **Mikrofon a rozpoznávání řeči:** pro přidání transakce hlasem. Řeč se rozpoznává ve vašem zařízení, pokud podporuje váš jazyk. Jinak nahrávku obdrží Apple a převede ji na text. V systému Android může nahrávku obdržet služba rozpoznávání řeči ve vašem telefonu, například od Googlu. Aplikace nahrávku neukládá.
 - **Face ID:** pro odemknutí aplikace, pokud zapnete „Zámek aplikace“. Váš obličej ověřuje Apple; aplikace se dozví jen to, zda se shodoval.
 - **Oznámení:** pro upozornění na uložené koncepty a připomenutí opakovaných plateb. Vytvářejí se ve vašem zařízení.
 

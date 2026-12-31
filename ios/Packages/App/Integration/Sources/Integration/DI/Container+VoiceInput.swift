@@ -3,6 +3,7 @@ import AccountsApi
 import Analytics
 import Categories
 import CategoriesApi
+import CoreUI
 import CoreUtilities
 import FactoryKit
 import Foundation
@@ -25,6 +26,8 @@ private struct ContainerVoiceInputViewsFactoryDeps: VoiceInputViewsFactoryImplDe
     var draftNotificationAuthorization: any NotificationAuthorizing {
         Container.shared.notificationAuthorization()
     }
+    var availableVoiceLocales: [Locale] { Container.shared.availableVoiceLocales() }
+    let deviceLocale = Locale.current
 }
 
 private struct ContainerVoiceDraftCreatorDeps: VoiceTransactionDraftCreatorDeps {
@@ -59,6 +62,58 @@ private struct ContainerSiriVoiceEntryRunnerDeps: SiriVoiceEntryRunnerDeps {
 }
 
 extension Container {
+    var speechRecognizer: Factory<any SpeechRecognizing> {
+        self {
+            MainActor.assumeIsolated { () -> any SpeechRecognizing in
+                if let scripted = ScriptedSpeechRecognizer.forUITest { return scripted }
+                return SpeechRecognizerService()
+            }
+        }
+    }
+
+    /// The languages voice input offers: the curated ones this iOS version recognizes.
+    var availableVoiceLocales: Factory<[Locale]> {
+        self {
+            MainActor.assumeIsolated {
+                VoiceRecognitionLanguage.available(supported: SpeechRecognizerService.supportedLocales)
+            }
+        }
+    }
+
+    /// The speech recognition language chosen in Settings, read at the start of every capture.
+    var voiceRecognitionLocale: Factory<Locale> {
+        self {
+            VoiceRecognitionLanguage.resolve(
+                stored: self.userDefaultsStorage().voiceRecognitionLanguage,
+                available: self.availableVoiceLocales(),
+                deviceLocale: .current
+            )
+        }
+    }
+
+    /// Draft notifications and their permission (one object). UI tests get a silent one, so no
+    /// permission alert covers the screen.
+    var draftNotificationService: Factory<any DraftNotifying & NotificationAuthorizing> {
+        self {
+            MainActor.assumeIsolated {
+                if CommandLine.arguments.contains(AppLaunchArguments.uiTesting) {
+                    return SilentDraftNotifier()
+                }
+                return UserNotificationDraftNotifier()
+            }
+        }
+        .singleton
+    }
+
+    var draftNotifier: Factory<any DraftNotifying> {
+        self { self.draftNotificationService() }
+    }
+
+    /// The app's notification permission: Siri drafts and recurring reminders share it.
+    var notificationAuthorization: Factory<any NotificationAuthorizing> {
+        self { self.draftNotificationService() }
+    }
+
     /// One instance, so the Siri run and launch retries share the in-flight entries.
     var siriVoiceEntryProcessor: Factory<SiriVoiceEntryProcessor> {
         self { MainActor.assumeIsolated { SiriVoiceEntryProcessor(deps: ContainerSiriVoiceEntryProcessorDeps()) } }
