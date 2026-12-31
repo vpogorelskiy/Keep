@@ -127,7 +127,8 @@ hook and `bundle exec fastlane lint` on changed lines; silence one only with
 - Read errors precisely: `canEvaluatePolicy` failing doesn't mean "no passcode" (KEEP-073). Map each error
   case you rely on; log the rest.
 - `guard … else { return }` that skips required work logs or throws. `assert`/`assertionFailure` is never
-  the only handling (gone in release). Resume every continuation and call every completion on error paths.
+  the only handling (gone in release). Resume every continuation and call every completion on error paths,
+  exactly once: a start that throws first removes the observers that could answer later (a second resume traps; KEEP-150).
 - An error while a sheet or long operation is open still reaches the user or the log; nothing just stops.
 - A call that ends an operation (`finish()`, `stop()`) throws a failure that arrives while it ends. An empty result
   means there was nothing, never that it failed (KEEP-147).

@@ -46,7 +46,6 @@ final class AndroidLaunchTasks {
     func appResumed() {
         guard isStarted else { return }
         syncAppLanguage()
-        Container.shared.androidReminderService().updateChannel()
         documentOpener.appResumed()
         resumed.send(())
     }

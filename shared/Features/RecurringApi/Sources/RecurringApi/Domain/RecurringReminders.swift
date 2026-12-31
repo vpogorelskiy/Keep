@@ -8,6 +8,8 @@ public enum RecurringReminderPermission: Equatable, Sendable {
     /// Not asked yet: turning Remind me on asks.
     case notDetermined
     /// Turned off for the app in Settings › Notifications: Remind me stays on, the form says so.
+    ///
+    /// On Android also when only the reminders' channel is off there.
     case denied
 }
 

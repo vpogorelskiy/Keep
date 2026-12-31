@@ -57,6 +57,18 @@ final class AndroidReminderCenterTests: XCTestCase {
         // The second of the two alarms for the same moment.
         sut.refresh()
         XCTAssertEqual(service.posted.count, 2)
+        // The next alarm can start a new process.
+        makeSut().refresh()
+        XCTAssertEqual(service.posted.count, 2)
+    }
+
+    func testRefresh_setsAnUnchangedAlarmAgain() async throws {
+        try await sut.add(try request("rent", day: 16))
+        service.forgetAlarm()
+
+        sut.refresh()
+
+        XCTAssertEqual(service.alarm, try berlin("2026-11-16T09:00:00+01:00"))
     }
 
     func testRestart_setsTheAlarmAgain_andPostsWhatWasMissed() async throws {
@@ -185,6 +197,21 @@ final class AndroidReminderCenterTests: XCTestCase {
             XCTAssertTrue(pending.isEmpty)
             XCTAssertNil(service.alarm)
         }
+    }
+
+    func testRemovalCantBeWritten_postsNothingWhileTheProcessLives() async throws {
+        try await sut.add(try request("rent", day: 16))
+        // A file where the folder should be.
+        try FileManager.default.removeItem(at: folder)
+        try Data().write(to: folder)
+
+        sut.removePendingRequests(identifiers: ["recurring-reminder.rent.2026-11-16"])
+
+        XCTAssertNil(service.alarm)
+        now = try berlin("2026-11-16T10:00:00+01:00")
+        let pending = await sut.pendingRequestIdentifiers()
+        XCTAssertTrue(pending.isEmpty)
+        XCTAssertTrue(service.posted.isEmpty)
     }
 
     func testDamagedFile_startsWithNone_andIsReplaced() async throws {

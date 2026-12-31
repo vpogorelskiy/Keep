@@ -413,6 +413,23 @@ final class RepeatSettingsViewModelTests: XCTestCase {
         await waitUntil { sut.isOptionsFootnoteWarning }
     }
 
+    /// The permission changed while another screen covered the section and its `.task` was cancelled.
+    func testObservePermission_ChangedWhileCovered_IsReadAgain() async {
+        let reminders = FakeRemindersScheduling()
+        reminders.currentPermission = .denied
+        let sut = makeSut(settings: RepeatSettings(frequency: .monthly, remindsOnDueDay: true), reminders: reminders)
+        let covered = Task { await sut.observePermission() }
+        await waitUntil { sut.isOptionsFootnoteWarning }
+        covered.cancel()
+        await covered.value
+
+        reminders.currentPermission = .allowed
+        let observation = Task { await sut.observePermission() }
+        defer { observation.cancel() }
+
+        await waitUntil { !sut.isOptionsFootnoteWarning }
+    }
+
     func testReminderTime_SavedAsMinutes() throws {
         let sut = makeSut()
 

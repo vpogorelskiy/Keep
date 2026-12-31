@@ -133,6 +133,7 @@ private extension AndroidReminderCenter {
         } catch ReminderAlarmError.notificationsOff {
             Logger.shared.info("\(Constants.logTag) \(reminder.identifier) dropped: notifications are off")
         } catch {
+            // Dropped too: what makes Android refuse a notification is still there on the next try.
             Logger.shared.error("\(Constants.logTag) \(reminder.identifier) couldn't be posted: \(error)")
         }
     }

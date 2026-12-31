@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T08:44:00Z'
+updated_date: '2026-12-31T08:47:00Z'
 labels:
   - android
   - skip
@@ -100,7 +100,114 @@ Found and fixed on the way: a tap kept an already open form (sheet identity); An
 Follow-up, both platforms: the toast "Couldn't open this transaction" after a tap is under an open Settings or form sheet, so it is not seen there. Left as on iOS.
 
 Tests: fastlane build, build_ui_tests and lint pass; test_package Recurring, AppUI, Integration, Transactions: 823 passed, 1 skipped; Android tests (android, Features/Recurring) on the emulator: 345 passed. DoD #2: no iOS screen changed its look; the Android row is the shared section, looked at in dark and light. The iOS UI suites were compiled, not run: they are left to the nightly, on the user's instruction.
+
+Decision (review): a reminder that Android refuses to show is dropped and logged, not retried and not tracked. The cause (icon, channel) would be there on the next try too, and a retry could loop on past-due alarms.
+
+Review full 2026-12-31: 0 Critical, 11 Important (4 test-gap, 3 comments, 2 silent-failure, 1 concurrency, 1 l10n), 11 Advisory; added: swift-correctness.md, resume a continuation exactly once
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): PendingReminder checks that hour and minute exist, not their range; an impossible time would silently become midnight. No producer makes one. Fix: guard the ranges in init?.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the limit "due day plus one hour" is not pinned by a test (posted at 00:59, dropped at 01:00).
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): .github/workflows/android.yml runs the android tests but not Features/Recurring, so the resolver and scheduler tests run on Android only by hand. Left out because KEEP-151 edits that file.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): RecurringRegistrationsTests (Integration) could assert that resolveRecurringReminderUseCase() resolves.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the guard that a recreated activity or a start from recents is not a tap (ReminderAlarms.kt, open) had no hand check in the notes.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the DI section of the Recurring README does not list resolveRecurringReminderUseCase.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the doc of RecurringReminderTarget.unavailable does not say that a deleted rule leads to it too.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the doc of AndroidReminderCenter.pendingRequestIdentifiers() could drop its sentence about iOS and the scheduler.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): the seam table of ADR 0081 names only UserNotificationReminderCenter; Android now has AndroidReminderCenter (ADR 0091).
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): ADR 0088 and its index row list reminders among the rows hidden on Android; a pointer to ADR 0091 would help.
+
+---
+
+author: @claude
+created: 2026-12-31T08:47:00Z
+
+---
+
+Advisory (review): ADR 0091, Consequence: "wakes the app for nothing, a restart included" is ambiguous; meant is that after a force stop a restart does not start the app either.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 

@@ -22,16 +22,26 @@ internal class NotificationPermissionPrompt(
     fun show() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return answer(1)
         activity.lifecycle.addObserver(this)
-        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        try {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } catch (error: Exception) {
+            // The caller answers for it; the end of the activity must not answer again.
+            close()
+            throw error
+        }
     }
 
     override fun onDestroy(owner: LifecycleOwner) = answer(-1)
 
     private fun answer(code: Int) {
         if (hasAnswered) return
+        close()
+        onResult(code)
+    }
+
+    private fun close() {
         hasAnswered = true
         activity.lifecycle.removeObserver(this)
         launcher.unregister()
-        onResult(code)
     }
 }

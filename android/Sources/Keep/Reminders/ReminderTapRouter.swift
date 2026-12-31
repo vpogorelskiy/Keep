@@ -21,7 +21,12 @@ final class ReminderTapRouter {
         resolveTask?.cancel()
         resolveTask = Task { [weak self] in
             let target = await Container.shared.resolveRecurringReminderUseCase().execute(reference: reference)
-            guard !Task.isCancelled, let target else { return }
+            // Nothing to open: the use case has logged why.
+            guard let target else { return }
+            guard !Task.isCancelled else {
+                CoreUtilities.Logger.shared.info("[Reminders] A newer tap replaced the one on rule \(reference.ruleId)")
+                return
+            }
             self?.targetToOpen = target
         }
     }

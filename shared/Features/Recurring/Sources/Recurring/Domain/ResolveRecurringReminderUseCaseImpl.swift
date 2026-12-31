@@ -44,7 +44,9 @@ public final class ResolveRecurringReminderUseCaseImpl: ResolveRecurringReminder
             Logger.shared.info("\(Constants.logTag) \(name): \(report.failedOccurrences) occurrence(s) failed to save, shared rules skipped: \(report.skippedSharedRules)")
         }
         do {
-            return try await target(of: reference, name: name)
+            let target = try await target(of: reference, name: name)
+            try Task.checkCancellation()
+            return target
         } catch is CancellationError {
             // A newer tap replaced this one: not a failure, and no toast.
             Logger.shared.info("\(Constants.logTag) \(name): cancelled")

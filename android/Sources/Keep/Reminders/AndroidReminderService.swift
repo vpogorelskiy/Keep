@@ -9,8 +9,10 @@ import ReminderAlarms
 final class AndroidReminderService {
     // MARK: - Public Methods
 
-    /// Creates the notification channel, or renames it after a change of the app's language. Without it the system's
-    /// settings show nothing to turn on.
+    /// Creates the notification channel, so the system's settings have it before the first reminder.
+    ///
+    /// A channel that exists gets its name in the language the app started with: a new language needs a restart, as all
+    /// texts of the app do.
     func updateChannel() {
         bridge.updateChannel(Strings.Recurring.reminderChannel)
     }
