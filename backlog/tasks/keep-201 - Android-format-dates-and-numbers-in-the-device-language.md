@@ -1,11 +1,11 @@
 ---
 id: KEEP-201
 title: 'Android: format dates and numbers in the device language'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-28T17:27:00Z'
-updated_date: '2026-12-30T21:45:00Z'
+updated_date: '2026-12-31T00:15:00Z'
 labels:
   - android
   - skip
@@ -31,18 +31,18 @@ Related: KEEP-140 (PR #28), ios/doc/decisions/0084.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On an emulator set to German, month names, dates and amounts on the Transactions screen use German formats; screenshot in the notes
-- [ ] #2 A per-app language chosen in Android settings changes the date and number formats too
-- [ ] #3 The first weekday follows the device region wherever a calendar is shown, or the gap is recorded with its fix
-- [ ] #4 Unit tests cover how the locale is derived, and iOS formatting is unchanged
+- [x] #1 On an emulator set to German, month names, dates and amounts on the Transactions screen use German formats; screenshot in the notes
+- [x] #2 A per-app language chosen in Android settings changes the date and number formats too
+- [x] #3 The first weekday follows the device region wherever a calendar is shown, or the gap is recorded with its fix
+- [x] #4 Unit tests cover how the locale is derived, and iOS formatting is unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,3 +63,42 @@ Tests per AC:
 - #3 AppLocale unit tests (first weekday from device region); emulator check of the date picker.
 - #4 AppLocaleTests on iOS and Android; existing formatter tests pass unchanged on iOS.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Added by the milestone coordinator (2026-12-30), not part of the original task: a data race in an Overview test helper. `MockTransactionAggregates` appended to `predicatesPassed` off the main thread while tests read it, and crashed a full unit run (malloc abort). It and `MockGetTransactionDateBoundsUseCase` (same pattern) now keep their mutable state behind a lock (`Locked`); the other mocks in that folder only return fixed values. Own commit.
+
+Cause: Foundation in the Android Swift SDK 6.4.2 hardcodes the current locale to en_001 and exports nothing to change it.
+
+Decisions:
+- One source, `Locale.app` / `Calendar.app` (CoreUtilities `AppLocale`), read by the shared formatters; screens and factories don't change. Rejected: a locale passed through Deps or the environment, shadowing `Locale.current`, formatting through Java (ADR 0084, update).
+- Formats follow the app language's region when it names one (a per-app en-US on a German device gives US formats), else the device's. The first weekday always follows the device region.
+- The system locale comes from `LocaleManager` on Android 13+: a per-app language also overrides `Resources.getSystem()` in the process. This also corrects the first-launch default currency from KEEP-140.
+- Currency names (`Currency.displayName`) follow too.
+- Lint rule `shared_current_locale`: no `Locale.current` in `shared/`.
+
+New screens: nothing to do with `CurrencyFormatter` and `AppDateFormatter`. Own formatting passes `.app`: `.formatted(….locale(.app))`, `formatter.locale = .app`, `Calendar.app`.
+
+Emulator check (AVD keep-140, API 34):
+- AC1, device de-DE: backlog/docs/keep-201/transactions-de.png, budget-de.png (month names).
+- AC2: per-app en-US on the German device after a cold start: backlog/docs/keep-201/per-app-en-US-on-german-device.png; per-app de-DE set while the app ran reached dates and amounts on resume.
+- AC3: backlog/docs/keep-201/first-weekday-en-US-on-german-device.png (custom period picker starts on Monday).
+
+Limits:
+- After a language change made while the app runs, translated texts stay until a restart (already so before this task).
+- `AppLinks` and `IconCatalog` still read `Locale.current` on Android, so link language and icon search stay English.
+- The device's 12/24-hour switch isn't read.
+
+DoD: iOS UI suites are left to the nightly, on the user's instruction; they compile (`build_ui_tests`). No iOS screen changes its look, so no screenshots against Penpot.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Android shows dates, month names, amounts and the first weekday in the device's or the per-app language and region. Shared formatting reads `Locale.app` / `Calendar.app` (CoreUtilities `AppLocale`), which Android fills from Java at launch and on resume; with nothing set they are Foundation's, so iOS formats as before.
+
+Verified: fastlane build, lint, build_ui_tests and test_all (3136 passed, 4 skipped); CoreUtilities and android/ tests on the emulator; android/scripts/build.sh; by hand on the emulator (notes).
+
+Follow-ups (not created): link language and icon search on Android; the device's 12/24-hour switch; translated texts after a live language change.
+<!-- SECTION:FINAL_SUMMARY:END -->
