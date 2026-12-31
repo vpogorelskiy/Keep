@@ -4,7 +4,7 @@ The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the sha
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with
 split, transfers and its account, category, tag and favorite pickers, Settings with everything it opens (accounts,
-categories, currencies, tags, recurring rules, CSV export and import, About; ADR 0088), and Shared access with the recovery
+categories, currencies, tags, recurring rules, CSV export and import, App lock, About; ADR 0088, 0090), and Shared access with the recovery
 screen. The space file is in the app's storage or a document the user picked, for example in Google Drive (ADR 0086).
 
 ## Setup (Apple Silicon Mac)
@@ -71,7 +71,6 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 |---|---|
 | AppleFileStorage | The iCloud and file-provider layer; Android gets a storage provider of its own (ADR 0073) |
 | AppleSystemUI | UIKit's side of `PlatformPresenters` (ADR 0082) |
-| AppLock (its `AppLockApi` is shared) | Face ID and Touch ID through LocalAuthentication, a cover on a `UIWindow` |
 | WalletPayments | Records Apple Pay payments |
 | Monetization (its `MonetizationApi` is shared) | StoreKit |
 | Integration, AppUI | The iOS app's wiring and shell |
@@ -85,7 +84,6 @@ Settings rows Android hides, each until its task is done (`Composition/Container
 | Apple Pay | WalletPayments is iOS only |
 | Voice input language | No voice input yet (KEEP-147) |
 | Share usage statistics | No analytics yet (KEEP-148) |
-| App lock | KEEP-149 |
 | Reminder in the recurring form | No reminders yet (KEEP-150) |
 | Support Keep | Nothing is sold on Android; tips are KEEP-153 |
 | Developer section | DevTools is iOS only |
@@ -93,7 +91,7 @@ Settings rows Android hides, each until its task is done (`Composition/Container
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and the ones in `Tests/` on an API 34 emulator.
+CoreDomain, CoreUtilities, AppLock, SQLiteStore, AutomergeStore and the ones in `Tests/` on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
 
@@ -138,6 +136,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/`, `Tests/` | The storage providers (the space file on the device, or a document in another app's storage) and their tests (ADR 0084, 0086) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
+| `Sources/Keep/AppLock/`, `Skip/DeviceOwnerAnswer.kt`, `Android/app/src/main/kotlin/AppLockWindow.kt` | App lock: Android's prompt, the bridge to the shared `AppLockController`, the window over the activity (ADR 0090) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the sheets of the transaction and favorite forms with their routes; the Settings flow over the tabs (ADR 0088) |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
@@ -150,6 +149,19 @@ unstripped ("Unable to strip the following libraries").
 
 The generator also writes `Darwin/`, an iOS app for the same code. The Android build doesn't use it, so it
 isn't here: the iOS app is `ios/`.
+
+## App lock on an emulator (ADR 0090)
+
+```bash
+adb shell locksettings set-pin 1234            # a screen lock; without one Settings disables App lock
+adb shell am start -a android.settings.FINGERPRINT_ENROLL   # then `adb emu finger touch 1` until it's done
+adb emu finger touch 1                         # the enrolled finger; any other number is a wrong one
+adb shell locksettings clear --old 1234        # when you're done
+```
+
+With App lock on, `adb exec-out screencap` fails and writes an empty file, on the lock screen too: Keep's secure window is
+still under it. `adb emu screenrecord screenshot <folder>` photographs the emulator's own display from the Mac instead. That
+works with any build, a release one included, and needs no switch in the app; a real phone has no such way round.
 
 ## Known limits
 

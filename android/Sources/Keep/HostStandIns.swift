@@ -43,6 +43,12 @@ final class LinkOpener: Sendable {
     func open(_ address: String) -> String? { "Only on Android" }
 }
 
+final class DeviceOwnerPrompt: Sendable {
+    func method() -> String { "" }
+    func show(_ reason: String, onResult: @escaping (Int) -> Void) -> String? { "Only on Android" }
+    func isScreenOfItsOwn() -> Bool { false }
+}
+
 final class InstalledVersion: Sendable {
     func name() -> String { "" }
     func build() -> String { "" }

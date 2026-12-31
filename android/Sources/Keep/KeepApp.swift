@@ -30,12 +30,19 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
     }
 
     @AppStorage("appColorScheme") private var storedTheme = "system"
-    @State private var appInfo = AppInfo(
-        name: AppConstants.name,
-        shortVersion: InstalledVersion().name(),
-        build: InstalledVersion().build(),
-        icon: Image("AppIcon", bundle: .module)
-    )
+    @State private var appInfo = AppInfo.android
+}
+
+extension AppInfo {
+    /// The installed app's name, version and icon.
+    static var android: AppInfo {
+        AppInfo(
+            name: AppConstants.name,
+            shortVersion: InstalledVersion().name(),
+            build: InstalledVersion().build(),
+            icon: Image("AppIcon", bundle: .module)
+        )
+    }
 }
 
 /// Global application delegate functions.
