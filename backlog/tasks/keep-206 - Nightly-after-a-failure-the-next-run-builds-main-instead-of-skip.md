@@ -5,12 +5,14 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-31T07:18:00Z'
-updated_date: '2026-12-31T07:23:00Z'
+updated_date: '2026-12-31T07:24:00Z'
 labels:
   - skip-branch
   - tech
 milestone: m-8
 dependencies: []
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/40
 priority: high
 type: bug
 project: ios
