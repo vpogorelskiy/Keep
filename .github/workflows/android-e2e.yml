@@ -41,6 +41,8 @@ jobs:
     env:
       # The scripts take the NDK inside the Swift Android SDK.
       ANDROID_NDK_HOME: ""
+      # Without a device Skip builds for arm64 only; the tests' emulator is x86_64.
+      SKIP_EXPORT_ARCHS: x86_64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

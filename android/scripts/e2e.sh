@@ -74,7 +74,8 @@ fi
 has_pin=0
 remove_pin() {
     (( has_pin )) || return 0
-    if adb shell locksettings clear --old "$PIN" >/dev/null; then
+    # `verify` without a credential succeeds only when there is no lock: an interrupted run may not have set it yet.
+    if adb shell locksettings clear --old "$PIN" >/dev/null || adb shell locksettings verify >/dev/null 2>&1; then
         has_pin=0
     else
         echo "error: couldn't remove the PIN: adb shell locksettings clear --old $PIN" >&2
@@ -122,14 +123,22 @@ prepare() {
         # `run-as` works only for a debuggable app, so nothing can seed a release build (ADR 0092).
         adb shell run-as "$APP_ID" mkdir -p files
         adb exec-in run-as "$APP_ID" sh -c 'cat > files/keep.keep' < "$E2E_DIR/fixtures/$fixture.keep"
+        # `exec-in` doesn't pass on the command's exit status.
+        local copied
+        copied="$(adb shell run-as "$APP_ID" stat -c %s files/keep.keep | tr -d '\r')"
+        if [[ "$copied" != "$(wc -c < "$E2E_DIR/fixtures/$fixture.keep" | tr -d ' ')" ]]; then
+            echo "error: the fixture $fixture didn't reach the app" >&2
+            exit 1
+        fi
     fi
     if [[ "$needs" == *shared-file* ]]; then
         adb push "$E2E_DIR/fixtures/shared.keep" "$DOWNLOADED_FIXTURE" >/dev/null
         adb shell content call --uri content://media/ --method scan_volume --arg external_primary >/dev/null
     fi
     if [[ "$needs" == *screen-lock* ]]; then
-        adb shell locksettings set-pin "$PIN" >/dev/null
+        # Before the call: if it is interrupted after the device took the PIN, the trap still removes it.
         has_pin=1
+        adb shell locksettings set-pin "$PIN" >/dev/null
     fi
 }
 

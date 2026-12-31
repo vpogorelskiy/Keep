@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T08:32:00Z'
+updated_date: '2026-12-31T09:03:00Z'
 labels:
   - android
   - skip
@@ -20,6 +20,7 @@ dependencies:
 references:
   - https://maestro.mobile.dev/
   - https://developer.android.com/develop/ui/compose/testing
+  - https://github.com/vpogorelskiy/Keep/pull/42
 type: task
 project: android
 ordinal: 29000

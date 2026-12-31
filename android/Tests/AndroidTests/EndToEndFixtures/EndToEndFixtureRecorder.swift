@@ -33,11 +33,9 @@ final class EndToEndFixtureRecorder: XCTestCase {
             try await store.save(Shared.transaction, id: Shared.transaction.id)
         }
     }
-}
 
-// MARK: - Private Methods
+    // MARK: - Constants
 
-private extension EndToEndFixtureRecorder {
     /// The names and amounts the flows in `android/e2e/flows/` look for.
     enum Space {
         static let categories = [
@@ -68,7 +66,11 @@ private extension EndToEndFixtureRecorder {
         /// The emulator can't reach the source tree; the script pulls the files from here.
         static let outputDirectory = "/data/local/tmp/keep-e2e"
     }
+}
 
+// MARK: - Private Methods
+
+private extension EndToEndFixtureRecorder {
     static func makeAccount(id: String, name: String) -> Account {
         Account(
             id: id,

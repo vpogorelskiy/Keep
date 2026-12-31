@@ -4,6 +4,12 @@
 appId: com.vpogorelskiy.keep
 ---
 - runFlow: ../subflows/launch.yaml
+# The device's own data is there first, so its absence after joining means it was replaced.
+- runFlow: ../subflows/open-all-time.yaml
+- extendedWaitUntil:
+    visible:
+      id: "transactions.row.111"
+    timeout: 30000
 - tapOn:
     id: "navigation.settingsButton"
 - scrollUntilVisible:
