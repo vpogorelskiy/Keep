@@ -8,7 +8,7 @@ enum BudgetMoneyFormatter {
     static func format(
         _ amount: Amount,
         currencyCode: String,
-        locale: Locale = .current
+        locale: Locale = .app
     ) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency

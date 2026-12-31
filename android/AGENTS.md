@@ -28,6 +28,9 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - SQLiteStore builds GRDB with its own SQLite (the NDK ships none). `scripts/prepare-grdb.sh` puts them into
   `~/Library/Caches/Keep-grdb/<key>/`, and the scripts call it (ADR `../ios/doc/decisions/0078`). A GRDB update on
   iOS can need a new `patches/grdb-android.patch`.
+- `Locale.current` is always `en_001` here. Shared code shows dates, numbers and names with `Locale.app` and
+  `Calendar.app`: `.formatted(….locale(.app))`, `formatter.locale = .app` (ADR `../ios/doc/decisions/0084`, update).
+  `CurrencyFormatter` and `AppDateFormatter` already do, so a screen using them needs nothing.
 - No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
   (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
 - A file with `@Observable` imports SwiftUI, or SkipFuse behind `#if canImport(SkipFuse)`. With `Observation` alone it

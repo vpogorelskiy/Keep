@@ -48,6 +48,7 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
 
     /* SKIP @bridge */public func onInit() {
         AndroidLogBackend.install()
+        DeviceLocale.applyToFormatting()
         logger.debug("onInit")
     }
 
@@ -57,6 +58,7 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
 
     /* SKIP @bridge */public func onResume() {
         logger.debug("onResume")
+        DeviceLocale.applyToFormatting()
         Task { @MainActor in AndroidLaunchTasks.shared.appResumed() }
     }
 

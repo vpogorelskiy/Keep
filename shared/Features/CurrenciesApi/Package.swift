@@ -9,12 +9,13 @@ let package = Package(
         .library(name: "CurrenciesApi", targets: ["CurrenciesApi"]),
     ],
     dependencies: [
-        .package(path: "../../Core/CoreUI")
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities")
     ],
     targets: [
         .target(
             name: "CurrenciesApi",
-            dependencies: ["CoreUI"]
+            dependencies: ["CoreUI", "CoreUtilities"]
         ),
     ],
     swiftLanguageModes: [.v5]

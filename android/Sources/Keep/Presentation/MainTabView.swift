@@ -2,6 +2,7 @@ import Assets
 import Budgets
 import CoreDomain
 import CoreUI
+import CoreUtilities
 import FactoryKit
 import Overview
 import SharedAccess
@@ -40,7 +41,10 @@ struct MainTabView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
+            // Screens keep amounts and month names as text, so a new language or region rebuilds them. The tab
+            // choice and an open form are kept here, above the rebuilt views.
             tabView
+                .id(formattingRevision)
             // Search hides the tab bar, and the button goes with it.
             if !(selectedTab == .transactions && transactions.isSearchActive) {
                 addButton
@@ -103,6 +107,11 @@ struct MainTabView: View {
         }
         // Outside the sheets, so their navigation bars get it too.
         .centeredTopBarTitles()
+        .task {
+            for await _ in NotificationCenter.default.events(named: NSLocale.currentLocaleDidChangeNotification) {
+                formattingRevision += 1
+            }
+        }
         .task {
             for await _ in settingsHandler.openSettingsRequests() {
                 isSettingsPresented = true
@@ -187,6 +196,8 @@ struct MainTabView: View {
     @State private var isSettingsPresented = false
     @State private var isIncomingFilePresented = false
     @State private var settingsHandler = SettingsNavigationHandler()
+    /// Counts the changes of the language or region that dates and numbers follow.
+    @State private var formattingRevision = 0
 
     private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
     private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }

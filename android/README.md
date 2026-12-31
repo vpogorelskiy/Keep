@@ -152,8 +152,10 @@ isn't here: the iOS app is `ios/`.
 
 ## Known limits
 
-- `Locale.current` is `en_001` in native Swift, whatever the device or app language: strings follow the language,
-  month names and number formats don't. `DeviceLocale` reads the device's locale from Java for the default currency.
+- `Locale.current` is `en_001` in native Swift, whatever the device or app language. `DeviceLocale` reads both from
+  Java and hands them to `Locale.app` and `Calendar.app` (CoreUtilities), which shared code formats with. The device's
+  12/24-hour switch isn't read: times follow the language's habit. A language change made while the app runs reaches
+  dates and numbers on the next resume; the translated texts change after a restart.
 - SkipUI announces a symbol image by its asset name (`glyph.gear.bold`) and drops an `accessibilityLabel` on a tab
   item; `TabBarAccessibility` names the tabs.
 - Lists have no edit mode and views no drag and drop: favorites are reordered in the list layout, with a long press.

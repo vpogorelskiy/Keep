@@ -1,4 +1,5 @@
 import Assets
+import CoreUtilities
 import Foundation
 
 /// Formatting functions for the `DateSwitcher` title. Years are always shown as plain numbers, and
@@ -52,10 +53,10 @@ public struct DatePeriodFormatter {
 public extension DatePeriodFormatter {
     /// Locale-driven formatting, used by previews and when no app setting is provided.
     static let standard = DatePeriodFormatter(
-        day: { $0.formatted(date: .abbreviated, time: .omitted) },
+        day: { $0.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(.app)) },
         month: { month, year in
             let date = Calendar.current.date(from: DateComponents(year: year, month: month)) ?? Date()
-            return date.formatted(.dateTime.month(.wide).year())
+            return date.formatted(.dateTime.month(.wide).year().locale(.app))
         }
     )
 }
