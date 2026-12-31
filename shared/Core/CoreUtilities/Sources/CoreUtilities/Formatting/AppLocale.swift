@@ -92,8 +92,10 @@ public extension Calendar {
 // MARK: - Private Methods
 
 private extension AppLocale.Settings {
-    /// Keeps names and numbers in the language of the texts, as iOS does: a language the app isn't translated
-    /// into shows English texts, and Serbian ones are in Latin script only. The region stays.
+    /// Keeps names and numbers in the language of the texts, as iOS does.
+    ///
+    /// A language the app isn't translated into shows English texts, and Serbian ones are in Latin script only.
+    /// The region stays.
     static func matchTranslations(_ language: inout Locale.Language.Components) {
         let translated = AppLanguage.curated.compactMap(\.locale.language.languageCode?.identifier)
         let code = language.languageCode?.identifier ?? ""

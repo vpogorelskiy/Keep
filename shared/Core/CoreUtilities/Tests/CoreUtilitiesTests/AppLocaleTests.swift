@@ -4,10 +4,6 @@ import XCTest
 
 @MainActor
 final class AppLocaleTests: XCTestCase {
-    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
-    private var defaults: Foundation.UserDefaults!
-    private var suiteName: String!
-
     // MARK: - Constructors
 
     // `async`, so that they run on the main actor on Android too.
@@ -137,5 +133,10 @@ final class AppLocaleTests: XCTestCase {
         calendars.stop()
         XCTAssertEqual(calendars.values.last?.firstWeekday, 1)
     }
-}
 
+    // MARK: - Private Variables
+
+    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
+    private var defaults: Foundation.UserDefaults!
+    private var suiteName: String!
+}
