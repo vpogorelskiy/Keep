@@ -1,10 +1,11 @@
 ---
 id: KEEP-147
 title: 'Android voice input: SpeechRecognizer bridge, regex parser, level meter'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-23T09:56:00Z'
+updated_date: '2026-12-31T02:56:00Z'
 labels:
   - android
   - skip
@@ -49,3 +50,38 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**Design in short:** the VoiceInput package moves to `shared/`; Apple's speech and notification code moves behind it into Integration (ADR 0081); Android gets its own recognizer. The sheet, its states and the regex parser are the same code on both platforms.
+
+1. **Move** `ios/Packages/Features/VoiceInput` to `shared/Features/VoiceInput` (commit that only moves, with the paths that name it).
+2. **Seam:** `SpeechRecognizing`, its events and `VoiceLevelMeter` go to `VoiceInputApi`. `SpeechRecognizerService` and `UserNotificationDraftNotifier` go to Integration's `Platform/`; the supported speech languages reach the picker and the stored-language lookup from the platform. `resolve(stored:)` takes the device's locale from the caller: `Locale.current` is `en_001` on Android.
+3. **Android build of VoiceInput:** skip.yml, KEEP_ANDROID block, umbrella. Keyword lists are looked up by bundle URL, which also works in an APK. The sheet uses CoreUI's compatibility helpers; the waveform's Canvas becomes one level bar on Android (the look iOS has with Reduce Motion).
+4. **Recognizer:** `android/Sources/SpeechInput` (Swift, tested): `AndroidSpeechRecognizer` over a `SpeechService` protocol. In the app: the Kotlin bridge to `android.speech.SpeechRecognizer`, the RECORD_AUDIO request, manifest permission and `<queries>`.
+   - On-device recognition when the phone has it, else (or when it lacks the language) the phone's speech service.
+   - Android ends a session at every pause. The recognizer starts the next one and joins the texts, so recording lasts until Done or 60 s, as on iOS (ADR 0032 rejects stopping on silence).
+5. **App:** hold + opens the sheet, tap still opens Add Transaction; a result opens the prefilled form. Files of its own, `MainTabView` changes stay small (KEEP-146 edits it too).
+6. **Docs and CI:** ADR for the recognizer, ADR 0081 update, android README/AGENTS, ARCHITECTURE, UI_STRUCTURE, design/android.md; VoiceInput's tests join the Android CI run.
+
+**Failure paths** (the states exist in the iOS sheet; no new error UI)
+
+| What fails | User sees | Logged / tracked |
+|---|---|---|
+| Microphone denied (once or for good) | Voice input needs access, Open Settings; Android's text names only the microphone | warning, `voice_input_finished` unavailable |
+| No speech service on the phone; language not supported | Can't recognize speech right now, Try again | error, outcome unavailable + `trackError` (SpeechFailure) |
+| Offline (network, server errors) with nothing heard | same state (its text says to check the connection) | same |
+| Microphone taken by another app, recognizer busy | Can't use the microphone, Try again | same |
+| Any of these after words were heard | the words go on to the form | error logged by the recognizer |
+| Nothing recognized | Didn't catch that, Try again | info, outcome no_speech |
+| Recognizer ends every session at once | Can't recognize speech, after a bounded number of restarts | as above |
+| No final result after Done | the last partial text is used after a time limit | info |
+| Sheet closed, app in background, prompt still open | nothing keeps listening | outcome cancelled when recording |
+| Accounts, categories or tags can't be read | form opens with less filled in | error |
+
+**Tests per AC**
+- #1: `VoiceTransactionParserTests` and the rest of VoiceInputTests on Android (emulator and CI); `AndroidSpeechRecognizerTests` with a fake service: joining sessions, partial and final texts, finish, cancel, late callbacks; emulator: a phrase to a filled form through the scripted or a real recognizer. A spoken phrase needs a real phone.
+- #2: `AndroidSpeechRecognizerTests` for every error, on-device fallback, restart limit, permission; `VoiceCaptureViewModelTests` for state, log and tracking; emulator screenshots of denied, no recognizer, nothing recognized.
+- #3: `VoiceLevelMeterTests` for decibels; light and dark screenshots in the notes.
+<!-- SECTION:PLAN:END -->
