@@ -1,11 +1,11 @@
 ---
 id: KEEP-150
 title: 'Android recurring reminders: notification scheduling and permissions'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T08:47:00Z'
+updated_date: '2026-12-31T09:07:00Z'
 labels:
   - android
   - skip
@@ -104,6 +104,10 @@ Tests: fastlane build, build_ui_tests and lint pass; test_package Recurring, App
 Decision (review): a reminder that Android refuses to show is dropped and logged, not retried and not tracked. The cause (icon, channel) would be there on the next try too, and a retry could loop on past-due alarms.
 
 Review full 2026-12-31: 0 Critical, 11 Important (4 test-gap, 3 comments, 2 silent-failure, 1 concurrency, 1 l10n), 11 Advisory; added: swift-correctness.md, resume a continuation exactly once
+
+Final checks on 47db1b95f (origin/skip merged): android/scripts/build.sh passes; Android tests: android 148 passed; Features/Recurring failed to compile once ("no such module SwiftUI", the known failure of a package built alone) and passed on the rerun, 200 tests; fastlane build, build_ui_tests and lint pass; test_package Recurring, AppUI, Integration, Transactions: 824 passed, 1 skipped.
+Also checked: after a kill, opening Keep from recents does not repeat an old tap.
+PR: https://github.com/vpogorelskiy/Keep/pull/41
 <!-- SECTION:NOTES:END -->
 
 ## Comments
