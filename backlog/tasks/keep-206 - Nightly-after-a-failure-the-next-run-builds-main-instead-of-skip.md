@@ -1,11 +1,11 @@
 ---
 id: KEEP-206
 title: 'Nightly: after a failure the next run builds main instead of skip'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-31T07:18:00Z'
-updated_date: '2026-12-31T07:20:00Z'
+updated_date: '2026-12-31T07:23:00Z'
 labels:
   - skip-branch
   - tech
@@ -38,19 +38,19 @@ The private icons are git-ignored at `ios/Packages/Core/Icons/...` on `main` and
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 After a run with failing tests, the nightly checkout is on the commit that was tested or on origin/skip, with a clean git status, also when creating the fix task fails halfway
-- [ ] #2 The next run builds origin/skip; a test covers two runs in a row, the first with failing tests
-- [ ] #3 The fix task is still created or updated on main and pushed
-- [ ] #4 Merged private icons left by a switch between main and skip don't stop a run
-- [ ] #5 ios/doc/NIGHTLY_BETA.md describes the behaviour
+- [x] #1 After a run with failing tests, the nightly checkout is on the commit that was tested or on origin/skip, with a clean git status, also when creating the fix task fails halfway
+- [x] #2 The next run builds origin/skip; a test covers two runs in a row, the first with failing tests
+- [x] #3 The fix task is still created or updated on main and pushed
+- [x] #4 Merged private icons left by a switch between main and skip don't stop a run
+- [x] #5 ios/doc/NIGHTLY_BETA.md describes the behaviour
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -73,3 +73,27 @@ Tests per AC:
 - AC4: scripts tests: merged icons of the other branch, left before the run and by this run's checkout, are removed; a differing file stays and stops the run.
 - AC5: read NIGHTLY_BETA.md.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions (ADR 0055 update, 2026-12-31):
+- The fix task is committed from a temporary worktree of origin/main. Rejected: checking skip out again afterwards (a killed step still leaves the checkout on main).
+- The wrapper deletes an untracked icon file only when byte-identical to the one in ~/.config/keep/icons. Rejected: git clean of the icon folders; ignoring both layouts on both branches. A copy that differs (icon replaced in the private folder since the merge) stays and stops the run.
+- install_nightly.sh is unchanged: it is run by hand and still refuses a checkout with local changes.
+- KEEP-141: the change adds nothing to repoint; the worktree was already from origin/main.
+
+Definition of Done: scripts, Ruby and docs only, so on the coordinator's instruction there was no app build, simulator, emulator, Android build or UI test (#2 and #3 n/a: no screens, no Swift; UI suites are left to the nightly, on the user's instruction). Checks run: every ios/fastlane/test/*_test.rb, zsh -n on both nightly scripts, fastlane lint. The real nightly, install_nightly.sh, launchd and the real nightly checkout were not touched.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A failed nightly no longer leaves its checkout on main.
+
+- nightly_fix_task.rb writes, commits and pushes the task from a temporary worktree of origin/main and removes it, also on failure. The reset/clean of the nightly checkout is gone.
+- nightly_beta.sh removes merged private icons left by a switch between main and skip, before the clean-tree check and after the checkout.
+- NIGHTLY_BETA.md and ADR 0055 updated.
+
+Verified: new nightly_checkout_test.rb (real git, bare origin with main and skip, stubbed bundle/backlog/orca; 5 of its 6 tests fail on the old scripts), updated module tests, all Ruby tests, zsh -n, fastlane lint, and the real backlog CLI creating and updating a task through the temporary worktree in a throwaway repo. Not run: a real nightly.
+<!-- SECTION:FINAL_SUMMARY:END -->
