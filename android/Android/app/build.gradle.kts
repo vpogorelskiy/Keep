@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -102,4 +103,46 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+}
+
+// Firebase's config (ADR 0093). The files stay outside the repo; each build type takes its own one's values as string
+// resources, by application id. Debug builds without it, with analytics off; release doesn't.
+android {
+    buildFeatures {
+        resValues = true
+    }
+    buildTypes {
+        debug {
+            // Its own app next to the real one, so that test events stay out of the real statistics.
+            applicationIdSuffix = ".dev"
+        }
+        listOf(getByName("debug") to "Debug", getByName("release") to "Release").forEach { (buildType, folder) ->
+            val config = file("${System.getProperty("user.home")}/.config/keep/android/firebase/$folder/google-services.json")
+            val appId = "com.vpogorelskiy.keep" + (buildType.applicationIdSuffix ?: "")
+            val values = firebaseValues(config, appId)
+            values?.forEach { (name, value) -> buildType.resValue("string", name, value) }
+            val problem = "no Firebase config for $appId in $config"
+            tasks.matching { it.name == "pre${folder}Build" }.configureEach {
+                doFirst {
+                    if (values == null && folder == "Release") throw GradleException("$problem (ADR 0093)")
+                    if (values == null) logger.warn("warning: $problem: this build has no analytics")
+                }
+            }
+        }
+    }
+}
+
+fun firebaseValues(config: File, appId: String): Map<String, String>? {
+    val text = providers.fileContents(layout.projectDirectory.file(config.path)).asText.orNull ?: return null
+    val root = JsonSlurper().parseText(text) as Map<*, *>
+    val client = (root["client"] as List<*>).map { it as Map<*, *> }.firstOrNull {
+        ((it["client_info"] as Map<*, *>)["android_client_info"] as Map<*, *>)["package_name"] == appId
+    } ?: return null
+    val project = root["project_info"] as Map<*, *>
+    return mapOf(
+        "google_app_id" to (client["client_info"] as Map<*, *>)["mobilesdk_app_id"] as String,
+        "google_api_key" to ((client["api_key"] as List<*>).first() as Map<*, *>)["current_key"] as String,
+        "gcm_defaultSenderId" to project["project_number"] as String,
+        "project_id" to project["project_id"] as String
+    )
 }

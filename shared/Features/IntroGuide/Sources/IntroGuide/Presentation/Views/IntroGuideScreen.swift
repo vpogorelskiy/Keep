@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The first-launch intro: shows the first pending step full screen. `AppRootView` lays it over the tabs
-/// while `IntroGuideStatusProviding.isPending`; each step answers itself through the ViewModel.
+/// The first-launch intro: shows the first pending step full screen. The app's root view shows it over
+/// the tabs (iOS) or in their place (Android) while `IntroGuideStatusProviding.isPending`; each step answers itself through the ViewModel.
 struct IntroGuideScreen: View {
     // MARK: - Constructors
 

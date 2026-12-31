@@ -49,7 +49,7 @@ Acestea nu depind de alegerea ta privind statisticile de utilizare.
 
 - **Cursuri de schimb:** aplicația le descarcă de la [ExchangeRate-API](https://www.exchangerate-api.com), de obicei o dată pe zi și când îți schimbi moneda implicită. Cererea conține codul monedei tale implicite, de exemplu EUR. Ca la orice cerere prin internet, furnizorul îți poate vedea adresa IP. Nu primește niciuna dintre datele tale financiare.
 - **Bacșișuri:** dacă lași un bacșiș, Apple se ocupă de plată conform propriei sale politici de confidențialitate. Nu primesc nici numele tău, nici datele tale de plată.
-- **Rapoartele de blocare proprii ale Apple:** dacă ai acceptat în Configurări pe iPhone să partajezi analizele cu dezvoltatorii de aplicații, Apple îmi poate trimite rapoarte de blocare și cifre de utilizare pentru aplicație. Poți dezactiva acest lucru acolo.
+- **Rapoartele de blocare proprii ale Apple:** dacă ai acceptat în Configurări pe iPhone să partajezi analizele cu dezvoltatorii de aplicații, Apple îmi poate trimite rapoarte de blocare și cifre de utilizare pentru aplicație. Poți dezactiva acest lucru acolo. Pe Android, Google Play îmi poate arăta rapoarte de blocare ale aplicației dacă ai acceptat să partajezi cu Google date de utilizare și de diagnosticare. Poți dezactiva acest lucru în setările telefonului.
 
 Dacă îmi trimiți un e-mail, primesc adresa ta și ce scrii. Aplicația completează versiunea ei, versiunea ta de iOS și modelul dispozitivului tău, pe care le poți șterge înainte de trimitere. Le folosesc doar ca să îți răspund și le șterg când îmi ceri.
 
@@ -63,7 +63,7 @@ Ele îmi arată ce funcții folosesc oamenii și unde se blochează aplicația. 
 
 - ecranele pe care le deschizi și funcțiile pe care le folosești;
 - erori și blocări: tipul erorii și locul din aplicație unde a apărut;
-- modelul dispozitivului tău, versiunea de iOS, versiunea aplicației, limba și tipul conexiunii la rețea;
+- modelul dispozitivului tău, versiunea de iOS sau Android, versiunea aplicației, limba și tipul conexiunii la rețea;
 - o locație aproximativă, de exemplu orașul tău, pe care Google o deduce din adresa ta IP. Aplicația nu folosește locația dispozitivului tău;
 - dacă lași un bacșiș: ce bacșiș, câte și dacă achiziția a reușit. Urmărirea achizițiilor realizată de Google poate adăuga prețul;
 - ID-uri aleatorii pe care Firebase le creează pentru această instalare a aplicației. Nu sunt partajate cu alte aplicații și nu conțin numele tău.

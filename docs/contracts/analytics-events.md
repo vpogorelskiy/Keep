@@ -10,7 +10,8 @@ Event names, parameter keys and enum raw values must match on every platform, so
   names stay so history keeps working.
 - Never send transaction contents or other financial data (amounts, descriptions, account names).
 - Error reports (Crashlytics) carry only the error's domain and code plus the app's own metadata, never its
-  description or other details, which can quote the user's data (iOS: `ReportableError`).
+  description or other details, which can quote the user's data (`ReportableError`). On Android a crash is reported
+  without the messages of its exceptions, for the same reason.
 - How to add events on iOS: `.claude/rules/ios/analytics.md`.
 
 ## Consent (KEEP-114, ADR 0050)
@@ -19,17 +20,30 @@ Every platform follows the same rule:
 
 - **Nothing is sent before the user agrees.** Analytics and crash reporting are off by default and turn
   on only after an explicit **Share**. On iOS the Firebase SDK isn't even started before that, because
-  starting it already registers an installation ID with Google; Android does the same.
+  starting it already registers an installation ID with Google. Android removes the content provider that would
+  start it at launch (ADR 0093).
 - On first launch the app asks once, with two buttons of equal weight (Share / Not now) and nothing
-  preselected. Not now is final; a "Share usage statistics" switch (iOS: About › Support) changes the answer
+  preselected. Not now is final; a "Share usage statistics" switch (About › Support) changes the answer
   at any time, effective immediately.
 - **One switch covers usage statistics and crash reports.** Turning it off also resets the analytics
-  instance ID and deletes crash reports not yet sent.
+  instance ID and deletes crash reports not yet sent. On Android the SDK's own call leaves some behind, so the app
+  deletes its files as well.
 - The answer is per device (not in the space file): `not_asked` / `shared` / `not_shared`.
-- No ads SDKs or advertising IDs (iOS: `FirebaseAnalyticsCore`, ad signals off), so no tracking prompt. No
-  device identifier shared with other apps either (iOS: IDFV collection off); only the SDK's own random IDs.
+- No ads SDKs or advertising IDs (iOS: `FirebaseAnalyticsCore`, ad signals off; Android: the `AD_ID` permission
+  removed, ad signals off), so no tracking prompt. No device identifier shared with other apps either (iOS: IDFV
+  collection off); only the SDK's own random IDs.
 - The answer itself isn't an event (Not now could never be sent). The question has the screen name
   `analytics_consent`, which only reaches the console: collection is still off while it's shown.
+
+## Platform (KEEP-148)
+
+Reports tell the two apps apart by Google Analytics' own dimension **Platform** (`iOS` / `Android`). Analytics fills
+it from the app's data stream; Crashlytics lists each app by itself. Events carry no platform parameter: don't add one.
+
+On Android the first `screen_view` events after Share are missing: Firebase starts in an app that is already open and drops
+them until the app has been in the background once (ADR 0093).
+
+Test events belong to the debug apps (`com.vpogorelskiy.keep.dev` on both platforms), never to the release id.
 
 ## Local store (KEEP-133)
 

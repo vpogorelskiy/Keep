@@ -49,7 +49,7 @@ Ezek nem függnek attól, hogyan döntöttél a használati statisztikákról.
 
 - **Árfolyamok:** az alkalmazás az [ExchangeRate-API](https://www.exchangerate-api.com) szolgáltatásból tölti le őket, általában naponta egyszer, valamint amikor módosítod az alapértelmezett pénznemet. A kérés tartalmazza az alapértelmezett pénznemed kódját, például EUR. Mint minden internetes kérésnél, a szolgáltató láthatja az IP-címedet. A pénzügyi adataidból semmit nem kap meg.
 - **Borravaló:** ha borravalót adsz, a fizetést az Apple kezeli a saját adatvédelmi szabályzata szerint. Nem kapom meg a nevedet és a fizetési adataidat.
-- **Az Apple saját összeomlási jelentései:** ha az iPhone Beállítások alkalmazásában hozzájárultál az elemzési adatok megosztásához az alkalmazásfejlesztőkkel, az Apple küldhet nekem összeomlási jelentéseket és használati adatokat az alkalmazásról. Ezt ott ki is kapcsolhatod.
+- **Az Apple saját összeomlási jelentései:** ha az iPhone Beállítások alkalmazásában hozzájárultál az elemzési adatok megosztásához az alkalmazásfejlesztőkkel, az Apple küldhet nekem összeomlási jelentéseket és használati adatokat az alkalmazásról. Ezt ott ki is kapcsolhatod. Androidon a Google Play megmutathatja nekem az alkalmazás összeomlási jelentéseit, ha hozzájárultál a használati és diagnosztikai adatok Google-lal való megosztásához. Ezt a telefon beállításaiban kapcsolhatod ki.
 
 Ha e-mailt írsz nekem, megkapom a címedet és azt, amit írsz. Az alkalmazás kitölti a saját verzióját, az iOS-verziódat és az eszközöd modelljét, ezeket küldés előtt törölheted. Ezeket csak arra használom, hogy válaszoljak neked, és a kérésedre törlöm őket.
 
@@ -63,7 +63,7 @@ Ezekből látom, mely funkciókat használják az emberek, és hol hibázik az a
 
 - a megnyitott képernyőket és a használt funkciókat;
 - a hibákat és összeomlásokat: a hiba típusát és azt, hogy az alkalmazásban hol történt;
-- az eszközöd modelljét, az iOS-verziót, az alkalmazás verzióját, a nyelvet és a hálózati kapcsolat típusát;
+- az eszközöd modelljét, az iOS- vagy Android-verziót, az alkalmazás verzióját, a nyelvet és a hálózati kapcsolat típusát;
 - egy hozzávetőleges helyet, például a városodat, amelyet a Google az IP-címedből állapít meg. Az alkalmazás nem használja az eszközöd helyadatait;
 - ha borravalót adsz: melyik borravalót, hány darabot, és hogy sikeres volt-e a vásárlás. A Google saját vásárláskövetése hozzáadhatja az árat;
 - véletlenszerű azonosítókat, amelyeket a Firebase az alkalmazás ezen telepítéséhez hoz létre. Ezeket nem osztják meg más alkalmazásokkal, és nem tartalmazzák a nevedet.

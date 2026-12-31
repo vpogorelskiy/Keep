@@ -49,7 +49,7 @@ Questi non dipendono dalla tua scelta sulle statistiche d'uso.
 
 - **Tassi di cambio:** l'app li scarica da [ExchangeRate-API](https://www.exchangerate-api.com), di solito una volta al giorno e quando cambi la valuta predefinita. La richiesta contiene il codice della tua valuta predefinita, ad esempio EUR. Come per qualsiasi richiesta su internet, il fornitore può vedere il tuo indirizzo IP. Non riceve nessuno dei tuoi dati finanziari.
 - **Mance:** se lasci una mancia, Apple gestisce il pagamento secondo la propria informativa sulla privacy. Non ricevo il tuo nome né i tuoi dati di pagamento.
-- **Rapporti di Apple sugli arresti anomali:** se nelle Impostazioni dell'iPhone hai accettato di condividere i dati di analisi con gli sviluppatori di app, Apple può inviarmi rapporti sugli arresti anomali e dati sull'utilizzo dell'app. Puoi disattivare questa opzione nello stesso punto.
+- **Rapporti di Apple sugli arresti anomali:** se nelle Impostazioni dell'iPhone hai accettato di condividere i dati di analisi con gli sviluppatori di app, Apple può inviarmi rapporti sugli arresti anomali e dati sull'utilizzo dell'app. Puoi disattivare questa opzione nello stesso punto. Su Android, Google Play può mostrarmi i rapporti sugli arresti anomali dell'app se hai accettato di condividere con Google i dati di utilizzo e diagnostica. Puoi disattivare questa opzione nelle impostazioni del telefono.
 
 Se mi scrivi un'email, ricevo il tuo indirizzo e quello che scrivi. L'app inserisce la sua versione, la tua versione di iOS e il modello del tuo dispositivo, che puoi cancellare prima dell'invio. Uso queste informazioni solo per risponderti e le elimino quando me lo chiedi.
 
@@ -63,7 +63,7 @@ Mi mostrano quali funzioni usano le persone e dove l'app va in errore. Per quest
 
 - le schermate che apri e le funzioni che usi;
 - errori e arresti anomali: il tipo di errore e il punto dell'app in cui si è verificato;
-- il modello del dispositivo, la versione di iOS, la versione dell'app, la lingua e il tipo di connessione di rete;
+- il modello del dispositivo, la versione di iOS o Android, la versione dell'app, la lingua e il tipo di connessione di rete;
 - una posizione approssimativa, ad esempio la tua città, che Google ricava dal tuo indirizzo IP. L'app non usa la posizione del tuo dispositivo;
 - se lasci una mancia: quale mancia, quante e se l'acquisto è andato a buon fine. Il monitoraggio degli acquisti proprio di Google può aggiungere il prezzo;
 - ID casuali che Firebase crea per questa installazione dell'app. Non vengono condivisi con altre app e non contengono il tuo nome.

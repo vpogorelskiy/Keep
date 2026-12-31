@@ -39,7 +39,7 @@ let package = Package(
         .package(path: "../../../../shared/Features/HelpApi"),
         .package(path: "../../../../shared/Features/IconPicker"),
         .package(path: "../../../../shared/Features/IconPickerApi"),
-        .package(path: "../../Features/IntroGuide"),
+        .package(path: "../../../../shared/Features/IntroGuide"),
         .package(path: "../../../../shared/Features/IntroGuideApi"),
         .package(path: "../../../../shared/Features/Overview"),
         .package(path: "../../../../shared/Features/OverviewApi"),

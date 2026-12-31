@@ -49,7 +49,7 @@ Tieto služby nezávisia od toho, ako ste sa rozhodli v súvislosti so štatisti
 
 - **Výmenné kurzy:** aplikácia ich sťahuje z [ExchangeRate-API](https://www.exchangerate-api.com), zvyčajne raz denne a keď zmeníte predvolenú menu. Požiadavka obsahuje kód vašej predvolenej meny, napríklad EUR. Ako pri každej požiadavke cez internet, poskytovateľ môže vidieť vašu IP adresu. Nedostane žiadne vaše finančné údaje.
 - **Prepitné:** ak dáte prepitné, platbu spracuje Apple podľa vlastných zásad ochrany osobných údajov. Vaše meno ani platobné údaje nedostávam.
-- **Hlásenia o zlyhaniach priamo od spoločnosti Apple:** ak ste v aplikácii Nastavenia na iPhone súhlasili so zdieľaním analytických údajov s vývojármi aplikácií, Apple mi môže posielať hlásenia o zlyhaniach a údaje o používaní aplikácie. Tam to môžete vypnúť.
+- **Hlásenia o zlyhaniach priamo od spoločnosti Apple:** ak ste v aplikácii Nastavenia na iPhone súhlasili so zdieľaním analytických údajov s vývojármi aplikácií, Apple mi môže posielať hlásenia o zlyhaniach a údaje o používaní aplikácie. Tam to môžete vypnúť. V systéme Android mi Google Play môže ukazovať hlásenia o zlyhaniach aplikácie, ak ste súhlasili so zdieľaním údajov o používaní a diagnostike so spoločnosťou Google. Vypnúť to môžete v nastaveniach telefónu.
 
 Ak mi pošlete e-mail, dostanem vašu adresu a to, čo napíšete. Aplikácia do správy doplní svoju verziu, vašu verziu iOS a model vášho zariadenia; pred odoslaním ich môžete vymazať. Tieto údaje používam len na to, aby som vám odpovedal, a vymažem ich, keď o to požiadate.
 
@@ -63,7 +63,7 @@ Ukazujú mi, ktoré funkcie ľudia používajú a kde aplikácia zlyháva. Na to
 
 - obrazovky, ktoré otvoríte, a funkcie, ktoré použijete;
 - chyby a zlyhania: druh chyby a miesto v aplikácii, kde nastala;
-- model vášho zariadenia, verzia iOS, verzia aplikácie, jazyk a typ sieťového pripojenia;
+- model vášho zariadenia, verzia systému iOS alebo Android, verzia aplikácie, jazyk a typ sieťového pripojenia;
 - približná poloha, napríklad vaše mesto, ktorú Google určí z vašej IP adresy. Aplikácia polohu vášho zariadenia nepoužíva;
 - ak dáte prepitné: aké prepitné, v akom počte a či nákup prebehol úspešne. Vlastné sledovanie nákupov od spoločnosti Google môže pridať cenu;
 - náhodné identifikátory, ktoré Firebase vytvára pre túto inštaláciu aplikácie. Nezdieľajú sa s inými aplikáciami a neobsahujú vaše meno.

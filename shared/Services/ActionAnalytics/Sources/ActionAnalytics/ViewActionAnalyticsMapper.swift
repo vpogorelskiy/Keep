@@ -8,10 +8,13 @@ import RecurringApi
 import TransactionsApi
 import WalletPaymentsApi
 
-enum ViewActionAnalyticsMapper {
+/// The analytics event of a view's action, or `nil` for an action that isn't tracked.
+///
+/// Each app's root puts it into `viewActionAnalyticsHandler`.
+public enum ViewActionAnalyticsMapper {
     // MARK: - Public Methods
 
-    static func event(for action: any ViewAction) -> AnalyticsEvent? {
+    public static func event(for action: any ViewAction) -> AnalyticsEvent? {
         if let event = mapTransactions(action) { return event }
         if let event = mapSplit(action) { return event }
         if let event = mapFavorites(action) { return event }

@@ -4,8 +4,8 @@ The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the sha
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with
 split, transfers and its account, category, tag and favorite pickers, voice input, Settings with everything it opens
-(accounts, categories, currencies, tags, recurring rules with reminders (ADR 0091), CSV export and import, App lock, About; ADR 0088, 0090), and
-Shared access with the recovery screen. The space file is in the app's storage or a document the user picked, for example in Google Drive
+(accounts, categories, currencies, tags, recurring rules with reminders (ADR 0091), CSV export and import, App lock, About; ADR 0088, 0090),
+Shared access with the recovery screen, and usage statistics with the question on first launch (ADR 0093). The space file is in the app's storage or a document the user picked, for example in Google Drive
 (ADR 0086).
 
 ## Setup (Apple Silicon Mac)
@@ -78,7 +78,7 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 | Monetization (its `MonetizationApi` is shared) | StoreKit |
 | Integration, AppUI | The iOS app's wiring and shell |
 | DevTools | Developer screens of the iOS app |
-| Help, IntroGuide | They move to `shared/` with their screens (milestone m-8) |
+| Help | It moves to `shared/` with its screens (milestone m-8) |
 
 Rows of Settings and About that Android hides, most until their task is done (services left out in `Composition/`, and
 `SettingsViewModel` and `AppLinks`):
@@ -86,7 +86,6 @@ Rows of Settings and About that Android hides, most until their task is done (se
 | Row | Why |
 |---|---|
 | Apple Pay | WalletPayments is iOS only |
-| Share usage statistics | No analytics yet (KEEP-148) |
 | Support Keep | Nothing is sold on Android; tips are KEEP-153 |
 | Developer section | DevTools is iOS only |
 | Terms of use (About) | They are Apple's agreement for App Store apps; Keep has none of its own yet (`AppLinks.termsOfUse`) |
@@ -138,6 +137,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/Keep/` | The app module (SwiftUI) |
 | `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/` | The storage providers: the space file on the device, or a document in another app's storage (ADR 0084, 0086) |
 | `Sources/ReminderAlarms/` | The pending recurring reminders and the notification permission, without the Kotlin part (ADR 0091) |
+| `Sources/UsageReporting/` | Usage statistics and crash reports: what the consent allows, without the Kotlin part (ADR 0093) |
 | `Sources/SpeechInput/` | Voice input's recorder over Android's speech recognition, without the Kotlin part (ADR 0089) |
 | `Tests/` | The tests of these modules |
 | `e2e/` | The end-to-end flows, their fixtures and how to write them (ADR 0092) |
@@ -145,6 +145,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/AppLock/`, `Sources/Keep/Skip/DeviceOwnerAnswer.kt`, `Android/app/src/main/kotlin/AppLockWindow.kt` | App lock: Android's prompt, the bridge to the shared `AppLockController`, the window over the activity (ADR 0090) |
 | `Sources/Keep/Reminders/`, `Sources/Keep/Skip/ReminderAlarms.kt` | Recurring reminders: alarms, their receiver, the notification and its tap, the permission prompt (ADR 0091) |
+| `Sources/Keep/UsageReporting/`, `Sources/Keep/Skip/FirebaseReporting.kt` | The calls into Firebase's Kotlin SDK (ADR 0093) |
 | `Sources/Keep/VoiceInput/` | The Kotlin bridge to `SpeechRecognizer`, the microphone permission, the voice sheet and the + button that opens it (ADR 0089) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the sheets of the transaction and favorite forms with their routes; the Settings flow over the tabs (ADR 0088) |
@@ -158,6 +159,28 @@ unstripped ("Unable to strip the following libraries").
 
 The generator also writes `Darwin/`, an iOS app for the same code. The Android build doesn't use it, so it
 isn't here: the iOS app is `ios/`.
+
+## Analytics (ADR 0093)
+
+The config is private: `~/.config/keep/android/firebase/<Debug|Release>/google-services.json`, from the Firebase console, with
+the apps `com.vpogorelskiy.keep.dev` and `com.vpogorelskiy.keep`. A debug build without it warns and sends nothing; a release
+build fails. A fresh clone and CI need nothing.
+
+To see what the debug app sends, on an emulator:
+
+```bash
+for tag in FA FA-SVC FirebaseCrashlytics FirebaseSessions TransportRuntime; do adb shell setprop log.tag.$tag VERBOSE; done
+adb shell pm clear com.vpogorelskiy.keep.dev     # a first launch again
+adb logcat -s FA FA-SVC FirebaseCrashlytics FirebaseSessions TransportRuntime General
+adb shell run-as com.vpogorelskiy.keep.dev find . -iname '*firebase*' -o -iname 'PersistedInst*' -o -iname '*crashlytics*' -o -iname '*measurement*' -o -iname '*datatransport*'
+```
+
+Before Share the log (third command) has no line of a Google tag and the last lists nothing. After Share `FA` logs each event
+and "Successful upload". `screen_view` starts only after the app has been in the background once (ADR 0093). The Firebase console shows them live in DebugView after
+`adb shell setprop debug.firebase.analytics.app com.vpogorelskiy.keep.dev`.
+
+The manifest of the built APK must have no `AD_ID`, no `ADSERVICES` and no `FirebaseInitProvider`:
+`apkanalyzer manifest print <apk>`.
 
 ## App lock on an emulator (ADR 0090)
 

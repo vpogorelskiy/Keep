@@ -6,7 +6,7 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
 - `Package.swift` holds everything only Android ships: the app (`Sources/Keep`), its storage modules (`Sources/LocalFileStorage`,
-  `Sources/DocumentFileStorage`), voice input's recognizer (`Sources/SpeechInput`), its pending reminders (`Sources/ReminderAlarms`), their tests (`Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
+  `Sources/DocumentFileStorage`), voice input's recognizer (`Sources/SpeechInput`), its pending reminders (`Sources/ReminderAlarms`), usage statistics and crash reports (`Sources/UsageReporting`), their tests (`Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
   (ADR `../ios/doc/decisions/0087`).
 - Shared code is in `../shared/` and imports no Apple-only framework: the platform's part sits behind a protocol
   that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`).
@@ -43,6 +43,10 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - App lock covers the app only as long as every window comes from Compose: while it's locked, `AppLockWindow` stops the
   content's recomposition, so SkipUI opens no sheet over it (ADR `../ios/doc/decisions/0090`). Don't open a platform `Dialog`
   or add a view to the window manager, and don't let work that must go on while locked hang on `onChange` or a new `.task`.
+- Nothing may reach Google before the user chose Share (ADR `../ios/doc/decisions/0093`): Firebase is called only through
+  `AndroidAnalyticsService`. Don't update Crashlytics past 20.0.6 (20.1.0 and later prepare heap dumps, 21.1.0 and later upload them), and after any update of a
+  Firebase library check the merged manifest and the files it writes (`README.md`, Analytics).
+- The debug app is `com.vpogorelskiy.keep.dev`. Never send test events from the release id.
 - No Combine or OpenCombine in the shared packages: view models are `@Observable` and streams are `AsyncStream`s
   (ADR `../ios/doc/decisions/0074`). `fastlane lint` in `ios/` fails on either import.
 - A file with `@Observable` imports SwiftUI, or SkipFuse behind `#if canImport(SkipFuse)`. With `Observation` alone it

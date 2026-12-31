@@ -49,7 +49,7 @@ Tyto služby nezávisí na tom, jak jste se rozhodli ohledně statistik použív
 
 - **Směnné kurzy:** aplikace je stahuje z [ExchangeRate-API](https://www.exchangerate-api.com), obvykle jednou denně a když změníte výchozí měnu. Požadavek obsahuje kód vaší výchozí měny, například EUR. Jako u každého požadavku přes internet může poskytovatel vidět vaši IP adresu. Nedostane žádná vaše finanční data.
 - **Spropitné:** pokud dáte spropitné, platbu zpracuje Apple podle vlastních zásad ochrany osobních údajů. Vaše jméno ani platební údaje nedostávám.
-- **Hlášení o pádech přímo od společnosti Apple:** pokud jste v aplikaci Nastavení na iPhonu souhlasili se sdílením analytických dat s vývojáři aplikací, Apple mi může posílat hlášení o pádech a údaje o používání aplikace. Tam to můžete vypnout.
+- **Hlášení o pádech přímo od společnosti Apple:** pokud jste v aplikaci Nastavení na iPhonu souhlasili se sdílením analytických dat s vývojáři aplikací, Apple mi může posílat hlášení o pádech a údaje o používání aplikace. Tam to můžete vypnout. V systému Android mi Google Play může ukazovat hlášení o pádech aplikace, pokud jste souhlasili se sdílením údajů o využití a diagnostiky s Googlem. Vypnout to můžete v nastavení telefonu.
 
 Pokud mi napíšete e-mail, dostanu vaši adresu a to, co napíšete. Aplikace do zprávy doplní svou verzi, vaši verzi iOS a model vašeho zařízení; před odesláním je můžete smazat. Tyto údaje používám jen k tomu, abych vám odpověděl, a smažu je, když o to požádáte.
 
@@ -63,7 +63,7 @@ Ukazují mi, které funkce lidé používají a kde aplikace selhává. K tomu p
 
 - obrazovky, které otevřete, a funkce, které použijete;
 - chyby a pády: druh chyby a místo v aplikaci, kde k ní došlo;
-- model vašeho zařízení, verze iOS, verze aplikace, jazyk a typ síťového připojení;
+- model vašeho zařízení, verze iOS nebo Androidu, verze aplikace, jazyk a typ síťového připojení;
 - přibližná poloha, například vaše město, kterou Google určí z vaší IP adresy. Aplikace polohu vašeho zařízení nepoužívá;
 - pokud dáte spropitné: jaké spropitné, v jakém počtu a zda nákup proběhl úspěšně. Vlastní sledování nákupů od společnosti Google může přidat cenu;
 - náhodné identifikátory, které Firebase vytváří pro tuto instalaci aplikace. Nesdílejí se s jinými aplikacemi a neobsahují vaše jméno.

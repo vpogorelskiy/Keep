@@ -154,7 +154,7 @@ and the button is always "Unlock" (ADR 0090).
 
 Full-screen overlay above the tab bar in `AppRootView`, shown while any intro step is unanswered
 (`IntroGuideStatusProviding.isPending`); the recovery screen comes first when both are needed. It shows the
-first pending step; more guidance steps will join it later. Steps:
+first pending step; more guidance steps will join it later. On Android it takes the tabs' place instead (ADR 0093). Steps:
 
 ### Usage statistics — `AnalyticsConsentScreen`
 

@@ -45,3 +45,6 @@ shared/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/*.imag
 !shared/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-red.imageset
 !shared/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-teal.imageset
 !shared/Core/Icons/Sources/Icons/Resources/ColorfulIcons.xcassets/Colorful/card-yellow.imageset
+
+# Firebase config of the Android app: read from ~/.config/keep/android/firebase/<Release|Debug>/ (ADR 0093).
+google-services.json

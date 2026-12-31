@@ -68,25 +68,30 @@ struct MainTabView: View {
         .environment(\.truncationMode, .tail)
         .sheet(item: $presentedForm) { presented in
             TransactionFormSheet(form: presented.form)
+                .trackSheetDismissal(presented.analyticsScreen)
                 // A tapped reminder can replace an open form. Without this the sheet keeps the state of the first one.
                 .id(presented.id)
                 .sheetEdgeBackground()
         }
         .sheet(item: $presentedFavoriteForm) { presented in
             FavoriteFormSheet(presented: presented)
+                .trackSheetDismissal(presented.analyticsScreen)
                 .sheetEdgeBackground()
         }
         .sheet(isPresented: $isVoiceInputPresented) {
             VoiceCaptureSheetHost(onResult: openVoiceResult)
+                .trackSheetDismissal(.voiceInput)
                 .sheetEdgeBackground()
         }
         .fullScreenCover(isPresented: $isSettingsPresented) {
             // Its screens are sheets on iOS, and full screens here (design/android.md).
             SettingsFlow()
+                .trackSheetDismissal(.settings)
                 .fullScreenBackground()
         }
         .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
             Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()
+                .trackSheetDismissal(.incomingFile)
         }
         .alert(
             Strings.Common.documentOpenFailedTitle,
@@ -292,7 +297,7 @@ private extension MainTabView {
     /// - Parameter prefill: The values to start with, such as a favorite's; `nil` opens an empty form.
     func presentAddForm(prefill: AddTransactionPrefill? = nil) {
         let form = prefill.map { forms.buildAddTransactionView(prefill: $0) } ?? forms.buildAddTransactionView()
-        presentedForm = PresentedTransactionForm(form: form)
+        presentedForm = PresentedTransactionForm(form: form, analyticsScreen: .addTransaction)
     }
 
     func startVoiceInput() {
@@ -322,14 +327,30 @@ private extension MainTabView {
         }
     }
 
+    func presentEditForm(
+        id: String,
+        analyticsScreen: AnalyticsScreen
+    ) {
+        let form = forms.buildEditTransactionView(transactionId: id)
+        presentedForm = PresentedTransactionForm(form: form, analyticsScreen: analyticsScreen)
+    }
+
     func present(_ action: TransactionsNavigationActions) {
         switch action {
-        case .editTransaction(let id), .editGroupTransaction(let id):
-            presentedForm = PresentedTransactionForm(form: forms.buildEditTransactionView(transactionId: id))
+        case .editTransaction(let id):
+            presentEditForm(id: id, analyticsScreen: .editTransaction)
+        case .editGroupTransaction(let id):
+            presentEditForm(id: id, analyticsScreen: .editGroupTransaction)
         case .editDraft(let id):
-            presentedForm = PresentedTransactionForm(form: forms.buildEditDraftTransactionView(transactionId: id))
+            presentedForm = PresentedTransactionForm(
+                form: forms.buildEditDraftTransactionView(transactionId: id),
+                analyticsScreen: .editTransaction
+            )
         case .copyTransaction(let id):
-            presentedForm = PresentedTransactionForm(form: forms.buildCopyTransactionView(copyFromTransactionId: id))
+            presentedForm = PresentedTransactionForm(
+                form: forms.buildCopyTransactionView(copyFromTransactionId: id),
+                analyticsScreen: .addTransaction
+            )
         case .addFavorite(let id):
             presentedFavoriteForm = .fromTransaction(id: id)
         }

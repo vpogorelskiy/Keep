@@ -7,7 +7,7 @@ import OverviewApi
 import RecurringApi
 import TransactionsApi
 import XCTest
-@testable import AppUI
+import ActionAnalytics
 
 final class ViewActionAnalyticsMapperTests: XCTestCase {
     // MARK: - TransactionsNavigationActions

@@ -49,7 +49,7 @@ These don't depend on your choice about usage statistics.
 
 - **Exchange rates:** the app downloads them from [ExchangeRate-API](https://www.exchangerate-api.com), usually once a day and when you change your default currency. The request contains the code of your default currency, such as EUR. As with any internet request, the provider can see your IP address. It receives none of your financial data.
 - **Tips:** if you leave a tip, Apple handles the payment under its own privacy policy. I don't receive your name or payment details.
-- **Apple's own crash reports:** if you agreed in the iPhone's Settings to share analytics with app developers, Apple can send me crash reports and usage figures for the app. You can turn this off there.
+- **Apple's own crash reports:** if you agreed in the iPhone's Settings to share analytics with app developers, Apple can send me crash reports and usage figures for the app. You can turn this off there. On Android, Google Play can show me crash reports for the app if you agreed to share usage and diagnostics data with Google. You can turn this off in the phone's settings.
 
 If you email me, I receive your address and what you write. The app fills in its version, your iOS version and your device model, which you can delete before sending. I use this only to answer you, and I delete it when you ask.
 
@@ -63,7 +63,7 @@ They show me which features people use and where the app fails. For this I use t
 
 - the screens you open and the features you use;
 - errors and crashes: the kind of error and where in the app it happened;
-- your device model, iOS version, app version, language and type of network connection;
+- your device model, iOS or Android version, app version, language and type of network connection;
 - an approximate location, such as your city, which Google works out from your IP address. The app doesn't use your device's location;
 - if you leave a tip: which tip, how many and whether the purchase worked. Google's own purchase tracking can add the price;
 - random IDs that Firebase creates for this installation of the app. They aren't shared with other apps and don't contain your name.

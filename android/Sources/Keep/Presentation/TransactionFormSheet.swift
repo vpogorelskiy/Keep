@@ -1,3 +1,4 @@
+import Analytics
 import CoreUI
 import Foundation
 import SwiftUI
@@ -10,6 +11,8 @@ import TransactionsApi
 struct PresentedTransactionForm: Identifiable {
     let id = UUID()
     let form: TransactionFormViewResult
+    /// The screen reported when the sheet closes. A copy is a new transaction.
+    let analyticsScreen: AnalyticsScreen
 }
 
 /// The sheet of a transaction form, with the pickers it pushes.

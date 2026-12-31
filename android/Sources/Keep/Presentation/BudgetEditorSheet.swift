@@ -1,3 +1,4 @@
+import Analytics
 import BudgetsApi
 import CoreUI
 import FactoryKit
@@ -38,6 +39,7 @@ struct BudgetEditorSheet: View {
                 }
         }
         .presentationDetents([.large])
+        .trackSheetDismissal(.budgetEditor)
     }
 
     // MARK: - Private Variables

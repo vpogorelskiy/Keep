@@ -1,4 +1,5 @@
 import AccountsApi
+import Analytics
 import Assets
 import CoreUI
 import CurrenciesApi
@@ -70,6 +71,7 @@ struct AccountFormSheet: View {
             AccountFormHost(destination: destination, path: path)
         }
         .presentationDetents([.large])
+        .trackSheetDismissal(destination == .add ? .addAccount : .editAccount)
     }
 }
 

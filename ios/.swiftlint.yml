@@ -11,6 +11,7 @@ included:
   - ../android/Sources/LocalFileStorage
   - ../android/Sources/ReminderAlarms
   - ../android/Sources/SpeechInput
+  - ../android/Sources/UsageReporting
 
 excluded:
   - Packages/**/Tests

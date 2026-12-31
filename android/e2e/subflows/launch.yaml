@@ -1,7 +1,14 @@
-# Starts Keep and waits for the tab bar (it opens on the tab used last).
-appId: com.vpogorelskiy.keep
+# Starts a fresh Keep: answers the question on usage statistics with "Not now", so that a test never sends anything, and
+# waits for the tab bar. After a restart use relaunch.yaml.
+appId: com.vpogorelskiy.keep.dev
 ---
 - launchApp
+- extendedWaitUntil:
+    visible:
+      id: "analyticsConsent.notNow"
+    timeout: 60000
+- tapOn:
+    id: "analyticsConsent.notNow"
 - extendedWaitUntil:
     visible:
       id: "tabBar.home"

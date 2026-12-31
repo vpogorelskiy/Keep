@@ -49,7 +49,7 @@ Estes não dependem da sua escolha sobre as estatísticas de utilização.
 
 - **Taxas de câmbio:** a app descarrega-as do [ExchangeRate-API](https://www.exchangerate-api.com), normalmente uma vez por dia e quando altera a sua moeda padrão. O pedido contém o código da sua moeda padrão, como EUR. Como em qualquer pedido pela internet, o fornecedor pode ver o seu endereço IP. Não recebe nenhum dos seus dados financeiros.
 - **Gorjetas:** se deixar uma gorjeta, a Apple trata do pagamento ao abrigo da política de privacidade da própria Apple. Não recebo o seu nome nem os seus dados de pagamento.
-- **Relatórios de falhas da própria Apple:** se aceitou, nas Definições do iPhone, partilhar dados de análise com os programadores de apps, a Apple pode enviar-me relatórios de falhas e números de utilização da app. Pode desativar isto aí.
+- **Relatórios de falhas da própria Apple:** se aceitou, nas Definições do iPhone, partilhar dados de análise com os programadores de apps, a Apple pode enviar-me relatórios de falhas e números de utilização da app. Pode desativar isto aí. No Android, o Google Play pode mostrar-me relatórios de falhas da app se aceitou partilhar dados de utilização e diagnóstico com a Google. Pode desativar isto nas definições do telemóvel.
 
 Se me enviar um e-mail, recebo o seu endereço e o que escrever. A app preenche a respetiva versão, a versão do iOS e o modelo do seu dispositivo, que pode apagar antes de enviar. Utilizo isto apenas para lhe responder e apago-o quando mo pedir.
 
@@ -63,7 +63,7 @@ Mostram-me que funcionalidades as pessoas utilizam e onde a app falha. Para isso
 
 - os ecrãs que abre e as funcionalidades que utiliza;
 - erros e falhas: o tipo de erro e em que parte da app aconteceu;
-- o modelo do seu dispositivo, a versão do iOS, a versão da app, o idioma e o tipo de ligação de rede;
+- o modelo do seu dispositivo, a versão do iOS ou do Android, a versão da app, o idioma e o tipo de ligação de rede;
 - uma localização aproximada, como a sua cidade, que a Google deduz a partir do seu endereço IP. A app não utiliza a localização do seu dispositivo;
 - se deixar uma gorjeta: que gorjeta, quantas e se a compra foi concluída. O registo de compras da própria Google pode acrescentar o preço;
 - identificadores aleatórios que o Firebase cria para esta instalação da app. Não são partilhados com outras apps e não contêm o seu nome.

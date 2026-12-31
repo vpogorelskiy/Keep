@@ -5,6 +5,8 @@ paths:
   - "shared/**/Presentation/**/*.swift"
   - "shared/**/*Screen.swift"
   - "shared/Core/Analytics/**/*.swift"
+  - "shared/Services/ActionAnalytics/**/*.swift"
+  - "android/Sources/Keep/**/*.swift"
   - "ios/Packages/App/**/*.swift"
   - "ios/Keep/**/*.swift"
 ---
@@ -34,9 +36,9 @@ Add the new screen to `AnalyticsScreen` enum in `AnalyticsEvent+Taxonomy.swift`.
 
 ## View actions (router-handled)
 
-ViewActions that go through `actionHandler.handle(...)` are tracked **automatically** via `ViewActionAnalyticsMapper` in AppUI. No per-screen code needed.
+ViewActions that go through `actionHandler.handle(...)` are tracked **automatically** via `ViewActionAnalyticsMapper` (`shared/Services/ActionAnalytics`, both apps). No per-screen code needed.
 
-When adding a new `ViewAction` case, add a corresponding entry to `ViewActionAnalyticsMapper.event(for:)` in `Packages/App/AppUI/Sources/AppUI/Analytics/ViewActionAnalyticsMapper.swift`. Return `nil` for cases that should not be tracked.
+When adding a new `ViewAction` case, add a corresponding entry to `ViewActionAnalyticsMapper.event(for:)` in `shared/Services/ActionAnalytics/Sources/ActionAnalytics/ViewActionAnalyticsMapper.swift`. Return `nil` for cases that should not be tracked.
 
 ## Row tapped (bypass sites only)
 
@@ -90,7 +92,7 @@ Button(Strings.Common.cancel) {
 
 ## Accessing analytics in Views
 
-Use `@Environment(\.analyticsService)` — installed at the tree root by `MainTabView`:
+Use `@Environment(\.analyticsService)` — installed at the tree root (`AppRootView`, on Android `KeepRootView`):
 
 ```swift
 @Environment(\.analyticsService) private var analytics: any AnalyticsService

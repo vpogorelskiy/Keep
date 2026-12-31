@@ -107,6 +107,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:../shared/Services/ActionAnalytics",
+        "identifier" : "ActionAnalyticsTests",
+        "name" : "ActionAnalyticsTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:../shared/Features/Accounts",
         "identifier" : "AccountsTests",
         "name" : "AccountsTests"
@@ -187,7 +195,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/IntroGuide",
+        "containerPath" : "container:../shared/Features/IntroGuide",
         "identifier" : "IntroGuideTests",
         "name" : "IntroGuideTests"
       }

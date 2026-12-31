@@ -18,6 +18,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Firebase's libraries ask for these; Keep has no ads (ADR 0093) -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" tools:node="remove" />
+
     <!-- Lets the app see the phone's speech recognition service -->
     <queries>
         <intent>
@@ -67,6 +73,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/shared_files" />
         </provider>
+        <!-- Starts Firebase at launch, before the user is asked. FirebaseReporting.kt starts it after Share (ADR 0093) -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+        <uses-library android:name="android.ext.adservices" tools:node="remove" />
+        <!-- Off until the app turns it on, and never for ads -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+        <!-- The app names its screens itself; Android would report the one activity -->
+        <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
         <!-- Keeps the app language before Android 13, which has no such setting of its own -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

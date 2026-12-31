@@ -32,6 +32,9 @@
       location = "group:../shared/Core/Icons">
    </FileRef>
    <FileRef
+      location = "group:../shared/Services/ActionAnalytics">
+   </FileRef>
+   <FileRef
       location = "group:../shared/Features/About">
    </FileRef>
    <FileRef
@@ -62,7 +65,7 @@
       location = "group:../shared/Features/IconPicker">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/IntroGuide">
+      location = "group:../shared/Features/IntroGuide">
    </FileRef>
    <FileRef
       location = "group:../shared/Features/Overview">

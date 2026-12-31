@@ -3,6 +3,7 @@
   { "id": "coil", "name": "Coil", "license": "Apache License 2.0", "url": "https://github.com/coil-kt/coil" },
   { "id": "commonmark", "name": "commonmark-java", "license": "BSD 2-Clause License", "url": "https://github.com/commonmark/commonmark-java" },
   { "id": "factory", "name": "Factory", "license": "MIT License", "url": "https://github.com/hmlongco/Factory" },
+  { "id": "firebase", "name": "Firebase Android SDK", "license": "Apache License 2.0", "url": "https://github.com/firebase/firebase-android-sdk" },
   { "id": "grdb", "name": "GRDB.swift", "license": "MIT License", "url": "https://github.com/groue/GRDB.swift" },
   { "id": "jetpack", "name": "Android Jetpack", "license": "Apache License 2.0", "url": "https://github.com/androidx/androidx" },
   { "id": "kotlin", "name": "Kotlin", "license": "Apache License 2.0", "url": "https://github.com/JetBrains/kotlin" },

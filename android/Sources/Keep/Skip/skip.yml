@@ -5,6 +5,11 @@ build:
       contents:
         # App lock's prompt (ADR 0090)
         - 'implementation("androidx.biometric:biometric:1.4.0")'
+        # Usage statistics and crash reports (ADR 0093)
+        - 'implementation("com.google.firebase:firebase-analytics:24.0.0")'
+        # Exactly this version: 21.1.0 and later upload heap dumps, which hold amounts and names, and 20.1.0 and later
+        # prepare them. Only Google's servers can switch that off.
+        - 'implementation("com.google.firebase:firebase-crashlytics:20.0.6!!")'
 
 # this is a natively-compiled Skip Fuse module
 skip:

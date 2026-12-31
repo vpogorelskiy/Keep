@@ -32,11 +32,11 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
 | App Store listing and tips (`fastlane/metadata/`, `age_rating.json`, `in_app_purchases.yml`; ADR 0061) | `bundle exec fastlane check_metadata` (offline) / `upload_metadata dry_run:true` and `upload_tips dry_run:true` (read-only) / without `dry_run` only when asked: they overwrite App Store Connect, and never submit / `verify_metadata`. Tests: `ruby fastlane/test/app_store_metadata_test.rb`, `ruby fastlane/test/store_upload_test.rb` |
 | Upload the App Store screenshots in `fastlane/screenshots/` (ADR 0065) | `bundle exec fastlane upload_screenshots dry_run:true` (read-only: lists what App Store Connect holds) / without `dry_run` only when asked: replaces each language's screenshots, never submits, then reads them back (`languages:<a,b>` for some). Test: `ruby fastlane/test/store_screenshot_upload_test.rb` |
 
-- `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, Analytics,
+- `package:` is the package's **directory name** and must have a `Tests/` folder: About, Accounts, ActionAnalytics, Analytics,
   AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
   Help, IconPicker, Icons, Integration, IntroGuide, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
   StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.) `LocalFileStorage`,
-  `DocumentFileStorage`, `ReminderAlarms` and `SpeechInput` are Android's: `../android/scripts/test.sh android`.
+  `DocumentFileStorage`, `ReminderAlarms`, `SpeechInput` and `UsageReporting` are Android's: `../android/scripts/test.sh android`.
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
   use `agvtool` or fastlane actions that read or edit the project: they don't know the format.
 - `MARKETING_VERSION` (always `x.y.z`) is in `Config/Shared.xcconfig` and changes only on `main` (ADR 0068).

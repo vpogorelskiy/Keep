@@ -2,7 +2,7 @@
 # PIN and locks again when it is left.
 # fixture: space
 # needs: screen-lock
-appId: com.vpogorelskiy.keep
+appId: com.vpogorelskiy.keep.dev
 ---
 - runFlow: ../subflows/launch.yaml
 - tapOn:

@@ -1,6 +1,6 @@
 # Add an expense through the form; it is in the list and survives a restart.
 # fixture: space
-appId: com.vpogorelskiy.keep
+appId: com.vpogorelskiy.keep.dev
 ---
 - runFlow: ../subflows/launch.yaml
 - tapOn:
@@ -27,7 +27,7 @@ appId: com.vpogorelskiy.keep
       id: "transactions.row.45"
     timeout: 20000
 - stopApp
-- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/relaunch.yaml
 - tapOn:
     id: "tabBar.transactions"
 - extendedWaitUntil:

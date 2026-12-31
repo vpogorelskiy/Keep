@@ -13,8 +13,8 @@ public protocol AnalyticsConsentControllerDeps {
 }
 
 /// Holds the user's answer to "Share usage statistics" and applies it to the analytics service
-/// (ADR 0050). Info.plist keeps Firebase Analytics and Crashlytics off by default; only
-/// `.shared` turns them on. The stored answer is the source of truth and is applied on every launch.
+/// (ADR 0050, 0093). Info.plist, on Android the manifest, keeps Firebase Analytics and Crashlytics off by default;
+/// only `.shared` turns them on. The stored answer is the source of truth and is applied on every launch.
 ///
 /// Read by the first-launch intro (IntroGuide) and the Share usage statistics switch in About › Support.
 @MainActor

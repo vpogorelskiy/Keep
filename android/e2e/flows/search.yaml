@@ -1,6 +1,6 @@
 # Search filters the period's transactions.
 # fixture: space
-appId: com.vpogorelskiy.keep
+appId: com.vpogorelskiy.keep.dev
 ---
 - runFlow: ../subflows/launch.yaml
 - runFlow: ../subflows/open-all-time.yaml

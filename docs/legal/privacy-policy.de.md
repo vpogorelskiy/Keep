@@ -49,7 +49,7 @@ Diese hängen nicht davon ab, wie du dich bei den Nutzungsstatistiken entscheide
 
 - **Wechselkurse:** Die App lädt sie von [ExchangeRate-API](https://www.exchangerate-api.com) herunter, meist einmal am Tag und wenn du deine Standardwährung änderst. Die Anfrage enthält den Code deiner Standardwährung, zum Beispiel EUR. Wie bei jeder Anfrage über das Internet kann der Anbieter deine IP-Adresse sehen. Er erhält keine deiner Finanzdaten.
 - **Trinkgeld:** Wenn du ein Trinkgeld gibst, wickelt Apple die Zahlung gemäß seiner eigenen Datenschutzrichtlinie ab. Ich erhalte weder deinen Namen noch deine Zahlungsdaten.
-- **Apples eigene Absturzberichte:** Wenn du in der Einstellungen-App deines iPhone zugestimmt hast, Analysedaten mit App-Entwicklern zu teilen, kann Apple mir Absturzberichte und Nutzungszahlen der App senden. Du kannst das dort ausschalten.
+- **Apples eigene Absturzberichte:** Wenn du in der Einstellungen-App deines iPhone zugestimmt hast, Analysedaten mit App-Entwicklern zu teilen, kann Apple mir Absturzberichte und Nutzungszahlen der App senden. Du kannst das dort ausschalten. Unter Android kann Google Play mir Absturzberichte der App zeigen, wenn du zugestimmt hast, Nutzungs- und Diagnosedaten mit Google zu teilen. Du kannst das in den Einstellungen des Telefons ausschalten.
 
 Wenn du mir eine E-Mail schreibst, erhalte ich deine Adresse und das, was du schreibst. Die App fügt ihre Version, deine iOS-Version und dein Gerätemodell ein, die du vor dem Senden löschen kannst. Ich nutze das nur, um dir zu antworten, und ich lösche es, wenn du darum bittest.
 
@@ -63,7 +63,7 @@ Sie zeigen mir, welche Funktionen genutzt werden und wo in der App Fehler auftre
 
 - die Bildschirme, die du öffnest, und die Funktionen, die du nutzt;
 - Fehler und Abstürze: die Art des Fehlers und wo in der App er aufgetreten ist;
-- dein Gerätemodell, deine iOS-Version, die App-Version, die Sprache und die Art der Netzwerkverbindung;
+- dein Gerätemodell, deine iOS- oder Android-Version, die App-Version, die Sprache und die Art der Netzwerkverbindung;
 - ein ungefährer Standort, zum Beispiel deine Stadt, den Google aus deiner IP-Adresse ermittelt. Die App verwendet nicht den Standort deines Geräts;
 - wenn du ein Trinkgeld gibst: welches Trinkgeld, wie viele und ob der Kauf funktioniert hat. Googles eigene Kauferfassung kann den Preis hinzufügen;
 - zufällige IDs, die Firebase für diese Installation der App erzeugt. Sie werden nicht mit anderen Apps geteilt und enthalten nicht deinen Namen.

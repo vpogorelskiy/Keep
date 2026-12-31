@@ -49,7 +49,7 @@ Nie zależą one od Twojej decyzji dotyczącej statystyk użycia.
 
 - **Kursy walut:** aplikacja pobiera je z [ExchangeRate-API](https://www.exchangerate-api.com), zwykle raz dziennie oraz gdy zmienisz domyślną walutę. Zapytanie zawiera kod Twojej domyślnej waluty, np. EUR. Jak przy każdym zapytaniu przez internet, dostawca może widzieć Twój adres IP. Nie otrzymuje żadnych Twoich danych finansowych.
 - **Napiwki:** jeśli zostawisz napiwek, płatność obsługuje Apple zgodnie z własną polityką prywatności. Nie otrzymuję Twojego imienia i nazwiska ani danych płatniczych.
-- **Raporty o awariach od samego Apple:** jeśli w aplikacji Ustawienia na iPhonie zgodzisz się udostępniać dane analityczne twórcom aplikacji, Apple może przesyłać mi raporty o awariach i dane o korzystaniu z aplikacji. Możesz to tam wyłączyć.
+- **Raporty o awariach od samego Apple:** jeśli w aplikacji Ustawienia na iPhonie zgodzisz się udostępniać dane analityczne twórcom aplikacji, Apple może przesyłać mi raporty o awariach i dane o korzystaniu z aplikacji. Możesz to tam wyłączyć. Na Androidzie Google Play może pokazywać mi raporty o awariach aplikacji, jeśli zgodzisz się udostępniać Google dane o użytkowaniu i dane diagnostyczne. Możesz to wyłączyć w ustawieniach telefonu.
 
 Jeśli napiszesz do mnie e-mail, otrzymam Twój adres i to, co napiszesz. Aplikacja wpisuje do wiadomości swoją wersję, wersję Twojego systemu iOS i model Twojego urządzenia; możesz je usunąć przed wysłaniem. Używam tych danych tylko po to, aby Ci odpowiedzieć, i usuwam je, gdy o to poprosisz.
 
@@ -63,7 +63,7 @@ Pokazują mi one, z jakich funkcji ludzie korzystają i gdzie aplikacja zawodzi.
 
 - ekrany, które otwierasz, i funkcje, z których korzystasz;
 - błędy i awarie: rodzaj błędu i miejsce w aplikacji, w którym wystąpił;
-- model Twojego urządzenia, wersja iOS, wersja aplikacji, język i rodzaj połączenia sieciowego;
+- model Twojego urządzenia, wersja systemu iOS lub Android, wersja aplikacji, język i rodzaj połączenia sieciowego;
 - przybliżona lokalizacja, np. Twoje miasto, którą Google ustala na podstawie Twojego adresu IP. Aplikacja nie korzysta z lokalizacji Twojego urządzenia;
 - jeśli zostawisz napiwek: który napiwek, ile i czy zakup się powiódł. Własny mechanizm śledzenia zakupów Google może dodać cenę;
 - losowe identyfikatory, które Firebase tworzy dla tej instalacji aplikacji. Nie są udostępniane innym aplikacjom i nie zawierają Twojego imienia i nazwiska.

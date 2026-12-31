@@ -37,6 +37,7 @@ struct HomeTab: View {
             }
             .background(AppColors.Background.grouped)
             .navigationTitle(ShellStrings.home)
+            .trackScreen(.home)
             .actionHandler(handle)
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {

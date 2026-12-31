@@ -49,7 +49,7 @@ Deze hangen niet af van je keuze over gebruiksstatistieken.
 
 - **Wisselkoersen:** de app downloadt ze van [ExchangeRate-API](https://www.exchangerate-api.com), meestal één keer per dag en wanneer je je standaardvaluta wijzigt. Het verzoek bevat de code van je standaardvaluta, zoals EUR. Zoals bij elk verzoek via internet kan de aanbieder je IP-adres zien. De aanbieder ontvangt geen van je financiële gegevens.
 - **Fooien:** als je een fooi geeft, handelt Apple de betaling af volgens zijn eigen privacybeleid. Ik ontvang je naam en betaalgegevens niet.
-- **Apples eigen crashrapporten:** als je in de Instellingen-app van je iPhone hebt ingestemd met het delen van analysegegevens met appontwikkelaars, kan Apple mij crashrapporten en gebruikscijfers van de app sturen. Je kunt dit daar uitzetten.
+- **Apples eigen crashrapporten:** als je in de Instellingen-app van je iPhone hebt ingestemd met het delen van analysegegevens met appontwikkelaars, kan Apple mij crashrapporten en gebruikscijfers van de app sturen. Je kunt dit daar uitzetten. Op Android kan Google Play mij crashrapporten van de app tonen als je hebt ingestemd met het delen van gebruiks- en diagnostische gegevens met Google. Je kunt dit uitzetten in de instellingen van de telefoon.
 
 Als je mij mailt, ontvang ik je adres en wat je schrijft. De app vult zijn versie, je iOS-versie en je apparaatmodel in; die kun je verwijderen voordat je het bericht verstuurt. Ik gebruik dit alleen om je te antwoorden, en ik verwijder het als je daarom vraagt.
 
@@ -63,7 +63,7 @@ Ze laten mij zien welke functies mensen gebruiken en waar de app misgaat. Hiervo
 
 - de schermen die je opent en de functies die je gebruikt;
 - fouten en crashes: het soort fout en waar in de app die optrad;
-- je apparaatmodel, iOS-versie, appversie, taal en type netwerkverbinding;
+- je apparaatmodel, iOS- of Android-versie, appversie, taal en type netwerkverbinding;
 - een geschatte locatie, zoals je stad, die Google afleidt uit je IP-adres. De app gebruikt de locatie van je apparaat niet;
 - als je een fooi geeft: welke fooi, hoeveel en of de aankoop is gelukt. Googles eigen registratie van aankopen kan de prijs toevoegen;
 - willekeurige ID's die Firebase aanmaakt voor deze installatie van de app. Ze worden niet gedeeld met andere apps en bevatten je naam niet.

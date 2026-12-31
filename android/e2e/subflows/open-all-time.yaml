@@ -1,5 +1,5 @@
 # The Transactions tab, showing All time: the fixtures' dates are in the past.
-appId: com.vpogorelskiy.keep
+appId: com.vpogorelskiy.keep.dev
 ---
 - tapOn:
     id: "tabBar.transactions"

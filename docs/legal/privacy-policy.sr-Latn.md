@@ -49,7 +49,7 @@ One ne zavise od vašeg izbora u vezi sa statistikom korišćenja.
 
 - **Kursevi valuta:** aplikacija ih preuzima sa [ExchangeRate-API](https://www.exchangerate-api.com), obično jednom dnevno i kada promenite podrazumevanu valutu. Zahtev sadrži oznaku vaše podrazumevane valute, na primer EUR. Kao i kod svakog zahteva preko interneta, dobavljač može da vidi vašu IP adresu. Ne dobija nijedan vaš finansijski podatak.
 - **Napojnice:** ako ostavite napojnicu, Apple obrađuje plaćanje u skladu sa sopstvenom politikom privatnosti. Ne dobijam vaše ime ni podatke o plaćanju.
-- **Apple-ovi sopstveni izveštaji o padovima:** ako ste u Podešavanjima na iPhone-u pristali da delite analitiku sa programerima aplikacija, Apple može da mi šalje izveštaje o padovima i podatke o korišćenju aplikacije. To možete da isključite na istom mestu.
+- **Apple-ovi sopstveni izveštaji o padovima:** ako ste u Podešavanjima na iPhone-u pristali da delite analitiku sa programerima aplikacija, Apple može da mi šalje izveštaje o padovima i podatke o korišćenju aplikacije. To možete da isključite na istom mestu. Na Androidu Google Play može da mi prikaže izveštaje o padovima aplikacije ako ste pristali da delite podatke o korišćenju i dijagnostici sa Google-om. To možete da isključite u podešavanjima telefona.
 
 Ako mi pošaljete imejl, dobijam vašu adresu i ono što napišete. Aplikacija sama upisuje svoju verziju, vašu verziju iOS-a i model uređaja, što možete da obrišete pre slanja. To koristim samo da bih vam odgovorio i brišem kada to zatražite.
 
@@ -63,7 +63,7 @@ Oni mi pokazuju koje funkcije ljudi koriste i gde aplikacija otkazuje. Za to kor
 
 - ekrani koje otvarate i funkcije koje koristite;
 - greške i padovi: vrsta greške i mesto u aplikaciji gde se dogodila;
-- model vašeg uređaja, verzija iOS-a, verzija aplikacije, jezik i vrsta mrežne veze;
+- model vašeg uređaja, verzija iOS-a ili Androida, verzija aplikacije, jezik i vrsta mrežne veze;
 - približna lokacija, na primer vaš grad, koju Google određuje na osnovu vaše IP adrese. Aplikacija ne koristi lokaciju vašeg uređaja;
 - ako ostavite napojnicu: koju napojnicu, koliko njih i da li je kupovina uspela. Sopstveno praćenje kupovina kompanije Google može da doda cenu;
 - nasumični identifikatori koje Firebase pravi za ovu instalaciju aplikacije. Ne dele se s drugim aplikacijama i ne sadrže vaše ime.

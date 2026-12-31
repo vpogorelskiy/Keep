@@ -1,7 +1,31 @@
-# A new install opens on Home, and its space can be moved into a file the user creates: "Share Space".
-appId: com.vpogorelskiy.keep
+# A new install asks about usage statistics first, with nothing behind the question, and only once. Then it opens on
+# Home, and its space can be moved into a file the user creates: "Share Space".
+appId: com.vpogorelskiy.keep.dev
 ---
-- runFlow: ../subflows/launch.yaml
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "analyticsConsent.screen"
+    timeout: 60000
+- assertVisible:
+    id: "analyticsConsent.share"
+- assertNotVisible:
+    id: "tabBar.home"
+- assertNotVisible:
+    id: "tabBar.add"
+- assertNotVisible:
+    id: "navigation.settingsButton"
+- assertNotVisible:
+    id: "home.addFirstFavorite"
+# Never Share: a test sends nothing.
+- tapOn:
+    id: "analyticsConsent.notNow"
+- extendedWaitUntil:
+    visible:
+      id: "tabBar.home"
+    timeout: 60000
+- assertNotVisible:
+    id: "analyticsConsent.screen"
 - assertVisible:
     id: "home.addFirstFavorite"
 - tapOn:
@@ -33,9 +57,9 @@ appId: com.vpogorelskiy.keep
     visible:
       id: "sharedAccess.statusCard"
     timeout: 60000
-# The new file is what Keep opens after a restart.
+# After a restart Keep opens the new file, without the question.
 - stopApp
-- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/relaunch.yaml
 - tapOn:
     id: "navigation.settingsButton"
 - scrollUntilVisible:
