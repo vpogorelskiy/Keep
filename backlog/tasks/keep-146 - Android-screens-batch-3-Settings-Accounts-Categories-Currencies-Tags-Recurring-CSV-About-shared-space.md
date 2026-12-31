@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T03:24:00Z'
+updated_date: '2026-12-31T04:31:00Z'
 labels:
   - android
   - skip
@@ -135,13 +135,17 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 
 Review full 2026-12-31: 0 Critical, 13 Important (4 silent-failure, 3 test-gap, 3 comments, 2 state, 1 project-rule), 6 Advisory; added: two lines in android/AGENTS.md (re-read system values on resume, links open through KeepRootView's openURL)
 
-**Criterion 3, what was proven.** iOS code (AutomergeStore's tests on the simulator) read the space file the Android app had written, with no second device: accounts created, edited and deleted; a category deleted and its transactions moved to another; tags renamed and removed; a recurring rule that creates transactions, live and then deleted. Creating and editing a category was checked on Android only. The file never holds these, on iOS either: the order of categories, pinned currencies, custom rates and the default currency (settings of the device), and rules that create drafts (local store). They were checked on Android only and can't reach iOS. So the criterion stays unticked as worded: putting them into the file would change the format.
+**Criterion 3, what was proven.** iOS code (AutomergeStore's tests on the simulator) read the space file the Android app had written, with no second device: accounts and categories created, edited and deleted (a new category with a subcategory, then both renamed and the subcategory's icon changed: same ids, new values; a deleted category's transactions moved to another); tags renamed and removed; recurring rules that create transactions: one live and then deleted, another created and then edited (name, amount, interval; same id). So every part of the criterion that the file holds is proven. The file never holds these, on iOS either: the order of categories, pinned currencies, custom rates and the default currency (settings of the device), and rules that create drafts (local store). They were checked on Android only and can't reach iOS. So the criterion stays unticked as worded: putting them into the file would change the format.
 
 **Criterion 4** is open only for comparing Settings with the boards Settings / Android / Light and Dark: the Penpot file has to be opened first. The iOS UI suites weren't run: they are left to the nightly on the user's instruction. iOS screenshots weren't taken again: no iOS screen was meant to change its look.
 
 - Merging KEEP-202: the favorite form's account pickers open Add Account on the form's own stack, as in the transaction form. The placeholder screen had no users left and is gone.
 
 - The PR's Android run on 420addea4 passed: build of every shared package (aarch64, armv7) and the emulator tests of CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and `android`.
+
+- Android tests of the moved features again on the final code (570166468, whose last code commit is 420addea4), every run exit 0: Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189: 752 tests, 0 failures.
+
+Review full 2026-12-31 (only the link crash fix and the edits made while merging KEEP-202, which the first review didn't cover): 0 Critical, 0 Important, 1 Advisory; added: none
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -200,6 +204,24 @@ created: 2026-12-31T02:18:00Z
 Advisory (review, other): KeepApp.swift repeats the key and default of appColorScheme as text; UserDefaultsKey.appColorScheme.rawValue would follow a rename.
 
 ---
+
+author: @claude
+created: 2026-12-31T03:37:00Z
+
+---
+
+Advisory (review, comments): android/README.md heads its table "Settings rows Android hides" and names Container+Settings.swift as the place, but the last row, Terms of use, is a row of About, hidden through AppLinks.termsOfUse. Name both screens in the heading.
+
+---
+
+author: @claude
+created: 2026-12-31T03:37:00Z
+
+---
+
+Advisory for KEEP-150 (review, outside the reviewed code): RepeatSettingsSection.openNotificationSettings() passes SkipUI's intent:// address to openURL. Only SkipUI's UIApplication.open turns such an address into a system screen; OpenURLAction.android sends it as a web address, so Open Settings would only log. Not reachable today, because the reminder is hidden on Android until KEEP-150.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -211,10 +233,10 @@ Settings and every screen it opens work on Android: Accounts, Categories (with r
 
 **Fixed on the way:** Keep crashed on Android when no app could open a link; rates were cut to 3 decimals; a language chosen in Android's settings wasn't shown as chosen; export and import errors weren't tracked.
 
-**Verified on the last code commit (420addea4, with KEEP-202 merged in):** fastlane build, lint, build_ui_tests; test_all: 3175 tests, 3170 passed, 0 failed, 5 skipped; Android app build. Android tests on the emulator, some before the last review fixes: CoreUtilities 91, `android` 91, Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189, no failures. These ran before KEEP-202 was merged in; after it, the PR's Android run (result in the notes) and a look at Settings and the favorite form on the emulator.
+**Verified on the last code commit (420addea4, with KEEP-202 merged in):** fastlane build, lint, build_ui_tests; test_all: 3175 tests, 3170 passed, 0 failed, 5 skipped; Android app build. Android tests on the emulator, no failures: Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189. CoreUtilities and `android` passed in the PR's Android run (in the notes). A look at Settings and the favorite form on the emulator.
 **Not run:** iOS UI suites (left to the nightly on the user's instruction), iOS screenshots, Android tests of About, Assets and Icons (they can't be built on their own).
 
 **Open:** criterion 4 and DoD 2 wait for the comparison of Settings with its Penpot boards. Criterion 3 is proven for everything the space file holds; the order of categories and the currency settings stay on the device by design.
 
-**Follow-ups:** the six advisories in the comments; Undo after deleting a category can show up later on another screen (both platforms); no TalkBack alternative to dragging; Keep's launcher icon on Android is still Skip's; GRDB is missing from iOS's library list; running the feature packages' Android tests in CI.
+**Follow-ups:** the advisories in the comments; Undo after deleting a category can show up later on another screen (both platforms); no TalkBack alternative to dragging; Keep's launcher icon on Android is still Skip's; GRDB is missing from iOS's library list; running the feature packages' Android tests in CI.
 <!-- SECTION:FINAL_SUMMARY:END -->
