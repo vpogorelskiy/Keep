@@ -16,8 +16,9 @@ public protocol ResolveRecurringReminderUseCaseImplDeps {
     var documentAvailability: DocumentAvailability { get }
 }
 
-/// Runs the occurrence generator first, so the occurrence exists also on a cold launch, then looks for its draft,
-/// else for the transaction with its occurrence id.
+/// Looks for the occurrence's draft, else for the transaction with its occurrence id.
+///
+/// Runs the occurrence generator first, so the occurrence exists also on a cold launch.
 @MainActor
 public final class ResolveRecurringReminderUseCaseImpl: ResolveRecurringReminderUseCase {
     public typealias Deps = ResolveRecurringReminderUseCaseImplDeps
@@ -69,8 +70,10 @@ public final class ResolveRecurringReminderUseCaseImpl: ResolveRecurringReminder
 // MARK: - Private Methods
 
 private extension ResolveRecurringReminderUseCaseImpl {
-    /// While the space can't be opened a tap opens nothing: the recovery screen covers the app, or a repair of a
-    /// local file is about to reopen it.
+    /// Whether a tap can open anything.
+    ///
+    /// While the space can't be opened, the recovery screen covers the app, or a repair of a local file is about to
+    /// reopen it.
     func isSpaceUsable(for name: String) -> Bool {
         guard case .unavailable(let reason) = deps.documentAvailability else { return true }
         Logger.shared.info("\(Constants.logTag) \(name) dropped: the space is unavailable (\(reason))")

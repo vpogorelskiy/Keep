@@ -37,8 +37,9 @@ public final class AndroidReminderCenter: RecurringReminderNotificationCentering
         }
     }
 
-    /// Posts what is due first: an alarm can be late, and the scheduler drops a reminder whose time has passed, as
-    /// iOS has shown it by then.
+    /// Posts what is due before it answers.
+    ///
+    /// An alarm can be late, and the scheduler drops a reminder whose time has passed, as iOS has shown it by then.
     public func pendingRequestIdentifiers() async -> [String] {
         refresh()
         return reminders.map(\.identifier)

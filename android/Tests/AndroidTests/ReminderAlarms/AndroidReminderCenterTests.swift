@@ -6,17 +6,14 @@ import XCTest
 
 @MainActor
 final class AndroidReminderCenterTests: XCTestCase {
-    private var service: FakeReminderAlarmService!
-    private var folder: URL!
+    private let service = FakeReminderAlarmService()
+    private let folder = FileManager.default.temporaryDirectory.appendingPathComponent("reminders-\(UUID().uuidString)")
     private var now = Date()
-    private var sut: AndroidReminderCenter!
+    private lazy var sut = makeSut()
 
     override func setUp() async throws {
         try await super.setUp()
-        service = FakeReminderAlarmService()
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("reminders-\(UUID().uuidString)")
         now = try berlin("2026-11-16T08:00:00+01:00")
-        sut = makeSut()
     }
 
     override func tearDown() async throws {
@@ -222,7 +219,7 @@ private extension AndroidReminderCenterTests {
 
     /// As in a new process: only the file is left.
     func makeSut() -> AndroidReminderCenter {
-        AndroidReminderCenter(service: service, fileURL: fileURL, now: { [unowned self] in now })
+        AndroidReminderCenter(service: service, fileURL: fileURL) { [unowned self] in now }
     }
 
     func berlin(_ text: String) throws -> Date {
