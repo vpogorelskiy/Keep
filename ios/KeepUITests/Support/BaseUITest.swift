@@ -76,6 +76,10 @@ enum UITestFixtureData {
 class BaseUITest: XCTestCase {
     var app: XCUIApplication!
 
+    /// How long to wait for something that must happen. Generous because builds running beside the
+    /// nightly can make one accessibility query or save take many seconds.
+    static let loadedMachineTimeout: TimeInterval = 30
+
     /// The fixture this test's launch loads. A suite with mixed needs decides by `testMethodName`.
     var launchFixture: String? { nil }
 
@@ -166,7 +170,7 @@ class BaseUITest: XCTestCase {
         app.descendants(matching: type)[id]
     }
 
-    func waitFor(_ id: String, timeout: TimeInterval = 5) -> XCUIElement {
+    func waitFor(_ id: String, timeout: TimeInterval = BaseUITest.loadedMachineTimeout) -> XCUIElement {
         // Always resolve to `.firstMatch`: compound accessibility rows expose several
         // elements with the same identifier, and resolving `.element` from a multi-match
         // query (or a query whose match count changes between lookups) makes later calls
@@ -180,7 +184,7 @@ class BaseUITest: XCTestCase {
     /// intent is to assert on a button's enabled state — the `.any` query in `waitFor`
     /// can surface a disabled wrapper (e.g. a SwiftUI toolbar `Other`) whose
     /// `isEnabled` is `true`, hiding the actual button's disabled state.
-    func waitForButton(_ id: String, timeout: TimeInterval = 5) -> XCUIElement {
+    func waitForButton(_ id: String, timeout: TimeInterval = BaseUITest.loadedMachineTimeout) -> XCUIElement {
         let button = app.buttons.matching(identifier: id).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: timeout), "Button \(id) not found")
         return button
