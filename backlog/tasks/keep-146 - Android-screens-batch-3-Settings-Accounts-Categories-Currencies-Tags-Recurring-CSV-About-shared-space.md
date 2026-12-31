@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T02:34:00Z'
+updated_date: '2026-12-31T02:41:00Z'
 labels:
   - android
   - skip
@@ -19,6 +19,8 @@ dependencies:
   - KEEP-142
   - KEEP-143
   - KEEP-203
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/36
 type: feature
 project: android
 ordinal: 23000
@@ -53,10 +55,10 @@ Everything reachable from Settings works on Android, sharing views and view mode
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
 - [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -195,3 +197,20 @@ Advisory (review, other): KeepApp.swift repeats the key and default of appColorS
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Settings and every screen it opens work on Android: Accounts, Categories (with reordering), Currencies, Tags, Recurring, CSV export and import, About and Shared access. Exchange rates are downloaded at launch.
+
+**How:** the features moved to `shared/` (first commit, move only). `MonetizationApi` is a package of its own, so nothing on Android needs StoreKit or sells anything. A service Android lacks is `nil` and its row is hidden. Settings is a full-screen cover with its own stack. ADR 0088, limits in `android/README.md`.
+
+**Fixed on the way:** Keep crashed on Android when no app could open a link; rates were cut to 3 decimals; a language chosen in Android's settings wasn't shown as chosen; export and import errors weren't tracked.
+
+**Verified on the last code commit (7ac6ea508):** fastlane build, lint, build_ui_tests; test_all: 3174 tests, 3169 passed, 0 failed, 5 skipped; Android app build. Android tests on the emulator, some before the last review fixes: CoreUtilities 91, `android` 91, Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189, no failures. The PR's Android run: see the notes.
+**Not run:** iOS UI suites (left to the nightly on the user's instruction), iOS screenshots, Android tests of About, Assets and Icons (they can't be built on their own).
+
+**Open:** criterion 4 and DoD 2 wait for the comparison of Settings with its Penpot boards. Criterion 3 is proven for everything the space file holds; the order of categories and the currency settings stay on the device by design.
+
+**Follow-ups:** the six advisories in the comments; Undo after deleting a category can show up later on another screen (both platforms); no TalkBack alternative to dragging; Keep's launcher icon on Android is still Skip's; GRDB is missing from iOS's library list; running the feature packages' Android tests in CI.
+<!-- SECTION:FINAL_SUMMARY:END -->
