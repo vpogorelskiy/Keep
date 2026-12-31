@@ -63,7 +63,7 @@ De viser meg hvilke funksjoner folk bruker, og hvor appen svikter. Til dette bru
 
 - skjermene du åpner og funksjonene du bruker;
 - feil og krasj: typen feil og hvor i appen den oppstod;
-- enhetsmodellen din, iOS-versjonen, appversjonen, språket og typen nettverkstilkobling;
+- enhetsmodellen din, iOS- eller Android-versjonen, appversjonen, språket og typen nettverkstilkobling;
 - en omtrentlig posisjon, for eksempel byen din, som Google beregner ut fra IP-adressen din. Appen bruker ikke posisjonen til enheten din;
 - hvis du gir tips: hvilket tips, hvor mange og om kjøpet gikk gjennom. Googles egen kjøpssporing kan legge til prisen;
 - tilfeldige ID-er som Firebase lager for denne installasjonen av appen. De deles ikke med andre apper og inneholder ikke navnet ditt.

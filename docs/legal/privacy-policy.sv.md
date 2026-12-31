@@ -63,7 +63,7 @@ De visar mig vilka funktioner folk använder och var det blir fel i appen. För 
 
 - skärmarna du öppnar och funktionerna du använder;
 - fel och krascher: typen av fel och var i appen det inträffade;
-- din enhetsmodell, iOS-version, appversion, språk och typ av nätverksanslutning;
+- din enhetsmodell, iOS- eller Android-version, appversion, språk och typ av nätverksanslutning;
 - en ungefärlig plats, till exempel din stad, som Google räknar ut från din IP-adress. Appen använder inte enhetens plats;
 - om du ger dricks: vilken dricks, hur många och om köpet lyckades. Googles egen köpspårning kan lägga till priset;
 - slumpmässiga ID:n som Firebase skapar för den här installationen av appen. De delas inte med andra appar och innehåller inte ditt namn.

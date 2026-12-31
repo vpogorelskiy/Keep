@@ -63,7 +63,7 @@ Oni mi pokazuju koje funkcije ljudi koriste i gde aplikacija otkazuje. Za to kor
 
 - ekrani koje otvarate i funkcije koje koristite;
 - greške i padovi: vrsta greške i mesto u aplikaciji gde se dogodila;
-- model vašeg uređaja, verzija iOS-a, verzija aplikacije, jezik i vrsta mrežne veze;
+- model vašeg uređaja, verzija iOS-a ili Androida, verzija aplikacije, jezik i vrsta mrežne veze;
 - približna lokacija, na primer vaš grad, koju Google određuje na osnovu vaše IP adrese. Aplikacija ne koristi lokaciju vašeg uređaja;
 - ako ostavite napojnicu: koju napojnicu, koliko njih i da li je kupovina uspela. Sopstveno praćenje kupovina kompanije Google može da doda cenu;
 - nasumični identifikatori koje Firebase pravi za ovu instalaciju aplikacije. Ne dele se s drugim aplikacijama i ne sadrže vaše ime.

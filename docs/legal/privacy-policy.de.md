@@ -63,7 +63,7 @@ Sie zeigen mir, welche Funktionen genutzt werden und wo in der App Fehler auftre
 
 - die Bildschirme, die du öffnest, und die Funktionen, die du nutzt;
 - Fehler und Abstürze: die Art des Fehlers und wo in der App er aufgetreten ist;
-- dein Gerätemodell, deine iOS-Version, die App-Version, die Sprache und die Art der Netzwerkverbindung;
+- dein Gerätemodell, deine iOS- oder Android-Version, die App-Version, die Sprache und die Art der Netzwerkverbindung;
 - ein ungefährer Standort, zum Beispiel deine Stadt, den Google aus deiner IP-Adresse ermittelt. Die App verwendet nicht den Standort deines Geräts;
 - wenn du ein Trinkgeld gibst: welches Trinkgeld, wie viele und ob der Kauf funktioniert hat. Googles eigene Kauferfassung kann den Preis hinzufügen;
 - zufällige IDs, die Firebase für diese Installation der App erzeugt. Sie werden nicht mit anderen Apps geteilt und enthalten nicht deinen Namen.

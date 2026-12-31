@@ -63,7 +63,7 @@ Ze laten mij zien welke functies mensen gebruiken en waar de app misgaat. Hiervo
 
 - de schermen die je opent en de functies die je gebruikt;
 - fouten en crashes: het soort fout en waar in de app die optrad;
-- je apparaatmodel, iOS-versie, appversie, taal en type netwerkverbinding;
+- je apparaatmodel, iOS- of Android-versie, appversie, taal en type netwerkverbinding;
 - een geschatte locatie, zoals je stad, die Google afleidt uit je IP-adres. De app gebruikt de locatie van je apparaat niet;
 - als je een fooi geeft: welke fooi, hoeveel en of de aankoop is gelukt. Googles eigen registratie van aankopen kan de prijs toevoegen;
 - willekeurige ID's die Firebase aanmaakt voor deze installatie van de app. Ze worden niet gedeeld met andere apps en bevatten je naam niet.

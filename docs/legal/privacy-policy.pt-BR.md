@@ -63,7 +63,7 @@ Eles me mostram quais recursos as pessoas usam e onde o app falha. Para isso, us
 
 - as telas que você abre e os recursos que usa;
 - erros e falhas: o tipo de erro e em que parte do app ele aconteceu;
-- o modelo do seu dispositivo, a versão do iOS, a versão do app, o idioma e o tipo de conexão de rede;
+- o modelo do seu dispositivo, a versão do iOS ou do Android, a versão do app, o idioma e o tipo de conexão de rede;
 - uma localização aproximada, como sua cidade, que o Google deduz a partir do seu endereço IP. O app não usa a localização do seu dispositivo;
 - se você deixar uma gorjeta: qual gorjeta, quantas e se a compra deu certo. O rastreamento de compras do próprio Google pode adicionar o preço;
 - IDs aleatórios que o Firebase cria para esta instalação do app. Eles não são compartilhados com outros apps e não contêm seu nome.

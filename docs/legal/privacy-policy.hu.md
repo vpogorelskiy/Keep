@@ -63,7 +63,7 @@ Ezekből látom, mely funkciókat használják az emberek, és hol hibázik az a
 
 - a megnyitott képernyőket és a használt funkciókat;
 - a hibákat és összeomlásokat: a hiba típusát és azt, hogy az alkalmazásban hol történt;
-- az eszközöd modelljét, az iOS-verziót, az alkalmazás verzióját, a nyelvet és a hálózati kapcsolat típusát;
+- az eszközöd modelljét, az iOS- vagy Android-verziót, az alkalmazás verzióját, a nyelvet és a hálózati kapcsolat típusát;
 - egy hozzávetőleges helyet, például a városodat, amelyet a Google az IP-címedből állapít meg. Az alkalmazás nem használja az eszközöd helyadatait;
 - ha borravalót adsz: melyik borravalót, hány darabot, és hogy sikeres volt-e a vásárlás. A Google saját vásárláskövetése hozzáadhatja az árat;
 - véletlenszerű azonosítókat, amelyeket a Firebase az alkalmazás ezen telepítéséhez hoz létre. Ezeket nem osztják meg más alkalmazásokkal, és nem tartalmazzák a nevedet.

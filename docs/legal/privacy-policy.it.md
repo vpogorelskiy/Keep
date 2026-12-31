@@ -63,7 +63,7 @@ Mi mostrano quali funzioni usano le persone e dove l'app va in errore. Per quest
 
 - le schermate che apri e le funzioni che usi;
 - errori e arresti anomali: il tipo di errore e il punto dell'app in cui si è verificato;
-- il modello del dispositivo, la versione di iOS, la versione dell'app, la lingua e il tipo di connessione di rete;
+- il modello del dispositivo, la versione di iOS o Android, la versione dell'app, la lingua e il tipo di connessione di rete;
 - una posizione approssimativa, ad esempio la tua città, che Google ricava dal tuo indirizzo IP. L'app non usa la posizione del tuo dispositivo;
 - se lasci una mancia: quale mancia, quante e se l'acquisto è andato a buon fine. Il monitoraggio degli acquisti proprio di Google può aggiungere il prezzo;
 - ID casuali che Firebase crea per questa installazione dell'app. Non vengono condivisi con altre app e non contengono il tuo nome.

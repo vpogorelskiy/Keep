@@ -63,7 +63,7 @@ Mostram-me que funcionalidades as pessoas utilizam e onde a app falha. Para isso
 
 - os ecrãs que abre e as funcionalidades que utiliza;
 - erros e falhas: o tipo de erro e em que parte da app aconteceu;
-- o modelo do seu dispositivo, a versão do iOS, a versão da app, o idioma e o tipo de ligação de rede;
+- o modelo do seu dispositivo, a versão do iOS ou do Android, a versão da app, o idioma e o tipo de ligação de rede;
 - uma localização aproximada, como a sua cidade, que a Google deduz a partir do seu endereço IP. A app não utiliza a localização do seu dispositivo;
 - se deixar uma gorjeta: que gorjeta, quantas e se a compra foi concluída. O registo de compras da própria Google pode acrescentar o preço;
 - identificadores aleatórios que o Firebase cria para esta instalação da app. Não são partilhados com outras apps e não contêm o seu nome.

@@ -63,7 +63,7 @@ Ukazujú mi, ktoré funkcie ľudia používajú a kde aplikácia zlyháva. Na to
 
 - obrazovky, ktoré otvoríte, a funkcie, ktoré použijete;
 - chyby a zlyhania: druh chyby a miesto v aplikácii, kde nastala;
-- model vášho zariadenia, verzia iOS, verzia aplikácie, jazyk a typ sieťového pripojenia;
+- model vášho zariadenia, verzia systému iOS alebo Android, verzia aplikácie, jazyk a typ sieťového pripojenia;
 - približná poloha, napríklad vaše mesto, ktorú Google určí z vašej IP adresy. Aplikácia polohu vášho zariadenia nepoužíva;
 - ak dáte prepitné: aké prepitné, v akom počte a či nákup prebehol úspešne. Vlastné sledovanie nákupov od spoločnosti Google môže pridať cenu;
 - náhodné identifikátory, ktoré Firebase vytvára pre túto inštaláciu aplikácie. Nezdieľajú sa s inými aplikáciami a neobsahujú vaše meno.

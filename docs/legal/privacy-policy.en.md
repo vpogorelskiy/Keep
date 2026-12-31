@@ -63,7 +63,7 @@ They show me which features people use and where the app fails. For this I use t
 
 - the screens you open and the features you use;
 - errors and crashes: the kind of error and where in the app it happened;
-- your device model, iOS version, app version, language and type of network connection;
+- your device model, iOS or Android version, app version, language and type of network connection;
 - an approximate location, such as your city, which Google works out from your IP address. The app doesn't use your device's location;
 - if you leave a tip: which tip, how many and whether the purchase worked. Google's own purchase tracking can add the price;
 - random IDs that Firebase creates for this installation of the app. They aren't shared with other apps and don't contain your name.

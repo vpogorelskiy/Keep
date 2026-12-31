@@ -63,7 +63,7 @@ Ele îmi arată ce funcții folosesc oamenii și unde se blochează aplicația. 
 
 - ecranele pe care le deschizi și funcțiile pe care le folosești;
 - erori și blocări: tipul erorii și locul din aplicație unde a apărut;
-- modelul dispozitivului tău, versiunea de iOS, versiunea aplicației, limba și tipul conexiunii la rețea;
+- modelul dispozitivului tău, versiunea de iOS sau Android, versiunea aplicației, limba și tipul conexiunii la rețea;
 - o locație aproximativă, de exemplu orașul tău, pe care Google o deduce din adresa ta IP. Aplicația nu folosește locația dispozitivului tău;
 - dacă lași un bacșiș: ce bacșiș, câte și dacă achiziția a reușit. Urmărirea achizițiilor realizată de Google poate adăuga prețul;
 - ID-uri aleatorii pe care Firebase le creează pentru această instalare a aplicației. Nu sunt partajate cu alte aplicații și nu conțin numele tău.

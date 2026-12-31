@@ -63,7 +63,7 @@ Me muestran qué funciones usa la gente y dónde falla la app. Para ello uso dos
 
 - las pantallas que abres y las funciones que usas;
 - errores y fallos: el tipo de error y en qué parte de la app ocurrió;
-- el modelo de tu dispositivo, la versión de iOS, la versión de la app, el idioma y el tipo de conexión de red;
+- el modelo de tu dispositivo, la versión de iOS o Android, la versión de la app, el idioma y el tipo de conexión de red;
 - una ubicación aproximada, como tu ciudad, que Google deduce a partir de tu dirección IP. La app no usa la ubicación de tu dispositivo;
 - si dejas una propina: qué propina, cuántas y si la compra salió bien. El seguimiento de compras propio de Google puede añadir el precio;
 - identificadores aleatorios que Firebase crea para esta instalación de la app. No se comparten con otras apps y no contienen tu nombre.

@@ -63,7 +63,7 @@ Ne näyttävät minulle, mitä toimintoja ihmiset käyttävät ja missä sovellu
 
 - avaamasi näkymät ja käyttämäsi toiminnot;
 - virheet ja kaatumiset: virheen tyyppi ja kohta sovelluksessa, jossa se tapahtui;
-- laitemallisi, iOS-versio, sovelluksen versio, kieli ja verkkoyhteyden tyyppi;
+- laitemallisi, iOS- tai Android-versio, sovelluksen versio, kieli ja verkkoyhteyden tyyppi;
 - likimääräinen sijainti, kuten kaupunkisi, jonka Google päättelee IP-osoitteestasi. Sovellus ei käytä laitteesi sijaintia;
 - jos annat tipin: mikä tippi, kuinka monta ja onnistuiko osto. Googlen oma ostojen seuranta voi lisätä hinnan;
 - satunnaiset tunnisteet, jotka Firebase luo tälle sovelluksen asennukselle. Niitä ei jaeta muiden sovellusten kanssa, eivätkä ne sisällä nimeäsi.

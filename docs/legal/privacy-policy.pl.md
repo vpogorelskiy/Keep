@@ -63,7 +63,7 @@ Pokazują mi one, z jakich funkcji ludzie korzystają i gdzie aplikacja zawodzi.
 
 - ekrany, które otwierasz, i funkcje, z których korzystasz;
 - błędy i awarie: rodzaj błędu i miejsce w aplikacji, w którym wystąpił;
-- model Twojego urządzenia, wersja iOS, wersja aplikacji, język i rodzaj połączenia sieciowego;
+- model Twojego urządzenia, wersja systemu iOS lub Android, wersja aplikacji, język i rodzaj połączenia sieciowego;
 - przybliżona lokalizacja, np. Twoje miasto, którą Google ustala na podstawie Twojego adresu IP. Aplikacja nie korzysta z lokalizacji Twojego urządzenia;
 - jeśli zostawisz napiwek: który napiwek, ile i czy zakup się powiódł. Własny mechanizm śledzenia zakupów Google może dodać cenę;
 - losowe identyfikatory, które Firebase tworzy dla tej instalacji aplikacji. Nie są udostępniane innym aplikacjom i nie zawierają Twojego imienia i nazwiska.
