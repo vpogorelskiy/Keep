@@ -1,11 +1,11 @@
 ---
 id: KEEP-149
 title: 'Android app lock: BiometricPrompt, lock overlay and FLAG_SECURE'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T07:10:00Z'
+updated_date: '2026-12-31T07:14:00Z'
 labels:
   - android
   - skip
