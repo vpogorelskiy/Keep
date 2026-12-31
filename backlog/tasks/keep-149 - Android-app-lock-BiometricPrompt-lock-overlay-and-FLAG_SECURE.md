@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T05:16:00Z'
+updated_date: '2026-12-31T06:25:00Z'
 labels:
   - android
   - skip
@@ -92,3 +92,38 @@ No approval step: the user handed milestone m-8 to the coordinator on 2026-12-30
 | #2 | emulator: recents picture and `screencap` with the lock on; lock over a sheet, an alert, Settings, an incoming file |
 | #3 | authenticator result mapping tests; emulator: no biometrics, wrong fingerprints up to the lockout, cancel, no PIN; list in the notes |
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**What the user sees (AC #3), tried on an API 34 emulator on 2026-12-31**
+
+| Case | What the user sees |
+|---|---|
+| Launch, also after the process was killed | the lock screen before the first frame, and the prompt over it |
+| No biometrics enrolled | the system's screen for the PIN, pattern or password; the button says Unlock with a lock icon |
+| Fingerprint enrolled | "Keep", "Unlock Keep to see your expenses.", the sensor icon and Use PIN; the button has a fingerprint icon |
+| Wrong finger | the prompt stays |
+| Too many wrong fingers (6 tried) | the system changes to its PIN screen |
+| Cancel, or Home while the prompt is up | the lock screen with Unlock; no new prompt by itself until the app is left and opened again |
+| Back on the lock screen | leaves the app, which stays locked |
+| Screen lock removed while App lock is on | App lock turns itself off (logged); its switch is disabled with "To use App lock, set a screen lock in your device's settings." |
+| Turning App lock on or off | asks first; a cancel leaves the option |
+
+**What the lock covers (AC #1, #2), same emulator**
+
+- Immediately: locked on return. After 1 minute: 5 s away shows only the privacy cover, 70 s away locks.
+- An open Add Transaction sheet (typed amount kept), an open alert with the keyboard, the Settings cover: all under the lock.
+- A file picked in the system's picker: its sheet was due while the app was locked and appeared only after the unlock.
+- Recents: an empty card. `screencap` is refused.
+
+**Found on the emulator and fixed**
+
+- A sheet copies `FLAG_SECURE` when it opens, so the Settings cover in which App lock was turned on didn't have it until it was reopened. The flag is now set on every open window (Android 10 and later; on Android 9 that one cover gets it when reopened).
+- The voice sheet (KEEP-147) stopped the microphone in `onChange(of: scenePhase)`, which waits for the unlock while the lock holds the content still. It now listens for the activity's `onStop` in a task. `dumpsys audio` shows the recording ending as the app is left.
+- The lock window had grey and black system bars; the prompt's title scrolled because it has one line.
+
+**Screenshots of the lock screen:** `adb emu screenrecord screenshot <folder>` photographs the emulator's display from the Mac. No switch in the app, so no build is weaker for it.
+
+**Not proven here, needs a real phone:** real fingerprint and face sensors, manufacturers' prompts, the recents gesture, a long time in deep sleep, casting and screen recording. Android 9 and 10, whose PIN screen is an activity of its own, have no emulator image on this Mac: that branch is covered by unit tests only.
+<!-- SECTION:NOTES:END -->
