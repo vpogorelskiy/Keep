@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T08:32:00Z'
+updated_date: '2026-12-31T08:44:00Z'
 labels:
   - android
   - skip
@@ -36,17 +36,17 @@ Recurring-transaction reminders fire on Android at the same moments as on iOS (`
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A recurring rule with a reminder posts a notification on Android at the scheduled time, also after a reboot
-- [ ] #2 Tapping it opens the same destination as on iOS
-- [ ] #3 Denied notification permission shows a defined state with a link to settings; unit tests cover the scheduling from the shared domain
+- [x] #1 A recurring rule with a reminder posts a notification on Android at the scheduled time, also after a reboot
+- [x] #2 Tapping it opens the same destination as on iOS
+- [x] #3 Denied notification permission shows a defined state with a link to settings; unit tests cover the scheduling from the shared domain
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -98,4 +98,16 @@ Checked on the emulator (API 34, debug build), 2026-12-31:
 - Lock screen of the phone: the text with "show sensitive notifications" on, only "Keep" with it off.
 Found and fixed on the way: a tap kept an already open form (sheet identity); Android bundles two or more reminders and a tap on the bundle only starts the app (each reminder is its own group now); the toast of the Android tab view was squeezed to its icon (since KEEP-144).
 Follow-up, both platforms: the toast "Couldn't open this transaction" after a tap is under an open Settings or form sheet, so it is not seen there. Left as on iOS.
+
+Tests: fastlane build, build_ui_tests and lint pass; test_package Recurring, AppUI, Integration, Transactions: 823 passed, 1 skipped; Android tests (android, Features/Recurring) on the emulator: 345 passed. DoD #2: no iOS screen changed its look; the Android row is the shared section, looked at in dark and light. The iOS UI suites were compiled, not run: they are left to the nightly, on the user's instruction.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Android shows recurring reminders: the shared scheduler decides, the new `ReminderAlarms` module keeps them in a file and sets one inexact alarm, and a tap opens the draft or transaction as on iOS, after the unlock when App lock is on (ADR 0091). Reminders survive a restart, an update and clock or time-zone changes; they can be about 10 minutes late, about an hour in Doze, and none come after a force stop until Keep is opened. The Remind me row shows on Android, with the denied state and a working Open Settings.
+
+What a tap opens moved into the shared `ResolveRecurringReminderUseCase`; the iOS router uses it with no change in behavior. Also fixed in the Android shell: a tap replaces an open form, and the toast of the tab view is visible.
+
+Not proven: a real phone (Doze and battery managers of makers), only the API 34 emulator. Follow-up: on both platforms the "Couldn't open this transaction" toast is hidden under an open sheet.
+<!-- SECTION:FINAL_SUMMARY:END -->
