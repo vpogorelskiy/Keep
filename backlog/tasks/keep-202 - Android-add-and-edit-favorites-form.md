@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:55:00Z'
-updated_date: '2026-12-31T01:05:00Z'
+updated_date: '2026-12-31T02:05:00Z'
 labels:
   - android
   - skip
@@ -66,3 +66,24 @@ Tests per AC:
 - AC2: TransactionRowActionTests (Favorite is offered, never for drafts); on the emulator swipe and long-press a row, save the favorite.
 - AC3: light and dark emulator screenshots against design/android.md; the iOS views are untouched, UI suites are left to the nightly (user's instruction).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-31, implementation.
+
+**Decisions** (chosen / rejected)
+- The favorites views factory now builds for Android and Home, All favorites and the form all come from it / keep building the list screens by hand and add a second factory path for the form.
+- MainTabView presents the form, so the recovery screen and an incoming file close it as they do the transaction form / a sheet owned by HomeTab.
+- "Edit Favorite" is a ShellStrings copy of AppUI's string, like the Home title / move it to Strings.Common.
+- The Favorite swipe and menu item are on for Android too (TransactionRowAction's platform switch removed).
+- While the system keyboard is up Android leaves the keypad out (`hiddenBehindKeyboard()`): SkipUI ignores `ignoresSafeArea(.keyboard)` and the form was squeezed and overlapped / hide it on field focus (focus stays after Back closes the keyboard).
+
+**Checked on emulator keep-140**: added from Home (expense) and All favorites (income), edited from All favorites in edit mode, removed through the form's dialog, saved from a transaction by long press; the swipe shows the same action and opens the form. Edits and the saved-from-transaction favorite were there after restarts. Light and dark shots of New and Edit. Tags sheet and the Transfer layout open; a transfer favorite couldn't be saved there (one account, and accounts can't be added on Android until KEEP-146), AddFavoriteViewModelTests cover it.
+
+**AC1 note**: Home offers New Favorite only, as on iOS; edit and delete are on All favorites (Home has no edit mode on either platform).
+
+**Found, not changed**
+- The AVD had a leftover per-app language ja-JP, so SkipUI's own Cancel showed in Japanese; reset to en-US.
+- android/scripts/build.sh fails at random with `'coreui': the package at …/swift/Core/CoreUI cannot be accessed` after a shared source changes; running it again passes (a clean build can fail too). Its run.sh installs on every connected device (Gradle installDebug), which matters with two emulators.
+<!-- SECTION:NOTES:END -->
