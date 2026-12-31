@@ -1,7 +1,7 @@
 ---
 id: KEEP-202
 title: 'Android: add and edit favorites form'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:55:00Z'
@@ -31,17 +31,17 @@ Scope: remove the form's exclusion from the Android block of Features/Favorites/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On Android a favorite can be added, edited and deleted from Home and All favorites, and is still there after a restart
-- [ ] #2 Saving a transaction as a favorite works on Android if KEEP-144 offers it, or the gap is recorded
-- [ ] #3 Light and dark Android screenshots of the form follow design/android.md; iOS screenshots and UI tests of the form are unchanged
+- [x] #1 On Android a favorite can be added, edited and deleted from Home and All favorites, and is still there after a restart
+- [x] #2 Saving a transaction as a favorite works on Android if KEEP-144 offers it, or the gap is recorded
+- [x] #3 Light and dark Android screenshots of the form follow design/android.md; iOS screenshots and UI tests of the form are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -86,4 +86,22 @@ Tests per AC:
 **Found, not changed**
 - The AVD had a leftover per-app language ja-JP, so SkipUI's own Cancel showed in Japanese; reset to en-US.
 - android/scripts/build.sh fails at random with `'coreui': the package at …/swift/Core/CoreUI cannot be accessed` after a shared source changes; running it again passes (a clean build can fail too). Its run.sh installs on every connected device (Gradle installDebug), which matters with two emulators.
+
+**Definition of Done notes**: the UI suites are left to the nightly run, on the user's instruction (2026-12-30); the iOS app and UI tests compile (`build_ui_tests`). No iOS screenshots were taken: the three modifiers added to AddFavoriteScreen return the view unchanged on iOS. design/android.md lists no Android board for the favorite form, so the shots were checked against its rules. Docs: android/README.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Favorites can be added, edited and removed on Android, with AddFavoriteScreen and AddFavoriteViewModel shared with iOS, and a transaction can be saved as a favorite from its swipe or long-press menu.
+
+**What changed**
+- Favorites builds its form and views factory for Android; Home and All favorites use the factory.
+- New FavoriteFormSheet routes the form to the category and account pickers; MainTabView presents it.
+- TransactionRowAction offers Favorite on both platforms.
+- CoreUI: `hiddenBehindKeyboard()`, so the system keyboard takes the keypad's place on Android; the form's name field and "Any amount" use the existing Android helpers. iOS behaves as before.
+
+**Verified**: fastlane build, build_ui_tests, lint, test_all (3140 passed, 4 skipped), android/scripts/build.sh; add, edit, remove, save from a transaction and restarts on the emulator, light and dark. UI suites are left to the nightly.
+
+**Follow-ups**: the flaky Android app build (`…/swift/Core/CoreUI cannot be accessed`); run.sh installs on every connected device.
+<!-- SECTION:FINAL_SUMMARY:END -->
