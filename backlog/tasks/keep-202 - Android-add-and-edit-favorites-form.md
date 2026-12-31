@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:55:00Z'
-updated_date: '2026-12-31T02:06:00Z'
+updated_date: '2026-12-31T02:27:00Z'
 labels:
   - android
   - skip
@@ -90,7 +90,24 @@ Tests per AC:
 - android/scripts/build.sh fails at random with `'coreui': the package at …/swift/Core/CoreUI cannot be accessed` after a shared source changes; running it again passes (a clean build can fail too). Its run.sh installs on every connected device (Gradle installDebug), which matters with two emulators.
 
 **Definition of Done notes**: the UI suites are left to the nightly run, on the user's instruction (2026-12-30); the iOS app and UI tests compile (`build_ui_tests`). No iOS screenshots were taken: the three modifiers added to AddFavoriteScreen return the view unchanged on iOS. design/android.md lists no Android board for the favorite form, so the shots were checked against its rules. Docs: android/README.md.
+
+Review light 2026-12-31: 0 Critical, 3 Important (1 silent-failure, 1 appearance, 1 comments), 1 Advisory; added: none
+Fixed: (1) after a failed or not-found load in edit mode, Save created a new favorite; Save now stays off (both platforms, also in create modes when reading favorites fails), two tests. (2) The tags sheet lacked sheetEdgeBackground; checked in dark mode. (3) android/README.md still listed the favorite form as missing.
+Lint or rule: needs judgment for all three.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T02:19:00Z
+
+---
+
+Review advisory (not fixed): the catch of AddFavoriteViewModel.loadTagSuggestions() logs Logger.shared.error with no trackError or 'not tracked' comment, and without the [AddFavorite] prefix. The code predates this task.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
@@ -101,9 +118,10 @@ Favorites can be added, edited and removed on Android, with AddFavoriteScreen an
 - Favorites builds its form and views factory for Android; Home and All favorites use the factory.
 - New FavoriteFormSheet routes the form to the category and account pickers; MainTabView presents it.
 - TransactionRowAction offers Favorite on both platforms.
-- CoreUI: `hiddenBehindKeyboard()`, so the system keyboard takes the keypad's place on Android; the form's name field and "Any amount" use the existing Android helpers. iOS behaves as before.
+- CoreUI: `hiddenBehindKeyboard()`, so the system keyboard takes the keypad's place on Android; the form's name field and "Any amount" use the existing Android helpers. These don't change iOS.
+- Review fix, both platforms: when the form failed to load, Save stays off, so an edit can't create a new favorite.
 
-**Verified**: fastlane build, build_ui_tests, lint, test_all (3140 passed, 4 skipped), android/scripts/build.sh; add, edit, remove, save from a transaction and restarts on the emulator, light and dark. UI suites are left to the nightly.
+**Verified** on the review-fix commit: fastlane build, lint, build_ui_tests, test_all (3142 passed, 0 failed, 4 skipped), android/scripts/build.sh (failed once in buildAndroidSwiftPackageDebug, passed on retry). On the emulator: add, edit, remove, save from a transaction and restarts, light and dark. UI suites are left to the nightly.
 
-**Follow-ups**: the flaky Android app build (`…/swift/Core/CoreUI cannot be accessed`); run.sh installs on every connected device.
+**Follow-ups**: the flaky Android app build; run.sh installs on every connected device.
 <!-- SECTION:FINAL_SUMMARY:END -->
