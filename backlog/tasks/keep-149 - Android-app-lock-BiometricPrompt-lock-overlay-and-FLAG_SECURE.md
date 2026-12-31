@@ -1,11 +1,11 @@
 ---
 id: KEEP-149
 title: 'Android app lock: BiometricPrompt, lock overlay and FLAG_SECURE'
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T06:25:00Z'
+updated_date: '2026-12-31T06:49:00Z'
 labels:
   - android
   - skip
@@ -17,6 +17,7 @@ dependencies:
   - KEEP-146
 references:
   - https://developer.android.com/training/sign-in/biometric-auth
+  - https://github.com/vpogorelskiy/Keep/pull/39
 type: feature
 project: android
 ordinal: 26000
@@ -40,17 +41,17 @@ The app lock (ADR 0035) works on Android with the same shared policy (`AppLockPo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With the lock on, Android asks for biometrics or the device credential on launch and after the configured delay in the background, using the shared AppLockPolicy
-- [ ] #2 While locked, no app content is visible in the recents screen or behind the overlay
-- [ ] #3 No biometrics enrolled, too many attempts and cancel each lead to a defined state; the notes list what the user sees
+- [x] #1 With the lock on, Android asks for biometrics or the device credential on launch and after the configured delay in the background, using the shared AppLockPolicy
+- [x] #2 While locked, no app content is visible in the recents screen or behind the overlay
+- [x] #3 No biometrics enrolled, too many attempts and cancel each lead to a defined state; the notes list what the user sees
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -126,4 +127,99 @@ No approval step: the user handed milestone m-8 to the coordinator on 2026-12-30
 **Screenshots of the lock screen:** `adb emu screenrecord screenshot <folder>` photographs the emulator's display from the Mac. No switch in the app, so no build is weaker for it.
 
 **Not proven here, needs a real phone:** real fingerprint and face sensors, manufacturers' prompts, the recents gesture, a long time in deep sleep, casting and screen recording. Android 9 and 10, whose PIN screen is an activity of its own, have no emulator image on this Mac: that branch is covered by unit tests only.
+
+**Review and what it changed (2026-12-31)**
+
+- Android 9 and 10: the PIN screen stops the app, which locked it on the way back before the answer came, so turning App lock off ended on the lock screen. Turning it off now always unlocks; a cancelled or failed one still locks. Unit tests hold the prompt over that sequence.
+- Android 9 and 10: a prompt that never answers is ended a second after the app is back. A prompt that ends without an answer is an error (logged and tracked), no longer a cancel.
+- The privacy policy's App lock line names Android in every language, as KEEP-147 did for the microphone.
+- A rotation while the app is locked opens nothing above the lock (tried with a CSV import that was due).
+
+**Compared with Penpot** ("Settings - Free", boards App Lock / Android / Light, Dark, App Switcher; the file is reachable through the MCP): colors, texts, sizes, icon and button match. Two differences: the boards still have the old name and icon, and they place the icon about 57 dp and the button about 43 dp higher. The boards' positions are copied from the iOS boards; the app uses the shared layout (block centered, button 16 above the safe area), as iOS does. Not changed.
+
+**Tests on f7418c365, the last code commit** (contains origin/skip 8b22208f9 and PR #36 at cec9da3b5)
+
+- `android/scripts/build.sh`: passes. Earlier runs: one failed on a compile error, one on a name Skip doesn't have, and one when the Gradle daemon disappeared while the Mac was short of memory; repeated unchanged, that one passed.
+- Android tests on API 34: AppLock, CoreUtilities and VoiceInput pass. Settings' own Android tests don't build ("no such module 'SwiftUI'", its package declares SkipFuseUI); they were never in CI and run on iOS.
+- iOS: `fastlane build`, `lint` and `build_ui_tests` pass; `test_all`: 3192 passed, 5 skipped, 0 failed.
+- iOS UI suites weren't run: left to the nightly on the user's instruction.
+
+Review full 2026-12-31: 0 Critical, 17 Important (1 state, 1 concurrency, 2 silent-failure, 3 test-gap, 2 project-rule, 1 privacy, 7 comments), 6 Advisory; added: none (needs judgment; the rule on `onChange` while locked is in android/AGENTS.md)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): AppLockController has two public handler slots that any caller can overwrite. One attach(onChange:) with a private slot would be safer.
+
+---
+
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): DeviceAuthenticating.promptMayLeaveApp defaults to false, so a new conformer can forget it. Consider no default.
+
+---
+
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): DeviceOwnerPrompt.show either calls onResult or returns an error, by convention only; its type doesn't say so.
+
+---
+
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): DeviceOwnerAnswer doesn't refuse a second prompt while one is up. The controller does (isAuthenticating).
+
+---
+
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): AppLockWindow has to be created, given to setContent and attached in that order. One call that does all three couldn't be done halfway.
+
+---
+
+author: @claude
+created: 2026-12-31T06:48:00Z
+
+---
+
+Advisory (review 2026-12-31): ADRs 0074, 0082 and 0087 still describe AppLock as an iOS package in their original text; 0087 has a dated update line, 0074 and 0082 don't.
+
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+App lock works on Android with the shared `AppLockController` and `AppLockPolicy`; the package moved to `shared/Services/AppLock`.
+
+- **Lock:** a full-screen window over the activity, above sheets, alerts and the Settings cover. While it's up the content stands still, so nothing opens above it. A killed app starts locked.
+- **Prompt:** androidx `BiometricPrompt` with biometrics or the PIN, pattern or password.
+- **Recents, screenshots, casting:** `FLAG_SECURE` on Keep's windows as long as App lock is on. Cost: the owner can't take screenshots of Keep then.
+- **Settings:** the App lock switch and the Require picker, with Android's wording in every language.
+- **Voice input:** the microphone stops when a locked app is left.
+- ADR 0090; the privacy policy names Android's app lock.
+
+**Verified:** on an API 34 emulator (launch, delay, kill, PIN, fingerprint, wrong finger, cancel, no screen lock, sheets, alert, Settings, a picked file, rotation), unit tests on both platforms, a full review, and the Penpot boards. Results are in the notes.
+
+**Not proven:** real sensors, manufacturers' prompts, casting and deep sleep need a phone. Android 9 and 10's own PIN screen is covered by unit tests only. The iOS UI suites are left to the nightly.
+
+**Follow-ups:** Settings' Android tests don't build (its package declares SkipFuseUI); the "Repeat" reminder section reads `scenePhase` and needs a look when reminders come to Android (KEEP-150); six advisories are in the comments.
+<!-- SECTION:FINAL_SUMMARY:END -->
