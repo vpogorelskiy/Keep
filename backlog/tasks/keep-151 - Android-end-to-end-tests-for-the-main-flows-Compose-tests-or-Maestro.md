@@ -1,11 +1,11 @@
 ---
 id: KEEP-151
 title: Android end-to-end tests for the main flows (Compose tests or Maestro)
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T12:09:00Z'
+updated_date: '2026-12-31T12:10:00Z'
 labels:
   - android
   - skip
