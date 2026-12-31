@@ -1,13 +1,17 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "json"
 require "open3"
 require "timeout"
+require "tmpdir"
 
 # Creates or updates the durable backlog task for a nightly test failure, pushes it to main, and starts
-# a plan-only Orca workspace. The task lives in main's backlog; until KEEP-141 the nightly builds `skip`, so
-# the fix is done there (label `skip-branch`, workspace from origin/skip). Plain Ruby with an injected command runner, so the failure paths can be
-# tested without touching the real backlog or Orca. The Fastfile wires it to `nightly_beta` (ADR 0055).
+# a plan-only Orca workspace. The task is written in a temporary worktree of main: `repo` is the nightly
+# checkout launchd runs the scripts from, so it must never be switched. The task lives in main's backlog;
+# until KEEP-141 the nightly builds `skip`, so the fix is done there (label `skip-branch`, workspace from
+# origin/skip). Plain Ruby with an injected command runner, so the failure paths can be tested without
+# touching the real backlog or Orca. The Fastfile wires it to `nightly_beta` (ADR 0055).
 module NightlyFixTask
   Result = Struct.new(
     :task_id, :branch, :workspace_started, :task_pushed, :updated_existing, :failed_step, :reason,
@@ -52,7 +56,8 @@ module NightlyFixTask
     branch = nil
     workspace_started = false
     task_pushed = false
-    backlog_mutated = false
+    scratch = nil
+    backlog_dir = nil
     updated_existing = false
     current_step = "collect failures"
 
@@ -69,9 +74,11 @@ module NightlyFixTask
       current_step = "git fetch"
       log.call("git fetch")
       command!(runner, ["git", "fetch", "origin", "--tags", "--prune", "--quiet"], step: current_step, chdir: repo)
-      current_step = "git checkout origin/main"
-      log.call("git checkout origin/main")
-      command!(runner, ["git", "checkout", "--detach", "--quiet", "origin/main"], step: current_step, chdir: repo)
+      current_step = "git worktree add origin/main"
+      log.call("adding a temporary worktree of origin/main")
+      scratch = Dir.mktmpdir("keep-nightly-backlog")
+      backlog_dir = File.join(scratch, File.basename(scratch))
+      command!(runner, ["git", "worktree", "add", "--quiet", "--detach", backlog_dir, "origin/main"], step: current_step, chdir: repo)
 
       current_step = "backlog task list"
       log.call("looking for an open nightly-fix task")
@@ -79,13 +86,13 @@ module NightlyFixTask
         runner,
         ["backlog", "task", "list", "--status", "To Do,In Progress", "--labels", "nightly-fix", "--json"],
         step: current_step,
-        chdir: repo
+        chdir: backlog_dir
       )
       tasks = JSON.parse(list_output).fetch("tasks", [])
       existing = nil
       tasks.each do |task|
         current_step = "backlog task view #{task['id']}"
-        view = command!(runner, ["backlog", "task", "view", task["id"], "--plain"], step: current_step, chdir: repo)
+        view = command!(runner, ["backlog", "task", "view", task["id"], "--plain"], step: current_step, chdir: backlog_dir)
         if keys.any? { |key| view.include?(key) }
           existing = task
           break
@@ -96,17 +103,15 @@ module NightlyFixTask
         task_id = existing.fetch("id")
         updated_existing = true
         current_step = "backlog task update"
-        backlog_mutated = true
         log.call("updating #{task_id}")
         command!(
           runner,
           ["backlog", "task", "edit", task_id, "--append-notes", recurrence_note(stage, failures, stage_errors, base_tag, tested_sha, log_path, now)],
           step: current_step,
-          chdir: repo
+          chdir: backlog_dir
         )
       else
         current_step = "backlog task create"
-        backlog_mutated = true
         log.call("creating a task")
         title = task_title(stage, failing_lines)
         description = task_description(stage, failures, stage_errors, base_tag, tested_sha, log_path)
@@ -122,7 +127,7 @@ module NightlyFixTask
           "--plain"
         ]
         failing_lines.each { |line| args.concat(["--ac", "Fix the cause so this passes: #{line}"]) }
-        output = command!(runner, args, step: current_step, chdir: repo)
+        output = command!(runner, args, step: current_step, chdir: backlog_dir)
         match = output.match(/\bKEEP-(\d+)\b/i)
         raise Failure.new("parse backlog task", "backlog task create didn't print a KEEP-<n> id") unless match
 
@@ -131,9 +136,9 @@ module NightlyFixTask
 
       current_step = "git add backlog"
       log.call("committing #{task_id}")
-      command!(runner, ["git", "add", "--", "backlog/"], step: current_step, chdir: repo)
+      command!(runner, ["git", "add", "--", "backlog/"], step: current_step, chdir: backlog_dir)
       current_step = "git diff backlog"
-      _out, _err, status = run_command(runner, ["git", "diff", "--cached", "--quiet"], chdir: repo)
+      _out, _err, status = run_command(runner, ["git", "diff", "--cached", "--quiet"], chdir: backlog_dir)
       if status.success?
         raise Failure.new(current_step, "no backlog changes to commit")
       elsif status.exitstatus != 1
@@ -145,21 +150,16 @@ module NightlyFixTask
         runner,
         ["git", "commit", "-m", "#{action} task: nightly #{stage.downcase} failures (#{task_id}) [ci skip]", "--", "backlog/"],
         step: current_step,
-        chdir: repo
+        chdir: backlog_dir
       )
       current_step = "git push main"
       log.call("pushing #{task_id} to main")
-      _out, _err, push_status = run_command(runner, ["git", "push", "origin", "HEAD:main"], chdir: repo)
+      _out, _err, push_status = run_command(runner, ["git", "push", "origin", "HEAD:main"], chdir: backlog_dir)
       unless push_status.success?
         log.call("push failed; fetching and rebasing onto origin/main before one retry")
-        command!(runner, ["git", "fetch", "origin", "main"], step: "git fetch main", chdir: repo)
-        begin
-          command!(runner, ["git", "rebase", "origin/main"], step: "git rebase origin/main", chdir: repo)
-        rescue Failure
-          abort_rebase(runner, repo, log)
-          raise
-        end
-        command!(runner, ["git", "push", "origin", "HEAD:main"], step: current_step, chdir: repo)
+        command!(runner, ["git", "fetch", "origin", "main"], step: "git fetch main", chdir: backlog_dir)
+        command!(runner, ["git", "rebase", "origin/main"], step: "git rebase origin/main", chdir: backlog_dir)
+        command!(runner, ["git", "push", "origin", "HEAD:main"], step: current_step, chdir: backlog_dir)
       end
 
       task_pushed = true
@@ -230,7 +230,6 @@ module NightlyFixTask
       )
       Result.new(task_id: task_id, branch: branch, workspace_started: true, task_pushed: true)
     rescue Failure => e
-      cleanup_unpushed_backlog(runner, repo, log) if backlog_mutated && !task_pushed
       Result.new(
         task_id: task_id,
         branch: branch,
@@ -241,7 +240,6 @@ module NightlyFixTask
         reason: e.message
       )
     rescue StandardError => e
-      cleanup_unpushed_backlog(runner, repo, log) if backlog_mutated && !task_pushed
       Result.new(
         task_id: task_id,
         branch: branch,
@@ -251,6 +249,8 @@ module NightlyFixTask
         failed_step: current_step,
         reason: "#{e.class}: #{e.message}"
       )
+    ensure
+      remove_backlog_worktree(runner, repo, scratch, backlog_dir, log) if scratch
     end
   end
 
@@ -327,27 +327,18 @@ module NightlyFixTask
   end
   private_class_method :orca_ready?
 
-  def self.abort_rebase(runner, repo, log)
-    _out, err, status = run_command(runner, ["git", "rebase", "--abort"], chdir: repo)
-    log.call("aborted the conflicted rebase") if status.success?
-    log.call("warning: couldn't abort the conflicted rebase: #{err.to_s.strip}") unless status.success?
-  rescue StandardError => e
-    log.call("warning: couldn't abort the conflicted rebase: #{e.message}")
-  end
-  private_class_method :abort_rebase
-
-  # The nightly worktree was clean before this module ran. Drop uncommitted backlog edits so a failed
-  # create/commit can't block the next night; a local commit stays for the next checkout to discard.
-  def self.cleanup_unpushed_backlog(runner, repo, log)
-    log.call("cleaning unpushed backlog changes")
-    [["git", "reset", "--hard", "HEAD"], ["git", "clean", "-fd", "--", "backlog/"]].each do |args|
-      _out, err, status = run_command(runner, args, chdir: repo)
-      log.call("warning: #{args.join(' ')} failed: #{err.to_s.strip}") unless status.success?
-    rescue StandardError => e
-      log.call("warning: #{args.join(' ')} failed: #{e.message}")
+  # Takes whatever wasn't pushed with it. A failure here leaves a folder in the temp directory, never a
+  # change in the nightly checkout.
+  def self.remove_backlog_worktree(runner, repo, scratch, backlog_dir, log)
+    if File.exist?(backlog_dir)
+      _out, err, status = run_command(runner, ["git", "worktree", "remove", "--force", backlog_dir], chdir: repo)
+      log.call("warning: couldn't remove the temporary worktree: #{err.to_s.strip}") unless status.success?
     end
+    FileUtils.remove_entry(scratch) if File.exist?(scratch)
+  rescue StandardError => e
+    log.call("warning: couldn't remove the temporary worktree: #{e.message}")
   end
-  private_class_method :cleanup_unpushed_backlog
+  private_class_method :remove_backlog_worktree
 
   def self.run_command(runner, args, chdir:)
     runner.call(args, chdir: chdir)
