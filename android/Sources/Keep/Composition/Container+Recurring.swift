@@ -9,6 +9,7 @@ import FactoryKit
 import Foundation
 import Recurring
 import RecurringApi
+import ReminderAlarms
 import StorageApi
 import Tags
 import TagsApi
@@ -43,13 +44,47 @@ extension Container {
         }
         .singleton
     }
+
+    /// Due-day reminders; started from `AndroidLaunchTasks.run()`.
+    var recurringReminderScheduler: Factory<any RecurringRemindersScheduling> {
+        self {
+            MainActor.assumeIsolated { RecurringReminderScheduler(deps: AndroidRecurringReminderSchedulerDeps()) }
+        }
+        .singleton
+    }
+
+    var resolveRecurringReminderUseCase: Factory<any ResolveRecurringReminderUseCase> {
+        self {
+            MainActor.assumeIsolated { ResolveRecurringReminderUseCaseImpl(deps: AndroidResolveRecurringReminderDeps()) }
+        }
+    }
+
+    /// The pending reminders. An alarm also uses it in a process that runs nothing else, so it depends on no storage.
+    var androidReminderCenter: Factory<AndroidReminderCenter> {
+        self {
+            MainActor.assumeIsolated {
+                AndroidReminderCenter(
+                    service: self.androidReminderService(),
+                    fileURL: URL.applicationSupportDirectory.appendingPathComponent("pending-reminders.json")
+                )
+            }
+        }
+        .singleton
+    }
+
+    var androidReminderService: Factory<AndroidReminderService> {
+        self { MainActor.assumeIsolated { AndroidReminderService() } }.singleton
+    }
+
+    var reminderTapRouter: Factory<ReminderTapRouter> {
+        self { MainActor.assumeIsolated { ReminderTapRouter() } }.singleton
+    }
 }
 
 // MARK: - Deps
 
 private struct AndroidRecurringViewsFactoryDeps: RecurringViewsFactoryImplDeps {
-    // TODO(KEEP-150): schedule reminders on Android.
-    let recurringReminders: (any RecurringRemindersScheduling)? = nil
+    var recurringReminders: (any RecurringRemindersScheduling)? { Container.shared.recurringReminderScheduler() }
     var observeAccountsUseCase: ObserveAccountsUseCase { Container.shared.observeAccountsUseCase() }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
     var tagsViewsFactory: TagsViewsFactory { Container.shared.tagsViewsFactory() }
@@ -96,4 +131,42 @@ private struct AndroidRecurringOccurrencesServiceDeps: RecurringOccurrencesServi
     func waitUntilStoreIsReady() async {
         await Container.shared.localStoreHydrationService().waitUntilHydratedOrUnavailable()
     }
+}
+
+@MainActor
+private struct AndroidRecurringReminderSchedulerDeps: RecurringReminderSchedulerDeps {
+    var recurringRuleRepository: RecurringRuleRepository { Container.shared.recurringRuleRepository() }
+    var recurringReminderRepository: RecurringReminderRepository { Container.shared.recurringReminderRepository() }
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var reminderNotificationCenter: RecurringReminderNotificationCentering { Container.shared.androidReminderCenter() }
+    var notificationAuthorization: any NotificationAuthorizing {
+        AndroidNotificationAuthorization(service: Container.shared.androidReminderService())
+    }
+    var clock: RecurringClock { SystemRecurringClock() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+    var notificationCenter: NotificationCenter { .default }
+
+    func occurrencesRunCompletions() -> AsyncStream<RecurringOccurrencesReport> {
+        Container.shared.recurringOccurrencesService().runCompletions()
+    }
+    func willEnterForeground() -> AsyncStream<Void> { AndroidLaunchTasks.shared.resumptions() }
+    func significantTimeChanges() -> AsyncStream<Void> { KeepReminders.shared.clockChanges.events() }
+
+    func isTransactionDeleted(id: String) async throws -> Bool {
+        try await Container.shared.syncableStorage().isDeleted(collection: .transaction, id: id)
+    }
+
+    func categories() async throws -> [SpendingCategory] {
+        try await Container.shared.categoryRepository().getCategories()
+    }
+}
+
+@MainActor
+private struct AndroidResolveRecurringReminderDeps: ResolveRecurringReminderUseCaseImplDeps {
+    var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrencesService() }
+    var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }
+    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
+    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+    var documentAvailability: DocumentAvailability { Container.shared.cloudSharingStorage().documentAvailability }
 }

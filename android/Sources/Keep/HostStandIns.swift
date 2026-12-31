@@ -76,4 +76,16 @@ final class SpeechBridge: Sendable {
     func stop() {}
     func cancel() {}
 }
+
+final class ReminderBridge: Sendable {
+    func timeZone() -> String { TimeZone.current.identifier }
+    func setAlarm(_ atMillis: Int64) -> String? { "Only on Android" }
+    func cancelAlarm() {}
+    func updateChannel(_ name: String) {}
+    func post(_ identifier: String, text: String, ruleId: String, day: String) -> String? { "Only on Android" }
+    func isGranted() -> Bool { false }
+    func isTurnedOff() -> Bool { false }
+    func wasAsked() -> Bool { false }
+    func request(onResult: @escaping (Int) -> Void) -> String? { "Only on Android" }
+}
 #endif

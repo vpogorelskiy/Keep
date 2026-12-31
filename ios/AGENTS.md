@@ -36,7 +36,7 @@ Run from `ios/`, always through Fastlane. Never call `xcodebuild` directly or `c
   AppleFileStorage, AppLock, AppUI, AutomergeStore, Budgets, Categories, CoreDomain, CoreUI, CoreUtilities, Currencies, DevTools, Export, Favorites,
   Help, IconPicker, Icons, Integration, IntroGuide, Monetization, Overview, Recurring, Settings, SharedAccess, SQLiteStore,
   StorageApi, Tags, Transactions, VoiceInput, WalletPayments. (CSV parsing → `package:Export`.) `LocalFileStorage`,
-  `DocumentFileStorage` and `SpeechInput` are Android's: `../android/scripts/test.sh android`.
+  `DocumentFileStorage`, `ReminderAlarms` and `SpeechInput` are Android's: `../android/scripts/test.sh android`.
 - The project needs Xcode 27.2 or later (JSON format, `project.xcproj`, ADR 0058). Don't hand-edit its IDs, and don't
   use `agvtool` or fastlane actions that read or edit the project: they don't know the format.
 - `MARKETING_VERSION` (always `x.y.z`) is in `Config/Shared.xcconfig` and changes only on `main` (ADR 0068).

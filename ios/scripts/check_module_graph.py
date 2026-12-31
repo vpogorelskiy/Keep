@@ -34,7 +34,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
 | Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
 | Platform UI (`AppleSystemUI`): `App/Integration` only imports it | Core                     |
-| Android services (`SpeechInput`): only the Android app imports them | `*Api`, Core          |
+| Android services (`SpeechInput`, `ReminderAlarms`): only the Android app imports them | `*Api`, Core |
 | `*Api`                                    | other `*Api`, Core                                  |
 | Core                                      | Core                                                |
 
@@ -70,7 +70,7 @@ IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePacka
 # Services whose sheets, views and prompts the features and the shell use directly.
 PLATFORM_SERVICES = {"AppLock", "AppReview", "Monetization"}
 # Modules of android/Package.swift that implement an `*Api` protocol over an Android service; only the app imports them.
-ANDROID_SERVICES = {"SpeechInput"}
+ANDROID_SERVICES = {"ReminderAlarms", "SpeechInput"}
 STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage", "LocalFileStorage", "DocumentFileStorage"}
 # One platform's implementation of CoreUI's PlatformPresenters; only Integration registers it (ADR 0082).
 PLATFORM_UI = {"AppleSystemUI"}

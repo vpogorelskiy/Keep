@@ -6,6 +6,7 @@ import CoreUI
 import CoreUtilities
 import FactoryKit
 import Overview
+import RecurringApi
 import SharedAccess
 import SharedAccessApi
 import SwiftUI
@@ -50,8 +51,9 @@ struct MainTabView: View {
             if !(selectedTab == .transactions && transactions.isSearchActive) {
                 addButton
             }
+            // The toast's space: SkipUI gives an overlay no more height than the view under it has.
             Color.clear
-                .frame(height: 0)
+                .frame(height: Constants.toastAreaHeight)
                 .toast($toast)
                 .padding(.bottom, Constants.navigationBarHeight)
             if recovery.isShowing {
@@ -66,6 +68,8 @@ struct MainTabView: View {
         .environment(\.truncationMode, .tail)
         .sheet(item: $presentedForm) { presented in
             TransactionFormSheet(form: presented.form)
+                // A tapped reminder can replace an open form. Without this the sheet keeps the state of the first one.
+                .id(presented.id)
                 .sheetEdgeBackground()
         }
         .sheet(item: $presentedFavoriteForm) { presented in
@@ -115,6 +119,11 @@ struct MainTabView: View {
             isSettingsPresented = false
             toast = Toast(message: ShellStrings.spaceUpToDate(spaceName), icon: Icons.Settings.toastDone)
             incomingFiles.clearPendingUpToDateSpaceName()
+        }
+        .onChange(of: reminderTaps.targetToOpen, initial: true) { _, target in
+            guard let target else { return }
+            reminderTaps.targetOpened()
+            open(target)
         }
         // Outside the sheets, so their navigation bars get it too.
         .centeredTopBarTitles()
@@ -217,6 +226,7 @@ struct MainTabView: View {
     @State private var formattingRevision = 0
 
     private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
+    private var reminderTaps: ReminderTapRouter { Container.shared.reminderTapRouter() }
     private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }
 
     private var isShowingOpenError: Binding<Bool> {
@@ -230,6 +240,8 @@ struct MainTabView: View {
 
     private enum Constants {
         static var navigationBarHeight: CGFloat { 64 }
+        /// Two lines of text at a large font size.
+        static var toastAreaHeight: CGFloat { 160 }
         /// Centres the button in the 64 dp navigation bar.
         static var addButtonBottomPadding: CGFloat { 8 }
     }
@@ -292,6 +304,22 @@ private extension MainTabView {
     func openVoiceResult(_ prefill: AddTransactionPrefill) {
         isVoiceInputPresented = false
         presentAddForm(prefill: prefill)
+    }
+
+    /// Opens a tapped reminder on the Transactions tab, in place of whatever is presented, as on iOS.
+    func open(_ target: RecurringReminderTarget) {
+        switch target {
+        case .draft(let id):
+            closeEverythingPresented()
+            selectedTab = .transactions
+            present(.editDraft(id: id))
+        case .transaction(let id):
+            closeEverythingPresented()
+            selectedTab = .transactions
+            present(.editTransaction(id: id))
+        case .unavailable:
+            toast = Toast(message: Strings.Common.transactionOpenFailed, icon: Icons.Transactions.loadFailed)
+        }
     }
 
     func present(_ action: TransactionsNavigationActions) {

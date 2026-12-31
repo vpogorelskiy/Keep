@@ -4,7 +4,7 @@ The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the sha
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with
 split, transfers and its account, category, tag and favorite pickers, voice input, Settings with everything it opens
-(accounts, categories, currencies, tags, recurring rules, CSV export and import, App lock, About; ADR 0088, 0090), and
+(accounts, categories, currencies, tags, recurring rules with reminders (ADR 0091), CSV export and import, App lock, About; ADR 0088, 0090), and
 Shared access with the recovery screen. The space file is in the app's storage or a document the user picked, for example in Google Drive
 (ADR 0086).
 
@@ -87,7 +87,6 @@ Rows of Settings and About that Android hides, most until their task is done (se
 |---|---|
 | Apple Pay | WalletPayments is iOS only |
 | Share usage statistics | No analytics yet (KEEP-148) |
-| Reminder in the recurring form | No reminders yet (KEEP-150) |
 | Support Keep | Nothing is sold on Android; tips are KEEP-153 |
 | Developer section | DevTools is iOS only |
 | Terms of use (About) | They are Apple's agreement for App Store apps; Keep has none of its own yet (`AppLinks.termsOfUse`) |
@@ -137,12 +136,14 @@ unstripped ("Unable to strip the following libraries").
 | `Package.swift` | One manifest for everything only Android ships |
 | `Sources/Keep/` | The app module (SwiftUI) |
 | `Sources/LocalFileStorage/`, `Sources/DocumentFileStorage/` | The storage providers: the space file on the device, or a document in another app's storage (ADR 0084, 0086) |
+| `Sources/ReminderAlarms/` | The pending recurring reminders and the notification permission, without the Kotlin part (ADR 0091) |
 | `Sources/SpeechInput/` | Voice input's recorder over Android's speech recognition, without the Kotlin part (ADR 0089) |
-| `Tests/` | The tests of these three modules |
+| `Tests/` | The tests of these modules |
 | `e2e/` | The end-to-end flows, their fixtures and how to write them (ADR 0092) |
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/AppLock/`, `Sources/Keep/Skip/DeviceOwnerAnswer.kt`, `Android/app/src/main/kotlin/AppLockWindow.kt` | App lock: Android's prompt, the bridge to the shared `AppLockController`, the window over the activity (ADR 0090) |
+| `Sources/Keep/Reminders/`, `Sources/Keep/Skip/ReminderAlarms.kt` | Recurring reminders: alarms, their receiver, the notification and its tap, the permission prompt (ADR 0091) |
 | `Sources/Keep/VoiceInput/` | The Kotlin bridge to `SpeechRecognizer`, the microphone permission, the voice sheet and the + button that opens it (ADR 0089) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
 | `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the sheets of the transaction and favorite forms with their routes; the Settings flow over the tabs (ADR 0088) |

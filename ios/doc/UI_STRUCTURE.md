@@ -728,7 +728,8 @@ Full height, ✕ / ✓, title "Repeat", on a working copy (it opens on Monthly w
   Turning Remind me on while notifications are already off shows the alert "Notifications are off" /
   "Turn on notifications for Keep in Settings to get reminders." with **Cancel** and **Open Settings**
   (the app's notification settings); the switch stays on and the red footnote stays. The same applies
-  on New / Edit Recurring.
+  on New / Edit Recurring. On Android both texts name the phone's settings, and Open Settings opens Keep's notification
+  settings there.
 
 ✕ or a swipe down keeps the previous settings; ✓ applies them, and Never + ✓ turns Repeat off. Saving the form saves the transaction (Add and Copy under the occurrence id of its
 day) and the rule; if only the rule fails, the transaction stays and a toast says "Couldn't save the

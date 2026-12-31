@@ -117,6 +117,7 @@ let package = Package(
                 .product(name: "VoiceInputApi", package: "VoiceInputApi"),
                 "DocumentFileStorage",
                 "LocalFileStorage",
+                "ReminderAlarms",
                 "SpeechInput",
                 .product(name: "SQLiteStore", package: "SQLiteStore"),
                 .product(name: "Assets", package: "Assets"),
@@ -153,6 +154,17 @@ let package = Package(
             name: "SpeechInput",
             dependencies: [
                 .product(name: "VoiceInputApi", package: "VoiceInputApi"),
+                .product(name: "CoreUtilities", package: "CoreUtilities"),
+                .product(name: "SkipFuse", package: "skip-fuse")
+            ],
+            plugins: [.plugin(name: "skipstone", package: "skip")]
+        ),
+        // The pending recurring reminders over Android's alarms (ADR 0091).
+        .target(
+            name: "ReminderAlarms",
+            dependencies: [
+                .product(name: "RecurringApi", package: "RecurringApi"),
+                .product(name: "CoreDomain", package: "CoreDomain"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
                 .product(name: "SkipFuse", package: "skip-fuse")
             ],
@@ -220,11 +232,13 @@ let package = Package(
             dependencies: [
                 "DocumentFileStorage",
                 "LocalFileStorage",
+                "ReminderAlarms",
                 "SpeechInput",
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
                 .product(name: "CoreDomain", package: "CoreDomain"),
                 .product(name: "CoreUtilities", package: "CoreUtilities"),
+                .product(name: "RecurringApi", package: "RecurringApi"),
                 .product(name: "StorageApi", package: "StorageApi"),
                 .product(name: "TestSupport", package: "TestSupport"),
                 .product(name: "VoiceInputApi", package: "VoiceInputApi"),

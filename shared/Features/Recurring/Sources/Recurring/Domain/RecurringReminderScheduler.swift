@@ -66,11 +66,11 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
     }
 
     public func permission() async -> RecurringReminderPermission {
-        switch await deps.notificationAuthorization.permission() {
-        case .allowed, .quiet: .allowed
-        case .notDetermined: .notDetermined
-        case .denied: .denied
-        }
+        RecurringReminderPermission(await deps.notificationAuthorization.permission())
+    }
+
+    public func permissionUpdates() -> AsyncStream<RecurringReminderPermission> {
+        permissionReads.events()
     }
 
     @discardableResult
@@ -83,6 +83,7 @@ public final class RecurringReminderScheduler: RecurringRemindersScheduling {
     // MARK: - Private Variables
 
     private let deps: Deps
+    private let permissionReads = EventBroadcast<RecurringReminderPermission>()
     private var readers: [Task<Void, Never>] = []
     private var isStarted = false
     /// A trigger arrived that the current (or next) reschedule hasn't covered yet.
@@ -142,6 +143,7 @@ private extension RecurringReminderScheduler {
         let center = deps.reminderNotificationCenter
         let pending = await center.pendingRequestIdentifiers().filter(RecurringReminderNotification.isReminder)
         let permission = await deps.notificationAuthorization.permission()
+        permissionReads.send(RecurringReminderPermission(permission))
         guard permission.canDeliver else {
             Logger.shared.info("\(Constants.logTag) Notifications aren't allowed (\(permission)); no reminders scheduled")
             if !pending.isEmpty { center.removePendingRequests(identifiers: pending) }
@@ -288,4 +290,14 @@ private struct UpcomingReminder {
     let day: CalendarDay
     let fireDate: Date
     let components: DateComponents
+}
+
+private extension RecurringReminderPermission {
+    init(_ permission: NotificationPermission) {
+        self = switch permission {
+        case .allowed, .quiet: .allowed
+        case .notDetermined: .notDetermined
+        case .denied: .denied
+        }
+    }
 }

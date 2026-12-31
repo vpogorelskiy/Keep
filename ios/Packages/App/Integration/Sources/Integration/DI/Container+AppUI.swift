@@ -24,11 +24,9 @@ import VoiceInput
 
 @MainActor
 private struct ContainerDraftNotificationRouterDeps: DraftNotificationRouterDeps {
-    var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrencesService() }
-    var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }
-    var getDraftsUseCase: GetDraftsUseCase { Container.shared.getDraftsUseCase() }
-    var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }
-    var analytics: any AnalyticsService { Container.shared.analyticsService() }
+    var resolveRecurringReminderUseCase: any ResolveRecurringReminderUseCase {
+        Container.shared.resolveRecurringReminderUseCase()
+    }
     var documentAvailability: DocumentAvailability { Container.shared.cloudSharingStorage().documentAvailability }
 }
 

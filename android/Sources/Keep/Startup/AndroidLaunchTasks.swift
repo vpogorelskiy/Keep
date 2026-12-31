@@ -37,6 +37,8 @@ final class AndroidLaunchTasks {
         documentOpener.start()
         // Recurring occurrences due since the last run; the first run waits for hydration.
         Container.shared.recurringOccurrencesService().start()
+        Container.shared.androidReminderService().updateChannel()
+        Container.shared.recurringReminderScheduler().start()
         await Container.shared.refreshCurrencyRatesIfNeededUseCase().execute()
     }
 

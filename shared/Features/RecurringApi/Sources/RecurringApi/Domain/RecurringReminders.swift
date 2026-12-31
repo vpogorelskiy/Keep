@@ -8,6 +8,8 @@ public enum RecurringReminderPermission: Equatable, Sendable {
     /// Not asked yet: turning Remind me on asks.
     case notDetermined
     /// Turned off for the app in Settings › Notifications: Remind me stays on, the form says so.
+    ///
+    /// On Android also when only the reminders' channel is off there.
     case denied
 }
 
@@ -30,6 +32,10 @@ public protocol RecurringRemindersScheduling: AnyObject {
 
     /// The current permission; `.denied` shows the "Notifications are off" footnote.
     func permission() async -> RecurringReminderPermission
+
+    /// The permission each time a reschedule read it again, from the call on: back from the system's settings, and
+    /// after ``requestPermission()``.
+    func permissionUpdates() -> AsyncStream<RecurringReminderPermission>
 
     /// Asks for notifications (the system prompt) unless the user already answered, then
     /// reschedules. Call it when Remind me is turned on.
