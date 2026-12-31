@@ -3,6 +3,7 @@ paths:
   - "ios/**/*.swift"
   - "shared/**/*.swift"
   - "android/Sources/*FileStorage/**/*.swift"
+  - "android/Sources/ReminderAlarms/**/*.swift"
   - "android/Sources/SpeechInput/**/*.swift"
   - "android/Tests/**/*.swift"
 ---

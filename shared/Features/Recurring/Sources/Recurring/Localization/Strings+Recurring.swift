@@ -219,31 +219,73 @@ public extension Strings {
         )
 
         /// Reminder card footnote (in red) while Remind me is on and notifications are off.
-        public static let footnoteNotificationsOff = String(
-            localized: "recurring.footnote.notificationsOff",
-            defaultValue: "Notifications are off for {appName}. Turn them on in Settings › Notifications.",
-            bundle: .module
-        ).resolvingAppName()
+        public static let footnoteNotificationsOff: String = {
+            #if os(Android)
+            String(
+                localized: "recurring.footnote.notificationsOff.android",
+                defaultValue: "Notifications are off for {appName}. Turn them on in Settings › Notifications.",
+                bundle: .module
+            ).resolvingAppName()
+            #else
+            String(
+                localized: "recurring.footnote.notificationsOff",
+                defaultValue: "Notifications are off for {appName}. Turn them on in Settings › Notifications.",
+                bundle: .module
+            ).resolvingAppName()
+            #endif
+        }()
 
-        /// Alert when Remind me is turned on while notifications are off in iOS Settings.
-        public static let notificationsOffTitle = String(
-            localized: "recurring.notificationsOff.title",
-            defaultValue: "Notifications are off",
-            bundle: .module
-        )
+        /// Alert when Remind me is turned on while notifications are off in the system's settings.
+        ///
+        /// Android has texts of its own here: its settings have other names in some languages.
+        public static let notificationsOffTitle: String = {
+            #if os(Android)
+            String(
+                localized: "recurring.notificationsOff.title.android",
+                defaultValue: "Notifications are off",
+                bundle: .module
+            )
+            #else
+            String(
+                localized: "recurring.notificationsOff.title",
+                defaultValue: "Notifications are off",
+                bundle: .module
+            )
+            #endif
+        }()
 
-        public static let notificationsOffMessage = String(
-            localized: "recurring.notificationsOff.message",
-            defaultValue: "Turn on notifications for {appName} in Settings to get reminders.",
-            bundle: .module
-        ).resolvingAppName()
+        public static let notificationsOffMessage: String = {
+            #if os(Android)
+            String(
+                localized: "recurring.notificationsOff.message.android",
+                defaultValue: "Turn on notifications for {appName} in Settings to get reminders.",
+                bundle: .module
+            ).resolvingAppName()
+            #else
+            String(
+                localized: "recurring.notificationsOff.message",
+                defaultValue: "Turn on notifications for {appName} in Settings to get reminders.",
+                bundle: .module
+            ).resolvingAppName()
+            #endif
+        }()
 
         /// Opens the app's notification settings.
-        public static let notificationsOffOpenSettings = String(
-            localized: "recurring.notificationsOff.openSettings",
-            defaultValue: "Open Settings",
-            bundle: .module
-        )
+        public static let notificationsOffOpenSettings: String = {
+            #if os(Android)
+            String(
+                localized: "recurring.notificationsOff.openSettings.android",
+                defaultValue: "Open Settings",
+                bundle: .module
+            )
+            #else
+            String(
+                localized: "recurring.notificationsOff.openSettings",
+                defaultValue: "Open Settings",
+                bundle: .module
+            )
+            #endif
+        }()
 
         /// Toast when deleting a rule failed (Recurring list, Edit Recurring).
         public static let deleteFailed = String(
@@ -260,6 +302,13 @@ public extension Strings {
         )
 
         // MARK: - Drafts in the Transactions list
+
+        /// The name of Android's notification channel for reminders, shown in the system's settings.
+        public static let reminderChannel = String(
+            localized: "recurring.reminderChannel.android",
+            defaultValue: "Recurring reminders",
+            bundle: .module
+        )
 
         // MARK: - Form labels and the reminder
 

@@ -1,11 +1,9 @@
-import Analytics
 import CoreDomain
 import Foundation
 import Observation
 import RecurringApi
 import StorageApi
 import TestSupport
-import TransactionsApi
 import UserNotifications
 import XCTest
 @testable import AppUI
@@ -80,46 +78,24 @@ final class DraftNotificationRouterTests: XCTestCase {
         await fulfillment(of: [completed], timeout: 2)
     }
 
-    func testTapsWhileTheSpaceIsUnavailable_openNothing_andDoNotRunTheGenerator() async throws {
-        let rule = try makeRule()
-        let id = rule.occurrenceId(on: try XCTUnwrap(day))
-        deps.rules = [rule]
-        deps.draftIds = [id]
+    func testTapsWhileTheSpaceIsUnavailable_openNothing_andResolveNothing() async throws {
+        deps.resolver.target = .draft(id: "d1")
         deps.availability = .unavailable(.sharedFileUnreachable)
 
         sut.handle(.draft(id: "siri-1"))
-        sut.handle(.recurringReminder(RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))))
+        sut.handle(.recurringReminder(try reference()))
         // Asserting that nothing happens: let a resolve task run if one was started.
         try await Task.sleep(nanoseconds: 50_000_000)
 
         XCTAssertNil(sut.targetToOpen)
-        XCTAssertEqual(deps.occurrences.runCount, 0)
-        XCTAssertEqual(deps.ruleReads, 0)
+        XCTAssertTrue(deps.resolver.references.isEmpty)
     }
 
-    func testReminder_whenTheSpaceTurnsOutUnavailableDuringTheRun_opensNothing() async throws {
-        let rule = try makeRule()
-        let id = rule.occurrenceId(on: try XCTUnwrap(day))
-        deps.rules = [rule]
-        deps.draftIds = [id]
-        // The run waited for the open, which failed.
-        deps.occurrences.onRun = { self.deps.availability = .unavailable(.timedOut) }
-
-        sut.handle(.recurringReminder(RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))))
-        await waitUntil { self.deps.occurrences.runCount == 1 }
-        // Asserting that nothing opens: let the resolve task finish.
-        try await Task.sleep(nanoseconds: 50_000_000)
-
-        XCTAssertNil(sut.targetToOpen)
-        XCTAssertEqual(deps.ruleReads, 0)
-        XCTAssertTrue(deps.recorder.errors.isEmpty)
-    }
-
-    func testSiriDraft_opensTheDraftWithoutRunningTheGenerator() {
+    func testSiriDraft_opensTheDraft_withoutResolvingAReminder() {
         sut.handle(.draft(id: "siri-1"))
 
         XCTAssertEqual(sut.targetToOpen, .draft(id: "siri-1"))
-        XCTAssertEqual(deps.occurrences.runCount, 0)
+        XCTAssertTrue(deps.resolver.references.isEmpty)
     }
 
     /// UIKit traps when a notification response's completion handler runs off the main thread.
@@ -151,66 +127,41 @@ final class DraftNotificationRouterTests: XCTestCase {
         XCTAssertNil(sut.targetToOpen)
     }
 
-    func testReminder_runsTheGenerator_thenOpensTheDraftItMade() async throws {
-        let rule = try makeRule()
-        let id = rule.occurrenceId(on: try XCTUnwrap(day))
-        deps.rules = [rule]
-        // The occurrence is created by the run the tap starts (a cold launch).
-        deps.occurrences.onRun = { self.deps.draftIds.insert(id) }
+    func testReminder_opensWhatItResolvesTo() async throws {
+        for target in [NotificationTarget.draft(id: "d1"), .transaction(id: "t1"), .unavailable] {
+            deps.resolver.target = target
 
-        sut.handle(.recurringReminder(RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))))
+            sut.handle(.recurringReminder(try reference()))
 
-        await waitUntil { self.sut.targetToOpen == .draft(id: id) }
-        XCTAssertEqual(deps.occurrences.runCount, 1)
+            await waitUntil { self.sut.targetToOpen == target }
+            sut.targetOpened()
+        }
+        XCTAssertEqual(deps.resolver.references, Array(repeating: try reference(), count: 3))
     }
 
-    func testReminder_withoutADraft_opensTheTransaction() async throws {
-        let rule = try makeRule()
-        let id = rule.occurrenceId(on: try XCTUnwrap(day))
-        deps.rules = [rule]
-        deps.transactionIds = [id]
+    func testReminder_resolvedToNothing_opensNothing() async throws {
+        deps.resolver.target = nil
 
-        sut.handle(.recurringReminder(RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))))
+        sut.handle(.recurringReminder(try reference()))
+        await waitUntil { self.deps.resolver.references.count == 1 }
+        // Asserting that nothing opens: let the resolve task finish.
+        try await Task.sleep(nanoseconds: 50_000_000)
 
-        await waitUntil { self.sut.targetToOpen == .transaction(id: id) }
+        XCTAssertNil(sut.targetToOpen)
     }
 
-    func testReminder_skippedOrRuleGoneOrReadFails_isUnavailable() async throws {
-        let rule = try makeRule()
-        deps.rules = [rule]
-        let reference = RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))
+    func testNewerTap_winsOverAReminderStillBeingResolved() async throws {
+        deps.resolver.target = .transaction(id: "t1")
+        deps.resolver.holds = true
+        sut.handle(.recurringReminder(try reference()))
+        await waitUntil { self.deps.resolver.references.count == 1 }
 
-        sut.handle(.recurringReminder(reference))
-        await waitUntil { self.sut.targetToOpen == .unavailable }
+        sut.handle(.draft(id: "siri-1"))
+        deps.resolver.release()
+        // Asserting that the older tap opens nothing: let its task finish.
+        try await Task.sleep(nanoseconds: 50_000_000)
 
-        sut.targetOpened()
-        sut.handle(.recurringReminder(RecurrenceReference(ruleId: "gone", occurrenceDay: try XCTUnwrap(day))))
-        await waitUntil { self.sut.targetToOpen == .unavailable }
-
-        sut.targetOpened()
-        deps.readError = NSError(domain: "store", code: 1)
-        sut.handle(.recurringReminder(reference))
-        await waitUntil { self.sut.targetToOpen == .unavailable }
-        XCTAssertEqual(deps.recorder.errors.count, 1, "a real read failure is tracked")
-    }
-
-    func testReminder_cancelledRead_opensNothing_andTracksNoError() async throws {
-        let rule = try makeRule()
-        let id = rule.occurrenceId(on: try XCTUnwrap(day))
-        deps.rules = [rule]
-        deps.transactionIds = [id]
-        let reference = RecurrenceReference(ruleId: rule.id, occurrenceDay: try XCTUnwrap(day))
-
-        deps.readError = CancellationError()
-        sut.handle(.recurringReminder(reference))
-        await waitUntil { self.deps.ruleReads == 1 }
-        XCTAssertNil(sut.targetToOpen, "a cancelled tap shows no \"Couldn't open\" toast")
-        // A newer tap replaces the cancelled one; only its target opens.
-        deps.readError = nil
-        sut.handle(.recurringReminder(reference))
-        await waitUntil { self.sut.targetToOpen == .transaction(id: id) }
-
-        XCTAssertTrue(deps.recorder.errors.isEmpty, "cancellation isn't an error")
+        XCTAssertEqual(sut.targetToOpen, .draft(id: "siri-1"))
     }
 }
 
@@ -270,107 +221,40 @@ final class NotificationTapNavigatorTests: XCTestCase {
 // MARK: - Private Methods
 
 private extension DraftNotificationRouterTests {
-    func makeRule() throws -> RecurringRule {
-        RecurringRule(
-            id: "rule-1",
-            scope: .private,
-            type: .expense,
-            amount: Amount(rawValue: 9_000_000),
-            accountId: "acc-1",
-            categoryId: "cat-1",
-            description: "Rent",
-            frequency: .monthly,
-            startDate: try XCTUnwrap(day)
-        )
+    func reference() throws -> RecurrenceReference {
+        RecurrenceReference(ruleId: "rule-1", occurrenceDay: try XCTUnwrap(day))
     }
 }
 
 // MARK: - Fakes
 
 @MainActor
-private final class FakeOccurrences: RecurringOccurrencesRunning {
-    private(set) var runCount = 0
-    var onRun: (() -> Void)?
+private final class FakeResolveReminder: ResolveRecurringReminderUseCase {
+    var target: RecurringReminderTarget?
+    /// Suspends `execute` until `release()`.
+    var holds = false
+    private(set) var references: [RecurrenceReference] = []
+    private var held: CheckedContinuation<Void, Never>?
 
-    func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { .finished() }
+    func execute(reference: RecurrenceReference) async -> RecurringReminderTarget? {
+        references.append(reference)
+        if holds {
+            await withCheckedContinuation { held = $0 }
+        }
+        return target
+    }
 
-    func start() {}
-
-    func runNow() async -> RecurringOccurrencesReport {
-        runCount += 1
-        onRun?()
-        return RecurringOccurrencesReport()
+    func release() {
+        held?.resume()
+        held = nil
     }
 }
 
 @MainActor
 private final class RouterTestDeps: DraftNotificationRouterDeps {
-    let occurrences = FakeOccurrences()
-    var rules: [RecurringRule] = []
-    var draftIds: Set<String> = []
-    var transactionIds: Set<String> = []
-    var readError: Error?
+    let resolver = FakeResolveReminder()
     var availability: DocumentAvailability = .available
-    private(set) var ruleReads = 0
-    let recorder = RouterAnalyticsRecorder()
 
-    var recurringOccurrences: any RecurringOccurrencesRunning { occurrences }
-    var getRecurringRulesUseCase: GetRecurringRulesUseCase { FakeGetRules(deps: self) }
-    var getDraftsUseCase: GetDraftsUseCase { FakeGetDrafts(deps: self) }
-    var getTransactionsUseCase: GetTransactionsUseCase { FakeGetTransactions(deps: self) }
-    var analytics: any AnalyticsService { recorder }
+    var resolveRecurringReminderUseCase: any ResolveRecurringReminderUseCase { resolver }
     var documentAvailability: DocumentAvailability { availability }
-
-    func recordRuleRead() {
-        ruleReads += 1
-    }
-}
-
-private final class RouterAnalyticsRecorder: AnalyticsService, @unchecked Sendable {
-    private(set) var errors: [Error] = []
-
-    func track(_ event: AnalyticsEvent) {}
-    func recordError(_ error: Error, metadata: [String: String]) { errors.append(error) }
-    func setCollectionEnabled(_ enabled: Bool) {}
-}
-
-private struct FakeGetRules: GetRecurringRulesUseCase {
-    let deps: RouterTestDeps
-
-    func execute() async throws -> RecurringRuleList { .empty }
-
-    func execute(id: String) async throws -> RecurringRule? {
-        try await MainActor.run {
-            deps.recordRuleRead()
-            if let error = deps.readError { throw error }
-            return deps.rules.first { $0.id == id }
-        }
-    }
-}
-
-private struct FakeGetDrafts: GetDraftsUseCase {
-    let deps: RouterTestDeps
-
-    func execute() async throws -> [TransactionDraft] { [] }
-
-    func execute(id: String) async throws -> TransactionDraft? {
-        await MainActor.run {
-            guard deps.draftIds.contains(id) else { return nil }
-            let transaction = Transaction(id: id, type: .expense, fromAmount: 0, fromAccountId: "acc-1", isDraft: true)
-            return TransactionDraft(transaction: transaction, spokenText: "")
-        }
-    }
-}
-
-private struct FakeGetTransactions: GetTransactionsUseCase {
-    let deps: RouterTestDeps
-
-    func execute(predicates: [TransactionPredicate]) async throws -> [Transaction] { [] }
-
-    func execute(ids: [String]) async throws -> [Transaction] {
-        await MainActor.run {
-            ids.filter { deps.transactionIds.contains($0) }
-                .map { Transaction(id: $0, type: .expense, fromAmount: 1, fromAccountId: "acc-1") }
-        }
-    }
 }

@@ -6,7 +6,7 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - Build and test only through `scripts/`. They set `KEEP_ANDROID`; without it the shared packages declare
   nothing for Android (ADR `../ios/doc/decisions/0076`).
 - `Package.swift` holds everything only Android ships: the app (`Sources/Keep`), its storage modules (`Sources/LocalFileStorage`,
-  `Sources/DocumentFileStorage`), voice input's recognizer (`Sources/SpeechInput`), their tests (`Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
+  `Sources/DocumentFileStorage`), voice input's recognizer (`Sources/SpeechInput`), its pending reminders (`Sources/ReminderAlarms`), their tests (`Tests/`) and the umbrella target `SharedPackages`. It never depends on `../ios`
   (ADR `../ios/doc/decisions/0087`).
 - Shared code is in `../shared/` and imports no Apple-only framework: the platform's part sits behind a protocol
   that iOS implements in Integration and Android here (`AndroidLogBackend`; ADR `../ios/doc/decisions/0081`).

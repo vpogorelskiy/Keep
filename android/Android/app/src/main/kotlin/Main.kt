@@ -74,6 +74,7 @@ open class MainActivity: AppCompatActivity {
         appLockWindow.attach()
 
         AppDelegate.shared.onLaunch()
+        openReminder(intent, isRestart = savedInstanceState != null)
 
         // Example of requesting permissions on startup.
         // These must match the permissions in the AndroidManifest.xml file.
@@ -85,6 +86,12 @@ open class MainActivity: AppCompatActivity {
         //)
         //let requestTag = 1
         //ActivityCompat.requestPermissions(self, permissions.toTypedArray(), requestTag)
+    }
+
+    /// A tap on a reminder while the app runs.
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        openReminder(intent, isRestart = false)
     }
 
     override fun onStart() {

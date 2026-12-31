@@ -1,4 +1,5 @@
 import CoreDomain
+import CoreUtilities
 import Foundation
 import RecurringApi
 import TestSupport
@@ -9,6 +10,9 @@ import TestSupport
 @MainActor
 final class FakeRecurringOccurrencesRunner: RecurringOccurrencesRunning {
     private(set) var runNowCount = 0
+    var report = RecurringOccurrencesReport()
+    /// Runs during the generator run, such as creating the occurrence.
+    var onRun: (() -> Void)?
 
     func runCompletions() -> AsyncStream<RecurringOccurrencesReport> { .finished() }
 
@@ -16,7 +20,8 @@ final class FakeRecurringOccurrencesRunner: RecurringOccurrencesRunning {
 
     func runNow() async -> RecurringOccurrencesReport {
         runNowCount += 1
-        return RecurringOccurrencesReport()
+        onRun?()
+        return report
     }
 }
 
@@ -27,6 +32,8 @@ final class FakeRemindersScheduling: RecurringRemindersScheduling {
     /// What the user answers to the system prompt.
     var answer: RecurringReminderPermission = .allowed
     private(set) var requestCount = 0
+    /// Sends what `permissionUpdates()` streams.
+    let permissionReads = EventBroadcast<RecurringReminderPermission>()
 
     func start() {}
 
@@ -34,6 +41,10 @@ final class FakeRemindersScheduling: RecurringRemindersScheduling {
 
     func permission() async -> RecurringReminderPermission {
         currentPermission
+    }
+
+    func permissionUpdates() -> AsyncStream<RecurringReminderPermission> {
+        permissionReads.events()
     }
 
     func requestPermission() async -> RecurringReminderPermission {

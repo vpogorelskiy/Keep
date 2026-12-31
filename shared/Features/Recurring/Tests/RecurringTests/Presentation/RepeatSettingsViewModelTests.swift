@@ -371,30 +371,63 @@ final class RepeatSettingsViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isOptionsFootnoteWarning)
     }
 
-    func testLoadPermission_DeniedButRemindMeOff_NoWarning() async {
+    func testObservePermission_DeniedButRemindMeOff_NoWarning() async {
         let reminders = FakeRemindersScheduling()
         reminders.currentPermission = .denied
         let sut = makeSut(reminders: reminders)
+        let observation = Task { await sut.observePermission() }
+        defer { observation.cancel() }
 
-        await sut.loadPermission()
+        await waitUntil { sut.permission == .denied }
 
-        XCTAssertEqual(sut.permission, .denied)
         XCTAssertFalse(sut.isOptionsFootnoteWarning)
     }
 
-    func testLoadPermission_Again_AfterNotificationsWereTurnedOnInSettings_ClearsTheWarning() async {
+    /// The view doesn't have to do anything for it: behind Android's app lock it stands still.
+    func testObservePermission_NotificationsTurnedOnInSettings_ClearsTheWarning() async {
         let reminders = FakeRemindersScheduling()
         reminders.currentPermission = .denied
         let sut = makeSut(settings: RepeatSettings(frequency: .monthly, remindsOnDueDay: true), reminders: reminders)
-        await sut.loadPermission()
-        XCTAssertTrue(sut.isOptionsFootnoteWarning)
+        let observation = Task { await sut.observePermission() }
+        defer { observation.cancel() }
+        await waitUntil { sut.isOptionsFootnoteWarning }
+        let invalidated = invalidation(of: "the warning") { _ = sut.isOptionsFootnoteWarning }
 
-        // The app becomes active again after the user allowed notifications in Settings.
-        reminders.currentPermission = .allowed
-        await sut.loadPermission()
+        reminders.permissionReads.send(.allowed)
 
-        XCTAssertFalse(sut.isOptionsFootnoteWarning)
+        await fulfillment(of: [invalidated], timeout: 2)
+        await waitUntil { !sut.isOptionsFootnoteWarning }
         XCTAssertNil(sut.optionsFootnote)
+    }
+
+    func testObservePermission_NotificationsTurnedOffInSettings_ShowsTheWarning() async {
+        let reminders = FakeRemindersScheduling()
+        reminders.currentPermission = .allowed
+        let sut = makeSut(settings: RepeatSettings(frequency: .monthly, remindsOnDueDay: true), reminders: reminders)
+        let observation = Task { await sut.observePermission() }
+        defer { observation.cancel() }
+        await waitUntil { sut.permission == .allowed }
+
+        reminders.permissionReads.send(.denied)
+
+        await waitUntil { sut.isOptionsFootnoteWarning }
+    }
+
+    /// The permission changed while another screen covered the section and its `.task` was cancelled.
+    func testObservePermission_ChangedWhileCovered_IsReadAgain() async {
+        let reminders = FakeRemindersScheduling()
+        reminders.currentPermission = .denied
+        let sut = makeSut(settings: RepeatSettings(frequency: .monthly, remindsOnDueDay: true), reminders: reminders)
+        let covered = Task { await sut.observePermission() }
+        await waitUntil { sut.isOptionsFootnoteWarning }
+        covered.cancel()
+        await covered.value
+
+        reminders.currentPermission = .allowed
+        let observation = Task { await sut.observePermission() }
+        defer { observation.cancel() }
+
+        await waitUntil { !sut.isOptionsFootnoteWarning }
     }
 
     func testReminderTime_SavedAsMinutes() throws {
