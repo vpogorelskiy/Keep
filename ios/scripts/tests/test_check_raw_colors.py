@@ -150,6 +150,7 @@ class CheckTests(unittest.TestCase):
             "shared/Services/D/Sources/D/V.swift",
             "android/Sources/LocalFileStorage/V.swift",
             "android/Sources/DocumentFileStorage/V.swift",
+            "android/Sources/ReminderAlarms/V.swift",
             "android/Sources/SpeechInput/V.swift",
         ):
             self.write(relative, "Color.red\n")

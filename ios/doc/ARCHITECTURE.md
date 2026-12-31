@@ -18,7 +18,7 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 The folder says which app ships a package (ADR 0087). `shared/`: Core, every `*Api` package, `SQLiteStore`,
 `AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide` and
 `WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
-Android's storage modules and `SpeechInput` are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
+Android's storage modules, `ReminderAlarms` and `SpeechInput` are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
 those two never on each other.
 
 | Layer | Packages | Contents |
@@ -288,12 +288,13 @@ generator and `SaveTransactionWithRepeatUseCase` need both, so they are register
   reschedules after each generator run, any rule or reminder change (its repositories' streams: edits
   here, sync-driven rule changes, Erase all data, another file or a space copy opened), foreground, and
   clock or time-zone change. Without notification permission nothing is scheduled. The permission helper
-  (`NotificationAuthorizing`) is in CoreUtilities, shared with Siri drafts.
+  (`NotificationAuthorizing`) is in CoreUtilities, shared with Siri drafts. Android runs the same scheduler over its own
+  notification center (`AndroidReminderCenter`, ADR 0091).
 
 ## Notifications
 
 `DraftNotificationRouter` (AppUI) is the notification center delegate for draft notifications (Siri
-entries, Apple Pay payments) and recurring reminders. A reminder carries its rule and day: the router runs the generator first (so the
+entries, Apple Pay payments) and recurring reminders. A reminder carries its rule and day: `ResolveRecurringReminderUseCase` (Recurring, shared with Android) runs the generator first (so the
 occurrence exists, also on a cold launch), then opens its draft, else the transaction with the
 occurrence id (edit), else shows "Couldn't open this transaction". While the space can't be opened
 (`DocumentAvailability.unavailable`, also when it turns out so while the generator waited) a tap of

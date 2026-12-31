@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T07:23:00Z'
+updated_date: '2026-12-31T07:38:00Z'
 labels:
   - android
   - skip
@@ -81,3 +81,13 @@ Recurring-transaction reminders fire on Android at the same moments as on iOS (`
 - #2: `ResolveRecurringReminderUseCaseTests` on both platforms (draft, transaction, unavailable, cancelled, space unavailable), `DraftNotificationRouterTests` stay green; emulator: cold tap, warm tap, tap with App lock.
 - #3: `RepeatSettingsViewModelTests` (existing denied states, permission updates), `RecurringReminderSchedulerTests` on both platforms, permission mapping tests; emulator: deny, Open Settings, allow, return, with and without App lock.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions (ADR 0091 has the reasons and rejected alternatives): inexact alarms, no exact-alarm permission; up to about 10 minutes late on a phone in use, about an hour in Doze, longer with battery saver or a maker's own battery manager. Text on the phone's lock screen: "Rent is due today", no amount, shown or hidden by the phone's setting for sensitive notifications; iOS does the same with Show Previews, and App lock changes it on neither. After a force stop nothing is posted until Keep is opened.
+Rejected: a WorkManager schedule (SkipUI's notification center), the scheduling rules in Kotlin, asking for the permission at launch (iOS asks when Remind me is first turned on).
+Privacy policy: checked, its line on notifications ("created on your device") is true for Android as well; no change in any language.
+A rule has no "pause": Remind me off, an end date and deleting are what stops its reminders.
+KeepApp.onStop posted a notification name that only exists on Android, so the module did not compile for iOS (from KEEP-149; the Gradle build logs it and goes on). Guarded with #if os(Android) here, one line.
+<!-- SECTION:NOTES:END -->

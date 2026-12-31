@@ -6,6 +6,7 @@ import CoreUI
 import CoreUtilities
 import FactoryKit
 import Overview
+import RecurringApi
 import SharedAccess
 import SharedAccessApi
 import SwiftUI
@@ -116,6 +117,11 @@ struct MainTabView: View {
             toast = Toast(message: ShellStrings.spaceUpToDate(spaceName), icon: Icons.Settings.toastDone)
             incomingFiles.clearPendingUpToDateSpaceName()
         }
+        .onChange(of: reminderTaps.targetToOpen, initial: true) { _, target in
+            guard let target else { return }
+            reminderTaps.targetOpened()
+            open(target)
+        }
         // Outside the sheets, so their navigation bars get it too.
         .centeredTopBarTitles()
         .task {
@@ -208,6 +214,7 @@ struct MainTabView: View {
     @State private var formattingRevision = 0
 
     private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
+    private var reminderTaps: ReminderTapRouter { Container.shared.reminderTapRouter() }
     private var incomingFiles: IncomingFileCoordinator { Container.shared.incomingFileCoordinator() }
 
     private var isShowingOpenError: Binding<Bool> {
@@ -283,6 +290,22 @@ private extension MainTabView {
     func openVoiceResult(_ prefill: AddTransactionPrefill) {
         isVoiceInputPresented = false
         presentAddForm(prefill: prefill)
+    }
+
+    /// Opens a tapped reminder on the Transactions tab, in place of whatever is presented, as on iOS.
+    func open(_ target: RecurringReminderTarget) {
+        switch target {
+        case .draft(let id):
+            closeEverythingPresented()
+            selectedTab = .transactions
+            present(.editDraft(id: id))
+        case .transaction(let id):
+            closeEverythingPresented()
+            selectedTab = .transactions
+            present(.editTransaction(id: id))
+        case .unavailable:
+            toast = Toast(message: Strings.Common.transactionOpenFailed, icon: Icons.Transactions.loadFailed)
+        }
     }
 
     func present(_ action: TransactionsNavigationActions) {

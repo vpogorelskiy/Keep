@@ -37,6 +37,7 @@ SCAN_ROOTS = (
     "shared/Features", "shared/Services", "shared/Core/CoreUI/Sources",
     "ios/Packages/Features", "ios/Packages/Services", "ios/Packages/App", "ios/Keep",
     "android/Sources/DocumentFileStorage", "android/Sources/LocalFileStorage",
+    "android/Sources/ReminderAlarms",
     "android/Sources/SpeechInput",
 )
 EXCLUDED_DIR_PARTS = {"Tests", "DesignSystem", "build", ".build", "DerivedData", "checkouts", "SourcePackages"}
