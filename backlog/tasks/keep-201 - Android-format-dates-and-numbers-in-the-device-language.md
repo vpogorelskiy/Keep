@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-28T17:27:00Z'
-updated_date: '2026-12-31T00:33:00Z'
+updated_date: '2026-12-31T00:44:00Z'
 labels:
   - android
   - skip
@@ -178,9 +178,9 @@ Advisory (l10n): the amount keypad types "." in every language while shown amoun
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Android shows dates, month names, amounts and the first weekday in the device's or the per-app language and region. Shared formatting reads `Locale.app` / `Calendar.app` (CoreUtilities `AppLocale`), which Android fills from Java at launch and on resume; with nothing set they are Foundation's, so iOS formats as before.
+Android shows dates, month names, amounts and the first weekday in the device's or the per-app language and region (an untranslated language formats as English with that region). Shared formatting reads `Locale.app` / `Calendar.app` (CoreUtilities `AppLocale`), which Android fills from Java at launch and on resume; with nothing set they are Foundation's, so iOS formats as before.
 
-Verified: fastlane build, lint, build_ui_tests and test_all (3136 passed, 4 skipped); CoreUtilities and android/ tests on the emulator; android/scripts/build.sh; by hand on the emulator (notes).
+Verified: fastlane build, lint, build_ui_tests and test_all (3141 passed, 4 skipped); CoreUtilities and android/ tests on the emulator; android/scripts/build.sh; by hand on the emulator (notes).
 
 Follow-ups (not created): link language and icon search on Android; the device's 12/24-hour switch; translated texts after a live language change.
 <!-- SECTION:FINAL_SUMMARY:END -->
