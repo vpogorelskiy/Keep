@@ -133,6 +133,17 @@ public extension View {
         #endif
     }
 
+    /// Draws a control, such as a spinner, at the smallest size.
+    ///
+    /// Does nothing on Android, where SkipUI marks `controlSize(_:)` unavailable.
+    func miniControlSize() -> some View {
+        #if os(Android)
+        self
+        #else
+        controlSize(.mini)
+        #endif
+    }
+
     /// Keeps a sheet's content at its full height while the sheet is still shorter. Apply it after measuring the content.
     ///
     /// Only Android needs it: SkipUI squeezes the content into the first height, and measuring that would keep the
@@ -460,7 +471,7 @@ public struct MatchedGeometryNamespace {
 public typealias MatchedGeometryNamespace = Namespace
 #endif
 
-extension Font {
+public extension Font {
     /// The font with tabular digits, so amounts line up.
     ///
     /// SkipUI's `Font` has no `monospacedDigit()`: on Android digits stay proportional.
@@ -498,12 +509,12 @@ struct SnackbarColorsModifier: ViewModifier {
 
 /// Spoken announcements for screen readers.
 public enum AccessibilityAnnouncement {
-    /// Asks VoiceOver to read `message` now.
-    ///
-    /// Does nothing on Android: SkipUI has no `AccessibilityNotification`, and TalkBack would need a live region.
+    /// Asks VoiceOver or TalkBack to read `message` now.
     @MainActor
     public static func post(_ message: String) {
-        #if !os(Android)
+        #if os(Android)
+        ScreenReaderAnnouncer().announce(message)
+        #else
         AccessibilityNotification.Announcement(message).post()
         #endif
     }

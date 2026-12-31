@@ -1,6 +1,6 @@
 # Datenschutzrichtlinie
 
-Zuletzt aktualisiert: 6. Dezember 2026
+Zuletzt aktualisiert: 31. Dezember 2026
 
 Keep: Family Budget („die App“) ist eine App für das iPhone, mit der du Ausgaben und Einnahmen erfasst, entwickelt von Vyacheslav Pogorelskiy („ich“). Diese Richtlinie erklärt, was mit deinen Daten passiert, wenn du die App nutzt.
 
@@ -34,7 +34,7 @@ Alle, die du einlädst, können alles im Bereich sehen und ändern. Sie können 
 
 Die App fragt nach einer Berechtigung nur für die Funktion, die diese Berechtigung braucht. Du kannst deine Antworten in der Einstellungen-App deines iPhone ändern.
 
-- **Mikrofon und Spracherkennung:** um eine Transaktion per Sprache hinzuzufügen. Das Gesprochene wird auf deinem Gerät erkannt, wenn es deine Sprache unterstützt. Andernfalls erhält Apple die Aufnahme und wandelt sie in Text um. Die App speichert die Aufnahme nicht.
+- **Mikrofon und Spracherkennung:** um eine Transaktion per Sprache hinzuzufügen. Das Gesprochene wird auf deinem Gerät erkannt, wenn es deine Sprache unterstützt. Andernfalls erhält Apple die Aufnahme und wandelt sie in Text um. Unter Android kann der Spracherkennungsdienst deines Telefons, zum Beispiel der von Google, die Aufnahme erhalten. Die App speichert die Aufnahme nicht.
 - **Face ID:** um die App zu entsperren, wenn du die App-Sperre einschaltest. Apple prüft dein Gesicht; die App erfährt nur, ob es übereinstimmt.
 - **Mitteilungen:** um dich über gespeicherte Entwürfe zu informieren und dich an wiederkehrende Zahlungen zu erinnern. Sie werden auf deinem Gerät erstellt.
 

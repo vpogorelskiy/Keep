@@ -1,6 +1,6 @@
 # Tietosuojakäytäntö
 
-Päivitetty viimeksi: 6.12.2026
+Päivitetty viimeksi: 31.12.2026
 
 Keep: Family Budget (”sovellus”) on iPhonen menojen ja tulojen seurantasovellus, jonka on tehnyt Vyacheslav Pogorelskiy (”minä”). Tämä käytäntö kertoo, mitä tiedoillesi tapahtuu, kun käytät sovellusta.
 
@@ -34,7 +34,7 @@ Kaikki, jotka kutsut, voivat nähdä ja muuttaa kaikkea tilassa. He voivat myös
 
 Sovellus pyytää lupaa vain sitä toimintoa varten, joka tarvitsee sitä. Voit muuttaa vastauksiasi iPhonen Asetuksissa.
 
-- **Mikrofoni ja puheentunnistus:** tapahtuman lisäämiseen puheella. Puhe tunnistetaan laitteellasi, kun se tukee kieltäsi. Muuten Apple vastaanottaa äänitallenteen ja muuntaa sen tekstiksi. Sovellus ei tallenna äänitallennetta.
+- **Mikrofoni ja puheentunnistus:** tapahtuman lisäämiseen puheella. Puhe tunnistetaan laitteellasi, kun se tukee kieltäsi. Muuten Apple vastaanottaa äänitallenteen ja muuntaa sen tekstiksi. Androidissa puhelimesi puheentunnistuspalvelu, esimerkiksi Googlen, voi vastaanottaa äänitallenteen. Sovellus ei tallenna äänitallennetta.
 - **Face ID:** sovelluksen lukituksen avaamiseen, jos otat Sovelluslukitus-asetuksen käyttöön. Apple tarkistaa kasvosi; sovellus saa tietää vain, täsmäsivätkö ne.
 - **Ilmoitukset:** kertomaan tallennetuista luonnoksista ja muistuttamaan toistuvista maksuista. Ne luodaan laitteellasi.
 

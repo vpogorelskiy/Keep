@@ -83,7 +83,7 @@
       location = "group:../shared/Features/Transactions">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/VoiceInput">
+      location = "group:../shared/Features/VoiceInput">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/WalletPayments">

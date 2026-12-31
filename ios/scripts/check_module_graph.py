@@ -34,6 +34,7 @@ Runs on the whole codebase, as part of `fastlane lint`:
 | Storage (`SQLiteStore`, `AutomergeStore`, `AppleFileStorage`, `LocalFileStorage`, `DocumentFileStorage`) | `StorageApi`, `AutomergeStoreApi`, Core |
 | Platform services (PLATFORM_SERVICES)     | `*Api`, Core                                        |
 | Platform UI (`AppleSystemUI`): `App/Integration` only imports it | Core                     |
+| Android services (`SpeechInput`): only the Android app imports them | `*Api`, Core          |
 | `*Api`                                    | other `*Api`, Core                                  |
 | Core                                      | Core                                                |
 
@@ -68,6 +69,8 @@ IGNORED_DIR_PARTS = {"build", ".build", "DerivedData", "checkouts", "SourcePacka
 
 # Services whose sheets, views and prompts the features and the shell use directly.
 PLATFORM_SERVICES = {"AppLock", "AppReview", "Monetization"}
+# Modules of android/Package.swift that implement an `*Api` protocol over an Android service; only the app imports them.
+ANDROID_SERVICES = {"SpeechInput"}
 STORAGE = {"SQLiteStore", "AutomergeStore", "AppleFileStorage", "LocalFileStorage", "DocumentFileStorage"}
 # One platform's implementation of CoreUI's PlatformPresenters; only Integration registers it (ADR 0082).
 PLATFORM_UI = {"AppleSystemUI"}
@@ -113,6 +116,7 @@ ALLOWED = {
     "storage": {"core"},  # plus STORAGE_APIS
     "platform": {"api", "core"},
     "platform-ui": {"core"},
+    "android-service": {"api", "core"},
     "api": {"api", "core"},
     "core": {"core"},
     "previews": {"api", "core"},
@@ -168,6 +172,8 @@ class Package:
                 return "android-app"
             if self.name in STORAGE:
                 return "storage"
+            if self.name in ANDROID_SERVICES:
+                return "android-service"
             return "unknown-android" if self.folders[0].is_dir() else "android-tests"
         if self.name == "Integration":
             return "integration"
@@ -388,8 +394,8 @@ def check_android_manifest(packages: dict[Path, Package], root: Path) -> list[st
             continue  # tests only
         if module.kind == "unknown-android":
             findings.append(
-                f"{sources.relative_to(root)}: no rule for this module; add it to STORAGE in check_module_graph.py (or give "
-                "it a kind), and to the folders that check_swift_style.py, check_raw_colors.py and .swiftlint.yml read"
+                f"{sources.relative_to(root)}: no rule for this module; add it to STORAGE or ANDROID_SERVICES in check_module_graph.py (or "
+                "give it a kind), and to the folders that check_swift_style.py, check_raw_colors.py and .swiftlint.yml read"
             )
         for name in sorted(declared_dependencies(text, module.name)):
             target = by_name.get(name)

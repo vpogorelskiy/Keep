@@ -1,6 +1,6 @@
 # Política de privacidade
 
-Última atualização: 6 de dezembro de 2026
+Última atualização: 31 de dezembro de 2026
 
 O Keep: Family Budget ("o app") é um app de controle de despesas e receitas para iPhone, criado por Vyacheslav Pogorelskiy ("eu"). Esta política explica o que acontece com seus dados quando você usa o app.
 
@@ -34,7 +34,7 @@ Todas as pessoas que você convidar podem ver e alterar tudo no espaço. Elas ta
 
 O app pede cada permissão apenas para o recurso que precisa dela. Você pode alterar suas respostas nos Ajustes do iPhone.
 
-- **Microfone e reconhecimento de fala:** para adicionar uma transação por voz. A fala é reconhecida no seu dispositivo quando ele é compatível com o seu idioma. Caso contrário, a Apple recebe a gravação e a transforma em texto. O app não salva a gravação.
+- **Microfone e reconhecimento de fala:** para adicionar uma transação por voz. A fala é reconhecida no seu dispositivo quando ele é compatível com o seu idioma. Caso contrário, a Apple recebe a gravação e a transforma em texto. No Android, o serviço de reconhecimento de fala do seu telefone, por exemplo o do Google, pode receber a gravação. O app não salva a gravação.
 - **Face ID:** para desbloquear o app, se você ativar o Bloqueio do app. A Apple verifica seu rosto; o app só fica sabendo se houve correspondência.
 - **Notificações:** para avisar você sobre rascunhos salvos e lembrar você de pagamentos recorrentes. Elas são criadas no seu dispositivo.
 
