@@ -86,7 +86,50 @@ Decisions (ADR 0055 update, 2026-12-31):
 - KEEP-141: the change adds nothing to repoint; the worktree was already from origin/main.
 
 Definition of Done: scripts, Ruby and docs only, so on the coordinator's instruction there was no app build, simulator, emulator, Android build or UI test (#2 and #3 n/a: no screens, no Swift; UI suites are left to the nightly, on the user's instruction). Checks run: every ios/fastlane/test/*_test.rb, zsh -n on both nightly scripts, fastlane lint. The real nightly, install_nightly.sh, launchd and the real nightly checkout were not touched.
+
+Review full 2026-12-31: 0 Critical, 0 Important, 4 Advisory; added: none
+(The skill table says a scripts-and-docs diff gets no agents: reviewed by hand against the repo rules; no path-scoped rule matches these files.)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T07:24:00Z
+
+---
+
+Advisory (review 2026-12-31): the comment at ios/fastlane/Fastfile:1092 still says the nightly worktree is detached on origin/main (stale since KEEP-197, not from this change). KEEP-141 makes it true again.
+
+---
+
+author: @claude
+created: 2026-12-31T07:24:00Z
+
+---
+
+Advisory (review 2026-12-31): an icon replaced in ~/.config/keep/icons after it was merged no longer matches the left-over copy, so after a main/skip switch the run stops with "local changes" until it is removed by hand. Deliberate (nothing but identical copies is deleted); described in NIGHTLY_BETA.md.
+
+---
+
+author: @claude
+created: 2026-12-31T07:24:00Z
+
+---
+
+Advisory (review 2026-12-31): a run killed during the fix-task step leaves the temporary worktree of main in TMPDIR and registered until git prunes it. The nightly checkout is not affected.
+
+---
+
+author: @claude
+created: 2026-12-31T07:24:00Z
+
+---
+
+Advisory (review 2026-12-31): install_nightly.sh, run by hand, does not remove left-over merged icons and refuses such a checkout; running nightly_beta.sh clears them.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
