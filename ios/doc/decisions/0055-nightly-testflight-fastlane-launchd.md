@@ -1,6 +1,6 @@
 # 0055. Nightly TestFlight builds: fastlane + launchd on the dev Mac, from a worktree on origin/main, marked by git tags (2026-12-01)
 
-Status: Accepted (KEEP-083); updated by KEEP-171 (2026-12-11) and KEEP-197 (2026-12-23, below)
+Status: Accepted (KEEP-083); updated by KEEP-171 (2026-12-11), KEEP-197 (2026-12-23) and KEEP-206 (2026-12-31, below)
 
 **Decision:**
 - Every night at 03:00, a launchd agent (`com.vpogorelskiy.keep.nightly`) on the dev Mac runs
@@ -109,3 +109,12 @@ reliable runner is the dev Mac.
 m-8, its workspace starts from `origin/skip` and its PR goes into `skip`. KEEP-141 points all of it back at `main`.
 - *Why:* the user's call; the builds to try are the ones with the Android work (ADR 0075).
 - *Rejected: two nightlies, one per branch:* two full test runs a night and two sets of TestFlight builds.
+
+**Update (2026-12-31, KEEP-206):** the nightly worktree is never switched by the fix-task step: the task is
+committed and pushed from a temporary worktree of `origin/main`. Before, the step checked out `origin/main`
+in place, so the next night launchd ran `main`'s copy of the wrapper and built `main`. The wrapper also
+removes untracked merged icons that are identical to those in `~/.config/keep/icons`.
+- *Rejected: checking `skip` out again after the push:* a killed or failed step can leave the worktree on
+  `main`, which is the worktree the next run starts from.
+- *Rejected: `git clean` of the icon folders, or ignoring both layouts on both branches:* the first deletes
+  files the merge didn't write; the second needs a change on `main` too and hides leftovers.
