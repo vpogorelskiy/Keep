@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Analytics
 import Foundation
 import IntroGuideApi

@@ -77,6 +77,16 @@ final class SpeechBridge: Sendable {
     func cancel() {}
 }
 
+final class FirebaseBridge: Sendable {
+    func hasConfiguration() -> Bool { false }
+    func start() -> String? { "Only on Android" }
+    func setCollectionEnabled(_ enabled: Bool) -> String? { "Only on Android" }
+    func discardUnsentData() -> String? { "Only on Android" }
+    func deleteStoredData() -> String? { "Only on Android" }
+    func logEvent(_ name: String, parameters: [String: String]) -> String? { "Only on Android" }
+    func recordError(_ domain: String, code: Int64, metadata: [String: String]) -> String? { "Only on Android" }
+}
+
 final class ReminderBridge: Sendable {
     func timeZone() -> String { TimeZone.current.identifier }
     func setAlarm(_ atMillis: Int64) -> String? { "Only on Android" }

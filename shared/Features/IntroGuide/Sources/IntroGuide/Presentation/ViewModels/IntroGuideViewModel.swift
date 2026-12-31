@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Foundation
 import Observation
 

@@ -1,3 +1,4 @@
+import Analytics
 import Assets
 import CoreDomain
 import CoreUI
@@ -15,19 +16,29 @@ struct PresentedFavoriteForm: Identifiable {
     let id = UUID()
     let title: String
     let form: FavoriteFormViewResult
+    /// The screen reported when the sheet closes.
+    let analyticsScreen: AnalyticsScreen
 
     // MARK: - Public Methods
 
     static func new() -> PresentedFavoriteForm {
-        PresentedFavoriteForm(title: Strings.Common.newFavorite, form: factory.buildAddFavoriteView())
+        PresentedFavoriteForm(title: Strings.Common.newFavorite, form: factory.buildAddFavoriteView(), analyticsScreen: .addFavorite)
     }
 
     static func fromTransaction(id: String) -> PresentedFavoriteForm {
-        PresentedFavoriteForm(title: Strings.Common.newFavorite, form: factory.buildAddFavoriteView(transactionId: id))
+        PresentedFavoriteForm(
+            title: Strings.Common.newFavorite,
+            form: factory.buildAddFavoriteView(transactionId: id),
+            analyticsScreen: .addFavorite
+        )
     }
 
     static func edit(favoriteId: String) -> PresentedFavoriteForm {
-        PresentedFavoriteForm(title: ShellStrings.editFavorite, form: factory.buildEditFavoriteView(favoriteId: favoriteId))
+        PresentedFavoriteForm(
+            title: ShellStrings.editFavorite,
+            form: factory.buildEditFavoriteView(favoriteId: favoriteId),
+            analyticsScreen: .editFavorite
+        )
     }
 
     // MARK: - Private Variables

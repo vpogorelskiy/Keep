@@ -107,6 +107,14 @@
     {
       "parallelizable" : true,
       "target" : {
+        "containerPath" : "container:../shared/Services/ActionAnalytics",
+        "identifier" : "ActionAnalyticsTests",
+        "name" : "ActionAnalyticsTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
         "containerPath" : "container:../shared/Features/Accounts",
         "identifier" : "AccountsTests",
         "name" : "AccountsTests"

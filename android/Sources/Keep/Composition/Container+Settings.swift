@@ -50,12 +50,6 @@ extension Container {
     var iconPickerViewsFactory: Factory<IconPickerViewsFactory> {
         self { IconPickerViewsFactoryImpl(suggester: IconSuggester(search: .shared)) }.singleton
     }
-
-    /// Replaces About's own registration, whose usage statistics switch has nothing to control on Android.
-    func registerAbout() {
-        // TODO(KEEP-148): pass the consent controller once Android sends analytics.
-        aboutViewsFactory.register { MainActor.assumeIsolated { AboutViewsFactoryImpl(usageStatistics: nil) } }
-    }
 }
 
 // MARK: - Deps

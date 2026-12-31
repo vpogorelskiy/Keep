@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@bool/com_crashlytics_RequireBuildId">
+    <!-- Crashlytics stops the app at its start without the build id that its Gradle plugin makes. The plugin comes with the
+         upload of the mapping file (KEEP-152); remove this then. -->
+    <bool name="com.crashlytics.RequireBuildId">false</bool>
+</resources>

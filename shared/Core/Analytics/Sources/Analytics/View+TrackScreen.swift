@@ -1,4 +1,3 @@
-#if canImport(SwiftUI)
 import SwiftUI
 
 // MARK: - Environment key
@@ -32,4 +31,3 @@ extension View {
         modifier(TrackScreenModifier(screen: screen))
     }
 }
-#endif

@@ -103,7 +103,7 @@ extension Container: @retroactive AutoRegistering {
         registerDocumentStorage()
         registerLedgerRepositories()
         registerFeatureRepositories()
-        registerAbout()
+        registerAnalytics()
         registerAppLock()
     }
 }

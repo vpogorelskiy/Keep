@@ -27,6 +27,7 @@ let package = Package(
         .package(path: "../shared/Core/Icons"),
         .package(path: "../shared/Features/About"),
         .package(path: "../shared/Features/AboutApi"),
+        .package(path: "../shared/Services/ActionAnalytics"),
         .package(path: "../shared/Features/Accounts"),
         .package(path: "../shared/Features/AccountsApi"),
         .package(path: "../shared/Features/Budgets"),
@@ -42,6 +43,7 @@ let package = Package(
         .package(path: "../shared/Features/HelpApi"),
         .package(path: "../shared/Features/IconPicker"),
         .package(path: "../shared/Features/IconPickerApi"),
+        .package(path: "../shared/Features/IntroGuide"),
         .package(path: "../shared/Features/IntroGuideApi"),
         .package(path: "../shared/Features/Overview"),
         .package(path: "../shared/Features/OverviewApi"),
@@ -99,6 +101,7 @@ let package = Package(
                 .product(name: "HelpApi", package: "HelpApi"),
                 .product(name: "About", package: "About"),
                 .product(name: "AboutApi", package: "AboutApi"),
+                .product(name: "ActionAnalytics", package: "ActionAnalytics"),
                 .product(name: "AppLock", package: "AppLock"),
                 .product(name: "AppLockApi", package: "AppLockApi"),
                 .product(name: "Export", package: "Export"),
@@ -106,6 +109,8 @@ let package = Package(
                 .product(name: "IconPicker", package: "IconPicker"),
                 .product(name: "IconPickerApi", package: "IconPickerApi"),
                 .product(name: "Icons", package: "Icons"),
+                .product(name: "IntroGuide", package: "IntroGuide"),
+                .product(name: "IntroGuideApi", package: "IntroGuideApi"),
                 .product(name: "Tags", package: "Tags"),
                 .product(name: "TagsApi", package: "TagsApi"),
                 .product(name: "WalletPaymentsApi", package: "WalletPaymentsApi"),
@@ -119,6 +124,7 @@ let package = Package(
                 "LocalFileStorage",
                 "ReminderAlarms",
                 "SpeechInput",
+                "UsageReporting",
                 .product(name: "SQLiteStore", package: "SQLiteStore"),
                 .product(name: "Assets", package: "Assets"),
                 .product(name: "CoreUI", package: "CoreUI")
@@ -170,6 +176,16 @@ let package = Package(
             ],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         ),
+        // Usage statistics and crash reports, only with the user's consent (ADR 0093).
+        .target(
+            name: "UsageReporting",
+            dependencies: [
+                .product(name: "Analytics", package: "Analytics"),
+                .product(name: "CoreUtilities", package: "CoreUtilities"),
+                .product(name: "SkipFuse", package: "skip-fuse")
+            ],
+            plugins: [.plugin(name: "skipstone", package: "skip")]
+        ),
         // Every shared package with an Android part, in one graph: scripts/build-packages.sh, locally and in CI (ADR 0083).
         // No code of its own, and the app doesn't use it. A new package in shared/ is added here (`fastlane lint` checks).
         // Building the packages one by one fails with "no such module 'SwiftUI'" for some of them (Icons, CategoriesApi).
@@ -184,6 +200,7 @@ let package = Package(
                 .product(name: "Icons", package: "Icons"),
                 .product(name: "About", package: "About"),
                 .product(name: "AboutApi", package: "AboutApi"),
+                .product(name: "ActionAnalytics", package: "ActionAnalytics"),
                 .product(name: "Accounts", package: "Accounts"),
                 .product(name: "AccountsApi", package: "AccountsApi"),
                 .product(name: "Budgets", package: "Budgets"),
@@ -199,6 +216,7 @@ let package = Package(
                 .product(name: "HelpApi", package: "HelpApi"),
                 .product(name: "IconPicker", package: "IconPicker"),
                 .product(name: "IconPickerApi", package: "IconPickerApi"),
+                .product(name: "IntroGuide", package: "IntroGuide"),
                 .product(name: "IntroGuideApi", package: "IntroGuideApi"),
                 .product(name: "Overview", package: "Overview"),
                 .product(name: "OverviewApi", package: "OverviewApi"),
@@ -234,6 +252,8 @@ let package = Package(
                 "LocalFileStorage",
                 "ReminderAlarms",
                 "SpeechInput",
+                "UsageReporting",
+                .product(name: "Analytics", package: "Analytics"),
                 .product(name: "AutomergeStore", package: "AutomergeStore"),
                 .product(name: "AutomergeStoreApi", package: "AutomergeStoreApi"),
                 .product(name: "CoreDomain", package: "CoreDomain"),

@@ -1,7 +1,14 @@
+import ActionAnalytics
+import Analytics
 import Assets
 import CoreUI
 import CoreUtilities
+import FactoryKit
 import Foundation
+import IntroGuide
+import IntroGuideApi
+import SharedAccess
+import SharedAccessApi
 import SkipFuse
 import SwiftUI
 
@@ -19,7 +26,11 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
     }
 
     public var body: some View {
-        MainTabView()
+        content
+            .viewActionAnalyticsHandler { action in
+                ViewActionAnalyticsMapper.event(for: action).map { Container.shared.analyticsService().track($0) }
+            }
+            .environment(\.analyticsService, Container.shared.analyticsService())
             .environment(\.platformPresenters, AndroidPlatformPresenters())
             .environment(\.appInfo, appInfo)
             .environment(\.openURL, .android)
@@ -28,6 +39,19 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
                 await AndroidLaunchTasks.shared.run()
             }
     }
+
+    /// The first-launch intro takes the tabs' place instead of lying over them: a sheet would cover it, and TalkBack would
+    /// reach the tabs behind it. As on iOS, the recovery screen comes first.
+    @ViewBuilder private var content: some View {
+        if introGuide.isPending && !recovery.isShowing {
+            Container.shared.introGuideViewsFactory().makeIntroGuideView()
+        } else {
+            MainTabView()
+        }
+    }
+
+    private var introGuide: any IntroGuideStatusProviding { Container.shared.introGuideStatus() }
+    private var recovery: any DocumentRecoveryHandling { Container.shared.documentRecoveryViewModel() }
 
     @AppStorage("appColorScheme") private var storedTheme = "system"
     @State private var appInfo = AppInfo.android
@@ -62,6 +86,8 @@ extension AppInfo {
 
     /* SKIP @bridge */public func onLaunch() {
         logger.debug("onLaunch")
+        // Before the first screen is drawn, so its events are counted. Not in `onInit`: an alarm's process doesn't need it.
+        MainActor.assumeIsolated { Container.shared.analyticsConsentController().start() }
     }
 
     /* SKIP @bridge */public func onResume() {

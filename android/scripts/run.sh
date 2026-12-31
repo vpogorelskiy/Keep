@@ -4,4 +4,4 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
 gradle -p "$ANDROID_DIR/Android" installDebug --console=plain
-adb shell am start -n com.vpogorelskiy.keep/keep.module.MainActivity
+adb shell am start -n com.vpogorelskiy.keep.dev/keep.module.MainActivity

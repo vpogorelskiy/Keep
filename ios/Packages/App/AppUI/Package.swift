@@ -20,6 +20,7 @@ let package = Package(
         .package(path: "../../../../shared/Core/Icons"),
         .package(path: "../../../../shared/Support/TestSupport"),
         .package(path: "../../../../shared/Features/AboutApi"),
+        .package(path: "../../../../shared/Services/ActionAnalytics"),
         .package(path: "../../../../shared/Features/AccountsApi"),
         .package(path: "../../../../shared/Features/BudgetsApi"),
         .package(path: "../../../../shared/Features/CategoriesApi"),
@@ -48,6 +49,7 @@ let package = Package(
             dependencies: [
                 "AboutApi",
                 "AccountsApi",
+                "ActionAnalytics",
                 "Analytics",
                 "Assets",
                 "BudgetsApi",
