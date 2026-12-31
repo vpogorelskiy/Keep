@@ -154,6 +154,8 @@ isn't here: the iOS app is `ios/`.
 - SwiftUI's `\.calendar` environment value is unavailable. `environmentCalendar(_:)` (CoreUI) passes the app's calendar to
   `GraphicalDayPicker` and the custom period picker, which are Material's; SkipUI's own `DatePicker` ignores it.
 - A sheet has one height: SkipUI takes one detent and can't resize a sheet. `sheetDetents(_:androidDetent:)` names it.
+- A sheet shrinks above the system keyboard: `ignoresSafeArea(.keyboard)` does nothing. A form with a text field and
+  an on-screen keypad leaves the keypad out while the keyboard is up (`hiddenBehindKeyboard()`, CoreUI).
 - The form has no ↻ Repeat (nothing runs recurring rules here yet), its pickers have no "Add account" or "Add category",
   and a row has no Favorite action, until those screens are ported.
 - Material's `Done` key on a multi-line `TextField` submits instead of adding a line, and SwiftUI's `Layout`, `Grid` and

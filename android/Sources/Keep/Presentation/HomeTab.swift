@@ -6,7 +6,6 @@ import CoreDomain
 import CoreUI
 import CoreUtilities
 import FactoryKit
-import Favorites
 import FavoritesApi
 import SwiftUI
 
@@ -19,6 +18,7 @@ struct HomeTab: View {
     let onOpenBudget: () -> Void
     /// Opens the transaction form, filled in with the values given.
     let onAddTransaction: (AddTransactionPrefill?) -> Void
+    let onOpenFavoriteForm: (PresentedFavoriteForm) -> Void
 
     // MARK: - UI Structure
 
@@ -27,7 +27,7 @@ struct HomeTab: View {
             ScrollView {
                 // No spacing here: a hidden section takes no room, and visible ones add their own top gap.
                 VStack(alignment: .leading, spacing: 0) {
-                    HomeFavoritesSection(viewModel: FavoritesViewModel(deps: AndroidFavoritesDeps()))
+                    Container.shared.favoritesViewsFactory().buildHomeFavoritesView()
                     Container.shared.budgetsViewsFactory().buildHomeMonthCardView()
                     Container.shared.accountsViewsFactory().buildHomeBalanceCardView()
                 }
@@ -41,7 +41,7 @@ struct HomeTab: View {
             .navigationDestination(for: HomeDestination.self) { destination in
                 switch destination {
                 case .allFavorites:
-                    FavoritesScreen(viewModel: FavoritesViewModel(deps: AndroidFavoritesDeps()))
+                    Container.shared.favoritesViewsFactory().buildFavoritesListView()
                         .actionHandler(handle)
                 case .accounts:
                     // TODO(KEEP-146): show the accounts list.
@@ -54,9 +54,6 @@ struct HomeTab: View {
             case .budgetEditor:
                 BudgetEditorSheet()
                     .sheetEdgeBackground()
-            case .favoriteForm:
-                // TODO(KEEP-202): show the favorite form.
-                PlaceholderScreen(title: Strings.Common.newFavorite, icon: Icons.Favorites.heart)
             }
         }
     }
@@ -86,8 +83,10 @@ private extension HomeTab {
             onAddTransaction(nil)
         case let .tapFavorite(id):
             Task { await openTransactionForm(favoriteId: id) }
-        case .addFavorite, .editFavorite:
-            sheet = .favoriteForm
+        case .addFavorite:
+            onOpenFavoriteForm(.new())
+        case let .editFavorite(id):
+            onOpenFavoriteForm(.edit(favoriteId: id))
         case .showAllFavorites:
             path.append(HomeDestination.allFavorites)
         }
@@ -142,7 +141,6 @@ private enum HomeDestination: Hashable {
 
 private enum HomeSheet: String, Identifiable {
     case budgetEditor
-    case favoriteForm
 
     var id: String { rawValue }
 }
