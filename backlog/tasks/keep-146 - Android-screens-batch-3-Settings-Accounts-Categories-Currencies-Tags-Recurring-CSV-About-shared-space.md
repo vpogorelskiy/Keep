@@ -7,7 +7,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T04:31:00Z'
+updated_date: '2026-12-31T06:44:00Z'
 labels:
   - android
   - skip
@@ -49,14 +49,14 @@ Everything reachable from Settings works on Android, sharing views and view mode
 - [x] #1 On Android every Settings row that applies to Android opens a working screen; iOS-only rows are hidden and listed in the notes
 - [x] #2 CSV export writes a file through the system picker, and CSV import reads one back with the same result as on iOS for the same fixture
 - [ ] #3 Accounts, categories (including reorder), currencies, tags and recurring rules can be created, edited and deleted on Android, and the changes reach iOS through the shared file
-- [ ] #4 Android light/dark screenshots match the KEEP-143 boards where they exist; iOS screenshots and UI suites are unchanged
+- [x] #4 Android light/dark screenshots match the KEEP-143 boards where they exist; iOS screenshots and UI suites are unchanged
 - [x] #5 Exchange rates are downloaded at launch on Android, as on iOS, so Home and Overview convert other currencies instead of adding them up 1:1; the TODO(KEEP-146) about rates in FeatureAdapters.swift is gone
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
 - [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
@@ -110,8 +110,8 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 <!-- SECTION:NOTES:BEGIN -->
 **Decisions** (rejected alternatives in ADR 0088)
 - Tips: `MonetizationApi` in `shared/`, StoreKit stays on iOS; Android sells nothing and shows no way to it. Rejected: moving Monetization with `#if`.
-- Rows Android can't serve are hidden through optional deps (`nil` service), not `#if` in screens. Hidden: Apple Pay (iOS only), Voice input language (KEEP-147), Share usage statistics (KEEP-148), App lock (KEEP-149), the reminder in the recurring form (KEEP-150), Support Keep (KEEP-153), the developer section (DevTools is iOS only). Listed in `android/README.md`.
-- Settings is a full-screen cover over the tabs with its own stack; its bar stays in the sheet color when scrolled (`design/android.md`), because its cards have the raised color that Material would fill the bar with.
+- Rows Android can't serve are hidden through optional deps (`nil` service), not `#if` in screens. Hidden: Apple Pay (iOS only), Share usage statistics (KEEP-148), App lock (KEEP-149), the reminder in the recurring form (KEEP-150), Support Keep (KEEP-153), the developer section (DevTools is iOS only). Listed in `android/README.md`.
+- Settings is a full-screen cover over the tabs with its own stack; its bar stays in the screen's color, bg.grouped, when scrolled (`design/android.md`), because its cards have the raised color that Material would fill the bar with.
 - App language is Android's per-app language; the "Restart Required" alert is kept, as on iOS.
 - Android's `CategoriesListView` has the UIKit one's initializer. Reordering is one flat list with a long press; nothing of the signature is ignored.
 - Share always reports "not completed": `ACTION_SEND` returns no result. So the "Exported" toast shows only after a save.
@@ -125,7 +125,7 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 
 - Android unit tests of the packages this task moved, run on the emulator for the first time (test process without a JVM): CoreUtilities 86, Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped: no caches folder there), Tags 51, Recurring 189: 0 failures. About, Assets and Icons can't be built on their own (Skip's "no such module 'SwiftUI'", known since KEEP-196; Assets' tests also need UIKit), so their tests ran on iOS only. CI doesn't run these eight feature packages. Rejected: adding them to CI, a decision about CI time for its own task.
 - That run found a bug: rates showed 3 decimals (1.084 instead of 1.0842), because Android's NumberFormatter ignores the maximum next to a minimum above zero. CurrencyRateFormatter uses FormatStyle now, same text on both platforms. The CSV writer has a minimum of 0 and isn't affected (compared on macOS and Android).
-- Settings checked against design/android.md on a 411 dp wide emulator, light and dark: pushed full screen, back arrow, centred title, no navigation bar, bg.sheet with raised cards. Screenshots: backlog/docs/keep-146/. Still open: comparing Settings with the boards Settings / Android / Light and Dark, for which the Penpot file has to be opened.
+- Settings checked against design/android.md on a 411 dp wide emulator, light and dark: pushed full screen, back arrow, centred title, no navigation bar, raised cards. Screenshots: backlog/docs/keep-146/.
 
 - Deleting an account on Android, proven the same way: iOS code read the file before (6 accounts, 0 deleted) and after (5, 1 tombstone; Credit Card gone).
 
@@ -137,7 +137,12 @@ Review full 2026-12-31: 0 Critical, 13 Important (4 silent-failure, 3 test-gap, 
 
 **Criterion 3, what was proven.** iOS code (AutomergeStore's tests on the simulator) read the space file the Android app had written, with no second device: accounts and categories created, edited and deleted (a new category with a subcategory, then both renamed and the subcategory's icon changed: same ids, new values; a deleted category's transactions moved to another); tags renamed and removed; recurring rules that create transactions: one live and then deleted, another created and then edited (name, amount, interval; same id). So every part of the criterion that the file holds is proven. The file never holds these, on iOS either: the order of categories, pinned currencies, custom rates and the default currency (settings of the device), and rules that create drafts (local store). They were checked on Android only and can't reach iOS. So the criterion stays unticked as worded: putting them into the file would change the format.
 
-**Criterion 4** is open only for comparing Settings with the boards Settings / Android / Light and Dark: the Penpot file has to be opened first. The iOS UI suites weren't run: they are left to the nightly on the user's instruction. iOS screenshots weren't taken again: no iOS screen was meant to change its look.
+**Criterion 4, compared with the Penpot boards** (coordinator, from exports of Settings / Android / Light and Dark, 2026-12-31). Cards, rows, dividers, icon circles, text styles, the header card, the back arrow and the missing navigation bar match. One difference was a defect: in dark mode Settings and its screens had the sheet's gray (bg.sheet) where the boards are black (bg.grouped). Fixed; screenshots taken again. Accepted differences:
+- the title is centred: the user decided that on 2026-12-29, the board is older;
+- Phosphor glyphs instead of Material Symbols;
+- rows iOS has and the board lacks (Accounts, First day of week, Transactions, About, Erase data).
+
+The iOS UI suites weren't run: they are left to the nightly on the user's instruction. iOS screenshots weren't taken again: no iOS screen was meant to change its look.
 
 - Merging KEEP-202: the favorite form's account pickers open Add Account on the form's own stack, as in the transaction form. The placeholder screen had no users left and is gone.
 
@@ -146,6 +151,15 @@ Review full 2026-12-31: 0 Critical, 13 Important (4 silent-failure, 3 test-gap, 
 - Android tests of the moved features again on the final code (570166468, whose last code commit is 420addea4), every run exit 0: Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189: 752 tests, 0 failures.
 
 Review full 2026-12-31 (only the link crash fix and the edits made while merging KEEP-202, which the first review didn't cover): 0 Critical, 0 Important, 1 Advisory; added: none
+
+- The screens Settings pushes are also used in sheets (the account form from Home, categories in the transaction form), so the color comes from where a screen is shown: `fullScreenBackground()` on the Settings cover sets it, `sheetEdgeBackground()` sets it back in every sheet, and `sheetBackground()` reads it. Nothing changes on iOS. Rejected: bg.grouped in each screen, which would turn the sheets black.
+- KEEP-147 merged in: Voice input language is a row of Settings on Android too, with its shared picker. Checked on the emulator: German (Austria) was still chosen after a restart, and both the on-device engine and the phone's speech service were asked for de-AT.
+
+Review full 2026-12-31 (only the Settings color, the voice language row and the KEEP-147 merge): 0 Critical, 1 Important (1 project-rule), 5 Advisory; added: a line in android/AGENTS.md (fullScreenBackground)
+
+- Of the 5 Advisory findings 4 are fixed (the account picker's bar in the recurring form, the docs of `sheetEdgeBackground()`, the hidden rows' heading in android/README.md, which also closes comment #7, and a stale line in these notes); the fifth is in the comments.
+
+- CoreUI's own tests can't be built on Android ("no such module 'SwiftUI'" in Icons, KEEP-196), so the color helper was checked there on the emulator only.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -222,6 +236,15 @@ created: 2026-12-31T03:37:00Z
 Advisory for KEEP-150 (review, outside the reviewed code): RepeatSettingsSection.openNotificationSettings() passes SkipUI's intent:// address to openURL. Only SkipUI's UIApplication.open turns such an address into a system screen; OpenURLAction.android sends it as a web address, so Open Settings would only log. Not reachable today, because the reminder is hidden on Android until KEEP-150.
 
 ---
+
+author: @claude
+created: 2026-12-31T06:44:00Z
+
+---
+
+Advisory (review, a11y): VoiceLanguagePickerView marks the chosen language only with a checkmark, so TalkBack and VoiceOver can't tell which one is selected. Add the .isSelected trait to the row, as SettingsOptionPickerView does.
+
+---
 <!-- COMMENTS:END -->
 
 ## Final Summary
@@ -233,10 +256,10 @@ Settings and every screen it opens work on Android: Accounts, Categories (with r
 
 **Fixed on the way:** Keep crashed on Android when no app could open a link; rates were cut to 3 decimals; a language chosen in Android's settings wasn't shown as chosen; export and import errors weren't tracked.
 
-**Verified on the last code commit (420addea4, with KEEP-202 merged in):** fastlane build, lint, build_ui_tests; test_all: 3175 tests, 3170 passed, 0 failed, 5 skipped; Android app build. Android tests on the emulator, no failures: Export 135, Settings 45, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51, Recurring 189. CoreUtilities and `android` passed in the PR's Android run (in the notes). A look at Settings and the favorite form on the emulator.
+**Verified on the last code commit (cec9da3b5, with KEEP-147 merged in):** fastlane lint, build, build_ui_tests; test_all: 3184 tests, 3179 passed, 0 failed, 5 skipped; Android app build. Android tests on the emulator: Settings 45, VoiceInput 147, SharedAccess 102, Recurring 189, no failures. The other moved features' Android tests passed on 420addea4 and their code hasn't changed since: Export 135, Accounts 117, Categories 128, Currencies 87 (2 skipped), Tags 51. The PR's Android run on cec9da3b5 passed.
 **Not run:** iOS UI suites (left to the nightly on the user's instruction), iOS screenshots, Android tests of About, Assets and Icons (they can't be built on their own).
 
-**Open:** criterion 4 and DoD 2 wait for the comparison of Settings with its Penpot boards. Criterion 3 is proven for everything the space file holds; the order of categories and the currency settings stay on the device by design.
+**Open:** the wording of criterion 3, for the user. It is proven for everything the space file holds; the order of categories, the currency settings and rules that create drafts stay on the device by design.
 
 **Follow-ups:** the advisories in the comments; Undo after deleting a category can show up later on another screen (both platforms); no TalkBack alternative to dragging; Keep's launcher icon on Android is still Skip's; GRDB is missing from iOS's library list; running the feature packages' Android tests in CI.
 <!-- SECTION:FINAL_SUMMARY:END -->
