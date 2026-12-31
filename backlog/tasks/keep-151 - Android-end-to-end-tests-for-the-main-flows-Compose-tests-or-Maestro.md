@@ -1,11 +1,11 @@
 ---
 id: KEEP-151
 title: Android end-to-end tests for the main flows (Compose tests or Maestro)
-status: In Progress
+status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:29:00Z'
-updated_date: '2026-12-31T09:03:00Z'
+updated_date: '2026-12-31T12:09:00Z'
 labels:
   - android
   - skip
@@ -43,17 +43,17 @@ The 46 XCUITest files don't run on Android. The ~329 accessibility identifiers c
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 End-to-end tests cover the flows in scope and pass on an emulator, starting from seeded fixtures
-- [ ] #2 The tests find elements by the shared accessibility identifiers
-- [ ] #3 One command runs them locally and CI runs them (per PR or nightly, as decided); android/AGENTS.md or a skill explains how to write and run them
+- [x] #1 End-to-end tests cover the flows in scope and pass on an emulator, starting from seeded fixtures
+- [x] #2 The tests find elements by the shared accessibility identifiers
+- [x] #3 One command runs them locally and CI runs them (per PR or nightly, as decided); android/AGENTS.md or a skill explains how to write and run them
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [ ] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
+- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
+- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -79,3 +79,93 @@ The 46 XCUITest files don't run on Android. The ~329 accessibility identifiers c
 - #3: `android/scripts/e2e.sh`; the workflow's run on the PR; android/AGENTS.md section.
 - Release build: `run-as` is refused for the release APK, and the app sources hold no fixture code.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Review light 2026-12-31: 0 Critical, 4 Important (1 comments, 1 project-rule, 1 state, 1 test-gap), 5 Advisory; added: none (each needs judgment)
+
+Decisions (2026-12-31):
+- Maestro, not Compose UI tests (ADR 0092, with the trial on App lock).
+- Fixtures are committed space files copied into the debug app with adb run-as. Rejected: an iOS-like launch argument (a switch inside the app) and data created through the UI. Release proof: the release APK installed on the emulator answers run-as with "package not debuggable", its manifest has no debuggable flag, it holds no fixture, and app sources have no fixture code. No App lock code changed.
+- The fixtures have fixed dates, so the flows select All time.
+- CI runs after a merge into skip and nightly, per PR only when the test tooling changes: the APK job takes about 45 minutes on the Mac runner. The Mac nightly is untouched. The schedule trigger only starts working once the workflow is on main (KEEP-141).
+- App lock is proven with a PIN as the device credential. A fingerprint is not covered.
+- No retries and no ANR-dialog suppression: a failure is reported.
+- Deleted-row and tab identifiers were added in the views; iOS keeps its identifiers.
+Follow-ups:
+- On a heavily loaded host the debug app can miss Android 5 s input deadline during startup ("Keep isn't responding"); traces show main-thread DI resolution in one case and first composition in another.
+- android/Sources/Keep/KeepApp.swift prints a non-fatal compile error (NSNotification.Name.appDidEnterBackground, not guarded for Android) in every build, since KEEP-149.
+- SkipUI drops accessibility identifiers inside alerts (tag editor) and on swipe buttons; swipe buttons in Accounts, Recurring and Apple Pay screens are not labelled yet.
+- android.yml does not run shared/Features/Recurring tests: test.sh on that package fails with "no such module SwiftUI", so it was not a one-line addition (KEEP-150 review).
+
+DoD: the iOS UI suites are left to the nightly runs, on the user's instruction; they were compiled with build_ui_tests. No screen changes its look, so no screenshots. Shared/Core/CoreUI and Features/Transactions tests run on iOS only (their Android test build fails; neither is in android.yml).
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T10:26:00Z
+
+---
+
+Review advisory (android/scripts/e2e.sh): --repeat is not validated; 0 or an empty value runs no flow and exits 0. Require a positive number.
+
+---
+
+author: @claude
+created: 2026-12-31T10:26:00Z
+
+---
+
+Review advisory (android/e2e/subflows/cancel-prompt.yaml): the repeat loop has no "times" limit, so a prompt that Back no longer closes hangs the flow until the job timeout.
+
+---
+
+author: @claude
+created: 2026-12-31T10:26:00Z
+
+---
+
+Review advisory (.github/workflows/android-e2e.yml): e2e/output is uploaded on failure() only, so a job cancelled by timeout-minutes leaves no Maestro logs.
+
+---
+
+author: @claude
+created: 2026-12-31T10:26:00Z
+
+---
+
+Review advisory (android/scripts/e2e.sh): cleanup sets the three animation scales to 1 instead of the values they had before.
+
+---
+
+author: @claude
+created: 2026-12-31T10:26:00Z
+
+---
+
+Review advisory (android/README.md): the table of opt-in tests does not list EndToEndFixtureRecorder.testRecordFixtures.
+
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Android end-to-end tests: seven Maestro flows (first launch and a new space, add, edit and delete, search, open a shared file, Settings round trip, App lock with a device PIN), two committed space fixtures, one command (android/scripts/e2e.sh) and a GitHub workflow (android-e2e.yml). ADR 0092 records Maestro over Compose UI tests. The app changes are accessibility identifiers only.
+
+Verified on 909aa2261: fastlane lint, build, build_ui_tests; unit tests 3201 passed, 0 failed, 5 skipped; android/scripts/build.sh; Android tests 149 run, 1 skipped, 0 failed; GitHub "Android" and "Android end-to-end" (7 flows on an x86_64 emulator) passed. Last local set of three rounds: 21 passed, 0 failed.
+
+Every end-to-end failure seen on the way:
+- 7c06d84cb, loaded Mac: 19/2 (open-shared-file, add-transaction: "Keep isn't responding" at startup). Repeat on a quiet Mac: 21/0.
+- 52b53d647, loaded Mac: 6/1 (open-shared-file, same dialog).
+- 7c06d84cb on GitHub: 0/7, the APK had no x86_64 libraries (fixed with SKIP_EXPORT_ARCHS). The next run's APK job was never picked up by a runner.
+- 28690ff94: stopped in round 2 after 12 passes on the new fixture size check: adb exec-in returned before the file was written (fixed in 909aa2261).
+- 909aa2261, load average above 200: 19/2 (edit-and-delete-transaction: the swipe did not open the row; first-launch: "Keep isn't responding"). Repeat on a quiet Mac, same code: 21/0.
+
+Release proof: the release APK (built from 52b53d647; app/build.gradle.kts unchanged since) refuses run-as ("package not debuggable"), its manifest has no debuggable flag and it holds no fixture; the app sources have no fixture or test switch. App lock code is unchanged.
+
+UI suites (iOS) are left to the nightly runs, on the user's instruction. The schedule trigger of the new workflow only starts once it is on main.
+<!-- SECTION:FINAL_SUMMARY:END -->

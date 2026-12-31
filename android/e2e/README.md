@@ -13,8 +13,9 @@ android/scripts/e2e.sh --repeat 3           # the whole set three times in a row
 - The first run downloads the pinned Maestro CLI (about 350 MB) into `~/Library/Caches/Keep-maestro/`; it needs Java 17+.
 - A failed flow leaves Maestro's log, screenshots and logcat in `output/<round>/<flow>/`. With App lock on the
   screenshots are blank (`FLAG_SECURE`): check state, not pictures.
-- About 9 minutes for the whole set on an Apple Silicon Mac that is also building other things, without the
-  build.
+- About 6 minutes for the whole set on an idle Apple Silicon Mac, without the build.
+- On a heavily loaded machine (another build running) a flow can fail with "Keep isn't responding" or a gesture can
+  be lost. Such a failure is reported like any other; run the set again when the machine is idle.
 
 ## The flows
 
