@@ -1,11 +1,11 @@
 ---
 id: KEEP-201
 title: 'Android: format dates and numbers in the device language'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T17:27:00Z'
-updated_date: '2026-12-31T00:44:00Z'
+updated_date: '2026-12-31T01:02:00Z'
 labels:
   - android
   - skip
