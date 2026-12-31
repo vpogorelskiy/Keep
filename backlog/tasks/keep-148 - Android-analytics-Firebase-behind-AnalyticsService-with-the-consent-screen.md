@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T11:02:00Z'
+updated_date: '2026-12-31T11:08:00Z'
 labels:
   - android
   - skip
@@ -154,4 +154,129 @@ Added "Firebase Android SDK" (Apache 2.0) to Android's list. The Analytics libra
 | Financial info (amounts, purchases), Contacts, Files, Messages, Photos, Audio, Personal info | no | amounts and names never leave the device; nothing is sold on Android |
 - Audio: voice input goes to the phone's own speech service on the user's command, not to Keep's developer: not declared as collected. The exchange-rate request holds only a currency code.
 - Advertising ID declaration (App content): **no**, the app doesn't use it.
+
+Review full 2026-12-31: 0 Critical, 11 Important (4 comments, 3 project-rule, 2 test-gap, 1 silent-failure, 1 privacy), 13 Advisory; added: UsageReporting in the lint, raw-color and style checks; ActionAnalytics and the Android app in the paths of analytics.md
+All Important ones are fixed. One is fixed by a comment only: the crash filter in Kotlin has an `if (isReporting)`, but Swift passes the value and its tests cover it, so Kotlin decides nothing.
+Privacy policy, second change: Google Play can show crash reports of the app when the user shares diagnostics with Google; now stated in all 21 languages, next to the sentence on Apple's.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, state): `AndroidAnalyticsService` keeps `collecting`, `isStarted` and `hasLeftovers` as separate flags; one enum would rule out impossible combinations.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, concurrency): `track` and `recordError` check the flag and call the SDK outside the lock, so an event from another thread can land just after switching off. The next launch without consent deletes it.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, privacy): `ErrorReport` could take an `Error` and go through `ReportableError` itself, so its type guarantees that only domain and code are in it.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, state): `ReportingSDK.start()` could return a handle with the calls that need a started SDK, so the compiler checks the order.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, state): `PresentedTransactionForm` pairs form and analytics screen by hand; static factories, as in `PresentedFavoriteForm`, would do it in one place.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, other): `trackSheetDismissal` is at the call site for some sheets and inside the sheet for others; pick one.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, test-gap): no test reaches the `analyticsConsentController().start()` call in `KeepAppDelegate.onLaunch`, because the app module has no test target. Checked on the emulator only.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, test-gap): nothing checks the manifest automatically (removed start-up provider and ad permissions, collection off by default). A small check of the merged manifest in CI would.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, test-gap): `.github/workflows/android.yml` does not run the tests of Core/Analytics, Features/IntroGuide and Services/ActionAnalytics on Android.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, silent-failure): a malformed google-services.json fails the Gradle build with a bare cast error; naming the file would help. A broken Release file also stops debug builds.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, other): no app passes `usageStatistics: nil` to `AboutViewsFactoryImpl` any more; the optional and its branches can go.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, project-rule): `KeepRootView` resolves `Container.shared.analyticsService()` in a view, as iOS `AppRootView` does, although `analytics.md` forbids it in views; the rule should name the root view as the exception.
+
+---
+
+author: @claude
+created: 2026-12-31T11:08:00Z
+
+---
+
+Advisory (review, privacy; there before this task): the privacy policy still introduces the app as one for iPhone and speaks of iCloud, Apple backups and the iPhone settings only. It needs an Android pass in all languages before the first public Android release (KEEP-152).
+
+---
+<!-- COMMENTS:END -->
