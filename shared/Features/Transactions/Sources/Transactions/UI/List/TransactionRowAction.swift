@@ -56,7 +56,8 @@ enum TransactionRowAction: Identifiable, Equatable {
         switch self {
         case .favorite: UITestIdentifiers.Transactions.swipeFavorite
         case .skip: UITestIdentifiers.Transactions.swipeSkip
-        case .confirm, .copy, .delete: nil
+        case .delete: UITestIdentifiers.Transactions.swipeDelete
+        case .confirm, .copy: nil
         }
     }
 

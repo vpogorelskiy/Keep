@@ -23,6 +23,7 @@ struct AddButton: View {
             .tapAndHold(
                 label: Strings.Common.add,
                 holdLabel: ShellStrings.voiceTransaction,
+                identifier: UITestIdentifiers.TabBar.add,
                 onTap: onTap,
                 onHold: onHold
             )
@@ -40,11 +41,14 @@ private extension View {
     func tapAndHold(
         label: String,
         holdLabel: String,
+        identifier: String,
         onTap: @escaping () -> Void,
         onHold: @escaping () -> Void
     ) -> some View {
         #if os(Android)
-        return composeModifier { TapAndHoldModifier(label: label, holdLabel: holdLabel, onTap: onTap, onHold: onHold) }
+        return composeModifier {
+            TapAndHoldModifier(label: label, holdLabel: holdLabel, identifier: identifier, onTap: onTap, onHold: onHold)
+        }
         #else
         return self
         #endif
@@ -57,26 +61,36 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 
 struct TapAndHoldModifier: ContentModifier {
     let label: String
     let holdLabel: String
+    let identifier: String
     let onTap: () -> Void
     let onHold: () -> Void
 
     // The generated memberwise bridge passes the closures as non-escaping.
-    init(label: String, holdLabel: String, onTap: @escaping () -> Void, onHold: @escaping () -> Void) {
+    init(
+        label: String,
+        holdLabel: String,
+        identifier: String,
+        onTap: @escaping () -> Void,
+        onHold: @escaping () -> Void
+    ) {
         self.label = label
         self.holdLabel = holdLabel
+        self.identifier = identifier
         self.onTap = onTap
         self.onHold = onHold
     }
 
-    // SKIP INSERT: @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    // SKIP INSERT: @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
     func modify(view: any View) -> any View {
         ComposeView { context in
             Box(modifier: context.modifier
@@ -87,7 +101,11 @@ struct TapAndHoldModifier: ContentModifier {
                     onLongClick: { onHold() },
                     onClick: { onTap() }
                 )
-                .semantics { contentDescription = label }
+                .semantics {
+                    contentDescription = label
+                    testTagsAsResourceId = true
+                }
+                .testTag(identifier)
             ) {
                 // The glyph would add its own name.
                 Box(modifier: Modifier.clearAndSetSemantics { }) {

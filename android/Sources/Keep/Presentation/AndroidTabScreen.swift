@@ -33,6 +33,7 @@ struct AndroidTabScreen<Content: View>: View {
                                 .foregroundStyle(AppColors.Text.primary)
                         }
                         .accessibilityLabel(Text(Strings.Common.settings))
+                        .accessibilityIdentifier(UITestIdentifiers.Navigation.settingsButton)
                     }
                 }
         }
