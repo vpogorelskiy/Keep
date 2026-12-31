@@ -1,13 +1,15 @@
+import Assets
 import CoreUI
+import CoreUtilities
 import Foundation
 import SkipFuse
 import SwiftUI
 
 /// A logger for the Keep module.
-let logger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "Keep")
+let logger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", category: "Keep")
 
 /// Where the shared packages' log lines go (`AndroidLogBackend`). Declared here because `Logger` there is CoreUtilities'.
-let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", category: "General")
+let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", category: "General")
 
 /// The shared top-level view for the app, loaded from the platform-specific App delegates below.
 ///
@@ -19,10 +21,20 @@ let sharedCodeLogger: Logger = Logger(subsystem: "com.vpogorelskiy.keep", catego
     public var body: some View {
         MainTabView()
             .environment(\.platformPresenters, AndroidPlatformPresenters())
+            .environment(\.appInfo, appInfo)
+            .preferredColorScheme(AppColorScheme(rawValue: storedTheme)?.colorScheme)
             .task {
                 await AndroidLaunchTasks.shared.run()
             }
     }
+
+    @AppStorage("appColorScheme") private var storedTheme = "system"
+    @State private var appInfo = AppInfo(
+        name: AppConstants.name,
+        shortVersion: InstalledVersion().name(),
+        build: InstalledVersion().build(),
+        icon: Image("AppIcon", bundle: .module)
+    )
 }
 
 /// Global application delegate functions.

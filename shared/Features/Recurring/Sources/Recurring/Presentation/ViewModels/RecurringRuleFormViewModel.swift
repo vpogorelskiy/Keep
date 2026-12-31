@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import AccountsApi
 import Analytics
 import Assets
@@ -19,7 +22,7 @@ public protocol RecurringRuleFormViewModelDeps {
     var observeAccountsUseCase: ObserveAccountsUseCase { get }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { get }
     var recurringOccurrences: any RecurringOccurrencesRunning { get }
-    var recurringReminders: any RecurringRemindersScheduling { get }
+    var recurringReminders: (any RecurringRemindersScheduling)? { get }
     var analytics: any AnalyticsService { get }
     /// Tells the Recurring list underneath why the form closed without opening its rule.
     var feedback: RecurringRulesFeedback { get }

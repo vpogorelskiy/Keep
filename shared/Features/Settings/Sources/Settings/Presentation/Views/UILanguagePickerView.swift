@@ -36,7 +36,7 @@ struct UILanguagePickerView: View {
                 }
             }
         }
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .navigationTitle(Strings.Settings.uiLanguagePickerTitle)
         .navigationBarTitleDisplayMode(.inline)
     }

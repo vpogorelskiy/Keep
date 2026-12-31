@@ -38,6 +38,7 @@ let package = Package(
         .package(path: "../../../../shared/Features/VoiceInputApi"),
         .package(path: "../../../../shared/Features/WalletPaymentsApi"),
         .package(path: "../../Services/Monetization"),
+        .package(path: "../../../../shared/Services/MonetizationApi"),
         .package(path: "../../../../shared/Services/StorageApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
@@ -62,6 +63,7 @@ let package = Package(
                 "Icons",
                 "IntroGuideApi",
                 "Monetization",
+                "MonetizationApi",
                 "OverviewApi",
                 "RecurringApi",
                 "SettingsApi",

@@ -41,6 +41,16 @@ public protocol PlatformPresenters {
         onPick: @escaping (URL) -> Void
     ) -> AnyView
 
+    /// Returns a view that presents the system picker for reading one file.
+    ///
+    /// `onPick` gets a copy of the picked file under its own name, which the next pick replaces, or why it
+    /// couldn't be read. It doesn't run when the user closes the picker. Only Android uses it: iOS has SwiftUI's
+    /// `fileImporter`.
+    func importPicker(
+        isPresented: Binding<Bool>,
+        onPick: @escaping (Result<URL, Error>) -> Void
+    ) -> AnyView
+
     /// Returns a view that presents a full-screen document browser for opening one document.
     ///
     /// A tap on a document asks `confirmation` first; `onOpen` runs only after the user confirms.
@@ -63,15 +73,14 @@ public protocol PlatformPresenters {
     ) -> AnyView
 }
 
-/// What a platform without an implementation of its own shows. Android uses both; iOS has its own.
+/// What a platform without an implementation of its own shows.
 public extension PlatformPresenters {
-    /// Logs a fault and closes at once: Android has no share sheet yet.
-    func shareSheet(
-        fileURL: URL,
+    /// Logs a fault and closes at once: only Android's screens ask for it.
+    func importPicker(
         isPresented: Binding<Bool>,
-        onComplete: @escaping (Bool) -> Void
+        onPick: @escaping (Result<URL, Error>) -> Void
     ) -> AnyView {
-        AnyView(MissingPresenterView(name: "share sheet", isPresented: isPresented))
+        AnyView(MissingPresenterView(name: "import picker", isPresented: isPresented))
     }
 
     /// SwiftUI's own popover, or a sheet on Android, where SkipUI offers popovers only on tab content.
@@ -170,6 +179,14 @@ private struct PlatformPresentersKey: EnvironmentKey {
 
 /// Stands in until the root sets the platform's presenters.
 private struct MissingPlatformPresenters: PlatformPresenters {
+    func shareSheet(
+        fileURL: URL,
+        isPresented: Binding<Bool>,
+        onComplete: @escaping (Bool) -> Void
+    ) -> AnyView {
+        AnyView(MissingPresenterView(name: "share sheet", isPresented: isPresented))
+    }
+
     func exportPicker(
         item: Binding<URL?>,
         onExported: @escaping (URL) -> Void,

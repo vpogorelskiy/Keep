@@ -69,6 +69,7 @@ public struct AddCategoryScreen: View {
                 CategoryDeletionSheet(categoryId: id) {
                     didDelete = true
                 }
+                .sheetEdgeBackground()
             }
         }
         .onChange(of: viewModel.state) { _, state in

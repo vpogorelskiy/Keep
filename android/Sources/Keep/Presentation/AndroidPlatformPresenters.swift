@@ -1,10 +1,25 @@
 import CoreUI
 import SwiftUI
 
-/// The Android presenters: the system's document pickers (ADR 0082, 0086).
+/// The Android presenters: the system's document pickers and share sheet (ADR 0082, 0086).
 ///
-/// `KeepRootView` sets it as `platformPresenters`. The share sheet and the popover are CoreUI's defaults for Android.
+/// `KeepRootView` sets it as `platformPresenters`. The popover is CoreUI's default for Android.
 struct AndroidPlatformPresenters: PlatformPresenters {
+    func shareSheet(
+        fileURL: URL,
+        isPresented: Binding<Bool>,
+        onComplete: @escaping (Bool) -> Void
+    ) -> AnyView {
+        AnyView(ShareSheetView(fileURL: fileURL, isPresented: isPresented, onComplete: onComplete))
+    }
+
+    func importPicker(
+        isPresented: Binding<Bool>,
+        onPick: @escaping (Result<URL, Error>) -> Void
+    ) -> AnyView {
+        AnyView(ImportPickerView(isPresented: isPresented, onPick: onPick))
+    }
+
     func exportPicker(
         item: Binding<URL?>,
         onExported: @escaping (URL) -> Void,

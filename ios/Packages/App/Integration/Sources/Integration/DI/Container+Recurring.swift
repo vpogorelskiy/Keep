@@ -20,7 +20,7 @@ private struct ContainerRecurringViewsFactoryDeps: RecurringViewsFactoryImplDeps
     var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
     var tagsViewsFactory: TagsViewsFactory { Container.shared.tagsViewsFactory() }
     var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrencesService() }
-    var recurringReminders: any RecurringRemindersScheduling { Container.shared.recurringReminderScheduler() }
+    var recurringReminders: (any RecurringRemindersScheduling)? { Container.shared.recurringReminderScheduler() }
 }
 
 /// The generator and Save with Repeat write rules, drafts and transactions (through Transactions' use

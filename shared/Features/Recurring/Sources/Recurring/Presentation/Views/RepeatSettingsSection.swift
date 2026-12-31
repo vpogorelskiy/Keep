@@ -5,7 +5,6 @@ import CoreUI
 import CoreUtilities
 import RecurringApi
 import SwiftUI
-import UIKit
 
 /// The cards of the Repeat sheet (Penpot "Recurring Transactions").
 ///
@@ -66,11 +65,13 @@ public struct RepeatSettingsSection<ScheduleHeader: View>: View {
                             .accessibilityIdentifier(UITestIdentifiers.Repeat.keepFootnote)
                     }
                 }
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    optionsCard
-                    if let optionsFootnote = viewModel.optionsFootnote {
-                        footnote(optionsFootnote, isWarning: viewModel.isOptionsFootnoteWarning)
-                            .accessibilityIdentifier(UITestIdentifiers.Repeat.optionsFootnote)
+                if viewModel.showsReminder {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        optionsCard
+                        if let optionsFootnote = viewModel.optionsFootnote {
+                            footnote(optionsFootnote, isWarning: viewModel.isOptionsFootnoteWarning)
+                                .accessibilityIdentifier(UITestIdentifiers.Repeat.optionsFootnote)
+                        }
                     }
                 }
             }
@@ -82,7 +83,7 @@ public struct RepeatSettingsSection<ScheduleHeader: View>: View {
         }
         .onChange(of: viewModel.isOptionsFootnoteWarning) { _, isWarning in
             if isWarning, let warning = viewModel.optionsFootnote {
-                AccessibilityNotification.Announcement(warning).post()
+                AccessibilityAnnouncement.post(warning)
             }
         }
         .alert(Strings.Recurring.notificationsOffTitle, isPresented: $viewModel.isNotificationsOffAlertPresented) {
@@ -253,7 +254,8 @@ private extension RepeatSettingsSection {
         DatePicker(
             Strings.Recurring.endDate,
             selection: Binding(get: { endDate }, set: { viewModel.setEndDate($0) }),
-            in: viewModel.earliestEndDate...,
+            // Closed, because SkipUI has no picker for an open range.
+            in: viewModel.earliestEndDate...Date.distantFuture,
             displayedComponents: [.date]
         )
         .font(AppFonts.body)
@@ -335,7 +337,7 @@ private extension RepeatSettingsSection {
 
 /// A switch row's title: primary text, tertiary while the switch is disabled (Keep: Amount while
 /// Account is off).
-private struct ToggleRowTitle: View {
+struct ToggleRowTitle: View {
     // MARK: - Public Variables
 
     let title: String
@@ -359,7 +361,7 @@ private struct ToggleRowTitle: View {
 /// Title on the left, the menu's value and ⌃⌄ on the right: secondary text, or the accent color for
 /// an accented value while enabled. The color is set explicitly, since a `Menu` label otherwise takes
 /// the accent tint.
-private struct MenuRowLabel: View {
+struct MenuRowLabel: View {
     // MARK: - Public Variables
 
     let title: String

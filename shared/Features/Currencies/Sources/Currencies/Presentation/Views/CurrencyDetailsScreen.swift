@@ -30,7 +30,7 @@ public struct CurrencyDetailsScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
         .background(AppColors.Background.sheet)
         .scrollDismissesKeyboard(.interactively)
@@ -178,7 +178,8 @@ public struct CurrencyDetailsScreen: View {
                         iconLabel(account.name, icon: Icons.Currencies.account)
                         Spacer(minLength: Spacing.xs)
                         Text(account.totalBalance.decimal.formatted(.currency(code: account.currencyCode)))
-                            .font(AppFonts.body.monospacedDigit())
+                            .font(AppFonts.body)
+                            .monospacedDigit()
                             .foregroundStyle(AppColors.Text.secondary)
                             .lineLimit(1)
                     }

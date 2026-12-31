@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UniformTypeIdentifiers)
+import UniformTypeIdentifiers
+#endif
 
 public extension View {
     /// Presents the system share sheet for `fileURL` while `isPresented` is `true`.
@@ -47,6 +50,43 @@ public extension View {
         modifier(PlatformPresenterModifier { presenters in
             presenters.exportPicker(item: item, onExported: onExported, onFailed: onFailed)
         })
+    }
+
+    /// Lets the user save `item`'s file where they choose, while `item` isn't `nil`, and sets it to `nil` afterwards.
+    ///
+    /// iOS shows the share sheet, whose Save to Files does it, and Android its picker for a new document.
+    /// `onComplete` gets whether the file left the app and runs before `item` is cleared. `onFailed` runs instead
+    /// when the file couldn't be saved, which iOS never reports.
+    func saveFileSheet(
+        item: Binding<URL?>,
+        onComplete: @escaping (Bool) -> Void = { _ in },
+        onFailed: @escaping (Error) -> Void
+    ) -> some View {
+        #if os(Android)
+        exportFileSheet(item: item, onExported: { _ in onComplete(true) }, onFailed: onFailed)
+        #else
+        shareFileSheet(item: item, onComplete: onComplete)
+        #endif
+    }
+
+    /// Lets the user pick a CSV or another text file to read, while `isPresented` is `true`.
+    ///
+    /// Android's picker offers every file, because storage providers disagree on the type of a CSV file.
+    func textFileImporter(
+        isPresented: Binding<Bool>,
+        onPick: @escaping (Result<URL, Error>) -> Void
+    ) -> some View {
+        #if os(Android)
+        modifier(PlatformPresenterModifier { presenters in
+            presenters.importPicker(isPresented: isPresented, onPick: onPick)
+        })
+        #else
+        fileImporter(
+            isPresented: isPresented,
+            allowedContentTypes: [.commaSeparatedText, .plainText],
+            onCompletion: onPick
+        )
+        #endif
     }
 
     /// Presents the system picker for opening one document of `type` in place, while `isPresented` is `true`.

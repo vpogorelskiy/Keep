@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Assets
 import CoreUI
 import CoreUtilities
@@ -116,6 +119,13 @@ final class ExportTransactionsViewModel {
         if completed, let count = summary?.transactionCount {
             toast = Toast(message: Strings.Export.exportedToast(count: count), icon: Icons.Export.toastDone)
         }
+    }
+
+    /// The exported file couldn't be written where the user wanted it (Android).
+    func savingFailed(_ error: Error) {
+        Logger.shared.error("Saving the exported CSV failed: \(error)")
+        clearExportedFile()
+        exportError = Strings.Export.exportFailedMessage
     }
 
     func clearExportedFile() {

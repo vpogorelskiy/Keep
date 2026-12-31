@@ -34,7 +34,7 @@ public struct CurrenciesScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
         .background(AppColors.Background.sheet)
         .overlay {
@@ -45,11 +45,7 @@ public struct CurrenciesScreen: View {
         .accessibilityIdentifier(UITestIdentifiers.Currencies.list)
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(
-            text: $viewModel.searchQuery,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Strings.Currencies.searchPlaceholder
-        )
+        .pinnedSearchField(text: $viewModel.searchQuery, prompt: Strings.Currencies.searchPlaceholder)
         .task { await viewModel.observe() }
     }
 

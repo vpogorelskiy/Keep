@@ -1,11 +1,12 @@
 import Analytics
-import MonetizationApi
 import SwiftUI
 
 public extension View {
-    /// Presents the donation sheet (Support Keep) as a sheet of its own. `source` says where it was opened
-    /// from, for analytics. Over the Settings sheet this is a documented exception to "no sheet on a
-    /// sheet" (navigation rules, ADR 0045).
+    /// Presents the donation sheet (Support Keep) as a sheet of its own.
+    ///
+    /// Over the Settings sheet this is a documented exception to "no sheet on a sheet" (ADR 0045).
+    ///
+    /// - Parameter source: Where it was opened from, for analytics.
     func donationSheet(
         isPresented: Binding<Bool>,
         source: AnalyticsDonationSource
@@ -14,7 +15,7 @@ public extension View {
     }
 }
 
-private struct DonationSheetModifier: ViewModifier {
+struct DonationSheetModifier: ViewModifier {
     // MARK: - Constructors
 
     init(
@@ -30,11 +31,8 @@ private struct DonationSheetModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $isPresented, onDismiss: trackDismissal) {
-                DonationScreen(viewModel: DonationViewModel(
-                    deps: DonationViewModelDepsImpl(donationService: donationService, analytics: analytics),
-                    source: source
-                ))
-                .presentationDetents([.large])
+                donationViewsFactory.buildDonationView(source: source)
+                    .presentationDetents([.large])
             }
             .onChange(of: isPresented) { _, isPresented in
                 if isPresented { analytics.track(.donationOpened(source: source)) }
@@ -47,8 +45,8 @@ private struct DonationSheetModifier: ViewModifier {
     private let source: AnalyticsDonationSource
     @Environment(\.analyticsService)
     private var analytics: any AnalyticsService
-    @Environment(\.donationService)
-    private var donationService: any DonationService
+    @Environment(\.donationViewsFactory)
+    private var donationViewsFactory: any DonationViewsFactory
 }
 
 // MARK: - Private Methods
@@ -57,9 +55,4 @@ private extension DonationSheetModifier {
     func trackDismissal() {
         analytics.track(.sheetDismissed(screen: .donation))
     }
-}
-
-private struct DonationViewModelDepsImpl: DonationViewModelDeps {
-    let donationService: any DonationService
-    let analytics: any AnalyticsService
 }

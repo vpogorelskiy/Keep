@@ -264,7 +264,7 @@ struct ImportWarningRow: View {
 }
 
 /// One determinate bar and Cancel, while the import writes.
-private struct ImportProgressContent: View {
+struct ImportProgressContent: View {
     // MARK: - Public Variables
 
     @Bindable var viewModel: ImportFlowViewModel
@@ -313,7 +313,7 @@ private struct ImportProgressContent: View {
 }
 
 /// What the import did, with the way to any rows it couldn't import.
-private struct ImportResultContent: View {
+struct ImportResultContent: View {
     // MARK: - Public Variables
 
     @Bindable var viewModel: ImportFlowViewModel
@@ -354,9 +354,7 @@ private struct ImportResultContent: View {
         .accessibilityIdentifier(UITestIdentifiers.Import.resultScreen)
         .safeAreaInset(edge: .bottom) {
             PrimaryActionButton(Strings.Common.done) {
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) { viewModel.finish() }
+                withoutAnimation { viewModel.finish() }
             }
             .accessibilityIdentifier(UITestIdentifiers.Import.doneButton)
             .padding(.horizontal, Spacing.md)

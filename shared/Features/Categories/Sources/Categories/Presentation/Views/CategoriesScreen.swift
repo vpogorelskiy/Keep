@@ -15,7 +15,7 @@ public enum CategoriesScreenMode {
 
 /// The categories list, for managing them or for picking one.
 ///
-/// On iOS a UIKit collection view owns all row and section dragging. On Android the list only selects for now.
+/// `CategoriesListView` owns all row and section dragging: a UIKit collection view on iOS, a SwiftUI `List` on Android.
 public struct CategoriesScreen: View {
     // MARK: - Constructors
 
@@ -76,6 +76,7 @@ public struct CategoriesScreen: View {
             onDismiss: { analytics.track(.sheetDismissed(screen: .deleteCategory)) },
             content: { category in
                 CategoryDeletionSheet(categoryId: category.id)
+                    .sheetEdgeBackground()
             }
         )
         .toast($deletionFeedback.toast)
@@ -181,9 +182,7 @@ public struct CategoriesScreen: View {
 // MARK: - Private Methods
 
 private extension CategoriesScreen {
-    @ViewBuilder
     func categoriesList(_ sections: [CategorySectionViewModel]) -> some View {
-        #if os(iOS)
         CategoriesListView(
             sections: sections,
             isEditing: viewModel.isReordering,
@@ -203,22 +202,6 @@ private extension CategoriesScreen {
             onMoveChild: { viewModel.moveChild(sectionId: $0, from: $1, to: $2) },
             identifiers: identifiers
         )
-        #else
-        // TODO(KEEP-146): reorder and delete on Android.
-        CategoriesListView(
-            sections: sections,
-            searchText: $viewModel.searchText,
-            collapsedIds: Set(sections.filter { viewModel.isCollapsed(id: $0.id) }.map(\.id)),
-            onToggleCollapsed: { viewModel.toggleCollapsed(id: $0) },
-            onSelect: { id in
-                let action = isManaging
-                    ? CategoriesActions.editCategory(id: id)
-                    : CategoriesActions.selectCategory(id: id)
-                actionHandler.handle(action)
-            },
-            identifiers: identifiers
-        )
-        #endif
     }
 }
 

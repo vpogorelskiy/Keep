@@ -127,7 +127,7 @@ class AppStoreMetadataTest < Minitest::Test
   def test_tracked_product_ids_match_the_app
     ios = File.expand_path("../..", __dir__)
     swift = File.read(File.join(
-      ios, "Packages/Services/Monetization/Sources/MonetizationApi/DonationProductId.swift"
+      ios, "../shared/Services/MonetizationApi/Sources/MonetizationApi/DonationProductId.swift"
     ))
     tiers = swift.scan(/^\s*case \w+ = "(\d+)"/).flatten
     prefixes = %w[Release Beta].to_h do |configuration|

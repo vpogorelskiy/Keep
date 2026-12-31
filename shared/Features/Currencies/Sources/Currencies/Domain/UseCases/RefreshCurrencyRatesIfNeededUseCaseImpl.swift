@@ -34,12 +34,17 @@ public final class RefreshCurrencyRatesIfNeededUseCaseImpl {
 
         guard shouldRefresh else { return }
 
-        guard let bundleCurrencies = loadFromBundle() else { return }
+        guard let bundleCurrencies = loadFromBundle() else {
+            Logger.shared.error("[CurrencyRates] The bundled currencies can't be read")
+            return
+        }
 
         let exchangeRates: ExchangeRates
         do {
             exchangeRates = try await getExchangeRatesUseCase.execute(baseCode: userDefaults.defaultCurrencyId)
         } catch {
+            // Offline is usual here: the last rates stay, and the next launch tries again.
+            Logger.shared.warning("[CurrencyRates] Downloading the rates failed: \(error)")
             return
         }
 
@@ -56,6 +61,7 @@ public final class RefreshCurrencyRatesIfNeededUseCaseImpl {
         do {
             try currenciesStore.updateCurrencies(merged)
         } catch {
+            Logger.shared.error("[CurrencyRates] Saving the rates failed: \(error)")
             return
         }
 

@@ -39,6 +39,20 @@ final class SettingsViewModelAppLockTests: XCTestCase {
         XCTAssertEqual(sut.appLock.availability, .available(.touchID))
     }
 
+    // MARK: - Without App lock
+
+    func testWithoutAppLock_TheSectionIsHiddenAndLockIsOff() async {
+        let sut = SettingsViewModel(
+            deps: SettingsViewModelTestDeps(storage: UserDefaultsStorage(defaults: defaults), appLockSettings: nil)
+        )
+
+        sut.refreshAppLock()
+        await sut.setAppLockEnabled(true)
+
+        XCTAssertFalse(sut.showsAppLock)
+        XCTAssertFalse(sut.appLock.isEnabled)
+    }
+
     // MARK: - Toggle
 
     func testTurningOnAuthenticatesWithTheTurnOnReason() async {

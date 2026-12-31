@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T21:43:00Z'
+updated_date: '2026-12-30T21:44:00Z'
 labels:
   - android
   - skip
@@ -58,3 +58,47 @@ Everything reachable from Settings works on Android, sharing views and view mode
 - [ ] #3 Lint reports nothing on the changes (n/a without Swift changes)
 - [ ] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+No approval step: the user handed milestone m-8 to the coordinator on 2026-12-30.
+
+### Phases (one commit or more each; every one builds on both platforms)
+1. **MonetizationApi** moves out of Monetization into `shared/Services/MonetizationApi`. It gets the environment values, `SupportKeepEntry` and `.donationSheet`, whose sheet comes from a `DonationViewsFactory` that Monetization implements. Android supplies neither, so tips are unavailable there (KEEP-153).
+2. **Move only:** About, Currencies, Export, IconPicker, Recurring and Settings to `shared/Features`. Then their manifests, Skip blocks, umbrella, workspace and scripts.
+3. **Currencies:** the package's use cases replace `FeatureAdapters`; default currency, pins and the rate download run at launch as on iOS (AC #5); the currency list, details and picker.
+4. **IconPicker, Accounts, Categories, Tags:** forms with their pickers; add, edit, delete, reorder; the Add shortcuts in the transaction form's pickers.
+5. **Recurring:** rules, form, the occurrence generator at launch and foreground, Repeat in the transaction form. Reminders stay out (KEEP-150).
+6. **Export and Import** behind `PlatformPresenters`: save, open and share (`ACTION_SEND` with a FileProvider URI).
+7. **About, Settings and the shell:** Settings as a full screen with a back arrow (design/android.md), theme, language, links.
+8. Cross-platform proof, screenshots, docs (ADR, READMEs, ARCHITECTURE, UI_STRUCTURE), review.
+
+### Decisions
+- Settings lies over the tabs as one full screen with its own navigation stack and a back arrow, not a destination of every tab's stack: rejected because each tab would register every Settings destination.
+- Routers: Android gets its own small ones in `android/Sources/Keep/Presentation` (ADR 0084), not AppUI's.
+- Rows hidden on Android, each with its reason in a comment: Apple Pay, Voice input language (KEEP-147), App lock (KEEP-149), Share usage statistics (KEEP-148), Support Keep (KEEP-153), developer section.
+
+### Failure paths
+| What fails | What the user sees | Logged / tracked |
+|---|---|---|
+| Rate download (offline, server) | Last saved rates, as on iOS; Currencies' refresh shows its existing error | as on iOS, in Currencies' use cases |
+| Bundled currencies unreadable | Empty list state, as on iOS | Logger |
+| Export: picker not shown, write fails | the screen's existing export error | Logger, trackError |
+| Import: file unreadable or not CSV | the screen's existing import error | Logger, trackError |
+| Share: no app takes the file | nothing is shared, `onComplete(false)` | Logger, trackError |
+| Picker or share closed | back on the screen, nothing changes | not an error |
+| Delete or reorder can't be saved | the screens' existing alerts and toasts | repositories, view models |
+| Link has no app to open it | mail: address copied with the existing toast; web: nothing | Logger |
+
+A failure outside this table that has no UI today goes to the coordinator, not into new UI.
+
+### Tests per AC
+| AC | Proof |
+|---|---|
+| #1 | every visible row opened on the emulator; the list of hidden rows in the notes |
+| #2 | CSV parser, serializer and import tests run on Android and iOS on the same fixture; export and import through the system picker on the emulator |
+| #3 | create, edit, delete and reorder on the emulator; the space file pulled from the device and read by iOS code. View model and use case tests on iOS |
+| #4 | Android light and dark next to the Settings board; iOS: `build_ui_tests`; UI suites left to the nightly (user) |
+| #5 | Currencies tests; on the emulator a second currency's rate differs from 1 after launch and Home converts with it; the TODO is gone |
+<!-- SECTION:PLAN:END -->

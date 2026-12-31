@@ -33,8 +33,10 @@ public final class DocumentPicker: @unchecked Sendable {
     public func create(_ name: String, onResult: @escaping (String?) -> Void) -> String? {
         guard let activity = UIApplication.shared.androidActivity else { return Self.noActivity }
         do {
-            // The type of plain bytes: with any other one the provider may add its own extension to the name.
-            let contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+            // A provider may add the type's own extension to a name that lacks it. Only CSV's is known everywhere, so
+            // other files are plain bytes.
+            let type = name.lowercased().hasSuffix(".csv") ? "text/csv" : "application/octet-stream"
+            let contract = ActivityResultContracts.CreateDocument(type)
             let created = activity.activityResultRegistry.register(nextKey(), contract) { uri in
                 finish(uri, onResult: onResult)
             }

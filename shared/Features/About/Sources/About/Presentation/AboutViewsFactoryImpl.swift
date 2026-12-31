@@ -6,13 +6,14 @@ public final class AboutViewsFactoryImpl {
     // MARK: - Constructors
 
     /// - Parameter usageStatistics: the answer to "Share usage statistics", shown and changed in Support (ADR 0050).
-    public init(usageStatistics: AnalyticsConsentController) {
+    ///   `nil` hides the switch.
+    public init(usageStatistics: AnalyticsConsentController?) {
         self.usageStatistics = usageStatistics
     }
 
     // MARK: - Private Variables
 
-    private let usageStatistics: AnalyticsConsentController
+    private let usageStatistics: AnalyticsConsentController?
 }
 
 // MARK: - AboutViewsFactory

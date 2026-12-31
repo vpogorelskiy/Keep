@@ -32,7 +32,7 @@
       location = "group:../shared/Core/Icons">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/About">
+      location = "group:../shared/Features/About">
    </FileRef>
    <FileRef
       location = "group:../shared/Features/Accounts">
@@ -44,10 +44,10 @@
       location = "group:../shared/Features/Categories">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/Currencies">
+      location = "group:../shared/Features/Currencies">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/Export">
+      location = "group:../shared/Features/Export">
    </FileRef>
    <FileRef
       location = "group:../shared/Features/Favorites">
@@ -59,7 +59,7 @@
       location = "group:../shared/Features/HelpApi">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/IconPicker">
+      location = "group:../shared/Features/IconPicker">
    </FileRef>
    <FileRef
       location = "group:Packages/Features/IntroGuide">
@@ -68,10 +68,10 @@
       location = "group:../shared/Features/Overview">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/Recurring">
+      location = "group:../shared/Features/Recurring">
    </FileRef>
    <FileRef
-      location = "group:Packages/Features/Settings">
+      location = "group:../shared/Features/Settings">
    </FileRef>
    <FileRef
       location = "group:../shared/Features/SharedAccess">

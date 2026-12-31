@@ -45,6 +45,11 @@ final class RepeatSettingsViewModelTests: XCTestCase {
         ))
     }
 
+    func testReminder_IsOfferedOnlyWithAScheduler() {
+        XCTAssertTrue(makeSut().showsReminder)
+        XCTAssertFalse(RepeatSettingsViewModel(reminders: nil, settings: nil, startDate: startDate).showsReminder)
+    }
+
     func testNever_GivesNoSettings_AndHidesTheRest() {
         let sut = makeSut()
 

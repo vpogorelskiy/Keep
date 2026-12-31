@@ -54,6 +54,17 @@ public extension View {
         #endif
     }
 
+    /// Lets the person select and copy the text in this view.
+    ///
+    /// On Android the text can't be selected: SkipUI has no `textSelection(_:)`.
+    func selectableText() -> some View {
+        #if os(Android)
+        self
+        #else
+        textSelection(.enabled)
+        #endif
+    }
+
     /// Fills a sheet, or a screen pushed in one, with the sheet color.
     ///
     /// On Android it also colors the navigation bar, which SkipUI would fill with the color of a full screen.
@@ -178,6 +189,24 @@ public extension View {
         searchable(
             text: text,
             isPresented: isPresented,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: prompt
+        )
+        #endif
+    }
+
+    /// Adds a search field under the navigation bar that stays visible while the content scrolls.
+    ///
+    /// On Android SkipUI places the field itself, also under the bar.
+    func pinnedSearchField(
+        text: Binding<String>,
+        prompt: String
+    ) -> some View {
+        #if os(Android)
+        searchable(text: text, prompt: prompt)
+        #else
+        searchable(
+            text: text,
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: prompt
         )

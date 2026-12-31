@@ -25,7 +25,7 @@ struct LicenseTextScreen: View {
                 Text(text ?? library.url.absoluteString)
                     .font(AppFonts.footnote)
                     .foregroundStyle(AppColors.Text.primary)
-                    .textSelection(.enabled)
+                    .selectableText()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Spacing.md)
                     .cardBackground(.raised)

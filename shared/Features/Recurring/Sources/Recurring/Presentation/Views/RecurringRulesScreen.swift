@@ -98,7 +98,7 @@ public struct RecurringRulesScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .listSectionSpacing(Spacing.betweenSections)
+        .sectionSpacing(Spacing.betweenSections)
         .scrollContentBackground(.hidden)
         .accessibilityIdentifier(UITestIdentifiers.Recurring.list)
     }

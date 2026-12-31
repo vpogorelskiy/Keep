@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import Assets
 import CoreDomain
 import CoreUtilities
@@ -120,6 +123,11 @@ public final class RepeatSettingsViewModel: Identifiable {
         }
     }
 
+    /// The reminder card (Remind me, Reminder time).
+    var showsReminder: Bool {
+        reminders != nil
+    }
+
     /// Notifications are off while Remind me is on: the reminder card gets the red warning.
     public var isOptionsFootnoteWarning: Bool {
         remindsOnDueDay && permission == .denied
@@ -174,6 +182,7 @@ public final class RepeatSettingsViewModel: Identifiable {
     // MARK: - Constructors
 
     /// - Parameters:
+    ///   - reminders: the notification permission behind Remind me; `nil` hides it.
     ///   - settings: the settings to edit; nil starts with `defaultFrequency` (Repeat was off).
     ///   - startDate: the schedule's first day.
     ///   - allowsNever: offers Never in the Repeat menu (the transaction form; a rule always repeats).
@@ -182,7 +191,7 @@ public final class RepeatSettingsViewModel: Identifiable {
     ///     the transaction being saved; the summary's "Next" can then be the start itself.
     ///   - now: today, for the summary's next date (tests pass a fixed day).
     public init(
-        reminders: any RecurringRemindersScheduling,
+        reminders: (any RecurringRemindersScheduling)?,
         settings: RepeatSettings?,
         startDate: Date,
         allowsNever: Bool = true,
@@ -224,7 +233,7 @@ public final class RepeatSettingsViewModel: Identifiable {
     /// When the sheet appears and whenever the app becomes active again (notifications may have been turned
     /// on in Settings meanwhile).
     public func loadPermission() async {
-        permission = await reminders.permission()
+        permission = await reminders?.permission()
     }
 
     public func setFrequency(_ newValue: Frequency) {
@@ -276,7 +285,7 @@ public final class RepeatSettingsViewModel: Identifiable {
     /// prompt, once). Either way the switch stays on, and a refusal shows the red footnote.
     public func setRemindsOnDueDay(_ newValue: Bool) async {
         remindsOnDueDay = newValue
-        guard newValue else { return }
+        guard newValue, let reminders else { return }
         let current = await reminders.permission()
         permission = current
         if current == .denied {
@@ -308,7 +317,7 @@ public final class RepeatSettingsViewModel: Identifiable {
     @ObservationIgnored private var hasRequestedPermission = false
     private let allowsNever: Bool
     private let startIsOccurrence: Bool
-    private let reminders: any RecurringRemindersScheduling
+    private let reminders: (any RecurringRemindersScheduling)?
     private let calendar: Calendar
     private let locale: Locale
     private let now: () -> Date

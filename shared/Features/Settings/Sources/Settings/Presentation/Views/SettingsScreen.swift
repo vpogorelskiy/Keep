@@ -3,7 +3,7 @@ import AppLockApi
 import Assets
 import CoreUI
 import CoreUtilities
-import Monetization
+import MonetizationApi
 import SettingsApi
 import StorageApi
 import SwiftUI
@@ -19,6 +19,9 @@ public struct SettingsScreen: View {
     @Environment(\.actionHandler) private var actionHandler
     @Environment(\.openURL)
     private var openURL
+
+    @Environment(\.appInfo)
+    private var appInfo
 
     @State private var showRestartAlert = false
     @State private var showEraseDataAlert = false
@@ -45,11 +48,14 @@ public struct SettingsScreen: View {
                 generalSection
                 dataSharingSection
                 transactionsSection
-                privacySection
+                if viewModel.showsAppLock {
+                    privacySection
+                }
                 aboutSection
                 eraseDataCard
 
-                #if ALLOW_IAP_BYPASS
+                // The developer tools are iOS packages.
+                #if ALLOW_IAP_BYPASS && !os(Android)
                 developerSection
                 #endif
             }
@@ -65,9 +71,11 @@ public struct SettingsScreen: View {
         .donationSheet(isPresented: $isShowingDonation, source: .settings)
         .sheet(isPresented: $showDateFormatPicker) {
             dateFormatPicker
+                .sheetEdgeBackground()
         }
         .sheet(isPresented: $showFirstWeekdayPicker) {
             firstWeekdayPicker
+                .sheetEdgeBackground()
         }
         .onAppear {
             viewModel.refreshCloudSharingStatus()
@@ -78,7 +86,7 @@ public struct SettingsScreen: View {
         .task {
             // The passcode or Face ID may have changed in iOS Settings. While a pushed screen covers this
             // one, nothing is read: `onAppear` refreshes on return.
-            for await _ in NotificationCenter.default.events(named: UIApplication.willEnterForegroundNotification) {
+            for await _ in AppForeground.entries() {
                 viewModel.refreshAppLock()
             }
         }
@@ -203,15 +211,24 @@ public struct SettingsScreen: View {
             ) {
                 showFirstWeekdayPicker = true
             }
-            row(Strings.Settings.appLanguage, value: viewModel.currentUILanguageLabel,
+            row(
+                Strings.Settings.appLanguage,
+                value: viewModel.currentUILanguageLabel,
                 icon: Icons.Settings.appLanguage,
-                identifier: UITestIdentifiers.Settings.appLanguageRow, isLast: false) {
+                identifier: UITestIdentifiers.Settings.appLanguageRow,
+                isLast: !viewModel.showsVoiceLanguage
+            ) {
                 actionHandler.handle(SettingsActions.selectUILanguage)
             }
-            row(Strings.Settings.voiceInputLanguage, value: viewModel.voiceRecognitionLanguageLabel,
-                icon: Icons.Settings.voiceLanguage,
-                identifier: UITestIdentifiers.Settings.voiceLanguageRow) {
-                actionHandler.handle(SettingsActions.selectVoiceLanguage)
+            if viewModel.showsVoiceLanguage {
+                row(
+                    Strings.Settings.voiceInputLanguage,
+                    value: viewModel.voiceRecognitionLanguageLabel,
+                    icon: Icons.Settings.voiceLanguage,
+                    identifier: UITestIdentifiers.Settings.voiceLanguageRow
+                ) {
+                    actionHandler.handle(SettingsActions.selectVoiceLanguage)
+                }
             }
         }
     }
@@ -321,7 +338,7 @@ public struct SettingsScreen: View {
             // Spacing per gap: the stack's own spacing would also go around the Spacer and squeeze the text.
             HStack(spacing: 0) {
                 if let icon = appInfo.icon {
-                    Image(uiImage: icon)
+                    icon
                         .resizable()
                         .frame(width: Constants.appIconSize, height: Constants.appIconSize)
                         .clipShape(appIconShape)
@@ -461,7 +478,7 @@ public struct SettingsScreen: View {
             }
             .accessibilityIdentifier(UITestIdentifiers.Settings.dateFormatPicker)
         }
-        .presentationDetents([.fraction(Constants.dateFormatSheetFraction), .large])
+        .sheetDetents([.fraction(Constants.dateFormatSheetFraction), .large], androidDetent: .large)
         .preferredColorScheme(viewModel.currentTheme.colorScheme)
     }
 
@@ -481,13 +498,13 @@ public struct SettingsScreen: View {
             )
             .accessibilityIdentifier(UITestIdentifiers.Settings.firstWeekdayPicker)
         }
-        .presentationDetents([.fraction(Constants.dateFormatSheetFraction), .large])
+        .sheetDetents([.fraction(Constants.dateFormatSheetFraction), .large], androidDetent: .large)
         .preferredColorScheme(viewModel.currentTheme.colorScheme)
     }
 
     // MARK: - Developer section (compiled only in ALLOW_IAP_BYPASS builds)
 
-    #if ALLOW_IAP_BYPASS
+    #if ALLOW_IAP_BYPASS && !os(Android)
     private var developerSection: some View {
         section(Constants.developerSectionTitle) {
             Button {
@@ -537,7 +554,6 @@ public struct SettingsScreen: View {
     }
     #endif
 
-    private let appInfo = AppInfo.current
     private let appIconShape = RoundedRectangle(cornerRadius: Constants.appIconCornerRadius, style: .continuous)
 
     private enum Constants {
@@ -587,7 +603,7 @@ private extension SettingsScreen {
     func openWriteReview() {
         openURL(AppLinks.writeReview) { accepted in
             if !accepted {
-                Logger.shared.error("Settings: the App Store review page didn't open")
+                Logger.shared.error("Settings: the store's review page didn't open")
             }
         }
     }

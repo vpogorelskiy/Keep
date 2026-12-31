@@ -23,7 +23,7 @@ struct ContainerSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
     var disableCloudSharingUseCase: DisableCloudSharingUseCase { Container.shared.disableCloudSharingUseCase() }
     var eraseDataUseCase: EraseDataUseCase { Container.shared.eraseDataUseCase() }
     var seedDefaultDataUseCase: SeedDefaultDataUseCase { Container.shared.seedDefaultDataUseCase() }
-    var appLockSettings: any AppLockSettingsManaging { Container.shared.appLockSettings() }
+    var appLockSettings: (any AppLockSettingsManaging)? { Container.shared.appLockSettings() }
     /// The tips belong to Help, which Settings can't import.
     var featureTipPreviewing: (any FeatureTipPreviewing)? { Container.shared.featureTipPreviewing() }
 

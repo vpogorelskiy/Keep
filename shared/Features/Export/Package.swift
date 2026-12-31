@@ -9,18 +9,18 @@ let package = Package(
         .library(
             name: "Export",
             targets: ["Export"]
-        ),
+        )
     ],
     dependencies: [
-        .package(path: "../../../../shared/Support/TestSupport"),
-        .package(path: "../../../../shared/Core/CoreDomain"),
-        .package(path: "../../../../shared/Core/CoreUI"),
-        .package(path: "../../../../shared/Core/CoreUtilities"),
-        .package(path: "../../../../shared/Core/Assets"),
-        .package(path: "../../../../shared/Services/StorageApi"),
-        .package(path: "../../../../shared/Features/ExportApi"),
-        .package(path: "../../../../shared/Features/TransactionsApi"),
-        .package(path: "../../../../shared/Core/Analytics"),
+        .package(path: "../../Support/TestSupport"),
+        .package(path: "../../Core/CoreDomain"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Services/StorageApi"),
+        .package(path: "../ExportApi"),
+        .package(path: "../TransactionsApi"),
+        .package(path: "../../Core/Analytics"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
@@ -51,3 +51,20 @@ let package = Package(
     ],
     swiftLanguageModes: [.v5]
 )
+
+// Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
+if Context.environment["KEEP_ANDROID"] == "1" {
+    package.platforms = [.iOS(.v17), .macOS(.v14)]
+    package.dependencies += [
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
+    ]
+    for target in package.targets where target.name == "Export" {
+        target.dependencies += [
+            .product(name: "SkipFuse", package: "skip-fuse"),
+            .product(name: "SkipFuseUI", package: "skip-fuse-ui")
+        ]
+        target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
+    }
+}

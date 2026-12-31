@@ -1,6 +1,6 @@
 import Foundation
 
-/// The legal documents and the App Store page, shared by every screen that links to them.
+/// The legal documents and the app's store page, shared by every screen that links to them.
 ///
 /// The privacy policy is read from `docs/legal/` of the public repository, one file per language. The App
 /// Store id is never written in code: it's the `KEEP_APP_STORE_ID` build setting
@@ -12,11 +12,25 @@ public enum AppLinks {
     public static let termsOfUse = url(Constants.termsOfUse)
     /// Keep's numeric App Store id, from the main bundle (see the type's documentation).
     public static let appStoreId = appStoreId(in: .main)
-    /// Keep on the App Store (About › Share Keep; the incoming-file sheet's Open App Store, to update).
-    public static let appStore = appStoreURL(id: appStoreId)
-    /// The App Store's write-a-review page (Settings › Rate app). Unlike `requestReview()`, which iOS
-    /// shows at most three times a year, it always opens.
-    public static let writeReview = writeReviewURL(id: appStoreId)
+    /// Keep's store page (About › Share Keep; the incoming-file sheet's update button).
+    ///
+    /// The App Store on iOS, Google Play on Android.
+    public static let appStore: URL = {
+        #if os(Android)
+        url(Constants.googlePlay)
+        #else
+        appStoreURL(id: appStoreId)
+        #endif
+    }()
+    /// The page to review Keep on (Settings › Rate app). Unlike `requestReview()`, which iOS shows at most three
+    /// times a year, it always opens. Google Play has no address for the review form, so it is the store page there.
+    public static let writeReview: URL = {
+        #if os(Android)
+        appStore
+        #else
+        writeReviewURL(id: appStoreId)
+        #endif
+    }()
 
     /// The privacy policy in the app's current language.
     public static var privacyPolicy: URL {
@@ -65,6 +79,8 @@ public enum AppLinks {
         static let privacyPolicySuffix = ".md"
         static let fallbackLanguage = "en"
         static let appStorePrefix = "https://apps.apple.com/app/id"
+        /// The id is `PRODUCT_BUNDLE_IDENTIFIER` in `android/Skip.env`.
+        static let googlePlay = "https://play.google.com/store/apps/details?id=com.vpogorelskiy.keep"
         static let appStoreIdKey = "KeepAppStoreID"
         /// Same as the build setting's placeholder (`KEEP_APP_STORE_ID`).
         static let placeholderAppStoreId = "0000000000"

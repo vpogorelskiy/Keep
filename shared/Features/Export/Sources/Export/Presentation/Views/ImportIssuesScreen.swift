@@ -38,7 +38,7 @@ struct ImportIssuesScreen: View {
         .background(AppColors.Background.sheet)
         .navigationTitle(Strings.Export.issuesTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .shareFileSheet(item: issuesFile)
+        .saveFileSheet(item: issuesFile, onFailed: viewModel.issuesFileSavingFailed)
         .trackScreen(.importIssues)
     }
 

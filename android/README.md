@@ -3,9 +3,9 @@
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
 search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and its account,
-category, tag and favorite pickers, and Shared access with the recovery screen. The space file is in the app's storage or
-a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row), the accounts
-list and the favorite form are placeholders.
+category, tag and favorite pickers, Settings with everything it opens (accounts, categories, currencies, tags, recurring
+rules, CSV export and import, About; ADR 0088), and Shared access with the recovery screen. The space file is in the app's
+storage or a document the user picked, for example in Google Drive (ADR 0086). The favorite form is a placeholder.
 
 ## Setup (Apple Silicon Mac)
 
@@ -64,7 +64,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 ## Shared packages on Android
 
 Every package in `shared/` builds for Android, except the Support ones (ADR 0087). Some build only a part or do
-less: AppReview's prompt does nothing, Favorites has no form, Categories and Tags have the parts the transaction form needs.
+less: AppReview's prompt does nothing, Favorites has no form, Settings hides the rows listed below.
 The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
@@ -73,10 +73,22 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 | AppleSystemUI | UIKit's side of `PlatformPresenters` (ADR 0082) |
 | AppLock (its `AppLockApi` is shared) | Face ID and Touch ID through LocalAuthentication, a cover on a `UIWindow` |
 | WalletPayments | Records Apple Pay payments |
-| Monetization | StoreKit |
+| Monetization (its `MonetizationApi` is shared) | StoreKit |
 | Integration, AppUI | The iOS app's wiring and shell |
 | DevTools | Developer screens of the iOS app |
-| The other feature implementations | They move to `shared/` with their screens (milestone m-8) |
+| Help, IntroGuide, VoiceInput | They move to `shared/` with their screens (milestone m-8) |
+
+Settings rows Android hides, each until its task is done (`Composition/Container+Settings.swift`):
+
+| Row | Why |
+|---|---|
+| Apple Pay | WalletPayments is iOS only |
+| Voice input language | No voice input yet (KEEP-147) |
+| Share usage statistics | No analytics yet (KEEP-148) |
+| App lock | KEEP-149 |
+| Reminder in the recurring form | No reminders yet (KEEP-150) |
+| Support Keep | Nothing is sold on Android; tips are KEEP-153 |
+| Developer section | DevTools is iOS only |
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
@@ -126,7 +138,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
-| `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; placeholders |
+| `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; the Settings flow over the tabs (ADR 0088); the favorite form's placeholder |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
 | `Sources/SharedPackages/` | The umbrella target over every shared package with an Android part; the app doesn't use it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
@@ -152,8 +164,9 @@ isn't here: the iOS app is `ios/`.
 - SwiftUI's `\.calendar` environment value is unavailable. `environmentCalendar(_:)` (CoreUI) passes the app's calendar to
   `GraphicalDayPicker` and the custom period picker, which are Material's; SkipUI's own `DatePicker` ignores it.
 - A sheet has one height: SkipUI takes one detent and can't resize a sheet. `sheetDetents(_:androidDetent:)` names it.
-- The form has no ↻ Repeat (nothing runs recurring rules here yet), its pickers have no "Add account" or "Add category",
-  and a row has no Favorite action, until those screens are ported.
+- A transaction row has no Favorite action until the favorite form is ported.
+- Categories are reordered with a long press in one flat list; TalkBack has no other way to move a row.
+- Text can't be selected (`selectableText()` in CoreUI): SkipUI has no `textSelection(_:)`.
 - Material's `Done` key on a multi-line `TextField` submits instead of adding a line, and SwiftUI's `Layout`, `Grid` and
   `ViewThatFits` over a list don't work: see the helpers in `CoreUI/Compatibility`.
 

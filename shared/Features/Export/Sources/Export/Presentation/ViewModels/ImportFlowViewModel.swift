@@ -128,10 +128,9 @@ final class ImportFlowViewModel {
         }
     }
 
-    func handlePickerResult(_ result: Result<[URL], Error>) async {
+    func handlePickerResult(_ result: Result<URL, Error>) async {
         switch result {
-        case .success(let urls):
-            guard let url = urls.first else { return }
+        case .success(let url):
             await loadPreview(url: url)
         case .failure(let error):
             Logger.shared.error("CSV file picker failed: \(error.localizedDescription)")
@@ -224,6 +223,12 @@ final class ImportFlowViewModel {
         }
     }
 
+    /// The template couldn't be written where the user wanted it (Android).
+    func templateSavingFailed(_ error: Error) {
+        Logger.shared.error("Saving the CSV template failed: \(error)")
+        toast = Toast(message: Strings.Export.templateFailed)
+    }
+
     func clearTemplateFile() {
         remove(templateFileURL)
         templateFileURL = nil
@@ -239,6 +244,12 @@ final class ImportFlowViewModel {
             Logger.shared.error("CSV issues file failed: \(error.localizedDescription)")
             toast = Toast(message: Strings.Export.issuesFileFailed)
         }
+    }
+
+    /// The file of rows to fix couldn't be written where the user wanted it (Android).
+    func issuesFileSavingFailed(_ error: Error) {
+        Logger.shared.error("Saving the CSV issues file failed: \(error)")
+        toast = Toast(message: Strings.Export.issuesFileFailed)
     }
 
     func clearIssuesFile() {
@@ -291,7 +302,7 @@ private extension ImportFlowViewModel {
         guard step > lastAnnouncedStep else { return }
         lastAnnouncedStep = step
         let announcement = Strings.Export.progressCount(current: progress.current, total: progress.total)
-        AccessibilityNotification.Announcement(announcement).post()
+        AccessibilityAnnouncement.post(announcement)
     }
 
     func remove(_ url: URL?) {

@@ -44,6 +44,15 @@ final class SettingsViewModelSharedAccessTests: XCTestCase {
         XCTAssertEqual(sut.sharedAccessValue, "Enabled")
     }
 
+    /// Android's link: the address of the document the user picked.
+    func testLinkedDocumentAddress_IsEnabled() {
+        storage.set("content://com.example.documents/document/Budget.keep", forKey: .sharedDocumentAddress)
+
+        let sut = makeSUT()
+
+        XCTAssertEqual(sut.sharedAccessValue, "Enabled")
+    }
+
     func testFileLinkedAfterOpening_EnabledOnRefresh() throws {
         let sut = makeSUT()
         try linkFile()

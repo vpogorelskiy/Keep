@@ -74,7 +74,7 @@ struct TagsListScreen: View {
                     analytics.track(.sheetDismissed(screen: .deleteTag))
                     Task { await viewModel.runConfirmedDeletion() }
                 },
-                content: deleteSheet
+                content: { deleteSheet($0).sheetEdgeBackground() }
             )
             .toast($viewModel.toast)
             .task {

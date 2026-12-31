@@ -21,18 +21,20 @@ final class SettingsViewModelTestDeps: SettingsViewModelDeps {
     var disableCloudSharingUseCase: DisableCloudSharingUseCase
     var eraseDataUseCase: EraseDataUseCase
     var seedDefaultDataUseCase: SeedDefaultDataUseCase
-    var appLockSettings: any AppLockSettingsManaging
+    var appLockSettings: (any AppLockSettingsManaging)?
     var featureTipPreviewing: (any FeatureTipPreviewing)?
     /// Drives Manage › Recurring's value; nothing is sent until the test sends.
     let ruleCounts = AsyncStreamStub<Int>()
     /// Drives Manage › Tags' value; nothing is sent until the test sends.
     let tagsCounts = AsyncStreamStub<Int>()
+    /// The languages the view model asked the app to start in, `nil` for the device's.
+    private(set) var appLanguages: [String?] = []
 
     // MARK: - Constructors
 
     init(
         storage: UserDefaultsStorageProtocol,
-        appLockSettings: any AppLockSettingsManaging,
+        appLockSettings: (any AppLockSettingsManaging)?,
         setDefaultCurrencyUseCase: SetDefaultCurrencyUseCase = NoOpSettingsUseCase(),
         configureCloudSharingUseCase: ConfigureCloudSharingUseCase = NoOpSettingsUseCase(),
         disableCloudSharingUseCase: DisableCloudSharingUseCase = NoOpSettingsUseCase(),
@@ -60,6 +62,10 @@ final class SettingsViewModelTestDeps: SettingsViewModelDeps {
 
     func tagCounts() -> AsyncStream<Int> {
         tagsCounts.makeStream()
+    }
+
+    func setAppLanguage(_ identifier: String?) {
+        appLanguages.append(identifier)
     }
 }
 

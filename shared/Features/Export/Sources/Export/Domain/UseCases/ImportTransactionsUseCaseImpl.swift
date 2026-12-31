@@ -126,10 +126,13 @@ private extension ImportTransactionsUseCaseImpl {
     }
 
     func readContents(at fileURL: URL) throws -> String {
+        #if !os(Android)
+        // Android's picked file is already a copy in the app's cache.
         let accessing = fileURL.startAccessingSecurityScopedResource()
         defer {
             if accessing { fileURL.stopAccessingSecurityScopedResource() }
         }
+        #endif
         guard let data = try? Data(contentsOf: fileURL),
               let content = String(data: data, encoding: .utf8) else {
             throw ImportTransactionsError.fileUnreadable

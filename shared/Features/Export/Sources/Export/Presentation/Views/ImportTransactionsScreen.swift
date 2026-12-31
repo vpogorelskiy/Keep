@@ -2,7 +2,6 @@ import Analytics
 import Assets
 import CoreUI
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// First screen of the CSV import flow: what the file needs, a template and the file picker.
 ///
@@ -45,14 +44,10 @@ struct ImportTransactionsScreen: View {
         .background(AppColors.Background.sheet)
         .navigationTitle(Strings.Export.importScreenTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .fileImporter(
-            isPresented: $viewModel.isPickingFile,
-            allowedContentTypes: [.commaSeparatedText, .plainText],
-            allowsMultipleSelection: false
-        ) { result in
+        .textFileImporter(isPresented: $viewModel.isPickingFile) { result in
             Task { await viewModel.handlePickerResult(result) }
         }
-        .shareFileSheet(item: templateFile)
+        .saveFileSheet(item: templateFile, onFailed: viewModel.templateSavingFailed)
         .navigationDestination(isPresented: $viewModel.showsReview) {
             ImportReviewScreen(viewModel: viewModel)
         }

@@ -81,8 +81,6 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
     }
 
     func testChangingTheAppLanguage_InvalidatesItsLabel() async {
-        // Back to the system language: that removes `AppleLanguages` from the standard defaults, where
-        // another language would stay for the tests that follow.
         storage.appUILanguage = "de"
         let invalidated = invalidation(of: "currentUILanguageLabel") { _ = sut.currentUILanguageLabel }
 
@@ -90,6 +88,23 @@ final class SettingsViewModelCurrencyTests: XCTestCase {
 
         await fulfillment(of: [invalidated], timeout: 1)
         XCTAssertNil(sut.currentUILanguageIdentifier)
+    }
+
+    func testChoosingAnAppLanguage_SetsItAndAsksForARestart() throws {
+        let deps = SettingsViewModelTestDeps(storage: storage, appLockSettings: AppLockSettingsFake())
+        let viewModel = SettingsViewModel(deps: deps)
+        let german = try XCTUnwrap(AppLanguage.curated.first { $0.id == "de-DE" })
+
+        viewModel.selectUILanguage(german)
+
+        XCTAssertEqual(deps.appLanguages, ["de-DE"])
+        XCTAssertEqual(viewModel.currentUILanguageIdentifier, "de-DE")
+        XCTAssertTrue(viewModel.showLanguageRestartAlert)
+
+        viewModel.selectUILanguage(.system)
+
+        XCTAssertEqual(deps.appLanguages, ["de-DE", nil])
+        XCTAssertNil(viewModel.currentUILanguageIdentifier)
     }
 
     func testChoosingTheCurrentDefaultDoesNothing() async throws {

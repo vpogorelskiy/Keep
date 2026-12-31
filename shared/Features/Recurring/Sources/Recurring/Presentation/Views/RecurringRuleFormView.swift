@@ -93,11 +93,13 @@ struct RecurringRuleFormView: View {
                 onConfirm: viewModel.confirmAmount,
                 onClose: viewModel.closeAmountSheet
             )
+            .sheetEdgeBackground()
         }
         .sheet(isPresented: $isTagsPickerPresented) {
             tagsViewsFactory.buildTagsPickerSheet(
                 selectedTags: Binding(get: { viewModel.tags }, set: { viewModel.setTags($0) })
             )
+            .sheetEdgeBackground()
         }
         .toast($toast)
         .onChange(of: viewModel.failureMessage) { _, message in

@@ -1,13 +1,12 @@
 import CoreUI
-import UIKit
 
 /// The diagnostics added to support emails, from `AppInfo` (CoreUI) and the device.
 extension AppInfo {
     /// Appended below the message in support emails, so a reply doesn't need to ask for them.
-    var diagnostics: String {
+    @MainActor var diagnostics: String {
         diagnostics(
-            system: UIDevice.current.systemName + " " + UIDevice.current.systemVersion,
-            model: Self.modelIdentifier
+            system: DeviceInfo.system,
+            model: DeviceInfo.model
         )
     }
 
@@ -23,24 +22,8 @@ extension AppInfo {
     }
 }
 
-// MARK: - Private Methods
-
-private extension AppInfo {
-    /// Hardware model such as "iPhone17,3" (the simulator reports the model it simulates).
-    static var modelIdentifier: String {
-        if let simulated = ProcessInfo.processInfo.environment[DiagnosticsConstants.simulatorModelKey] {
-            return simulated
-        }
-        var systemInfo = utsname()
-        uname(&systemInfo)
-        let machine = withUnsafeBytes(of: &systemInfo.machine) { Array($0.prefix { $0 != 0 }) }
-        return String(bytes: machine, encoding: .utf8) ?? ""
-    }
-}
-
 /// An extension can't declare a nested `Constants` type for another module's struct.
 private enum DiagnosticsConstants {
-    static let simulatorModelKey = "SIMULATOR_MODEL_IDENTIFIER"
     static let separator = " · "
     static let bodyPrefix = "\n\n—\n"
 }

@@ -34,4 +34,18 @@ final class DocumentPicker: Sendable {
     func create(_ name: String, onResult: @escaping (String?) -> Void) -> String? { "Only on Android" }
     func delete(_ address: String) -> String? { "Only on Android" }
 }
+
+final class FileSharer: Sendable {
+    func share(_ path: String, type: String) -> String? { "Only on Android" }
+}
+
+final class InstalledVersion: Sendable {
+    func name() -> String { "" }
+    func build() -> String { "" }
+}
+
+final class AppLanguageSetting: Sendable {
+    func current() -> String? { nil }
+    func select(_ identifier: String?) {}
+}
 #endif

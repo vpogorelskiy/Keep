@@ -186,6 +186,18 @@ final class ExportTransactionsViewModelTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     }
 
+    func testSavingFailed_showsTheErrorAndRemovesTheFile() async throws {
+        let sut = try await makeExportedSUT()
+        let url = try XCTUnwrap(sut.exportedFileURL)
+
+        sut.savingFailed(TestError.generic)
+
+        XCTAssertEqual(sut.exportError, Strings.Export.exportFailedMessage)
+        XCTAssertNil(sut.toast)
+        XCTAssertNil(sut.exportedFileURL)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     func testExportFailure_setsLocalizedError() async {
         useCase.allSummary = makeSummary(count: 2)
         useCase.exportError = TestError.generic

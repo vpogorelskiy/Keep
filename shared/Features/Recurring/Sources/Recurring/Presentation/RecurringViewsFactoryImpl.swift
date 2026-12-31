@@ -15,8 +15,9 @@ public protocol RecurringViewsFactoryImplDeps {
     /// Runs the occurrence generator (built in Integration): a rule saved from the form generates its due
     /// days at once.
     var recurringOccurrences: any RecurringOccurrencesRunning { get }
-    /// Recurring reminders (built in Integration): the notification permission behind Remind me.
-    var recurringReminders: any RecurringRemindersScheduling { get }
+    /// Recurring reminders (built in Integration): the notification permission behind Remind me. `nil`
+    /// hides Remind me.
+    var recurringReminders: (any RecurringRemindersScheduling)? { get }
 }
 
 public final class RecurringViewsFactoryImpl: RecurringViewsFactory {
@@ -101,7 +102,7 @@ private struct RecurringRuleFormViewModelDepsImpl: RecurringRuleFormViewModelDep
     let observeAccountsUseCase: ObserveAccountsUseCase
     let observeCategoriesUseCase: ObserveCategoriesUseCase
     let recurringOccurrences: any RecurringOccurrencesRunning
-    let recurringReminders: any RecurringRemindersScheduling
+    let recurringReminders: (any RecurringRemindersScheduling)?
 
     // Registered in this module.
     var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }

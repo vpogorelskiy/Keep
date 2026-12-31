@@ -57,6 +57,53 @@ private extension OpenPickerView {
     }
 }
 
+/// Shows the system picker, then hands over a copy of the picked document, which stays until the next pick.
+struct ImportPickerView: View {
+    // MARK: - Public Variables
+
+    @Binding var isPresented: Bool
+    let onPick: (Result<URL, Error>) -> Void
+
+    // MARK: - UI Structure
+
+    var body: some View {
+        OpenPickerView(isPresented: $isPresented) { url in
+            Task { await copy(url) }
+        }
+    }
+
+    // MARK: - Private Variables
+
+    private var access: DocumentAccess { Container.shared.documentAccess() }
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static let folder = "import"
+        static let fallbackName = "import.csv"
+    }
+}
+
+// MARK: - Private Methods
+
+private extension ImportPickerView {
+    func copy(_ document: URL) async {
+        do {
+            let contents = try await access.read(document)
+            let name = try await access.metadata(of: document).name
+            onPick(.success(try TemporaryFiles.replace(
+                in: Constants.folder,
+                name: name ?? Constants.fallbackName,
+                contents: contents
+            )))
+        } catch {
+            CoreUtilities.Logger.shared.error("[ImportPickerView] reading the picked file failed: \(error)")
+            Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
+            onPick(.failure(error))
+        }
+    }
+}
+
 /// Shows the system picker, then asks before the picked document is opened.
 struct ConfirmedOpenPickerView: View {
     // MARK: - Public Variables

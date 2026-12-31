@@ -94,8 +94,10 @@ private extension OpenSourceLibrariesScreen {
     }
 }
 
+#if !os(Android)
 #Preview {
     NavigationStack {
         OpenSourceLibrariesScreen(libraries: OpenSourceLibraryCatalog.libraries())
     }
 }
+#endif

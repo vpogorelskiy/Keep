@@ -2,8 +2,8 @@ import Foundation
 
 /// Represents a UI language option the user can choose in Settings.
 ///
-/// Selecting a language writes to `UserDefaults.standard["AppleLanguages"]`
-/// and the change takes effect after the app is restarted.
+/// iOS keeps the choice in `UserDefaults.standard["AppleLanguages"]`, Android in its per-app language setting.
+/// The change takes effect after the app is restarted.
 public struct AppLanguage: Identifiable, Hashable {
     /// BCP-47 locale identifier (e.g. `"de-DE"`) or `"system"` for the device default.
     public let id: String
@@ -32,7 +32,7 @@ public struct AppLanguage: Identifiable, Hashable {
 
     // MARK: - Sentinel
 
-    /// Represents "follow device language" — removes any `AppleLanguages` override.
+    /// Represents "follow device language" — removes any override.
     public static let system = AppLanguage(id: "system", locale: .autoupdatingCurrent)
 
     // MARK: - Curated catalog
@@ -64,8 +64,12 @@ public struct AppLanguage: Identifiable, Hashable {
 
     /// Locales from ``curated`` that are actually available in the main app bundle.
     ///
-    /// Filters by matching the BCP-47 base language code against `Bundle.main.localizations`.
+    /// Filters by matching the BCP-47 base language code against `Bundle.main.localizations`. Android has no such
+    /// bundle, and its strings come from the packages, which have every curated language.
     public static var available: [AppLanguage] {
+        #if os(Android)
+        return curated
+        #else
         let bundleLocalizations = Set(Bundle.main.localizations)
         return curated.filter { language in
             let base = Locale(identifier: language.id).language.languageCode?.identifier
@@ -73,5 +77,6 @@ public struct AppLanguage: Identifiable, Hashable {
             return bundleLocalizations.contains(base)
                 || bundleLocalizations.contains(language.id)
         }
+        #endif
     }
 }

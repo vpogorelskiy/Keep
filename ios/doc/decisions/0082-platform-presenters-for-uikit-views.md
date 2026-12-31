@@ -9,6 +9,10 @@ Android's side is `AndroidPlatformPresenters` in `android/Sources/Keep`, over th
 results. Its document browser is the same picker with the "open this file?" question after it, and the share sheet
 isn't there yet. The share sheet and the popover have default implementations in CoreUI, which Android uses.
 
+**Update (2026-12-30, KEEP-146):** the share sheet is there too (`ACTION_SEND` with a `FileProvider` URI), and a new method
+picks a file to import. `saveFileSheet` saves a CSV: the share sheet on iOS, the document picker on Android. The categories
+list has its Android side, a SwiftUI `List` with `onMove` (ADR 0088).
+
 **Decision:**
 - **Shared screens present system UI through one seam.** CoreUI declares `PlatformPresenters` (share a file, export
   a file to a location, open a document, browse documents, an anchored popover) and the environment value

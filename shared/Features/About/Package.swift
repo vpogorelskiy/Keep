@@ -9,11 +9,11 @@ let package = Package(
         .library(name: "About", targets: ["About"])
     ],
     dependencies: [
-        .package(path: "../../../../shared/Core/Analytics"),
-        .package(path: "../../../../shared/Core/Assets"),
-        .package(path: "../../../../shared/Core/CoreUI"),
-        .package(path: "../../Services/Monetization"),
-        .package(path: "../../../../shared/Features/AboutApi"),
+        .package(path: "../../Core/Analytics"),
+        .package(path: "../../Core/Assets"),
+        .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Services/MonetizationApi"),
+        .package(path: "../AboutApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
@@ -24,7 +24,7 @@ let package = Package(
                 "Analytics",
                 "Assets",
                 "CoreUI",
-                "Monetization",
+                "MonetizationApi",
                 .product(name: "FactoryKit", package: "Factory")
             ],
             resources: [.process("Resources")]
@@ -41,3 +41,20 @@ let package = Package(
     ],
     swiftLanguageModes: [.v5]
 )
+
+// Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
+if Context.environment["KEEP_ANDROID"] == "1" {
+    package.platforms = [.iOS(.v17), .macOS(.v14)]
+    package.dependencies += [
+        .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),
+        .package(url: "https://github.com/skiptools/skip-fuse.git", from: "1.0.0"),
+        .package(url: "https://github.com/skiptools/skip-fuse-ui.git", from: "1.0.0")
+    ]
+    for target in package.targets where target.name == "About" {
+        target.dependencies += [
+            .product(name: "SkipFuse", package: "skip-fuse"),
+            .product(name: "SkipFuseUI", package: "skip-fuse-ui")
+        ]
+        target.plugins = (target.plugins ?? []) + [.plugin(name: "skipstone", package: "skip")]
+    }
+}

@@ -1,4 +1,3 @@
-import MonetizationApi
 import SwiftUI
 
 /// Wraps an entry point to the donation sheet, such as a Support Keep row, and draws it only when the build

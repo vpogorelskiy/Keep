@@ -40,7 +40,11 @@ struct ExportTransactionsScreen: View {
         .navigationTitle(Strings.Export.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { viewModel.start() }
-        .shareFileSheet(item: exportedFile) { viewModel.finishSharing(completed: $0) }
+        .saveFileSheet(
+            item: exportedFile,
+            onComplete: { viewModel.finishSharing(completed: $0) },
+            onFailed: viewModel.savingFailed
+        )
         .alert(
             Strings.Export.exportFailedTitle,
             isPresented: Binding(

@@ -60,6 +60,16 @@ final class ImportFlowViewModelTests: XCTestCase {
         XCTAssertEqual(sut.fileProblem?.detail, Strings.Export.fileProblemUnreadable)
     }
 
+    func testPickedFile_isRead() async {
+        useCase.preview = makePreview()
+        let sut = makeSUT()
+
+        await sut.handlePickerResult(.success(fileURL))
+
+        XCTAssertTrue(sut.showsReview)
+        XCTAssertNil(sut.problem)
+    }
+
     func testPickerFailure_showsProblem() async {
         let sut = makeSUT()
 
@@ -199,6 +209,22 @@ final class ImportFlowViewModelTests: XCTestCase {
         await sut.saveTemplate()
 
         XCTAssertEqual(sut.toast?.message, Strings.Export.templateFailed)
+    }
+
+    func testTemplateSavingFailed_isShownToTheUser() {
+        let sut = makeSUT()
+
+        sut.templateSavingFailed(TestError.generic)
+
+        XCTAssertEqual(sut.toast?.message, Strings.Export.templateFailed)
+    }
+
+    func testIssuesFileSavingFailed_isShownToTheUser() {
+        let sut = makeSUT()
+
+        sut.issuesFileSavingFailed(TestError.generic)
+
+        XCTAssertEqual(sut.toast?.message, Strings.Export.issuesFileFailed)
     }
 
     func testSaveIssuesFile_setsFileAndCleansUp() async throws {

@@ -1,5 +1,8 @@
 import CurrenciesApi
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 public enum ExchangeRatesError: Error, LocalizedError {
     case unsupportedCode

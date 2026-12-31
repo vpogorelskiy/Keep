@@ -44,8 +44,7 @@ struct HomeTab: View {
                     FavoritesScreen(viewModel: FavoritesViewModel(deps: AndroidFavoritesDeps()))
                         .actionHandler(handle)
                 case .accounts:
-                    // TODO(KEEP-146): show the accounts list.
-                    PlaceholderScreen(title: Strings.Accounts.title, icon: Icons.Settings.accounts)
+                    AccountsListScreen { sheet = .accountForm($0) }
                 }
             }
         }
@@ -53,6 +52,9 @@ struct HomeTab: View {
             switch sheet {
             case .budgetEditor:
                 BudgetEditorSheet()
+                    .sheetEdgeBackground()
+            case .accountForm(let destination):
+                AccountFormSheet(destination: destination)
                     .sheetEdgeBackground()
             case .favoriteForm:
                 // TODO(KEEP-202): show the favorite form.
@@ -128,7 +130,7 @@ private extension HomeTab {
         case .showAccounts:
             path.append(HomeDestination.accounts)
         case .addAccount, .editAccount, .selectAccount:
-            // Sent by the accounts screens, which aren't on Android yet.
+            // Sent by the accounts list, which handles them itself.
             break
         }
     }
@@ -140,9 +142,18 @@ private enum HomeDestination: Hashable {
     case accounts
 }
 
-private enum HomeSheet: String, Identifiable {
+private enum HomeSheet: Identifiable {
     case budgetEditor
+    case accountForm(AccountFormDestination)
     case favoriteForm
 
-    var id: String { rawValue }
+    // MARK: - Public Variables
+
+    var id: String {
+        switch self {
+        case .budgetEditor: "budgetEditor"
+        case .accountForm(let destination): destination.id
+        case .favoriteForm: "favoriteForm"
+        }
+    }
 }

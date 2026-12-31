@@ -1,4 +1,5 @@
 import Analytics
+import Assets
 import CoreUtilities
 import FactoryKit
 import Foundation
@@ -49,7 +50,7 @@ extension Container {
 @MainActor
 private struct AndroidIncomingFileCoordinatorDeps: IncomingFileCoordinatorDeps {
     let storage = SharedSpaceStorage.pickedFile
-    var appStoreURL: URL { AndroidAppLinks.googlePlay }
+    var appStoreURL: URL { AppLinks.appStore }
     var spaceFileInspector: SpaceFileInspecting { Container.shared.spaceFileInspector() }
     var openSharedFileUseCase: OpenSharedFileUseCase { Container.shared.openSharedFileUseCase() }
     var openSpaceCopyUseCase: OpenSpaceCopyUseCase { Container.shared.openSpaceCopyUseCase() }
@@ -115,11 +116,4 @@ private struct AndroidDocumentRecoveryViewModelDeps: DocumentRecoveryViewModelDe
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
 
     func clearNewFileSavedPreview() {}
-}
-
-private enum AndroidAppLinks {
-    /// The app on Google Play. The id is `PRODUCT_BUNDLE_IDENTIFIER` in `android/Skip.env`.
-    static var googlePlay: URL {
-        URL(string: "https://play.google.com/store/apps/details?id=com.vpogorelskiy.keep")!
-    }
 }

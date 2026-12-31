@@ -1,7 +1,11 @@
 import CoreUtilities
+import Currencies
+import CurrenciesApi
 import FactoryKit
 import Foundation
 import Observation
+import Recurring
+import RecurringApi
 import SQLiteStore
 import StorageApi
 
@@ -26,15 +30,26 @@ final class AndroidLaunchTasks {
         isStarted = true
         // Before the document opens, so hydration sees it become available.
         await Container.shared.localStoreHydrationService().start()
-        await setupDefaultCurrency()
+        syncAppLanguage()
+        await setupCurrencies()
+        Container.shared.pinAccountCurrenciesUseCase().start()
         // Returns without waiting; hydration runs once the document is available.
         documentOpener.start()
+        // Recurring occurrences due since the last run; the first run waits for hydration.
+        Container.shared.recurringOccurrencesService().start()
+        await Container.shared.refreshCurrencyRatesIfNeededUseCase().execute()
     }
 
     /// Retries a failed open and re-reads an open file.
     func appResumed() {
         guard isStarted else { return }
         documentOpener.appResumed()
+        resumed.send(())
+    }
+
+    /// A value each time the app returns to the foreground after its launch, from the call on.
+    func resumptions() -> AsyncStream<Void> {
+        resumed.events()
     }
 
     /// Folds the changes appended to the space file into a compact one and stops checking a shared one.
@@ -48,26 +63,35 @@ final class AndroidLaunchTasks {
     // MARK: - Private Variables
 
     private var isStarted = false
+    private let resumed = EventBroadcast<Void>()
     private var documentOpener: DocumentOpener { Container.shared.documentOpener() }
 }
 
 // MARK: - Private Methods
 
 private extension AndroidLaunchTasks {
-    /// The default currency from the device's locale, on the first launch.
-    ///
-    /// The first-launch pins are left for Currencies' use case, which seeds them once it runs here.
-    func setupDefaultCurrency() async {
-        let storage = Container.shared.userDefaultsStorage()
-        guard storage.rawDefaultCurrencyId == nil, let code = DeviceLocale.current?.currency?.identifier else { return }
+    /// Default currency and first-launch pins, from the device's locale. A failure is retried on the next launch.
+    func setupCurrencies() async {
+        guard let locale = DeviceLocale.current else { return }
         do {
-            let currencies = try await AndroidGetCurrenciesUseCase().execute()
-            if let match = currencies.first(where: { $0.id.uppercased() == code.uppercased() }) {
-                storage.set(match.id.uppercased(), forKey: .defaultCurrencyId)
-                Logger.shared.info("[AndroidLaunchTasks] Default currency \(match.id.uppercased()) from the device locale")
-            }
+            try await SetupDefaultCurrencyIfNeededUseCaseImpl(deps: CurrencySetupDeps(), locale: locale).execute()
         } catch {
             Logger.shared.error("[AndroidLaunchTasks] Currency setup failed: \(error)")
         }
     }
+
+    /// Shows in Settings the language chosen in Android's own settings, which can change it too.
+    func syncAppLanguage() {
+        var storage = Container.shared.userDefaultsStorage()
+        let language = AppLanguageSetting().current()
+        if storage.appUILanguage != language {
+            storage.appUILanguage = language
+        }
+    }
+}
+
+private struct CurrencySetupDeps: SetupDefaultCurrencyIfNeededUseCaseImplDeps {
+    var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
+    var currencyPreferencesStore: CurrencyPreferencesStoreProtocol { Container.shared.currencyPreferencesStore() }
 }

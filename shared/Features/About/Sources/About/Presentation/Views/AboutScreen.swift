@@ -3,9 +3,8 @@ import Analytics
 import Assets
 import CoreUI
 import FactoryKit
-import Monetization
+import MonetizationApi
 import SwiftUI
-import UIKit
 
 /// Pushed from the Settings header card.
 ///
@@ -15,7 +14,7 @@ import UIKit
 struct AboutScreen: View {
     // MARK: - Constructors
 
-    init(usageStatistics: AnalyticsConsentController) {
+    init(usageStatistics: AnalyticsConsentController?) {
         self.usageStatistics = usageStatistics
     }
 
@@ -44,7 +43,7 @@ struct AboutScreen: View {
     private var header: some View {
         VStack(spacing: Spacing.xxs) {
             if let icon = appInfo.icon {
-                Image(uiImage: icon)
+                icon
                     .resizable()
                     .frame(width: Constants.iconSize, height: Constants.iconSize)
                     .clipShape(iconShape)
@@ -58,7 +57,7 @@ struct AboutScreen: View {
             Text(String(format: Strings.About.versionFormat, appInfo.version))
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.Text.secondary)
-                .textSelection(.enabled)
+                .selectableText()
                 .accessibilityIdentifier(UITestIdentifiers.About.version)
         }
         .multilineTextAlignment(.center)
@@ -94,22 +93,26 @@ struct AboutScreen: View {
             .accessibilityIdentifier(UITestIdentifiers.About.contactRow)
 
             ShareLink(item: AboutLinks.appStore) {
-                FormRow(Strings.About.shareApp, icon: Icons.About.shareApp, accessory: .none, showsSeparator: true)
+                FormRow(Strings.About.shareApp, icon: Icons.About.shareApp, accessory: .none, showsSeparator: usageStatistics != nil)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(UITestIdentifiers.About.shareRow)
 
-            FormToggleRow(
-                Strings.About.shareUsageStatistics,
-                icon: Icons.About.usageStatistics,
-                isOn: Binding(
-                    get: { usageStatistics.consent.allowsCollection },
-                    set: { usageStatistics.choose(shared: $0) }
+            if let usageStatistics {
+                FormToggleRow(
+                    Strings.About.shareUsageStatistics,
+                    icon: Icons.About.usageStatistics,
+                    isOn: Binding(
+                        get: { usageStatistics.consent.allowsCollection },
+                        set: { usageStatistics.choose(shared: $0) }
+                    )
                 )
-            )
-            .accessibilityIdentifier(UITestIdentifiers.About.usageStatisticsToggle)
+                .accessibilityIdentifier(UITestIdentifiers.About.usageStatisticsToggle)
+            }
         } footnote: {
-            Text(Strings.About.shareUsageStatisticsFootnote)
+            if usageStatistics != nil {
+                Text(Strings.About.shareUsageStatisticsFootnote)
+            }
         }
     }
 
@@ -185,15 +188,17 @@ struct AboutScreen: View {
 
     @State private var toast: Toast?
     @State private var isShowingDonation = false
-    /// The answer to "Share usage statistics"; the switch shows it and changes it right away.
-    private let usageStatistics: AnalyticsConsentController
+    /// The answer to "Share usage statistics"; the switch shows it and changes it right away. `nil` where the app
+    /// collects none.
+    private let usageStatistics: AnalyticsConsentController?
 
+    @Environment(\.appInfo)
+    private var appInfo
     @Environment(\.actionHandler)
     private var actionHandler
     @Environment(\.openURL)
     private var openURL
 
-    private let appInfo = AppInfo.current
     private let iconShape = RoundedRectangle(cornerRadius: Constants.iconCornerRadius, style: .continuous)
 
     // MARK: - Constants
@@ -275,8 +280,10 @@ private extension AboutScreen {
     }
 }
 
+#if !os(Android)
 #Preview {
     NavigationStack {
         AboutScreen(usageStatistics: Container.shared.analyticsConsentController())
     }
 }
+#endif

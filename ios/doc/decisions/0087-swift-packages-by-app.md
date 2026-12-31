@@ -46,5 +46,5 @@ filter of the Android CI and the module check all read it from the path.
   `<Group>/<Name>` levels stayed, so links inside `shared/` didn't change.
 - The nightly's path filter, SwiftLint, the test selection and the other scripts look in both folders. Xcode Cloud's files
   filter is set by hand and needs `shared/` before KEEP-141 (ADR 0054).
-- About and Settings can't move until Monetization (StoreKit) has an Api package (KEEP-146).
+- About and Settings moved once Monetization (StoreKit) had an Api package (KEEP-146, ADR 0088).
 - The Android app itself isn't linted by SwiftLint yet; its storage modules are.

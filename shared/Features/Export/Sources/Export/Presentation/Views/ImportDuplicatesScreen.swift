@@ -91,19 +91,24 @@ private extension ImportDuplicatesScreen {
         .accessibilityElement(children: .combine)
     }
 
-    func details(_ transaction: ImportComparedTransaction, categoryDiffers: Bool) -> Text {
+    @ViewBuilder
+    func details(_ transaction: ImportComparedTransaction, categoryDiffers: Bool) -> some View {
         let leading = [viewModel.formattedDay(transaction.date), transaction.accountName]
             .joined(separator: Strings.Export.listSeparator)
-        guard let category = transaction.categoryName else {
-            return Text(leading).font(AppFonts.footnote).foregroundColor(AppColors.Text.secondary)
+        if let category = transaction.categoryName {
+            JoinedText(
+                Text(leading + Strings.Export.listSeparator)
+                    .font(AppFonts.footnote)
+                    .foregroundColor(AppColors.Text.secondary),
+                Text(category)
+                    .font(categoryDiffers ? AppFonts.footnoteEmphasized : AppFonts.footnote)
+                    .foregroundColor(categoryDiffers ? AppColors.accent : AppColors.Text.secondary)
+            )
+        } else {
+            Text(leading)
+                .font(AppFonts.footnote)
+                .foregroundColor(AppColors.Text.secondary)
         }
-        let start = Text(leading + Strings.Export.listSeparator)
-            .font(AppFonts.footnote)
-            .foregroundColor(AppColors.Text.secondary)
-        let end = Text(category)
-            .font(categoryDiffers ? AppFonts.footnoteEmphasized : AppFonts.footnote)
-            .foregroundColor(categoryDiffers ? AppColors.accent : AppColors.Text.secondary)
-        return start + end
     }
 
     func amountText(_ transaction: ImportComparedTransaction) -> String {

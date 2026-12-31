@@ -100,7 +100,7 @@ final class TestRecurringRuleFormDeps: RecurringRuleFormViewModelDeps {
     nonisolated var observeAccountsUseCase: ObserveAccountsUseCase { MainActor.assumeIsolated { accounts } }
     nonisolated var observeCategoriesUseCase: ObserveCategoriesUseCase { MainActor.assumeIsolated { categories } }
     nonisolated var recurringOccurrences: any RecurringOccurrencesRunning { MainActor.assumeIsolated { runner } }
-    nonisolated var recurringReminders: any RecurringRemindersScheduling { MainActor.assumeIsolated { reminders } }
+    nonisolated var recurringReminders: (any RecurringRemindersScheduling)? { MainActor.assumeIsolated { reminders } }
     nonisolated var analytics: any AnalyticsService { MainActor.assumeIsolated { recorder } }
     nonisolated var feedback: RecurringRulesFeedback { MainActor.assumeIsolated { feedbackChannel } }
     nonisolated var preferredAccountId: String? { MainActor.assumeIsolated { preferredAccount } }

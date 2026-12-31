@@ -1,3 +1,6 @@
+#if canImport(SkipFuse)
+import SkipFuse
+#endif
 import AppLockApi
 import Assets
 import CoreUtilities
@@ -19,7 +22,8 @@ public protocol SettingsViewModelDeps {
     var disableCloudSharingUseCase: DisableCloudSharingUseCase { get }
     var eraseDataUseCase: EraseDataUseCase { get }
     var seedDefaultDataUseCase: SeedDefaultDataUseCase { get }
-    var appLockSettings: any AppLockSettingsManaging { get }
+    /// `nil` hides App lock.
+    var appLockSettings: (any AppLockSettingsManaging)? { get }
     /// How many recurring rules there are, after every change (Manage › Recurring's value). The rules
     /// belong to Recurring, which Settings can't import; Integration provides it.
     func recurringRuleCounts() -> AsyncStream<Int>
@@ -28,7 +32,26 @@ public protocol SettingsViewModelDeps {
     func tagCounts() -> AsyncStream<Int>
     /// Developer › Preview Tips: the tips show again at their next trigger (Help, ADR 0062).
     var featureTipPreviewing: (any FeatureTipPreviewing)? { get }
+    /// Sets the language the app starts in next time; `nil` follows the device.
+    func setAppLanguage(_ identifier: String?)
 }
+
+#if !os(Android)
+public extension SettingsViewModelDeps {
+    /// Overrides the app's languages, which iOS reads at launch (ADR 0007).
+    func setAppLanguage(_ identifier: String?) {
+        guard let identifier else {
+            UserDefaults.standard.removeObject(forKey: Constants.appleLanguagesKey)
+            return
+        }
+        UserDefaults.standard.set([identifier], forKey: Constants.appleLanguagesKey)
+    }
+}
+
+private enum Constants {
+    static let appleLanguagesKey = "AppleLanguages"
+}
+#endif
 
 @MainActor
 @Observable
@@ -63,7 +86,9 @@ public final class SettingsViewModel {
     public private(set) var isAddingDefaultData: Bool = false
 
     /// App lock, read live from the controller (its state is observable).
-    public var appLock: AppLockSettings { deps.appLockSettings.settings }
+    public var appLock: AppLockSettings { deps.appLockSettings?.settings ?? .off }
+
+    var showsAppLock: Bool { deps.appLockSettings != nil }
 
     /// The value of Manage › Recurring: how many recurring rules there are; nil until known.
     public private(set) var recurringRuleCount: Int?
@@ -78,6 +103,8 @@ public final class SettingsViewModel {
     public var appLockDelay: AppLockDelay { appLock.delay }
     /// Transactions › Apple Pay: Wallet's transaction trigger needs iOS 27.
     public let showsApplePay: Bool
+    /// General › Voice input language.
+    let showsVoiceLanguage = SettingsViewModel.isVoiceInputAvailable
 
     var defaultCurrencyId: String {
         _ = storageRevision
@@ -127,10 +154,25 @@ public final class SettingsViewModel {
 
     /// Whether this iOS has Wallet's transaction trigger for Shortcuts automations (iOS 27).
     nonisolated public static var isApplePayAvailable: Bool {
+        #if os(Android)
+        // Wallet and Shortcuts are Apple's.
+        return false
+        #else
         if #available(iOS 27, *) {
             return true
         }
         return false
+        #endif
+    }
+
+    /// Whether the app has voice input on this platform.
+    nonisolated static var isVoiceInputAvailable: Bool {
+        #if os(Android)
+        // TODO(KEEP-147): show the row with voice input.
+        false
+        #else
+        true
+        #endif
     }
 
     // MARK: - Start
@@ -212,13 +254,9 @@ public final class SettingsViewModel {
     }
 
     public func selectUILanguage(_ language: AppLanguage) {
-        if language.id == AppLanguage.system.id {
-            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-            userDefaultsStorage.appUILanguage = nil
-        } else {
-            UserDefaults.standard.set([language.id], forKey: "AppleLanguages")
-            userDefaultsStorage.appUILanguage = language.id
-        }
+        let identifier = language.id == AppLanguage.system.id ? nil : language.id
+        deps.setAppLanguage(identifier)
+        userDefaultsStorage.appUILanguage = identifier
         storageRevision &+= 1
         showLanguageRestartAlert = true
     }
@@ -248,7 +286,7 @@ public final class SettingsViewModel {
 
     /// Re-reads App lock from the device: the passcode or Face ID may have changed in iOS Settings.
     public func refreshAppLock() {
-        deps.appLockSettings.refreshAvailability()
+        deps.appLockSettings?.refreshAvailability()
     }
 
     /// Turns App lock on or off; the system asks for Face ID, Touch ID or the passcode first.
@@ -256,11 +294,11 @@ public final class SettingsViewModel {
     /// A cancelled prompt leaves the toggle as it was.
     public func setAppLockEnabled(_ isEnabled: Bool) async {
         let reason = isEnabled ? Strings.Settings.appLockTurnOnReason : Strings.Settings.appLockTurnOffReason
-        _ = await deps.appLockSettings.setEnabled(isEnabled, reason: reason)
+        _ = await deps.appLockSettings?.setEnabled(isEnabled, reason: reason)
     }
 
     public func selectAppLockDelay(_ delay: AppLockDelay) {
-        deps.appLockSettings.setDelay(delay)
+        deps.appLockSettings?.setDelay(delay)
     }
 
     /// Re-reads the link to the shared file.
@@ -370,6 +408,17 @@ private extension SettingsViewModel {
     }
 
     static func resolveCloudSharingStatus(from userDefaultsStorage: UserDefaultsStorageProtocol) -> CloudSharingStatus {
+        // Android links to the picked document's address, iOS to a bookmark of the file.
+        if let address: String = userDefaultsStorage.value(forKey: .sharedDocumentAddress),
+           let documentURL = URL(string: address) {
+            return .enabled(
+                folderURL: documentURL.deletingLastPathComponent(),
+                fileName: documentURL.lastPathComponent
+            )
+        }
+        #if os(Android)
+        return .disabled
+        #else
         guard let bookmarkData: Data = userDefaultsStorage.value(forKey: .iCloudSharingBookmark) else {
             return .disabled
         }
@@ -386,5 +435,6 @@ private extension SettingsViewModel {
 
         let folderURL = fileURL.deletingLastPathComponent()
         return .enabled(folderURL: folderURL, fileName: fileURL.lastPathComponent)
+        #endif
     }
 }

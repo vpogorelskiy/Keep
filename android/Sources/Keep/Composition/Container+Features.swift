@@ -3,11 +3,13 @@ import AccountsApi
 import Analytics
 import Categories
 import CategoriesApi
+import Currencies
 import CurrenciesApi
 import FactoryKit
 import Favorites
 import FavoritesApi
 import HelpApi
+import Recurring
 import RecurringApi
 import Tags
 import TagsApi
@@ -30,10 +32,6 @@ extension Container {
         self { TransactionsViewsFactoryImpl(deps: AndroidTransactionsViewsFactoryDeps()) }.shared
     }
 
-    var recurringOccurrences: Factory<any RecurringOccurrencesRunning> {
-        self { MainActor.assumeIsolated { AndroidRecurringOccurrences() } }.singleton
-    }
-
     var featureTipEvents: Factory<any FeatureTipEventReporting> {
         self { MainActor.assumeIsolated { AndroidFeatureTipEvents() } }.singleton
     }
@@ -46,8 +44,8 @@ extension Container {
 // MARK: - Deps
 
 private struct AndroidAccountsViewsFactoryDeps: AccountsViewsFactoryImplDeps {
-    let observeCurrenciesUseCase: ObserveCurrenciesUseCase = AndroidObserveCurrenciesUseCase()
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { Container.shared.observeCurrenciesUseCase() }
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
     var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
 
@@ -56,12 +54,12 @@ private struct AndroidTagsViewsFactoryDeps: TagsViewsFactoryImplDeps {
 }
 
 private struct AndroidTransactionsViewsFactoryDeps: TransactionsViewsFactoryImplDeps {
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-    let getRecurringRulesUseCase: GetRecurringRulesUseCase = AndroidGetRecurringRulesUseCase()
-    let saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase = AndroidSaveTransactionWithRepeatUseCase()
-    /// No Repeat in the form until the Recurring screens are on Android.
-    let recurringViewsFactory: (any RecurringViewsFactory)? = nil
-
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
+    var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }
+    var saveTransactionWithRepeatUseCase: SaveTransactionWithRepeatUseCase {
+        Container.shared.saveTransactionWithRepeatUseCase()
+    }
+    var recurringViewsFactory: (any RecurringViewsFactory)? { Container.shared.recurringViewsFactory() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var observeAccountsUseCase: ObserveAccountsUseCase { Container.shared.observeAccountsUseCase() }
@@ -75,7 +73,7 @@ private struct AndroidTransactionsViewsFactoryDeps: TransactionsViewsFactoryImpl
     var getTagsUseCase: GetTagsUseCase { Container.shared.getTagsUseCase() }
     var tagsViewsFactory: TagsViewsFactory { Container.shared.tagsViewsFactory() }
     var splitCategoryPicker: SplitCategoryPickerProviding { AndroidSplitCategoryPicker() }
-    var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrences() }
+    var recurringOccurrences: any RecurringOccurrencesRunning { Container.shared.recurringOccurrencesService() }
     var walletCardStore: any WalletCardStoring { Container.shared.walletCardStore() }
     var featureTipEvents: any FeatureTipEventReporting { Container.shared.featureTipEvents() }
 }
