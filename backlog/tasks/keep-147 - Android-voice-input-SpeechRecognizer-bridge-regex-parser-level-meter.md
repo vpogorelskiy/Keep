@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-31T03:47:00Z'
+updated_date: '2026-12-31T04:20:00Z'
 labels:
   - android
   - skip
@@ -16,6 +16,7 @@ dependencies:
   - KEEP-144
 references:
   - https://developer.android.com/reference/android/speech/SpeechRecognizer
+  - https://github.com/vpogorelskiy/Keep/pull/37
 type: feature
 project: android
 ordinal: 24000
@@ -105,12 +106,126 @@ Voice entry on Android: speak a transaction, get a draft filled by the shared re
 - Two defects found and fixed there: Open Settings crashed the app (SkipUI's `openURL` can't open the settings, `UIApplication.open` can), and a disabled on-device engine left the sheet listening, because Android reports nothing (now a 5 second limit, then the phone's speech service).
 - The parser didn't find its keyword tables on Android when it looked for the language's folder; it now asks for `Localizable.strings` of the language. The tests' Android build doesn't compile string catalogs, so `CompiledCatalog` writes the tables in the tests.
 
+**AC 1 is checked with a limit:** the stand-in service's text became the draft, and the parser's tests run on Android. A phrase spoken aloud into a phone was not tested.
+
 **A real phone still has to confirm:** real speech in a few languages; the bar's range with a real microphone; words lost or sounds played when a session restarts at a pause; the change to the speech service for a language the on-device engine lacks; being offline.
 
-**DoD 2:** light and dark screenshots are there, but they weren't compared with Penpot: the Keep file wasn't open, and there are no Android boards for voice input listed in `design/android.md`. The sheet is the iOS sheet's own code and tokens. The UI tests compile; the suites are left to the nightly, on the user's instruction.
+**DoD 2 is checked with a limit:** light and dark screenshots are there, but they weren't compared with Penpot: the Keep file wasn't open, and there are no Android boards for voice input listed in `design/android.md`. The sheet is the iOS sheet's own code and tokens. The UI tests compile; the suites are left to the nightly, on the user's instruction.
 
-**Follow-ups:** the Voice language row in Android's Settings (KEEP-146's screens; the picker is ready in `voiceInputViewsFactory`); an Android version of the privacy policy, which names only iPhone and Apple's speech recognition, before the Play release; the "Hold + to speak" tip on Android.
+**Fixed after the review:**
+- A failure that shows only after Done with nothing heard appeared as "Didn't catch that". `SpeechRecognizing.finish()` now throws it, and the sheet shows and tracks it. With words heard they still go on to the form.
+- Accounts, categories or the default account that can't be loaded are logged and tracked; the form opens with less filled in, as before.
+- The sheet has no black strip below it in dark mode; dark screenshots taken again.
+- TalkBack gets the app's announcements: `AccessibilityAnnouncement` did nothing on Android. On the emulator "Listening" and "Understanding…" were sent as announcements; TalkBack itself wasn't run.
+- Privacy policy, 21 languages: on Android the phone's speech recognition service, for example Google's, may receive the recording. Dated 31 December 2026; it is published when `skip` reaches `main`. Rejected: leaving it to the Play release, because the rule is to update it with the change.
+
+Review full 2026-12-31: 0 Critical, 11 Important (3 comments, 2 silent-failure, 2 test-gap, 1 project-rule, 1 appearance, 1 privacy, 1 a11y), 11 Advisory; added: rule line on calls that end an operation (swift-correctness.md); the missing sheet edge already has a rule line, the rest needs judgment
+
+**Follow-ups:** the Voice language row in Android's Settings (KEEP-146's screens; the picker is ready in `voiceInputViewsFactory`); an Android version of the privacy policy before the Play release: it now says who can get the recording on Android, but still describes an iPhone app; the "Hold + to speak" tip on Android.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): a microphone request that fails technically (no activity, the launcher throws) is logged, but returns "refused": the sheet shows the permission state and no error is tracked. `SpeechBridge.requestMicrophone`, `AndroidSpeechService`.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): Open Settings closes the sheet even when Android cannot open the settings; the failure is not shown. `VoiceCaptureSheet`.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): when a language has no compiled keyword table, the parser falls back to `Bundle.module` without a log line. `VoiceTransactionParser.localizedBundle`.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): `AndroidSpeechRecognizer` trusts a session to end with one terminal event; a second `.result` or `.failed` of the same session would start another session. A guard on `isSessionRunning` would enforce it.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): two concurrent `finish()` calls on `AndroidSpeechRecognizer` would lose the first waiter. The view model calls it once per recording.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): the doc of `SpeechService.startSession` promises that an earlier session ends; the bridge does it by replacing the listener, and nothing tests it.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): `SpeechServiceError.other(code: -1)` stands for "could not start", and `startSession` throws untyped. A case of its own or typed throws would say it.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): more recognizer tests: words, then `.failed`, then `finish()` without a `stop()`; the counters of silent sessions and busy retries start again after words; an event after the recording failed is ignored.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): the wording "storage modules" no longer covers SpeechInput: `android/Package.swift`, `ios/scripts/check_raw_colors.py`, `ios/scripts/check_swift_style.py`, `android/scripts/build-packages.sh`.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): ADR 0081 still lists Speech as out of scope in one paragraph, and ADRs 0083 and 0087 have no "Amended by ADR 0089" line.
+
+---
+
+author: @claude
+created: 2026-12-31T03:53:00Z
+
+---
+
+Advisory (review 2026-12-31): not checked on Android: a long transcript in `NewestLinesView`, and the activity being destroyed while the permission prompt is open.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
@@ -120,7 +235,8 @@ Holding + on Android opens the same voice sheet as on iOS and fills in Add Trans
 - VoiceInput moved to `shared/`. Apple's speech and notification code sits behind protocols, implemented in Integration.
 - `android/Sources/SpeechInput` turns Android's short sessions into one recording: on-device engine first, the phone's speech service otherwise. The app has the Kotlin bridge, the microphone permission and the + button with a tap and a hold.
 - One level bar replaces the waveform. Recognizer failures are logged and tracked on both platforms.
+- TalkBack reads the app's announcements; the privacy policy says who can get a recording on Android.
 - ADR 0089; lint knows the new module; CI runs VoiceInput's tests on Android.
 
-Verified: iOS build, lint and 3148 unit tests; Android app build, 144 VoiceInput tests and 118 tests in `android/`; every state on an emulator with a stand-in speech service. Real speech on a phone is still to be confirmed (see the notes).
+Verified: iOS build, lint and 3151 unit tests; Android app build, 147 VoiceInput tests and 126 tests in `android/`; every state on an emulator with a stand-in speech service. Real speech on a phone is still to be confirmed (see the notes).
 <!-- SECTION:FINAL_SUMMARY:END -->

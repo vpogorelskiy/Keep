@@ -1,6 +1,6 @@
 # Adatvédelmi szabályzat
 
-Utolsó frissítés: 2026. december 6.
+Utolsó frissítés: 2026. december 31.
 
 A Keep: Family Budget („az alkalmazás”) egy iPhone-ra készült kiadás- és bevételkövető alkalmazás, amelyet Vyacheslav Pogorelskiy („én”) készített. Ez a szabályzat elmagyarázza, mi történik az adataiddal, amikor az alkalmazást használod.
 
@@ -34,7 +34,7 @@ Mindenki, akit meghívsz, mindent láthat és módosíthat a térben. Másolatot
 
 Az alkalmazás csak ahhoz a funkcióhoz kér engedélyt, amelyiknek szüksége van rá. A válaszaidat az iPhone Beállítások alkalmazásában módosíthatod.
 
-- **Mikrofon és beszédfelismerés:** tranzakció hanggal történő hozzáadásához. A beszédet az eszközöd ismeri fel, ha támogatja a nyelvedet. Ellenkező esetben az Apple megkapja a felvételt, és szöveggé alakítja. Az alkalmazás nem menti a felvételt.
+- **Mikrofon és beszédfelismerés:** tranzakció hanggal történő hozzáadásához. A beszédet az eszközöd ismeri fel, ha támogatja a nyelvedet. Ellenkező esetben az Apple megkapja a felvételt, és szöveggé alakítja. Androidon a telefonod beszédfelismerő szolgáltatása, például a Google-é, megkaphatja a felvételt. Az alkalmazás nem menti a felvételt.
 - **Face ID:** az alkalmazás feloldásához, ha bekapcsolod az „Alkalmazászár” funkciót. Az arcodat az Apple ellenőrzi; az alkalmazás csak azt tudja meg, hogy egyezett-e.
 - **Értesítések:** hogy szóljon a mentett piszkozatokról, és emlékeztessen az ismétlődő fizetésekre. Ezek az eszközödön jönnek létre.
 

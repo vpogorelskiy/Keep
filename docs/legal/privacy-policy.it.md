@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-Ultimo aggiornamento: 6 dicembre 2026
+Ultimo aggiornamento: 31 dicembre 2026
 
 Keep: Family Budget («l'app») è un'app per iPhone che tiene traccia di spese ed entrate, creata da Vyacheslav Pogorelskiy («io»). Questa informativa spiega cosa succede ai tuoi dati quando usi l'app.
 
@@ -34,7 +34,7 @@ Tutte le persone che inviti possono vedere e modificare tutto ciò che c'è nell
 
 L'app chiede un'autorizzazione solo per la funzione che ne ha bisogno. Puoi cambiare le tue risposte nelle Impostazioni dell'iPhone.
 
-- **Microfono e riconoscimento vocale:** per aggiungere una transazione a voce. Il parlato viene riconosciuto sul tuo dispositivo quando supporta la tua lingua. Altrimenti Apple riceve la registrazione e la trasforma in testo. L'app non salva la registrazione.
+- **Microfono e riconoscimento vocale:** per aggiungere una transazione a voce. Il parlato viene riconosciuto sul tuo dispositivo quando supporta la tua lingua. Altrimenti Apple riceve la registrazione e la trasforma in testo. Su Android, il servizio di riconoscimento vocale del tuo telefono, ad esempio quello di Google, può ricevere la registrazione. L'app non salva la registrazione.
 - **Face ID:** per sbloccare l'app, se attivi Blocco app. Apple verifica il tuo volto; l'app viene a sapere solo se corrisponde.
 - **Notifiche:** per avvisarti delle bozze salvate e ricordarti i pagamenti ricorrenti. Vengono create sul tuo dispositivo.
 

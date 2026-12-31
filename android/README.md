@@ -80,7 +80,7 @@ The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` 
 
 **CI** (`.github/workflows/android.yml`, ADR 0083) runs on PRs into `skip` and pushes to it, on Linux, in 10 to 14 minutes (up to 19 without caches),
 free for a public repository. One job builds arm64-v8a and armeabi-v7a; the other builds x86_64 and runs the tests of
-CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore and the ones in `Tests/` on an API 34 emulator.
+CoreDomain, CoreUtilities, SQLiteStore, AutomergeStore, VoiceInput and the ones in `Tests/` on an API 34 emulator.
 The APK isn't built there: Gradle's `skip plugin --prebuild` needs Xcode (ADR 0084). `scripts/ci-setup.sh` installs the tools;
 its versions are the ones under Setup, change them together. A Skip update also changes `Package.resolved`. armeabi-v7a is only compiled: no test runs on it.
 

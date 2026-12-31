@@ -1,6 +1,6 @@
 # Integritetspolicy
 
-Senast uppdaterad: 6 december 2026
+Senast uppdaterad: 31 december 2026
 
 Keep: Family Budget (”appen”) är en app för iPhone där du håller koll på utgifter och inkomster, gjord av Vyacheslav Pogorelskiy (”jag”). Den här policyn förklarar vad som händer med dina uppgifter när du använder appen.
 
@@ -34,7 +34,7 @@ Alla du bjuder in kan se och ändra allt i utrymmet. De kan också behålla en k
 
 Appen ber bara om en behörighet för den funktion som behöver den. Du kan ändra dina svar i appen Inställningar på din iPhone.
 
-- **Mikrofon och taligenkänning:** för att lägga till en transaktion med rösten. Talet känns igen på din enhet när den stöder ditt språk. Annars tar Apple emot inspelningen och omvandlar den till text. Appen sparar inte inspelningen.
+- **Mikrofon och taligenkänning:** för att lägga till en transaktion med rösten. Talet känns igen på din enhet när den stöder ditt språk. Annars tar Apple emot inspelningen och omvandlar den till text. På Android kan telefonens tjänst för taligenkänning, till exempel Googles, ta emot inspelningen. Appen sparar inte inspelningen.
 - **Face ID:** för att låsa upp appen, om du slår på Applås. Apple kontrollerar ditt ansikte; appen får bara veta om det matchade.
 - **Notiser:** för att berätta om sparade utkast och påminna dig om återkommande betalningar. De skapas på din enhet.
 

@@ -127,6 +127,33 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.failures, [])
     }
 
+    func testDone_recognitionFailedWithNothingHeard_showsUnavailable() async {
+        speech.finishError = .recognizerUnavailable
+        let sut = makeSUT()
+        await startAndWait(sut)
+
+        sut.done()
+
+        await waitUntil { sut.phase == .unavailable(.recognizerUnavailable) }
+        XCTAssertEqual(analytics.outcomes, [.unavailable])
+        XCTAssertEqual(analytics.failures, [.recognizerUnavailable])
+        XCTAssertNil(sut.action)
+    }
+
+    func testDone_recognitionFailedAfterWords_keepsThem() async {
+        speech.finishError = .recognition
+        let sut = makeSUT()
+        await startAndWait(sut)
+        speech.send(.transcript("Coffee 5"))
+        await waitUntil { sut.transcript == "Coffee 5" }
+
+        sut.done()
+
+        let prefill = await openedPrefill(sut)
+        XCTAssertEqual(prefill.notes, Strings.VoiceInput.voiceNote("Coffee 5"))
+        XCTAssertEqual(analytics.failures, [])
+    }
+
     func testTranscriptWithNothingRecognised_stillOpensSheet() async {
         let sut = makeSUT(finalTranscript: "hello there")
         await startAndWait(sut)
@@ -221,7 +248,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
     }
 
     func testCancelOnFailureState_closesWithoutCountingAsCancelled() async {
-        speech.startError = .audio
+        speech.startError = SpeechFailure.audio
         let sut = makeSUT()
         await startAndWait(sut)
 
@@ -372,6 +399,8 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertNil(prefill.categoryId)
         XCTAssertNil(prefill.fromAccountId)
         XCTAssertEqual(prefill.tags, [])
+        // Accounts, categories and the default account.
+        XCTAssertEqual(analytics.errorLayers, ["presentation", "presentation", "presentation"])
     }
 
     func testNoAccountNamed_usesDefaultAccountWithoutOutliningIt() async {
@@ -413,7 +442,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
     }
 
     func testRecognizerCantStart_showsUnavailable() async {
-        speech.startError = .recognizerUnavailable
+        speech.startError = SpeechFailure.recognizerUnavailable
         let sut = makeSUT()
 
         await startAndWait(sut)
@@ -421,10 +450,25 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertEqual(sut.phase, .unavailable(.recognizerUnavailable))
         XCTAssertEqual(analytics.outcomes, [.unavailable])
         XCTAssertEqual(analytics.failures, [.recognizerUnavailable])
+        XCTAssertEqual(analytics.errorLayers, ["presentation"])
+    }
+
+    func testStartCancelled_tracksNothing() async {
+        speech.startError = CancellationError()
+        let sut = makeSUT()
+
+        sut.start()
+
+        await waitUntil { self.speech.startAttempts == 1 }
+        // Nothing to wait for: give a wrong state time to appear, then check it didn't.
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(sut.phase, .idle)
+        XCTAssertEqual(analytics.outcomes, [])
+        XCTAssertEqual(analytics.errorLayers, [])
     }
 
     func testMicrophoneBusy_showsAudioState() async {
-        speech.startError = .audio
+        speech.startError = SpeechFailure.audio
         let sut = makeSUT()
 
         await startAndWait(sut)
@@ -457,7 +501,7 @@ final class VoiceCaptureViewModelTests: XCTestCase {
     }
 
     func testRetry_recordsAgain() async {
-        speech.startError = .audio
+        speech.startError = SpeechFailure.audio
         let sut = makeSUT()
         await startAndWait(sut)
         speech.startError = nil
@@ -561,7 +605,9 @@ private final class PhaseLog {
 private final class MockSpeechRecognizer: SpeechRecognizing {
     var authorization: SpeechAuthorization = .authorized
     var authorizationAfterRequest: SpeechAuthorization = .authorized
-    var startError: SpeechFailure?
+    var startError: Error?
+    var finishError: SpeechFailure?
+    var startAttempts = 0
     var finalTranscript = ""
     var startCount = 0
     var finishCount = 0
@@ -592,6 +638,7 @@ private final class MockSpeechRecognizer: SpeechRecognizing {
     }
 
     func start(locale: Locale) async throws -> AsyncStream<SpeechEvent> {
+        startAttempts += 1
         if holdsStart {
             await withCheckedContinuation { startWaiter = $0 }
         }
@@ -602,8 +649,9 @@ private final class MockSpeechRecognizer: SpeechRecognizing {
         return stream
     }
 
-    func finish() async -> String {
+    func finish() async throws -> String {
         finishCount += 1
+        if let finishError { throw finishError }
         return finalTranscript
     }
 
@@ -658,6 +706,8 @@ private final class ControlledInterpreter: VoiceTransactionInterpreting, @unchec
 private final class RecordingAnalytics: AnalyticsService, @unchecked Sendable {
     private(set) var outcomes: [AnalyticsVoiceOutcome] = []
     private(set) var failures: [SpeechFailure] = []
+    /// The layer each error was tracked with.
+    private(set) var errorLayers: [String?] = []
 
     func track(_ event: AnalyticsEvent) {
         guard event.name == "voice_input_finished",
@@ -667,6 +717,7 @@ private final class RecordingAnalytics: AnalyticsService, @unchecked Sendable {
     }
 
     func recordError(_ error: Error, metadata: [String: String]) {
+        errorLayers.append(metadata["layer"])
         if let failure = error as? SpeechFailure { failures.append(failure) }
     }
 

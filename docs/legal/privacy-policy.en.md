@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 6 December 2026
+Last updated: 31 December 2026
 
 Keep: Family Budget ("the app") is an expense and income tracker for iPhone, made by Vyacheslav Pogorelskiy ("I"). This policy explains what happens to your data when you use the app.
 
@@ -34,7 +34,7 @@ Everyone you invite can see and change everything in the space. They can also ke
 
 The app asks for a permission only for the feature that needs it. You can change your answers in the iPhone's Settings.
 
-- **Microphone and speech recognition:** to add a transaction by voice. Speech is recognized on your device when it supports your language. Otherwise Apple receives the recording and turns it into text. The app doesn't save the recording.
+- **Microphone and speech recognition:** to add a transaction by voice. Speech is recognized on your device when it supports your language. Otherwise Apple receives the recording and turns it into text. On Android, your phone's speech recognition service, for example Google's, may receive the recording. The app doesn't save the recording.
 - **Face ID:** to unlock the app, if you turn on App lock. Apple checks your face; the app learns only whether it matched.
 - **Notifications:** to tell you about saved drafts and to remind you of recurring payments. They are created on your device.
 

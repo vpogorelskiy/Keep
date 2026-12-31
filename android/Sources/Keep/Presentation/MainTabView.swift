@@ -75,6 +75,7 @@ struct MainTabView: View {
         }
         .sheet(isPresented: $isVoiceInputPresented) {
             VoiceCaptureSheetHost(onResult: openVoiceResult)
+                .sheetEdgeBackground()
         }
         .sheet(isPresented: $isSettingsPresented) {
             SettingsPlaceholderScreen()

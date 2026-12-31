@@ -51,8 +51,10 @@ public final class AndroidSpeechRecognizer: SpeechRecognizing {
         return stream
     }
 
-    public func finish() async -> String {
+    public func finish() async throws -> String {
         isFinishing = true
+        // Done was tapped while a busy engine was about to be asked again.
+        if retryTask != nil { finishError = .busy }
         retryTask?.cancel()
         retryTask = nil
         if isSessionRunning {
@@ -62,7 +64,15 @@ public final class AndroidSpeechRecognizer: SpeechRecognizing {
             guard isFinishing else { return "" }
         }
         let transcript = transcript
+        let error = finishError
         tearDown()
+        if let error {
+            guard !transcript.isEmpty else {
+                Logger.shared.error("[AndroidSpeechRecognizer] Recognition failed with nothing heard: \(error)")
+                throw error.failure
+            }
+            Logger.shared.warning("[AndroidSpeechRecognizer] No final text, using what was heard: \(error)")
+        }
         return transcript
     }
 
@@ -82,6 +92,8 @@ public final class AndroidSpeechRecognizer: SpeechRecognizing {
     private var sessionId = 0
     private var isSessionRunning = false
     private var isFinishing = false
+    /// Why the last session failed once the recording was over. Silence isn't a failure.
+    private var finishError: SpeechServiceError?
     /// The texts of the sessions that are over.
     private var finishedTexts: [String] = []
     private var partialText = ""
@@ -192,7 +204,7 @@ private extension AndroidSpeechRecognizer {
 
     func handle(_ error: SpeechServiceError) {
         guard !isFinishing else {
-            Logger.shared.info("[AndroidSpeechRecognizer] No final text: \(error)")
+            if error != .nothingRecognized { finishError = error }
             resumeSessionEndWaiter()
             return
         }
@@ -238,6 +250,7 @@ private extension AndroidSpeechRecognizer {
         retryTask = Task { [weak self, timing] in
             try? await Task.sleep(for: timing.busyRetry)
             guard !Task.isCancelled else { return }
+            self?.retryTask = nil
             self?.startSession()
         }
     }
@@ -282,6 +295,7 @@ private extension AndroidSpeechRecognizer {
         resumeSessionEndWaiter()
         isSessionRunning = false
         isFinishing = false
+        finishError = nil
         finishedTexts = []
         partialText = ""
         silentSessions = 0

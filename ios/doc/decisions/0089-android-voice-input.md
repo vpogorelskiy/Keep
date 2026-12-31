@@ -22,8 +22,9 @@ Status: Accepted (KEEP-147). Extends 0032 (voice sheet) and 0081 (seams).
 - **One level bar** shows the loudness the recognizer reports, instead of the waveform. iOS shows the same bar with
   Reduce Motion.
 - **Errors** become the sheet's states: no engine, no language and no network are "Can't recognize speech"; a microphone in
-  use is the microphone state. Each is logged and tracked as an error; a refused permission and "nothing heard" are tracked
-  as outcomes.
+  use is the microphone state. An engine that ends 30 sessions in a row without a word is "Can't recognize speech"
+  too. Each is logged and tracked as an error, also when it shows only after Done. Once words were heard, they go on to the form and the failure is only
+  logged. A refused permission, and Done with nothing heard, are tracked as outcomes.
 
 **Rejected alternatives:**
 - *Stopping at the first pause*, Android's usual behavior: cuts off people who pause in a sentence.

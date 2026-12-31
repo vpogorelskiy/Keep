@@ -341,22 +341,14 @@ private extension VoiceCaptureViewModel {
     }
 
     func understandFinishedRecording() async {
-        let finalTranscript = await speechRecognizer.finish()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let spoken = finalTranscript.isEmpty ? transcript : finalTranscript
-        guard !Task.isCancelled else { return }
-        guard !spoken.isEmpty else {
-            stopTasks()
-            Logger.shared.info("[VoiceCaptureViewModel] Nothing was recognized")
-            deps.analyticsService.track(.voiceInputFinished(outcome: .noSpeech))
-            phase = .noSpeech
-            return
-        }
+        guard let spoken = await finishedTranscript() else { return }
         transcript = spoken
 
         let context = await loadContext()
         let interpretation = await deps.voiceInterpreter.interpret(spoken, context: context)
-        let defaultAccount = try? await deps.getDefaultAccountUseCase.execute()
+        let defaultAccount = await loaded("the default account") {
+            try await deps.getDefaultAccountUseCase.execute()
+        }.flatMap { $0 }
         guard !Task.isCancelled else { return }
 
         deps.analyticsService.track(.voiceInputFinished(outcome: .sheet, parser: interpretation.parser))
@@ -371,10 +363,38 @@ private extension VoiceCaptureViewModel {
         action = .openTransaction(prefill: prefill)
     }
 
+    /// The words that were heard, or nil once the sheet shows why there are none.
+    func finishedTranscript() async -> String? {
+        var finalTranscript = ""
+        var failure: SpeechFailure?
+        do {
+            finalTranscript = try await speechRecognizer.finish().trimmingCharacters(in: .whitespacesAndNewlines)
+        } catch {
+            failure = error as? SpeechFailure ?? .recognition
+        }
+        guard !Task.isCancelled else { return nil }
+        let spoken = finalTranscript.isEmpty ? transcript : finalTranscript
+        if let failure {
+            guard !spoken.isEmpty else {
+                showUnavailable(for: failure)
+                return nil
+            }
+            Logger.shared.warning("[VoiceCaptureViewModel] No final transcript, using what was heard: \(failure)")
+        }
+        guard !spoken.isEmpty else {
+            stopTasks()
+            Logger.shared.info("[VoiceCaptureViewModel] Nothing was recognized")
+            deps.analyticsService.track(.voiceInputFinished(outcome: .noSpeech))
+            phase = .noSpeech
+            return nil
+        }
+        return spoken
+    }
+
     /// A failure to load only means less gets matched; the transcript still reaches the sheet.
     func loadContext() async -> VoiceInterpretationContext {
-        let accounts = (try? await deps.getAccountsUseCase.execute()) ?? []
-        let categories = (try? await deps.getCategoriesUseCase.execute()) ?? []
+        let accounts = await loaded("accounts") { try await deps.getAccountsUseCase.execute() } ?? []
+        let categories = await loaded("categories") { try await deps.getCategoriesUseCase.execute() } ?? []
         let tags = await deps.getTagsUseCase.namesForMatching()
         return VoiceInterpretationContext(
             accounts: accounts,
@@ -382,6 +402,23 @@ private extension VoiceCaptureViewModel {
             tags: tags,
             locale: deps.voiceRecognitionLocale
         )
+    }
+
+    /// What `load` returns, or nil when it fails.
+    func loaded<Value>(
+        _ name: String,
+        _ load: @MainActor () async throws -> Value
+    ) async -> Value? {
+        do {
+            return try await load()
+        } catch is CancellationError {
+            Logger.shared.info("[VoiceCaptureViewModel] Loading \(name) cancelled")
+            return nil
+        } catch {
+            Logger.shared.error("[VoiceCaptureViewModel] Can't load \(name), going on without: \(error)")
+            deps.analyticsService.trackError(layer: .presentation, error: error)
+            return nil
+        }
     }
 
     func stopTasks() {

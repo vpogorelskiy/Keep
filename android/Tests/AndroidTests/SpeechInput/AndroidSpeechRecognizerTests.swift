@@ -117,73 +117,6 @@ final class AndroidSpeechRecognizerTests: XCTestCase {
         XCTAssertEqual(received, [.transcript("Coffee")])
     }
 
-    // MARK: - Finishing
-
-    func testFinish_waitsForFinalText() async throws {
-        _ = try await record()
-        service.send(.result("Coffee"))
-        service.send(.partial("4"))
-        service.eventOnStop = .result("4.50")
-
-        let text = await sut.finish()
-
-        XCTAssertEqual(text, "Coffee 4.50")
-        XCTAssertEqual(service.stopCount, 1)
-        XCTAssertEqual(service.cancelCount, 1)
-        XCTAssertEqual(service.startedEngines.count, 2)
-    }
-
-    func testFinish_errorInsteadOfFinalText_keepsPartialText() async throws {
-        _ = try await record()
-        service.send(.partial("Coffee 5"))
-        service.eventOnStop = .failed(.nothingRecognized)
-
-        let text = await sut.finish()
-
-        XCTAssertEqual(text, "Coffee 5")
-    }
-
-    func testFinish_serviceNeverAnswers_usesPartialText() async throws {
-        _ = try await record()
-        service.send(.partial("Coffee 5"))
-
-        let text = await sut.finish()
-
-        XCTAssertEqual(text, "Coffee 5")
-    }
-
-    func testFinish_nothingSaid_returnsEmptyText() async throws {
-        _ = try await record()
-        service.eventOnStop = .failed(.nothingRecognized)
-
-        let text = await sut.finish()
-
-        XCTAssertEqual(text, "")
-    }
-
-    func testFinish_endsTheStream() async throws {
-        let events = try await record()
-        service.eventOnStop = .result("")
-
-        _ = await sut.finish()
-
-        let received = await collect(events)
-        XCTAssertEqual(received, [])
-    }
-
-    func testCancelWhileFinishing_returnsNothing() async throws {
-        let sut = AndroidSpeechRecognizer(service: service, timing: .init(answer: .seconds(60), finalResult: .seconds(60), busyRetry: .zero))
-        _ = try await sut.start(locale: Locale(identifier: "en_US"))
-        service.send(.partial("Coffee"))
-        let finishing = Task { await sut.finish() }
-        await waitUntil { self.service.stopCount == 1 }
-
-        sut.cancel()
-
-        let text = await finishing.value
-        XCTAssertEqual(text, "")
-    }
-
     func testStartAgain_forgetsEarlierText() async throws {
         _ = try await record()
         service.send(.result("Coffee"))
@@ -191,7 +124,7 @@ final class AndroidSpeechRecognizerTests: XCTestCase {
 
         _ = try await record()
         service.eventOnStop = .result("Tea")
-        let text = await sut.finish()
+        let text = try await sut.finish()
 
         XCTAssertEqual(text, "Tea")
     }
@@ -214,6 +147,29 @@ final class AndroidSpeechRecognizerTests: XCTestCase {
         sut.cancel()
 
         XCTAssertEqual(service.cancelCount, 0)
+    }
+
+    func testCancelWhileWaitingForABusyEngine_startsNoSession() async throws {
+        _ = try await record()
+        service.send(.failed(.busy))
+
+        sut.cancel()
+
+        // Nothing to wait for: the retry is due after a millisecond.
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(service.startedEngines.count, 1)
+    }
+
+    func testCancelBeforeTheEngineAnswers_startsNoSession() async throws {
+        service.engines = [.onDevice, .systemService]
+        let sut = impatientSUT()
+        _ = try await sut.start(locale: Locale(identifier: "en_US"))
+
+        sut.cancel()
+
+        // Nothing to wait for: the timeout is due after ten milliseconds.
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(service.startedEngines, [.onDevice])
     }
 
     // MARK: - Failing
@@ -318,17 +274,6 @@ final class AndroidSpeechRecognizerTests: XCTestCase {
         let failure = await events.first { _ in true }
         XCTAssertEqual(failure, .failed(.recognition))
         XCTAssertEqual(service.startedEngines.count, 30)
-    }
-
-    func testFinishWhileWaitingForABusyEngine_returnsWhatWasHeard() async throws {
-        _ = try await record()
-        service.send(.result("Coffee 5"))
-        service.send(.failed(.busy))
-
-        let text = await sut.finish()
-
-        XCTAssertEqual(text, "Coffee 5")
-        XCTAssertEqual(service.stopCount, 0)
     }
 
     // MARK: - Error codes

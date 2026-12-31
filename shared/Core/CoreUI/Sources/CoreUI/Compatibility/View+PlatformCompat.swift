@@ -447,12 +447,12 @@ struct SnackbarColorsModifier: ViewModifier {
 
 /// Spoken announcements for screen readers.
 public enum AccessibilityAnnouncement {
-    /// Asks VoiceOver to read `message` now.
-    ///
-    /// Does nothing on Android: SkipUI has no `AccessibilityNotification`, and TalkBack would need a live region.
+    /// Asks VoiceOver or TalkBack to read `message` now.
     @MainActor
     public static func post(_ message: String) {
-        #if !os(Android)
+        #if os(Android)
+        ScreenReaderAnnouncer().announce(message)
+        #else
         AccessibilityNotification.Announcement(message).post()
         #endif
     }
