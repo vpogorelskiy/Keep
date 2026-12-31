@@ -1,12 +1,26 @@
-import XCTest
 @testable import CoreUtilities
+import TestSupport
+import XCTest
 
+@MainActor
 final class AppLocaleTests: XCTestCase {
+    // `Foundation.`: a skipstone module has a `UserDefaults` of its own on Android, which needs the JVM.
+    private var defaults: Foundation.UserDefaults!
+    private var suiteName: String!
+
     // MARK: - Constructors
 
-    override func tearDown() {
+    // `async`, so that they run on the main actor on Android too.
+    override func setUp() async throws {
+        try await super.setUp()
+        suiteName = "AppLocaleTests.\(UUID().uuidString)"
+        defaults = Foundation.UserDefaults(suiteName: suiteName)
+    }
+
+    override func tearDown() async throws {
         AppLocale.use(nil)
-        super.tearDown()
+        defaults.removePersistentDomain(forName: suiteName)
+        try await super.tearDown()
     }
 
     // MARK: - Public Methods
@@ -29,6 +43,18 @@ final class AppLocaleTests: XCTestCase {
         let settings = AppLocale.Settings(appLanguageTag: "en-US", deviceLanguageTag: "de-DE")
 
         XCTAssertEqual(1234.5.formatted(.number.locale(settings.locale)), "1,234.5")
+    }
+
+    func testSettings_AnUntranslatedLanguage_FormatsInEnglishWithItsRegion() {
+        let settings = AppLocale.Settings(appLanguageTag: "ja-JP", deviceLanguageTag: "ja-JP")
+
+        XCTAssertEqual(settings.locale.identifier, "en_JP")
+    }
+
+    func testSettings_Serbian_FormatsInLatinScript() {
+        let settings = AppLocale.Settings(appLanguageTag: "sr-RS", deviceLanguageTag: "sr-RS")
+
+        XCTAssertEqual(settings.locale.language.script?.identifier, "Latn")
     }
 
     func testSettings_FirstWeekday_FollowsTheDeviceRegion() {
@@ -74,4 +100,42 @@ final class AppLocaleTests: XCTestCase {
 
         wait(for: [posted], timeout: 1)
     }
+
+    func testAppDateFormatter_WithoutAFixedLocale_FollowsTheSettingsSetLater() async {
+        let storage = UserDefaultsStorage(defaults: defaults)
+        let sut = AppDateFormatter(storage: storage)
+        let date = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 30)) ?? Date()
+        AppLocale.use(AppLocale.Settings(appLanguageTag: "en-US", deviceLanguageTag: "en-US"))
+        XCTAssertEqual(sut.string(fromDay: date, format: .systemFull), "October 30, 2026")
+
+        AppLocale.use(AppLocale.Settings(appLanguageTag: "de-DE", deviceLanguageTag: "de-DE"))
+
+        // The cached formatter goes when the notification reaches the main queue.
+        await waitUntil { sut.string(fromDay: date, format: .systemFull) == "30. Oktober 2026" }
+        sut.setFormat(.systemShort)
+        XCTAssertEqual(sut.string(fromMonth: 10, year: 2026), "10.2026")
+    }
+
+    func testAppCalendar_SystemFirstWeekday_IsTheDeviceRegions() {
+        AppLocale.use(AppLocale.Settings(appLanguageTag: "de-DE", deviceLanguageTag: "en-US"))
+        let sut = AppCalendar(storage: UserDefaultsStorage(defaults: defaults))
+
+        XCTAssertEqual(sut.calendar.firstWeekday, 1)
+        XCTAssertEqual(sut.calendar.locale?.identifier, "de_DE")
+        sut.setFirstWeekday(.saturday)
+        XCTAssertEqual(sut.calendar.firstWeekday, 7)
+    }
+
+    func testAppCalendar_SettingsChange_SendsTheNewCalendar() async {
+        let sut = AppCalendar(storage: UserDefaultsStorage(defaults: defaults))
+        let calendars = StreamRecorder(sut.calendarUpdates())
+        await waitUntil { calendars.values.count == 1 }
+
+        AppLocale.use(AppLocale.Settings(appLanguageTag: "de-DE", deviceLanguageTag: "en-US"))
+
+        await waitUntil { calendars.values.last?.locale?.identifier == "de_DE" }
+        calendars.stop()
+        XCTAssertEqual(calendars.values.last?.firstWeekday, 1)
+    }
 }
+

@@ -94,7 +94,7 @@ public final class AppCalendar {
 // MARK: - Private Methods
 
 private extension AppCalendar {
-    /// A locale or time zone change replaces `Calendar.current`; the first weekday stays.
+    /// A locale or time zone change replaces `Calendar.app`; the chosen first weekday stays.
     func environmentDidChange() {
         calendarBroadcast.send(Self.calendar(firstWeekday: firstWeekday))
     }

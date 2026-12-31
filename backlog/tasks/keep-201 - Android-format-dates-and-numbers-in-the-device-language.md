@@ -5,7 +5,7 @@ status: In Review
 assignee:
   - '@claude'
 created_date: '2026-12-28T17:27:00Z'
-updated_date: '2026-12-31T00:15:00Z'
+updated_date: '2026-12-31T00:33:00Z'
 labels:
   - android
   - skip
@@ -13,6 +13,8 @@ labels:
 milestone: m-8
 dependencies:
   - KEEP-140
+references:
+  - https://github.com/vpogorelskiy/Keep/pull/34
 type: feature
 project: android
 ---
@@ -40,9 +42,9 @@ Related: KEEP-140 (PR #28), ios/doc/decisions/0084.
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Build green and unit tests of every touched package pass (n/a without code changes)
-- [x] #2 Screen changes: light/dark screenshots match Penpot; UI tests compile and the affected ones pass (n/a otherwise)
-- [x] #3 Lint reports nothing on the changes (n/a without Swift changes)
-- [x] #4 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #2 Lint reports nothing on the changes (n/a without Swift changes)
+- [x] #3 Docs changed with the code: AGENTS.md, ARCHITECTURE/UI_STRUCTURE, ADR, docs/contracts, package README as relevant
+- [x] #4 Screen changes: no iOS screen changed its look (no screenshots against Penpot); UI tests compile (`build_ui_tests`); the UI suites are left to the nightly, on the user's instruction
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -74,15 +76,17 @@ Cause: Foundation in the Android Swift SDK 6.4.2 hardcodes the current locale to
 Decisions:
 - One source, `Locale.app` / `Calendar.app` (CoreUtilities `AppLocale`), read by the shared formatters; screens and factories don't change. Rejected: a locale passed through Deps or the environment, shadowing `Locale.current`, formatting through Java (ADR 0084, update).
 - Formats follow the app language's region when it names one (a per-app en-US on a German device gives US formats), else the device's. The first weekday always follows the device region.
+- A language the app isn't translated into formats as English with that region, as iOS does (from review). Rejected: the device's language, which puts e.g. Japanese month names between English words. Note for the user: the task says "device language"; this narrows it to the shipped languages.
+- A language or region change while the app runs rebuilds the Android tab screens (`.id` on the `TabView`), because Home and Budget keep formatted texts. The selected tab and an open form stay; Budget and Overview go back to the current month. Rejected: a change stream in every view model.
 - The system locale comes from `LocaleManager` on Android 13+: a per-app language also overrides `Resources.getSystem()` in the process. This also corrects the first-launch default currency from KEEP-140.
-- Currency names (`Currency.displayName`) follow too.
+- Currency names (`Currency.localizedName`) follow too.
 - Lint rule `shared_current_locale`: no `Locale.current` in `shared/`.
 
 New screens: nothing to do with `CurrencyFormatter` and `AppDateFormatter`. Own formatting passes `.app`: `.formatted(….locale(.app))`, `formatter.locale = .app`, `Calendar.app`.
 
 Emulator check (AVD keep-140, API 34):
 - AC1, device de-DE: backlog/docs/keep-201/transactions-de.png, budget-de.png (month names).
-- AC2: per-app en-US on the German device after a cold start: backlog/docs/keep-201/per-app-en-US-on-german-device.png; per-app de-DE set while the app ran reached dates and amounts on resume.
+- AC2: per-app en-US on the German device after a cold start: backlog/docs/keep-201/per-app-en-US-on-german-device.png; per-app de-DE set while the app ran reached dates and amounts on resume, Home cards too: backlog/docs/keep-201/home-after-live-change-to-de-DE.png. Per-app ja-JP shows English texts and English dates.
 - AC3: backlog/docs/keep-201/first-weekday-en-US-on-german-device.png (custom period picker starts on Monday).
 
 Limits:
@@ -91,7 +95,85 @@ Limits:
 - The device's 12/24-hour switch isn't read.
 
 DoD: iOS UI suites are left to the nightly, on the user's instruction; they compile (`build_ui_tests`). No iOS screen changes its look, so no screenshots against Penpot.
+
+Review full 2026-12-31: 0 Critical, 8 Important (4 comments, 2 test-gap, 1 state, 1 l10n), 8 Advisory; added: none (lint shared_current_locale came with the change; the findings need judgment)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (silent-failure): the plan says an empty tag is logged as an error, but only a failed Java read is. An empty or `und` tag now formats as English without an error line.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (comments): `appLanguageTag` is described as the language the app runs in; it is the process's preferred locale (`Locale.getDefault()`), which the app may not be translated into.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (comments): `AppDateFormatter.init` says nil follows `Locale.app`; with no settings it uses the autoupdating current locale.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (comments): the `Calendar.app` doc promises the device region's first weekday; that holds only once `AppLocale` has settings.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (test-gap): the Java-reading code in `DeviceLocale` has no unit test; it was checked by hand on the emulator.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (test-gap): the Android 12 and lower fallback to `Resources.getSystem()` was not run (emulator is API 34).
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (test-gap): single call sites passing `.app` (e.g. `BudgetAmountText.input`) have no test under German settings.
+
+---
+
+author: @claude
+created: 2026-12-31T00:33:00Z
+
+---
+
+Advisory (l10n): the amount keypad types "." in every language while shown amounts use the locale's separator ("1.500,00"). iOS does the same; follow-up candidate.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
