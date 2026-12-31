@@ -38,6 +38,7 @@ public struct AddFavoriteScreen: View {
             ) { key in
                 viewModel.pressKey(key)
             }
+            .hiddenBehindKeyboard()
             bottomBar
         }
         .padding(.horizontal, Spacing.md)
@@ -51,6 +52,7 @@ public struct AddFavoriteScreen: View {
         }
         .sheet(isPresented: $showTagsPicker) {
             tagsViewsFactory.buildTagsPickerSheet(selectedTags: $viewModel.tags)
+                .sheetEdgeBackground()
         }
         .confirmationDialog(
             Strings.Favorites.deleteTitle,
@@ -95,6 +97,7 @@ public struct AddFavoriteScreen: View {
     private var nameField: some View {
         TextField(Strings.Favorites.namePlaceholder, text: $viewModel.description)
             .font(AppFonts.body)
+            .plainTextField()
             .submitLabel(.done)
             .padding(.horizontal, Spacing.md)
             .frame(minHeight: Size.touchTarget)
@@ -162,6 +165,8 @@ public struct AddFavoriteScreen: View {
                     .lineLimit(1)
                     .minimumScaleFactor(Constants.minimumScale)
                     .amountHeroFont()
+                    // Shrinks for the width only: SkipUI keeps the size a squeezed sheet once gave it.
+                    .keepsHeightInSheet()
                     .accessibilityIdentifier(UITestIdentifiers.Favorites.amountValue)
                 Text(Strings.Favorites.amountHint)
                     .font(AppFonts.footnote)

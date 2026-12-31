@@ -2,10 +2,10 @@
 
 The Android app, built with [Skip Fuse](https://skip.dev/docs/modes/) on the shared Swift packages in
 `shared/`. So far: the tab bar, a space file with its SQLite copy, and the iOS screens of Home, Transactions with
-search, Budget with the plan editor, and Overview, plus the Add Transaction form with split, transfers and its account,
+search, Budget with the plan editor, and Overview, plus the Add and Edit Favorite forms, the Add Transaction form with split, transfers and its account,
 category, tag and favorite pickers, and Shared access with the recovery screen. The space file is in the app's storage or
-a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row), the accounts
-list and the favorite form are placeholders.
+a document the user picked, for example in Google Drive (ADR 0086). Settings (except its Shared access row) and the accounts
+list are placeholders.
 
 ## Setup (Apple Silicon Mac)
 
@@ -64,7 +64,7 @@ back the `Package.resolved` files an Android build rewrites. They also merge the
 ## Shared packages on Android
 
 Every package in `shared/` builds for Android, except the Support ones (ADR 0087). Some build only a part or do
-less: AppReview's prompt does nothing, Favorites has no form, Categories and Tags have the parts the transaction form needs.
+less: AppReview's prompt does nothing, Categories and Tags have the parts the transaction form needs.
 The target `SharedPackages` in `Package.swift` is the list, and `fastlane lint` keeps it complete.
 
 | iOS-only package | Why |
@@ -126,7 +126,7 @@ unstripped ("Unable to strip the following libraries").
 | `Sources/Keep/Composition/` | The composition root: Factory registrations, the deps of the features' views factories, and adapters for feature packages not built here yet (ADR 0084) |
 | `Sources/Keep/SharedFile/` | The shared space's document: Android's Storage Access Framework, its pickers, the check for other devices' changes (ADR 0086) |
 | `Sources/Keep/Startup/` | The launch work, the document open with its repair, the logcat backend, the device locale |
-| `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the transaction form's sheet and its routes; placeholders |
+| `Sources/Keep/Presentation/` | The tab bar; per tab its `NavigationStack` with what its screens open (AppUI's routers don't build here); the sheets of the transaction and favorite forms with their routes; placeholders |
 | `Android/app/src/main/res/xml/locales_config.xml` | The languages of the per-app language setting; add new ones here |
 | `Sources/SharedPackages/` | The umbrella target over every shared package with an Android part; the app doesn't use it |
 | `Sources/Keep/Resources/Module.xcassets` | Material Symbols standing in for the two icon names that aren't glyphs (ADR 0079) |
@@ -154,8 +154,10 @@ isn't here: the iOS app is `ios/`.
 - SwiftUI's `\.calendar` environment value is unavailable. `environmentCalendar(_:)` (CoreUI) passes the app's calendar to
   `GraphicalDayPicker` and the custom period picker, which are Material's; SkipUI's own `DatePicker` ignores it.
 - A sheet has one height: SkipUI takes one detent and can't resize a sheet. `sheetDetents(_:androidDetent:)` names it.
+- A sheet shrinks above the system keyboard: `ignoresSafeArea(.keyboard)` does nothing. A form with a text field and
+  an on-screen keypad leaves the keypad out while the keyboard is up (`hiddenBehindKeyboard()`, CoreUI).
 - The form has no ↻ Repeat (nothing runs recurring rules here yet), its pickers have no "Add account" or "Add category",
-  and a row has no Favorite action, until those screens are ported.
+  until those screens are ported.
 - Material's `Done` key on a multi-line `TextField` submits instead of adding a line, and SwiftUI's `Layout`, `Grid` and
   `ViewThatFits` over a list don't work: see the helpers in `CoreUI/Compatibility`.
 

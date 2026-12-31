@@ -68,6 +68,10 @@ struct MainTabView: View {
             TransactionFormSheet(form: presented.form)
                 .sheetEdgeBackground()
         }
+        .sheet(item: $presentedFavoriteForm) { presented in
+            FavoriteFormSheet(presented: presented)
+                .sheetEdgeBackground()
+        }
         .sheet(isPresented: $isSettingsPresented) {
             SettingsPlaceholderScreen()
         }
@@ -95,6 +99,7 @@ struct MainTabView: View {
                 // The file was picked in the Settings sheet, and one sheet shows at a time.
                 isSettingsPresented = false
                 presentedForm = nil
+                presentedFavoriteForm = nil
             }
             isIncomingFilePresented = isActive
         }
@@ -125,7 +130,8 @@ struct MainTabView: View {
         TabView(selection: tabSelection) {
             HomeTab(
                 onOpenBudget: { selectedTab = .budget },
-                onAddTransaction: presentAddForm
+                onAddTransaction: presentAddForm,
+                onOpenFavoriteForm: { presentedFavoriteForm = $0 }
             )
             .tag(AppTab.home)
             .tabItem { tabIcon(.home) }
@@ -190,6 +196,7 @@ struct MainTabView: View {
     @State private var transactions: TransactionsViewModel
     @State private var selectedTab: AppTab
     @State private var presentedForm: PresentedTransactionForm?
+    @State private var presentedFavoriteForm: PresentedFavoriteForm?
     /// A message that outlives the sheet that sent it.
     @State private var toast: Toast?
     @State private var isSettingsPresented = false
@@ -226,6 +233,7 @@ private extension MainTabView {
         incomingFiles.dismiss()
         isSettingsPresented = false
         presentedForm = nil
+        presentedFavoriteForm = nil
     }
 
     /// Swiping the sheet away is a decision too: nothing changes.
@@ -272,9 +280,8 @@ private extension MainTabView {
             presentedForm = PresentedTransactionForm(form: forms.buildEditDraftTransactionView(transactionId: id))
         case .copyTransaction(let id):
             presentedForm = PresentedTransactionForm(form: forms.buildCopyTransactionView(copyFromTransactionId: id))
-        case .addFavorite:
-            // TODO(KEEP-202): the favorite form; the list doesn't offer it on Android yet.
-            break
+        case .addFavorite(let id):
+            presentedFavoriteForm = .fromTransaction(id: id)
         }
     }
 
