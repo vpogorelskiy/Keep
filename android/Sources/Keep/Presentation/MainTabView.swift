@@ -77,7 +77,9 @@ struct MainTabView: View {
                 .sheetEdgeBackground()
         }
         .fullScreenCover(isPresented: $isSettingsPresented) {
+            // Its screens are sheets on iOS, and full screens here (design/android.md).
             SettingsFlow()
+                .fullScreenBackground()
         }
         .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
             Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()

@@ -84,7 +84,6 @@ Settings rows Android hides, each until its task is done (`Composition/Container
 | Row | Why |
 |---|---|
 | Apple Pay | WalletPayments is iOS only |
-| Voice input language | No voice input yet (KEEP-147) |
 | Share usage statistics | No analytics yet (KEEP-148) |
 | App lock | KEEP-149 |
 | Reminder in the recurring form | No reminders yet (KEEP-150) |

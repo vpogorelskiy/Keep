@@ -216,19 +216,17 @@ public struct SettingsScreen: View {
                 value: viewModel.currentUILanguageLabel,
                 icon: Icons.Settings.appLanguage,
                 identifier: UITestIdentifiers.Settings.appLanguageRow,
-                isLast: !viewModel.showsVoiceLanguage
+                isLast: false
             ) {
                 actionHandler.handle(SettingsActions.selectUILanguage)
             }
-            if viewModel.showsVoiceLanguage {
-                row(
-                    Strings.Settings.voiceInputLanguage,
-                    value: viewModel.voiceRecognitionLanguageLabel,
-                    icon: Icons.Settings.voiceLanguage,
-                    identifier: UITestIdentifiers.Settings.voiceLanguageRow
-                ) {
-                    actionHandler.handle(SettingsActions.selectVoiceLanguage)
-                }
+            row(
+                Strings.Settings.voiceInputLanguage,
+                value: viewModel.voiceRecognitionLanguageLabel,
+                icon: Icons.Settings.voiceLanguage,
+                identifier: UITestIdentifiers.Settings.voiceLanguageRow
+            ) {
+                actionHandler.handle(SettingsActions.selectVoiceLanguage)
             }
         }
     }

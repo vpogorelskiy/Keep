@@ -34,10 +34,12 @@ struct SharedAccessScreen: View {
         .task { await viewModel.start() }
         .sheet(isPresented: $viewModel.isShowingShareSpace, onDismiss: viewModel.shareSpaceSheetDidClose) {
             ShareSpaceSheet(viewModel: viewModel)
+                .sheetEdgeBackground()
         }
         .sheet(isPresented: $viewModel.isConfirmingStop) {
             if let status = viewModel.status {
                 LeaveSharedSpaceSheet(status: status, viewModel: viewModel)
+                    .sheetEdgeBackground()
             }
         }
         .openDocumentSheet(isPresented: $viewModel.isPickingFile, type: keepDocumentType) { url in

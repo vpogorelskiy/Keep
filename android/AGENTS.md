@@ -49,5 +49,5 @@ commands and versions are in `README.md`. Work on it goes to the `skip` branch (
 - SkipUI misses some SwiftUI API: shared views don't check the platform, `CoreUI/Compatibility/` does. API SkipUI
   lacks gets a same-name stand-in in `SkipUIFallbacks.swift`; API it marks unavailable or ambiguous gets a named helper in
   `View+PlatformCompat.swift` whose doc says what Android does. The view right inside `.sheet` gets `sheetEdgeBackground()`,
-  or parts of the sheet are black in dark mode. Icons are the shared Phosphor
+  or parts of the sheet are black in dark mode. A full-screen flow whose screens are sheets on iOS gets `fullScreenBackground()`. Icons are the shared Phosphor
   glyphs (`Image(icon:)`); an SF Symbol name needs a symbol set here (ADR `../ios/doc/decisions/0079`).
