@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-/// The types Settings needs to show the app lock option (ADR 0035). The lock itself is `AppLock`, in ios/.
+/// The types Settings needs to show the app lock option (ADR 0035). The lock itself is `AppLock`.
 let package = Package(
     name: "AppLockApi",
     platforms: [.iOS(.v17)],

@@ -19,7 +19,9 @@ SCALE = 90 / 960
 
 # SF Symbol name, Material Symbol name, filled.
 SYMBOLS = """custom.arrow.split call_split 0
-square.2.layers.3d.fill layers 1"""
+square.2.layers.3d.fill layers 1
+touchid fingerprint 0
+faceid face 0"""
 def scaled(path):
     assert not re.search("[Aa]", path), "arc flags must not be scaled"
     out = re.sub(r"-?(?:\d*\.\d+|\d+)", lambda m: " " + format(float(m.group()) * SCALE, ".3f") + " ", path)

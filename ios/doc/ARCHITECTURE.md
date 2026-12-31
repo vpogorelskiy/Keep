@@ -345,7 +345,8 @@ appears, since SwiftUI drops a sheet presented that early.
   entity counts incl. tombstones and content checksum, KEEP-176); Release compiles it out.
 - **App lock:** `AppLockController` (state, the delay measured on `CLOCK_MONOTONIC` so it counts through
   sleep, `LAPolicy.deviceOwnerAuthentication`) and `AppLockWindowPresenter`, a `UIWindow` at `.statusBar - 1` that shows the lock screen or the privacy
-  cover above every sheet. Integration's `KeepRootView` attaches it with `.appLockScene`. The setting is device-only
+  cover above every sheet. Integration's `KeepRootView` attaches it with `.appLockScene`. The package is shared; Android
+  has its own window and authentication (decision 0090). The setting is device-only
   (UserDefaults). Intents that read data must require authentication (decision 0035).
 - **Design system:** tokens generated from `design/tokens.json` into `Colors.xcassets`; components in
   `CoreUI/DesignSystem` (Calm Native).

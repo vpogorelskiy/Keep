@@ -35,7 +35,7 @@ Toutes les personnes que vous invitez peuvent voir et modifier tout le contenu d
 L’app ne demande une autorisation que pour la fonction qui en a besoin. Vous pouvez modifier vos réponses dans les Réglages de l’iPhone.
 
 - **Microphone et reconnaissance vocale :** pour ajouter une transaction à la voix. La parole est reconnue sur votre appareil lorsqu’il prend en charge votre langue. Sinon, Apple reçoit l’enregistrement et le convertit en texte. Sur Android, le service de reconnaissance vocale de votre téléphone, par exemple celui de Google, peut recevoir l’enregistrement. L’app ne conserve pas l’enregistrement.
-- **Face ID :** pour déverrouiller l’app, si vous activez l’option Verrouillage de l’app. Apple vérifie votre visage ; l’app apprend seulement s’il y a correspondance.
+- **Face ID :** pour déverrouiller l’app, si vous activez l’option Verrouillage de l’app. Apple vérifie votre visage ; l’app apprend seulement s’il y a correspondance. Sur Android, votre téléphone vérifie votre empreinte digitale, votre visage ou le verrouillage de l’écran ; l’app apprend seulement s’il y a correspondance.
 - **Notifications :** pour vous informer des brouillons enregistrés et vous rappeler les paiements récurrents. Elles sont créées sur votre appareil.
 
 Deux autres fonctions s’appuient sur d’autres éléments de votre iPhone :

@@ -62,13 +62,16 @@ open class MainActivity: AppCompatActivity {
         UIApplication.launch(this)
         enableEdgeToEdge()
 
-        setContent {
+        // Before the content: it locks the app, and its recomposer runs the content (ADR 0090).
+        val appLockWindow = AppLockWindow(this)
+        setContent(parent = appLockWindow.contentRecomposer) {
             val saveableStateHolder = rememberSaveableStateHolder()
             saveableStateHolder.SaveableStateProvider(true) {
                 PresentationRootView(ComposeContext())
                 SideEffect { saveableStateHolder.removeState(true) }
             }
         }
+        appLockWindow.attach()
 
         AppDelegate.shared.onLaunch()
 
@@ -166,7 +169,10 @@ private fun keepTypography(base: Typography): Typography = base.copy(
 )
 
 @Composable
-internal fun PresentationRootView(context: ComposeContext) {
+internal fun PresentationRootView(
+    context: ComposeContext,
+    rootView: @Composable (ComposeContext) -> Unit = { AppRootView().Compose(context = it) }
+) {
     val colorScheme = if (isSystemInDarkTheme()) ColorScheme.dark else ColorScheme.light
     // Around the root, so every sheet and Material control inherits the app's colors and type.
     MaterialTheme(typography = keepTypography(MaterialTheme.typography)) {
@@ -175,7 +181,7 @@ internal fun PresentationRootView(context: ComposeContext) {
                 SyncSystemBarsWithTheme()
                 val contentContext = ctx.content()
                 Box(modifier = ctx.modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppRootView().Compose(context = contentContext)
+                    rootView(contentContext)
                 }
             }
         }

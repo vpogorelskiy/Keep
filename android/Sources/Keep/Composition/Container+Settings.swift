@@ -1,6 +1,7 @@
 import About
 import AboutApi
 import Analytics
+import AppLock
 import AppLockApi
 import CoreDomain
 import CoreUtilities
@@ -61,8 +62,7 @@ extension Container {
 
 @MainActor
 private struct AndroidSettingsViewsFactoryDeps: SettingsViewsFactoryImplDeps {
-    // TODO(KEEP-149): lock the app on Android.
-    let appLockSettings: (any AppLockSettingsManaging)? = nil
+    var appLockSettings: (any AppLockSettingsManaging)? { Container.shared.appLockSettings() }
     /// Tips are TipKit's, and their preview belongs to the developer section, which Android hides.
     let featureTipPreviewing: (any FeatureTipPreviewing)? = nil
     var userDefaultsStorage: UserDefaultsStorageProtocol { Container.shared.userDefaultsStorage() }

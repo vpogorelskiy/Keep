@@ -247,6 +247,20 @@ final class VoiceCaptureViewModelTests: XCTestCase {
         XCTAssertEqual(speech.cancelCount, 1)
     }
 
+    func testEventForLeavingApp_stopsTheRecordingAndCloses() async {
+        let sut = makeSUT()
+        await startAndWait(sut)
+        let (events, continuation) = AsyncStream.makeStream(of: Void.self)
+        let following = Task { await sut.follow(leavingTheApp: events) }
+
+        continuation.yield()
+        continuation.finish()
+        await following.value
+
+        XCTAssertEqual(sut.action, .close)
+        XCTAssertEqual(speech.cancelCount, 1)
+    }
+
     func testCancelOnFailureState_closesWithoutCountingAsCancelled() async {
         speech.startError = SpeechFailure.audio
         let sut = makeSUT()

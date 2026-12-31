@@ -104,6 +104,7 @@ extension Container: @retroactive AutoRegistering {
         registerLedgerRepositories()
         registerFeatureRepositories()
         registerAbout()
+        registerAppLock()
     }
 }
 

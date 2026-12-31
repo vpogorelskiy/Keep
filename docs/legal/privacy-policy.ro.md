@@ -35,7 +35,7 @@ Toți cei pe care îi inviți pot vedea și modifica tot ce se află în spațiu
 Aplicația cere fiecare permisiune doar pentru funcția care are nevoie de ea. Poți schimba răspunsurile în Configurări pe iPhone.
 
 - **Microfon și recunoașterea vorbirii:** pentru a adăuga o tranzacție prin voce. Vorbirea este recunoscută pe dispozitivul tău când acesta acceptă limba ta. Altfel, Apple primește înregistrarea și o transformă în text. Pe Android, serviciul de recunoaștere a vorbirii al telefonului tău, de exemplu cel de la Google, poate primi înregistrarea. Aplicația nu salvează înregistrarea.
-- **Face ID:** pentru a debloca aplicația, dacă activezi Blocarea aplicației. Apple îți verifică fața; aplicația află doar dacă s-a potrivit.
+- **Face ID:** pentru a debloca aplicația, dacă activezi Blocarea aplicației. Apple îți verifică fața; aplicația află doar dacă s-a potrivit. Pe Android, telefonul îți verifică amprenta, fața sau blocarea ecranului; aplicația află doar dacă s-a potrivit.
 - **Notificări:** pentru a te anunța despre schițele salvate și pentru a-ți aminti de plățile recurente. Sunt create pe dispozitivul tău.
 
 Alte două funcții lucrează cu alte părți ale iPhone-ului tău:

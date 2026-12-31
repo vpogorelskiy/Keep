@@ -1,11 +1,10 @@
 # Skip configuration for Keep module
-#
-# Kotlin dependencies and Gradle build options for this module can be configured here
-#build:
-#  contents:
-#    - block: 'dependencies'
-#      contents:
-#        - 'implementation("androidx.compose.runtime:runtime")'
+build:
+  contents:
+    - block: 'dependencies'
+      contents:
+        # App lock's prompt (ADR 0090)
+        - 'implementation("androidx.biometric:biometric:1.4.0")'
 
 # this is a natively-compiled Skip Fuse module
 skip:

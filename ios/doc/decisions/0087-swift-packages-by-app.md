@@ -48,3 +48,4 @@ filter of the Android CI and the module check all read it from the path.
   filter is set by hand and needs `shared/` before KEEP-141 (ADR 0054).
 - About and Settings moved once Monetization (StoreKit) had an Api package (KEEP-146, ADR 0088).
 - The Android app itself isn't linted by SwiftLint yet; its storage modules are.
+- **Update (2026-12-31, KEEP-149, ADR 0090):** the whole `AppLock` package is in `shared/`; its iOS parts are behind `#if os(iOS)`.

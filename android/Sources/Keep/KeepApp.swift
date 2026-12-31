@@ -30,12 +30,19 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
     }
 
     @AppStorage("appColorScheme") private var storedTheme = "system"
-    @State private var appInfo = AppInfo(
-        name: AppConstants.name,
-        shortVersion: InstalledVersion().name(),
-        build: InstalledVersion().build(),
-        icon: Image("AppIcon", bundle: .module)
-    )
+    @State private var appInfo = AppInfo.android
+}
+
+extension AppInfo {
+    /// The installed app's name, version and icon.
+    static var android: AppInfo {
+        AppInfo(
+            name: AppConstants.name,
+            shortVersion: InstalledVersion().name(),
+            build: InstalledVersion().build(),
+            icon: Image("AppIcon", bundle: .module)
+        )
+    }
 }
 
 /// Global application delegate functions.
@@ -70,6 +77,8 @@ let sharedCodeLogger = SkipFuse.Logger(subsystem: "com.vpogorelskiy.keep", categ
 
     /* SKIP @bridge */public func onStop() {
         logger.debug("onStop")
+        // Views can't be relied on to notice: with App lock on they stand still from now on (ADR 0090).
+        NotificationCenter.default.post(name: .appDidEnterBackground, object: nil)
     }
 
     /* SKIP @bridge */public func onDestroy() {

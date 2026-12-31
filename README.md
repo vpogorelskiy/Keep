@@ -21,7 +21,7 @@ even offline, and the changes are merged.
 - **Overview:** spending and income by category, trends against the previous period, account balances
   and net worth.
 - **Real-life details:** several accounts in different currencies, transfers, tags, CSV import and export,
-  and an app lock with Face ID, Touch ID or the passcode.
+  and an app lock with your face, your fingerprint or the device's passcode.
 
 ## Principles
 

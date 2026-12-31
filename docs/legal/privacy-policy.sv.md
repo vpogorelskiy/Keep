@@ -35,7 +35,7 @@ Alla du bjuder in kan se och ändra allt i utrymmet. De kan också behålla en k
 Appen ber bara om en behörighet för den funktion som behöver den. Du kan ändra dina svar i appen Inställningar på din iPhone.
 
 - **Mikrofon och taligenkänning:** för att lägga till en transaktion med rösten. Talet känns igen på din enhet när den stöder ditt språk. Annars tar Apple emot inspelningen och omvandlar den till text. På Android kan telefonens tjänst för taligenkänning, till exempel Googles, ta emot inspelningen. Appen sparar inte inspelningen.
-- **Face ID:** för att låsa upp appen, om du slår på Applås. Apple kontrollerar ditt ansikte; appen får bara veta om det matchade.
+- **Face ID:** för att låsa upp appen, om du slår på Applås. Apple kontrollerar ditt ansikte; appen får bara veta om det matchade. På Android kontrollerar din telefon ditt fingeravtryck, ditt ansikte eller skärmlåset; appen får bara veta om det matchade.
 - **Notiser:** för att berätta om sparade utkast och påminna dig om återkommande betalningar. De skapas på din enhet.
 
 Två funktioner till fungerar tillsammans med andra delar av din iPhone:

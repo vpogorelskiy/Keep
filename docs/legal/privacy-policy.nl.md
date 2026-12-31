@@ -35,7 +35,7 @@ Iedereen die je uitnodigt, kan alles in de ruimte zien en wijzigen. Ze kunnen oo
 De app vraagt alleen om een toestemming voor de functie die die toestemming nodig heeft. Je kunt je antwoorden wijzigen in de Instellingen-app van je iPhone.
 
 - **Microfoon en spraakherkenning:** om een transactie met je stem toe te voegen. Spraak wordt op je apparaat herkend als het je taal ondersteunt. Anders ontvangt Apple de opname en zet die om in tekst. Op Android kan de spraakherkenningsdienst van je telefoon, bijvoorbeeld die van Google, de opname ontvangen. De app bewaart de opname niet.
-- **Face ID:** om de app te ontgrendelen, als je Appvergrendeling aanzet. Apple controleert je gezicht; de app krijgt alleen te horen of het overeenkwam.
+- **Face ID:** om de app te ontgrendelen, als je Appvergrendeling aanzet. Apple controleert je gezicht; de app krijgt alleen te horen of het overeenkwam. Op Android controleert je telefoon je vingerafdruk, gezicht of schermvergrendeling; de app krijgt alleen te horen of het overeenkwam.
 - **Meldingen:** om je te informeren over bewaarde concepten en om je te herinneren aan terugkerende betalingen. Ze worden op je apparaat aangemaakt.
 
 Nog twee functies werken met andere onderdelen van je iPhone:

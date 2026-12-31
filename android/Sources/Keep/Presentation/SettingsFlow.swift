@@ -124,7 +124,13 @@ private extension SettingsFlow {
         case .openAbout:
             Container.shared.aboutViewsFactory().buildAboutView()
                 .navigationActionHandler($path)
-        case .selectAppLockDelay, .openApplePay, .openAddTransactions, .openDocumentRecoveryTools,
+        case .selectAppLockDelay:
+            Container.shared.settingsViewsFactory()
+                .buildAppLockDelayPickerView(selected: settings.result.context.appLockDelay) { delay in
+                    settings.result.context.selectAppLockDelay(delay)
+                    path.removeLastIfPresent()
+                }
+        case .openApplePay, .openAddTransactions, .openDocumentRecoveryTools,
              .openDataStoreInspector:
             // Settings hides these rows on Android.
             EmptyView()

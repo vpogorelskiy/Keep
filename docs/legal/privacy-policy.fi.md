@@ -35,7 +35,7 @@ Kaikki, jotka kutsut, voivat nähdä ja muuttaa kaikkea tilassa. He voivat myös
 Sovellus pyytää lupaa vain sitä toimintoa varten, joka tarvitsee sitä. Voit muuttaa vastauksiasi iPhonen Asetuksissa.
 
 - **Mikrofoni ja puheentunnistus:** tapahtuman lisäämiseen puheella. Puhe tunnistetaan laitteellasi, kun se tukee kieltäsi. Muuten Apple vastaanottaa äänitallenteen ja muuntaa sen tekstiksi. Androidissa puhelimesi puheentunnistuspalvelu, esimerkiksi Googlen, voi vastaanottaa äänitallenteen. Sovellus ei tallenna äänitallennetta.
-- **Face ID:** sovelluksen lukituksen avaamiseen, jos otat Sovelluslukitus-asetuksen käyttöön. Apple tarkistaa kasvosi; sovellus saa tietää vain, täsmäsivätkö ne.
+- **Face ID:** sovelluksen lukituksen avaamiseen, jos otat Sovelluslukitus-asetuksen käyttöön. Apple tarkistaa kasvosi; sovellus saa tietää vain, täsmäsivätkö ne. Androidissa puhelimesi tarkistaa sormenjälkesi, kasvosi tai näytön lukituksen; sovellus saa tietää vain, onnistuiko tarkistus.
 - **Ilmoitukset:** kertomaan tallennetuista luonnoksista ja muistuttamaan toistuvista maksuista. Ne luodaan laitteellasi.
 
 Kaksi muuta toimintoa toimii yhdessä iPhonesi muiden osien kanssa:

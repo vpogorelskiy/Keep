@@ -35,7 +35,7 @@ Mindenki, akit meghívsz, mindent láthat és módosíthat a térben. Másolatot
 Az alkalmazás csak ahhoz a funkcióhoz kér engedélyt, amelyiknek szüksége van rá. A válaszaidat az iPhone Beállítások alkalmazásában módosíthatod.
 
 - **Mikrofon és beszédfelismerés:** tranzakció hanggal történő hozzáadásához. A beszédet az eszközöd ismeri fel, ha támogatja a nyelvedet. Ellenkező esetben az Apple megkapja a felvételt, és szöveggé alakítja. Androidon a telefonod beszédfelismerő szolgáltatása, például a Google-é, megkaphatja a felvételt. Az alkalmazás nem menti a felvételt.
-- **Face ID:** az alkalmazás feloldásához, ha bekapcsolod az „Alkalmazászár” funkciót. Az arcodat az Apple ellenőrzi; az alkalmazás csak azt tudja meg, hogy egyezett-e.
+- **Face ID:** az alkalmazás feloldásához, ha bekapcsolod az „Alkalmazászár” funkciót. Az arcodat az Apple ellenőrzi; az alkalmazás csak azt tudja meg, hogy egyezett-e. Androidon a telefonod ellenőrzi az ujjlenyomatodat, az arcodat vagy a képernyőzárat; az alkalmazás csak azt tudja meg, hogy sikerült-e.
 - **Értesítések:** hogy szóljon a mentett piszkozatokról, és emlékeztessen az ismétlődő fizetésekre. Ezek az eszközödön jönnek létre.
 
 Két további funkció az iPhone-od más részeivel működik együtt:

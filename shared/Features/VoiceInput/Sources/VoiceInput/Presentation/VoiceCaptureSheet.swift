@@ -64,6 +64,13 @@ struct VoiceCaptureSheet: View {
                 viewModel.appLeftForeground()
             }
         }
+        #if os(Android)
+        // App lock holds back `onChange` until the unlock, and the microphone can't wait for that. A task that is
+        // already running goes on (ADR 0090).
+        .task {
+            await viewModel.follow(leavingTheApp: NotificationCenter.default.events(named: .appDidEnterBackground))
+        }
+        #endif
     }
 
     @ViewBuilder private var mainContent: some View {
