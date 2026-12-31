@@ -52,6 +52,7 @@ public struct AddFavoriteScreen: View {
         }
         .sheet(isPresented: $showTagsPicker) {
             tagsViewsFactory.buildTagsPickerSheet(selectedTags: $viewModel.tags)
+                .sheetEdgeBackground()
         }
         .confirmationDialog(
             Strings.Favorites.deleteTitle,
