@@ -145,7 +145,8 @@ Penpot: "Settings - Free" › "App Lock", "App Lock — App Switcher".
 | Lock screen | App lock on: every cold launch, and a return from the background after the Require delay | App icon, "Keep is locked", "Unlock to see your expenses.", bottom button "Unlock with Face ID" (Touch ID / Optic ID / "Unlock" for passcode only). Face ID starts by itself once per visit; after a cancel the button asks again |
 | Privacy cover | App lock on and the app inactive or in the background (app switcher, Control Center) | The app icon on the plain background (light grey / black); no text |
 
-Siri's add-draft intents keep working while locked.
+Siri's add-draft intents keep working while locked. On Android the same two views are in a dialog window of the activity,
+and the button is always "Unlock" (ADR 0090).
 
 ---
 

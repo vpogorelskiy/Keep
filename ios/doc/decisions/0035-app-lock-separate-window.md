@@ -66,3 +66,6 @@ and alerts, and the app-switcher snapshot.
 App Intents must decide whether they read data and set `authenticationPolicy` accordingly. The lock window
 doesn't inherit `AppRootView`'s environment: it gets the analytics service from the presenter and reads the
 theme (`appColorScheme`) itself.
+
+**Update (2026-12-31, KEEP-149):** Android has App lock too, with the same controller and policy (ADR 0090). The package moved
+to `shared/Services/AppLock`. A time in the background that isn't a number or runs backwards now locks.
