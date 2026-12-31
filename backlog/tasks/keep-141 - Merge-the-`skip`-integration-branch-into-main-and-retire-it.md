@@ -4,7 +4,7 @@ title: Merge the `skip` integration branch into main and retire it
 status: To Do
 assignee: []
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T20:52:00Z'
+updated_date: '2026-12-31T07:28:00Z'
 labels:
   - tech
   - android
@@ -41,6 +41,8 @@ ordinal: 19000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**ON HOLD (user, 2026-12-31): don't start this task and don't merge `skip` into `main`, even when every other task of the milestone is done. It waits for the user's explicit go-ahead.** Until then `skip` stays the integration branch, and the nightly builds it.
+
 Part of the Android (Skip) plan, the last task of the milestone. **PR:** `skip` → `main`.
 
 ### Why
