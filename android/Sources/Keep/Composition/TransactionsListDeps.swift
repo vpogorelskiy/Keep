@@ -5,19 +5,19 @@ import Categories
 import CategoriesApi
 import CoreDomain
 import CoreUtilities
+import Currencies
 import CurrenciesApi
 import FactoryKit
+import Recurring
 import RecurringApi
 import StorageApi
 import Transactions
 import TransactionsApi
 
-/// The Transactions list's services: Transactions' own use cases, and `FeatureAdapters` for those of the
-/// features that don't build for Android yet.
+/// The services of the Transactions tab's list.
 struct AndroidTransactionsListDeps: TransactionsViewModelDeps {
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-    let getRecurringRulesUseCase: GetRecurringRulesUseCase = AndroidGetRecurringRulesUseCase()
-
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
+    var getRecurringRulesUseCase: GetRecurringRulesUseCase { Container.shared.getRecurringRulesUseCase() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var getTransactionsUseCase: GetTransactionsUseCase { Container.shared.getTransactionsUseCase() }

@@ -9,10 +9,6 @@ let package = Package(
         .library(
             name: "Monetization",
             targets: ["Monetization"]
-        ),
-        .library(
-            name: "MonetizationApi",
-            targets: ["MonetizationApi"]
         )
     ],
     dependencies: [
@@ -20,14 +16,11 @@ let package = Package(
         .package(path: "../../../../shared/Core/CoreUI"),
         .package(path: "../../../../shared/Core/Assets"),
         .package(path: "../../../../shared/Core/CoreUtilities"),
+        .package(path: "../../../../shared/Services/MonetizationApi"),
         .package(path: "../../../../shared/Support/TestSupport"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
     ],
     targets: [
-        .target(
-            name: "MonetizationApi",
-            dependencies: []
-        ),
         .target(
             name: "Monetization",
             dependencies: [

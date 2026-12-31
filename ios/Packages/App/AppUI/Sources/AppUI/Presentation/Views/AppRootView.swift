@@ -3,6 +3,8 @@ import Assets
 import CoreUI
 import CoreUtilities
 import FactoryKit
+import Monetization
+import MonetizationApi
 import SharedAccessApi
 import SwiftUI
 
@@ -110,6 +112,7 @@ struct AppRootView: View {
         }
         .environment(\.analyticsService, Container.shared.analyticsService())
         .environment(\.donationService, Container.shared.donationService())
+        .environment(\.donationViewsFactory, Container.shared.donationViewsFactory())
         .preferredColorScheme(appColorScheme)
         .onOpenURL { url in
             if viewModel.handleOpenURL(url, isRecoveryShowing: isShowingRecovery) == .recoveryPrompt {

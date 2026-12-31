@@ -36,7 +36,7 @@ struct ParentCategoryPickerScreen: View {
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.sm)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(Strings.Categories.formParentCategory)
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen(.parentCategoryPicker)
@@ -78,7 +78,7 @@ struct ParentCategoryPickerScreen: View {
                     ? Strings.Categories.parentExpenseHeader
                     : Strings.Categories.parentIncomeHeader
             )
-            LazyVStack(spacing: 0) {
+            LazyRows {
                 ForEach(filteredCategories) { category in
                     categoryRow(category)
                 }

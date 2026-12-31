@@ -19,7 +19,7 @@ struct TagsListScreen: View {
 
     var body: some View {
         content
-            .background(AppColors.Background.sheet)
+            .sheetBackground()
             .navigationTitle(Strings.Tags.title)
             .navigationBarTitleDisplayMode(.inline)
             .pinnedSearchField(
@@ -74,7 +74,7 @@ struct TagsListScreen: View {
                     analytics.track(.sheetDismissed(screen: .deleteTag))
                     Task { await viewModel.runConfirmedDeletion() }
                 },
-                content: deleteSheet
+                content: { deleteSheet($0).sheetEdgeBackground() }
             )
             .toast($viewModel.toast)
             .task {

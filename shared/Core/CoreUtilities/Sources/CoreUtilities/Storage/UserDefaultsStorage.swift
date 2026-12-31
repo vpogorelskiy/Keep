@@ -35,11 +35,23 @@ public final class UserDefaultsStorage: UserDefaultsStorageProtocol, @unchecked 
     }
 
     public func value<T>(forKey key: String) -> T? {
-        defaults.object(forKey: key) as? T
+        let stored = defaults.object(forKey: key)
+        #if os(Android)
+        if let text = stored as? String, let collection: T = collection(from: text, forKey: key) {
+            return collection
+        }
+        #endif
+        return stored as? T
     }
 
     public func set<T>(_ value: T?, forKey key: String) {
         if let value = value {
+            #if os(Android)
+            if let text = collectionText(for: value, key: key) {
+                defaults.set(text, forKey: key)
+                return
+            }
+            #endif
             defaults.set(value, forKey: key)
         } else {
             defaults.removeObject(forKey: key)
@@ -50,3 +62,33 @@ public final class UserDefaultsStorage: UserDefaultsStorageProtocol, @unchecked 
         defaults.removeObject(forKey: key)
     }
 }
+
+// MARK: - Private Methods
+
+#if os(Android)
+private extension UserDefaultsStorage {
+    func collection<T>(
+        from text: String,
+        forKey key: String
+    ) -> T? {
+        do {
+            return try CollectionPreferenceCoding.value(from: text)
+        } catch {
+            Logger.shared.error("Reading the preference \(key) failed: \(error)")
+            return nil
+        }
+    }
+
+    func collectionText<T>(
+        for value: T,
+        key: String
+    ) -> String? {
+        do {
+            return try CollectionPreferenceCoding.text(for: value)
+        } catch {
+            Logger.shared.error("Saving the preference \(key) failed: \(error)")
+            return nil
+        }
+    }
+}
+#endif

@@ -1,3 +1,4 @@
+import Analytics
 import CoreDomain
 import CoreUI
 import CoreUtilities
@@ -13,6 +14,7 @@ private struct ContainerExportViewsFactoryDeps: ExportViewsFactoryImplDeps {
     var importTransactionsUseCase: ImportTransactionsUseCase { Container.shared.importTransactionsUseCase() }
     var exportTransactionsUseCase: ExportTransactionsUseCase { Container.shared.exportTransactionsUseCase() }
     var exportExampleCSVUseCase: ExportExampleCSVUseCase { Container.shared.exportExampleCSVUseCase() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
     var uiTestImportFileURL: URL? { UITestLaunchConfigurator.importCSVFileURL }
     func formattedDay(_ date: Date) -> String { Container.shared.appDateFormatter().string(fromDay: date) }
 }

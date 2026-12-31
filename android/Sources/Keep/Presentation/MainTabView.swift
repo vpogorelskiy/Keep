@@ -23,8 +23,7 @@ enum AppTab: String, Hashable {
 
 /// The tab bar with the sheets it presents: Android's counterpart of AppUI's `MainTabView`.
 ///
-/// Each tab has its own `NavigationStack` (`AndroidTabScreen`). Settings is a placeholder until its screens arrive
-/// (milestone m-8).
+/// Each tab has its own `NavigationStack` (`AndroidTabScreen`), and Settings covers them all (`SettingsFlow`).
 struct MainTabView: View {
     // MARK: - Constructors
 
@@ -77,8 +76,10 @@ struct MainTabView: View {
             VoiceCaptureSheetHost(onResult: openVoiceResult)
                 .sheetEdgeBackground()
         }
-        .sheet(isPresented: $isSettingsPresented) {
-            SettingsPlaceholderScreen()
+        .fullScreenCover(isPresented: $isSettingsPresented) {
+            // Its screens are sheets on iOS, and full screens here (design/android.md).
+            SettingsFlow()
+                .fullScreenBackground()
         }
         .sheet(isPresented: $isIncomingFilePresented, onDismiss: incomingFileSheetDidClose) {
             Container.shared.sharedAccessViewsFactory().buildIncomingFileSheet()
@@ -101,7 +102,7 @@ struct MainTabView: View {
         }
         .onChange(of: incomingFiles.isActive, initial: true) { _, isActive in
             if isActive {
-                // The file was picked in the Settings sheet, and one sheet shows at a time.
+                // The file was picked in Settings, and one presentation shows at a time.
                 isSettingsPresented = false
                 presentedForm = nil
                 presentedFavoriteForm = nil

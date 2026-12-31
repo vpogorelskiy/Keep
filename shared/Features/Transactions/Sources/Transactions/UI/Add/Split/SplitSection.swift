@@ -49,6 +49,7 @@ struct SplitCategoryRows: View {
                 } label: {
                     Label(Strings.Common.delete, icon: Icons.Transactions.swipeDelete)
                 }
+                .destructiveSwipeTint()
             }
             .accessibilityIdentifier(UITestIdentifiers.Split.row(name: row.title))
             .splitListRow(isFirst: row.id == split.rows.first?.id, isLast: false)

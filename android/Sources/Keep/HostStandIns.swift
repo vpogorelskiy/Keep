@@ -35,6 +35,24 @@ final class DocumentPicker: Sendable {
     func delete(_ address: String) -> String? { "Only on Android" }
 }
 
+final class FileSharer: Sendable {
+    func share(_ path: String, type: String) -> String? { "Only on Android" }
+}
+
+final class LinkOpener: Sendable {
+    func open(_ address: String) -> String? { "Only on Android" }
+}
+
+final class InstalledVersion: Sendable {
+    func name() -> String { "" }
+    func build() -> String { "" }
+}
+
+final class AppLanguageSetting: Sendable {
+    func current() -> String? { nil }
+    func select(_ identifier: String?) {}
+}
+
 final class SpeechBridge: Sendable {
     func isMicrophoneAllowed() -> Bool { false }
     func isOnDeviceAvailable() -> Bool { false }

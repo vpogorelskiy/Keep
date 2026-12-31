@@ -99,7 +99,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/About",
+        "containerPath" : "container:../shared/Features/About",
         "identifier" : "AboutTests",
         "name" : "AboutTests"
       }
@@ -131,7 +131,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Currencies",
+        "containerPath" : "container:../shared/Features/Currencies",
         "identifier" : "CurrenciesTests",
         "name" : "CurrenciesTests"
       }
@@ -139,7 +139,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Export",
+        "containerPath" : "container:../shared/Features/Export",
         "identifier" : "ExportTests",
         "name" : "ExportTests"
       }
@@ -155,7 +155,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/IconPicker",
+        "containerPath" : "container:../shared/Features/IconPicker",
         "identifier" : "IconPickerTests",
         "name" : "IconPickerTests"
       }
@@ -195,7 +195,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Recurring",
+        "containerPath" : "container:../shared/Features/Recurring",
         "identifier" : "RecurringTests",
         "name" : "RecurringTests"
       }
@@ -203,7 +203,7 @@
     {
       "parallelizable" : true,
       "target" : {
-        "containerPath" : "container:Packages/Features/Settings",
+        "containerPath" : "container:../shared/Features/Settings",
         "identifier" : "SettingsTests",
         "name" : "SettingsTests"
       }

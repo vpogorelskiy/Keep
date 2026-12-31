@@ -1,3 +1,4 @@
+import CoreUtilities
 import Foundation
 
 /// The category icon catalogue: ordered sections of bare icon ids (`IconCatalog.json`) and each icon's
@@ -28,7 +29,7 @@ public final class IconCatalog: @unchecked Sendable {
     public static var appLanguage: String {
         #if os(Android)
         // `Bundle` has no `preferredLocalizations` outside Apple platforms.
-        Locale.current.language.languageCode?.identifier ?? Constants.fallbackLanguage
+        AppLanguage.translation()
         #else
         Bundle.main.preferredLocalizations.first ?? Constants.fallbackLanguage
         #endif

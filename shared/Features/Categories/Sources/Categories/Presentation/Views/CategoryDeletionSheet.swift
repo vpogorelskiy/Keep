@@ -30,6 +30,7 @@ struct CategoryDeletionSheet: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(isPresented: $showsDestinationPicker) {
                     destinationPicker
+                        .popsWithBinding($showsDestinationPicker)
                 }
         }
         .accessibilityIdentifier(UITestIdentifiers.Categories.deleteConfirmation)

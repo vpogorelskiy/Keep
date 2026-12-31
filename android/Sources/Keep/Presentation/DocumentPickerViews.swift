@@ -12,6 +12,8 @@ struct OpenPickerView: View {
 
     @Binding var isPresented: Bool
     let onPick: (URL) -> Void
+    /// The picker didn't open or gave no usable address. Without it the error is only tracked.
+    var onFailed: ((Error) -> Void)?
 
     // MARK: - UI Structure
 
@@ -39,7 +41,7 @@ private extension OpenPickerView {
                 guard let address else { return }
                 guard let url = URL(string: address) else {
                     CoreUtilities.Logger.shared.error("[OpenPickerView] the picked address isn't a URL")
-                    track(.unusableAddress)
+                    fail(.unusableAddress)
                     return
                 }
                 onPick(url)
@@ -47,13 +49,65 @@ private extension OpenPickerView {
         }
         if let failure {
             CoreUtilities.Logger.shared.error("[OpenPickerView] the picker didn't open: \(failure)")
-            track(.notShown)
             isPresented = false
+            fail(.notShown)
         }
     }
 
-    func track(_ error: DocumentPickerError) {
-        Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
+    func fail(_ error: DocumentPickerError) {
+        if let onFailed {
+            onFailed(error)
+        } else {
+            Container.shared.analyticsService().trackError(layer: .presentation, error: error, operation: .open)
+        }
+    }
+}
+
+/// Shows the system picker, then hands over a copy of the picked document, which stays until the next pick.
+struct ImportPickerView: View {
+    // MARK: - Public Variables
+
+    @Binding var isPresented: Bool
+    let onPick: (Result<URL, Error>) -> Void
+
+    // MARK: - UI Structure
+
+    var body: some View {
+        OpenPickerView(
+            isPresented: $isPresented,
+            onPick: { url in Task { await copy(url) } },
+            onFailed: { onPick(.failure($0)) }
+        )
+    }
+
+    // MARK: - Private Variables
+
+    private var access: DocumentAccess { Container.shared.documentAccess() }
+
+    // MARK: - Constants
+
+    private enum Constants {
+        static let folder = "import"
+        static let fallbackName = "import.csv"
+    }
+}
+
+// MARK: - Private Methods
+
+private extension ImportPickerView {
+    func copy(_ document: URL) async {
+        do {
+            let contents = try await access.read(document)
+            let name = try await access.metadata(of: document).name
+            onPick(.success(try TemporaryFiles.replace(
+                in: Constants.folder,
+                name: name ?? Constants.fallbackName,
+                contents: contents
+            )))
+        } catch {
+            CoreUtilities.Logger.shared.error("[ImportPickerView] reading the picked file failed: \(error)")
+            onPick(.failure(error))
+        }
     }
 }
 

@@ -39,6 +39,7 @@ struct TransactionFormRouterModifier: ViewModifier {
             .navigationDestination(for: AddTransactionActions.self) { action in
                 destination(for: action)
             }
+            .accountsRouter(path: $path)
     }
 
     // MARK: - Private Methods
@@ -49,25 +50,19 @@ struct TransactionFormRouterModifier: ViewModifier {
         case .selectCategory(let categoryType):
             CategoryPickerScreen(type: categoryType) { id in
                 context.setCategory(categoryId: id)
-                pop()
+                path.removeLastIfPresent()
             }
         case .selectFromAccount:
-            AccountPickerScreen(title: Strings.Common.account) { id in
+            AccountPickerScreen(title: Strings.Common.account, path: $path) { id in
                 context.setFromAccountId(accountId: id)
-                pop()
+                path.removeLastIfPresent()
             }
         case .selectToAccount:
-            AccountPickerScreen(title: Strings.Common.toAccount) { id in
+            AccountPickerScreen(title: Strings.Common.toAccount, path: $path) { id in
                 context.setToAccountId(accountId: id)
-                pop()
+                path.removeLastIfPresent()
             }
         }
-    }
-
-    /// A second tap while the picker closes must not pop an empty path.
-    private func pop() {
-        guard !path.isEmpty else { return }
-        path.removeLast()
     }
 }
 
@@ -94,11 +89,12 @@ struct CategoryPickerScreen: View {
     }
 }
 
-/// The accounts; a tap picks one.
+/// The accounts; a tap picks one, and Add Account pushes the account form on `path` (`accountsRouter`).
 struct AccountPickerScreen: View {
     // MARK: - Public Variables
 
     let title: String
+    @Binding var path: NavigationPath
     let onSelect: (String) -> Void
 
     // MARK: - UI Structure
@@ -108,8 +104,12 @@ struct AccountPickerScreen: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .actionHandler { action in
-                guard case .selectAccount(let id) = action as? AccountsActions else { return }
-                onSelect(id)
+                guard let action = action as? AccountsActions else { return }
+                if case .selectAccount(let id) = action {
+                    onSelect(id)
+                } else if let form = AccountFormDestination(action) {
+                    path.append(form)
+                }
             }
     }
 }

@@ -42,7 +42,7 @@ public struct AddCategoryScreen: View {
             .padding(.top, Spacing.xs)
             .padding(.bottom, Spacing.lg)
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(isEditMode ? Strings.Common.editCategory : Strings.Common.addCategory)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarWithoutSystemGlass {
@@ -69,6 +69,7 @@ public struct AddCategoryScreen: View {
                 CategoryDeletionSheet(categoryId: id) {
                     didDelete = true
                 }
+                .sheetEdgeBackground()
             }
         }
         .onChange(of: viewModel.state) { _, state in
@@ -91,6 +92,7 @@ public struct AddCategoryScreen: View {
             .accessibilityLabel(Strings.Categories.formIconEdit)
             .accessibilityIdentifier(UITestIdentifiers.Categories.iconRow)
             TextField(Strings.Categories.formName, text: $viewModel.name)
+                .plainTextField()
                 .font(AppFonts.body)
                 .textInputAutocapitalization(.sentences)
                 .accessibilityIdentifier(UITestIdentifiers.Categories.nameField)

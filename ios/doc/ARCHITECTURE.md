@@ -16,8 +16,8 @@ StoreKit 2 for the tip jar. Firebase Analytics behind the `AnalyticsService` pro
 ## Packages (`shared/`, `ios/Packages/`)
 
 The folder says which app ships a package (ADR 0087). `shared/`: Core, every `*Api` package, `SQLiteStore`,
-`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (`Accounts`, `Budgets`, `Categories`,
-`Favorites`, `Overview`, `SharedAccess`, `Tags`, `Transactions`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
+`AutomergeStore`, `StorageApi`, `AppReview`, the features the Android app shows (all but `Help`, `IntroGuide` and
+`WalletPayments`), `TestSupport` and `PreviewMocks`. `ios/Packages`: the rest.
 Android's storage modules and `SpeechInput` are targets of `android/Package.swift`. `shared/` depends on neither `ios/` nor `android/`, and
 those two never on each other.
 
@@ -26,7 +26,7 @@ those two never on each other.
 | App | `Integration` | Composition root: cross-module and storage registrations, Deps conformances, launch (`AppLaunchTasks`), entry points of the App Intents |
 | App | `AppUI` | UI shell: `MainTabView`, routers, root sheets; gets the features through `AppUIDeps` |
 | Features | `Accounts`, `Budgets`, `Categories`, `Currencies`, `Export`, `Favorites`, `Help` (in-app guidance: TipKit feature tips, ADR 0062), `IconPicker`, `IntroGuide` (first-launch intro), `Overview`, `Settings`, `SharedAccess`, `Tags`, `Transactions`, `VoiceInput`, `WalletPayments`, each with a `<Name>Api` package | Use cases, ViewModels, screens, views factory. The Api package holds use case protocols, the views factory protocol and navigation actions |
-| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization`, `AppLock` (+`AppLockApi`), `AppReview`, `AppleSystemUI` | Repositories, sync document, the space-file provider of iCloud Drive (ADR 0073; Android's are `LocalFileStorage` and `DocumentFileStorage` in `android/Sources`, ADR 0084, 0086), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
+| Services | `SQLiteStore`, `AutomergeStore` (+`AutomergeStoreApi`), `AppleFileStorage`, `StorageApi`, `Monetization` (+`MonetizationApi`), `AppLock` (+`AppLockApi`), `AppReview`, `AppleSystemUI` | Repositories, sync document, the space-file provider of iCloud Drive (ADR 0073; Android's are `LocalFileStorage` and `DocumentFileStorage` in `android/Sources`, ADR 0084, 0086), tip jar (donations), App lock, review prompt, the UIKit system presentations (ADR 0082). `StorageApi` holds the storage contracts and the Factory keys features resolve (`Container+StorageApi`); Integration registers the implementations. CSV parsing and serialization live in `Export` |
 | Core | `CoreDomain`, `CoreUI`, `CoreUtilities`, `Assets`, `Icons`, `Analytics` | Entities and repository protocols; design system and shared components; utilities, formatters, Factory setup; base `Strings`, `Strings.Common`, all `Icons.*` glyph names and `Image(icon:)`; category icon catalog and picker; analytics taxonomy |
 | Support | `DevTools`, `PreviewMocks`, `TestSupport` | Fixtures, random transactions and developer screens; preview data (compiled only in Debug); helpers for unit test targets only (`waitUntil`) |
 
@@ -324,7 +324,8 @@ appears, since SwiftUI drops a sheet presented that early.
   `-dev.mock.donationOutcome`). Options are plain `DonationOption` values, not StoreKit `Product`
   (the layering of decision 0034, kept by 0045). `AppLaunchTasks` starts the service, which finishes
   donations StoreKit delivers later (Ask to Buy). Donations unlock nothing; a verified one sets the device-local `hasDonated` flag. The
-  sheet is `.donationSheet(isPresented:source:)` from Monetization. The one-time support card on
+  sheet is `.donationSheet(isPresented:source:)` from MonetizationApi; Monetization builds its screen through the
+  `DonationViewsFactory` AppUI's root puts into the environment (ADR 0088). The one-time support card on
   Overview (`SupportCard` + `SupportCardViewModel`, one per launch, registered in Integration because it reads
   AppReview's `hasRequestedReviewThisSession`) asks the pure `SupportPromptPolicy` each time Overview
   appears: 30 transactions (`appReviewTransactionsCreated`), 14 days since the count started

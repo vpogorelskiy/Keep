@@ -1,6 +1,7 @@
 @testable import Categories
 import CoreDomain
 import CoreUtilities
+import Foundation
 import TestSupport
 import XCTest
 
@@ -40,7 +41,7 @@ final class CategoriesViewModelSelectionTests: XCTestCase {
     // MARK: - Private Variables
 
     private let repository = MockCategoryRepository()
-    private let defaults = UserDefaults(suiteName: "CategoriesViewModelSelectionTests-\(UUID().uuidString)") ?? .standard
+    private let defaults = Foundation.UserDefaults(suiteName: "CategoriesViewModelSelectionTests-\(UUID().uuidString)") ?? .standard
 }
 
 // MARK: - Private Methods

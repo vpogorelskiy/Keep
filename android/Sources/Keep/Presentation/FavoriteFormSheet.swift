@@ -58,6 +58,7 @@ struct FavoriteFormSheet: View {
                 .navigationDestination(for: AddFavoriteActions.self) { action in
                     destination(for: action, path: path)
                 }
+                .accountsRouter(path: path)
         }
         .presentationDetents([.large])
     }
@@ -77,24 +78,18 @@ private extension FavoriteFormSheet {
             // A transfer has no category button, so the fallback is never picked from.
             CategoryPickerScreen(type: context.currentTransactionType.categoryType ?? context.newCategoryShortcutType) { id in
                 context.setCategory(categoryId: id)
-                pop(path)
+                path.wrappedValue.removeLastIfPresent()
             }
         case .selectFromAccount:
-            AccountPickerScreen(title: Strings.Common.account) { id in
+            AccountPickerScreen(title: Strings.Common.account, path: path) { id in
                 context.setFromAccountId(accountId: id)
-                pop(path)
+                path.wrappedValue.removeLastIfPresent()
             }
         case .selectToAccount:
-            AccountPickerScreen(title: Strings.Common.favoriteToAccount) { id in
+            AccountPickerScreen(title: Strings.Common.favoriteToAccount, path: path) { id in
                 context.setToAccountId(accountId: id)
-                pop(path)
+                path.wrappedValue.removeLastIfPresent()
             }
         }
-    }
-
-    /// A second tap while the picker closes must not pop an empty path.
-    func pop(_ path: Binding<NavigationPath>) {
-        guard !path.wrappedValue.isEmpty else { return }
-        path.wrappedValue.removeLast()
     }
 }

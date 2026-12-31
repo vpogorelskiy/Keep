@@ -33,7 +33,7 @@ public struct AddAccountScreen: View {
                 form
             }
         }
-        .background(AppColors.Background.sheet)
+        .sheetBackground()
         .navigationTitle(isEditMode ? Strings.Common.editAccount : Strings.Common.addAccount)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarWithoutSystemGlass {
@@ -111,6 +111,7 @@ public struct AddAccountScreen: View {
             .accessibilityIdentifier(UITestIdentifiers.Accounts.iconRow)
 
             TextField(Strings.Accounts.formName, text: $viewModel.name)
+                .plainTextField()
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.Text.primary)
                 .textContentType(.name)
@@ -177,6 +178,7 @@ public struct AddAccountScreen: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: Spacing.xs)
                 TextField("", text: $viewModel.initialBalance)
+                    .plainTextField()
                     .font(AppFonts.body)
                     .foregroundStyle(AppColors.Text.primary)
                     // Has a minus key: credit cards and loans start below zero.

@@ -4,6 +4,7 @@ import Categories
 import CategoriesApi
 import CoreUI
 import CoreUtilities
+import Currencies
 import CurrenciesApi
 import FactoryKit
 import Overview
@@ -12,12 +13,9 @@ import SwiftUI
 import Transactions
 import TransactionsApi
 
-/// Overview's services: the real use cases, and `FeatureAdapters` for those of the features that don't build for
-/// Android yet.
 private struct AndroidOverviewDeps: OverviewViewsFactoryImplDeps {
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-    let observeCurrenciesUseCase: ObserveCurrenciesUseCase = AndroidObserveCurrenciesUseCase()
-
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { Container.shared.observeCurrenciesUseCase() }
     var getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase { Container.shared.getTopLevelCategoriesUseCase() }
     var getSubcategoriesUseCase: GetSubcategoriesUseCase { Container.shared.getSubcategoriesUseCase() }
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }

@@ -64,6 +64,35 @@ final class AppLocaleTests: XCTestCase {
         XCTAssertEqual(settings.firstWeekday, 2)
     }
 
+    func testTranslation_NamesTheCatalogsLanguage() {
+        let expected = [
+            "de-AT": "de", "en-US": "en", "en-GB": "en-GB", "pt-PT": "pt", "pt-BR": "pt-BR", "nb-NO": "nb",
+            "sr-Latn-RS": "sr-Latn", "ja-JP": "en"
+        ]
+        for (tag, translation) in expected {
+            XCTAssertEqual(AppLanguage.translation(for: Locale(identifier: tag)), translation, tag)
+        }
+    }
+
+    /// The tags of Android's `locales_config.xml`.
+    func testCuratedId_OfEveryTagAndroidOffers_IsThePickersId() {
+        let tags = [
+            "cs", "da", "de", "en", "en-GB", "es", "fi", "fr", "hu", "it", "nb", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk",
+            "sr-Latn", "sv", "uk"
+        ]
+
+        XCTAssertEqual(Set(tags.map(AppLanguage.curatedId)), Set(AppLanguage.curated.map(\.id)))
+        XCTAssertEqual(AppLanguage.curatedId(for: "de"), "de-DE")
+        XCTAssertEqual(AppLanguage.curatedId(for: "en"), "en-US")
+        XCTAssertEqual(AppLanguage.curatedId(for: "pt"), "pt-PT")
+        XCTAssertEqual(AppLanguage.curatedId(for: "de-AT"), "de-DE")
+        XCTAssertEqual(AppLanguage.curatedId(for: "sr-Latn-RS"), "sr-Latn")
+    }
+
+    func testCuratedId_OfAnotherLanguage_IsTheTagItself() {
+        XCTAssertEqual(AppLanguage.curatedId(for: "ja"), "ja")
+    }
+
     func testApp_WithoutSettings_IsFoundationsCurrent() {
         AppLocale.use(nil)
 

@@ -6,18 +6,16 @@ import BudgetsApi
 import Categories
 import CategoriesApi
 import CoreUtilities
+import Currencies
 import CurrenciesApi
 import FactoryKit
 import Transactions
 import TransactionsApi
 
-/// The Budgets screens' services: the real use cases, and `FeatureAdapters` for those of the features that don't
-/// build for Android yet.
 @MainActor
 private struct AndroidBudgetsDeps: BudgetsViewsFactoryImplDeps {
-    let observeCurrenciesUseCase: ObserveCurrenciesUseCase = AndroidObserveCurrenciesUseCase()
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-
+    var observeCurrenciesUseCase: ObserveCurrenciesUseCase { Container.shared.observeCurrenciesUseCase() }
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
     var observeCategoriesUseCase: ObserveCategoriesUseCase { Container.shared.observeCategoriesUseCase() }
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var getTopLevelCategoriesUseCase: GetTopLevelCategoriesUseCase { Container.shared.getTopLevelCategoriesUseCase() }
@@ -34,8 +32,7 @@ private struct AndroidBudgetsDeps: BudgetsViewsFactoryImplDeps {
 }
 
 private struct AndroidBudgetMonthSummaryDeps: GetBudgetMonthSummaryUseCaseImplDeps {
-    let getCurrenciesUseCase: GetCurrenciesUseCase = AndroidGetCurrenciesUseCase()
-
+    var getCurrenciesUseCase: GetCurrenciesUseCase { Container.shared.getCurrenciesUseCase() }
     var getCategoriesUseCase: GetCategoriesUseCase { Container.shared.getCategoriesUseCase() }
     var getCategoryTotalsUseCase: GetCategoryTotalsUseCase { Container.shared.getCategoryTotalsUseCase() }
     var getAccountsUseCase: GetAccountsUseCase { Container.shared.getAccountsUseCase() }

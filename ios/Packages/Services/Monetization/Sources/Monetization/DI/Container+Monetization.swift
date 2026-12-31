@@ -1,3 +1,4 @@
+import Analytics
 import CoreUtilities
 import FactoryKit
 import MonetizationApi
@@ -24,4 +25,13 @@ public extension Container {
         }
         .singleton
     }
+
+    var donationViewsFactory: Factory<any DonationViewsFactory> {
+        self { MainActor.assumeIsolated { DonationViewsFactoryImpl(deps: ContainerDonationViewModelDeps()) } }.shared
+    }
+}
+
+private struct ContainerDonationViewModelDeps: DonationViewModelDeps {
+    var donationService: any DonationService { Container.shared.donationService() }
+    var analytics: any AnalyticsService { Container.shared.analyticsService() }
 }
