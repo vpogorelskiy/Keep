@@ -33,7 +33,9 @@ struct PopsWithBindingModifier: ViewModifier {
 
     // MARK: - Private Variables
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isPresented) private var isPresented
+    @Environment(\.dismiss)
+    private var dismiss
+    @Environment(\.isPresented)
+    private var isPresented
 }
 #endif

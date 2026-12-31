@@ -1,4 +1,5 @@
 import Assets
+import CoreUtilities
 import CurrenciesApi
 import Foundation
 
@@ -9,7 +10,7 @@ import Foundation
 struct CurrencyRateFormatter {
     // MARK: - Constructors
 
-    init(locale: Locale = .current) {
+    init(locale: Locale = .app) {
         self.locale = locale
     }
 

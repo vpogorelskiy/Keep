@@ -138,8 +138,8 @@ public final class RecurringRuleFormViewModel {
     public init(
         deps: Deps,
         ruleId: String?,
-        calendar: Calendar = .current,
-        locale: Locale = .current,
+        calendar: Calendar = .app,
+        locale: Locale = .app,
         now: @escaping () -> Date = Date.init
     ) {
         self.deps = deps

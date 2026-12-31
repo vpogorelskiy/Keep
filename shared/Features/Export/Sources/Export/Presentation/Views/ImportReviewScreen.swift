@@ -1,6 +1,7 @@
 import Analytics
 import Assets
 import CoreUI
+import CoreUtilities
 import ExportApi
 import SwiftUI
 
@@ -368,13 +369,13 @@ struct ImportResultContent: View {
             SectionHeader(Strings.Export.summaryHeader)
             VStack(spacing: 0) {
                 ForEach(rows, id: \.title) { row in
-                    FormRow(row.title, value: row.value.formatted(), accessory: .none, showsSeparator: row.showsSeparator)
+                    FormRow(row.title, value: row.value.formatted(.number.locale(.app)), accessory: .none, showsSeparator: row.showsSeparator)
                 }
                 if issueCount > 0 {
                     Button {
                         viewModel.showsIssues = true
                     } label: {
-                        FormRow(Strings.Export.couldNotImport, value: issueCount.formatted())
+                        FormRow(Strings.Export.couldNotImport, value: issueCount.formatted(.number.locale(.app)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(UITestIdentifiers.Import.resultIssuesRow)

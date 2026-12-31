@@ -68,7 +68,7 @@ struct UILanguagePickerView: View {
                         Text(Strings.Settings.uiLanguageSystemDefault)
                             .font(AppFonts.body)
                             .foregroundColor(AppColors.Text.primary)
-                        if let deviceName = Locale.current.localizedString(forIdentifier: Locale.current.identifier) {
+                        if let deviceName = Locale.app.localizedString(forIdentifier: Locale.app.identifier) {
                             Text(deviceName)
                                 .font(AppFonts.caption)
                                 .foregroundColor(AppColors.Text.secondary)

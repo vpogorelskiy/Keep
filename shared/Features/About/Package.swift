@@ -2,8 +2,7 @@
 import PackageDescription
 
 // Each app ships the license list of the libraries it links.
-let isAndroid = Context.environment["KEEP_ANDROID"] == "1"
-let otherPlatformsLicenses = isAndroid ? "Resources/Licenses" : "Resources/LicensesAndroid"
+let otherPlatformsLicenses = Context.environment["KEEP_ANDROID"] == "1" ? "Resources/Licenses" : "Resources/LicensesAndroid"
 
 let package = Package(
     name: "About",
@@ -16,6 +15,7 @@ let package = Package(
         .package(path: "../../Core/Analytics"),
         .package(path: "../../Core/Assets"),
         .package(path: "../../Core/CoreUI"),
+        .package(path: "../../Core/CoreUtilities"),
         .package(path: "../../Services/MonetizationApi"),
         .package(path: "../AboutApi"),
         .package(url: "https://github.com/hmlongco/Factory", from: "3.7.1")
@@ -28,6 +28,7 @@ let package = Package(
                 "Analytics",
                 "Assets",
                 "CoreUI",
+                "CoreUtilities",
                 "MonetizationApi",
                 .product(name: "FactoryKit", package: "Factory")
             ],
@@ -48,7 +49,7 @@ let package = Package(
 )
 
 // Android build (Skip, ADR 0076). Only the scripts in android/ set KEEP_ANDROID, so iOS resolves nothing from here.
-if isAndroid {
+if Context.environment["KEEP_ANDROID"] == "1" {
     package.platforms = [.iOS(.v17), .macOS(.v14)]
     package.dependencies += [
         .package(url: "https://github.com/skiptools/skip.git", from: "1.9.27"),

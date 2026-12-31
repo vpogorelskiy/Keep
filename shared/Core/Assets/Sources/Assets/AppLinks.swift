@@ -32,10 +32,14 @@ public enum AppLinks {
         #endif
     }()
 
+    #if !os(Android)
     /// The privacy policy in the app's current language.
+    ///
+    /// Not on Android, where this package can't tell the language; `AboutLinks` passes it.
     public static var privacyPolicy: URL {
-        privacyPolicy(language: currentLanguage)
+        privacyPolicy(language: Bundle.module.preferredLocalizations.first ?? Constants.fallbackLanguage)
     }
+    #endif
 
     /// The languages `docs/legal/` has a policy in. Add one when its file is published, not before: the
     /// link would lead nowhere. `AboutTests` compares this with the folder.
@@ -93,16 +97,6 @@ public enum AppLinks {
 // MARK: - Private Methods
 
 private extension AppLinks {
-    /// The language this package's strings resolve to, which follows the app language setting.
-    static var currentLanguage: String {
-        #if os(Android)
-        // `Bundle` has no `preferredLocalizations` outside Apple platforms.
-        Locale.current.language.languageCode?.identifier ?? Constants.fallbackLanguage
-        #else
-        Bundle.module.preferredLocalizations.first ?? Constants.fallbackLanguage
-        #endif
-    }
-
     /// For compile-time constants only, where a malformed address is a programming error.
     static func url(_ string: String) -> URL {
         guard let url = URL(string: string) else {

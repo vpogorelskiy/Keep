@@ -64,6 +64,16 @@ final class AppLocaleTests: XCTestCase {
         XCTAssertEqual(settings.firstWeekday, 2)
     }
 
+    func testTranslation_NamesTheCatalogsLanguage() {
+        let expected = [
+            "de-AT": "de", "en-US": "en", "en-GB": "en-GB", "pt-PT": "pt", "pt-BR": "pt-BR", "nb-NO": "nb",
+            "sr-Latn-RS": "sr-Latn", "ja-JP": "en"
+        ]
+        for (tag, translation) in expected {
+            XCTAssertEqual(AppLanguage.translation(for: Locale(identifier: tag)), translation, tag)
+        }
+    }
+
     func testApp_WithoutSettings_IsFoundationsCurrent() {
         AppLocale.use(nil)
 

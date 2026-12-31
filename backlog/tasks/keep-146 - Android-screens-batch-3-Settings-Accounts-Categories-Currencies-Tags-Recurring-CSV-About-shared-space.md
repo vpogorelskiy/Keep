@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T12:28:00Z'
-updated_date: '2026-12-30T21:44:00Z'
+updated_date: '2026-12-31T01:22:00Z'
 labels:
   - android
   - skip
@@ -102,3 +102,20 @@ A failure outside this table that has no UI today goes to the coordinator, not i
 | #4 | Android light and dark next to the Settings board; iOS: `build_ui_tests`; UI suites left to the nightly (user) |
 | #5 | Currencies tests; on the emulator a second currency's rate differs from 1 after launch and Home converts with it; the TODO is gone |
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**Decisions** (rejected alternatives in ADR 0088)
+- Tips: `MonetizationApi` in `shared/`, StoreKit stays on iOS; Android sells nothing and shows no way to it. Rejected: moving Monetization with `#if`.
+- Rows Android can't serve are hidden through optional deps (`nil` service), not `#if` in screens. Hidden: Apple Pay (iOS only), Voice input language (KEEP-147), Share usage statistics (KEEP-148), App lock (KEEP-149), the reminder in the recurring form (KEEP-150), Support Keep (KEEP-153), the developer section (DevTools is iOS only). Listed in `android/README.md`.
+- Settings is a full-screen cover over the tabs with its own stack; its bar stays in the sheet color when scrolled (`design/android.md`), because its cards have the raised color that Material would fill the bar with.
+- App language is Android's per-app language; the "Restart Required" alert is kept, as on iOS.
+- Android's `CategoriesListView` has the UIKit one's initializer. Reordering is one flat list with a long press; nothing of the signature is ignored.
+- Share always reports "not completed": `ACTION_SEND` returns no result. So the "Exported" toast shows only after a save.
+- "Rate app" opens the Play page: Play has no address for its review form.
+- Texts that named the iPhone or Numbers have an Android version with keys ending in `.android` (3 strings, 21 languages). Rejected: neutral wording on both platforms, which would change iOS.
+- About lists the libraries the Android app links, with their license texts. Before, the list was empty on Android, and it named Firebase, which Android doesn't link.
+
+**Limits found in Skip** are in `android/README.md` (plurals, `navigationDestination(isPresented:)`, nested lazy stacks, preferences, swipe colors). `scripts/check_xcstrings_locales.py` now fails on a plural string with a format specifier in `shared/`.
+<!-- SECTION:NOTES:END -->

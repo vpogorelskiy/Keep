@@ -181,13 +181,15 @@ public final class CurrenciesViewModel {
         Self.normalize(searchQuery.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    private static let dayFormatter: DateFormatter = {
+    /// Made for each use: the app language can change while the app runs.
+    private static var dayFormatter: DateFormatter {
         let formatter = DateFormatter()
+        formatter.locale = .app
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         formatter.doesRelativeDateFormatting = true
         return formatter
-    }()
+    }
 
     // MARK: - Constants
 
@@ -243,6 +245,6 @@ private extension CurrenciesViewModel {
     }
 
     static func normalize(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .app)
     }
 }

@@ -1,6 +1,7 @@
 import Analytics
 import Assets
 import CoreUI
+import CoreUtilities
 import SwiftUI
 
 /// CSV export: choose a period, see what the file will contain, share it.
@@ -96,7 +97,7 @@ struct ExportTransactionsScreen: View {
         VStack(spacing: 0) {
             FormRow(
                 Strings.Export.transactionsLabel,
-                value: viewModel.summary?.transactionCount.formatted() ?? Strings.Export.noValue,
+                value: viewModel.summary?.transactionCount.formatted(.number.locale(.app)) ?? Strings.Export.noValue,
                 accessory: .none,
                 showsSeparator: true
             )

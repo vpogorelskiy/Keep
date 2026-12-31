@@ -1,4 +1,5 @@
 import Assets
+import CoreUtilities
 import ExportApi
 import Foundation
 
@@ -334,7 +335,8 @@ extension Strings {
             String(
                 localized: "export.button",
                 defaultValue: "Export \(count) transactions",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -342,7 +344,8 @@ extension Strings {
             String(
                 localized: "export.toast",
                 defaultValue: "Exported \(count) transactions",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -350,7 +353,8 @@ extension Strings {
             String(
                 localized: "import.row_count",
                 defaultValue: "\(count) rows",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -358,7 +362,8 @@ extension Strings {
             String(
                 localized: "import.new_accounts",
                 defaultValue: "\(count) new accounts",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -366,7 +371,8 @@ extension Strings {
             String(
                 localized: "import.new_categories",
                 defaultValue: "\(count) new categories",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -374,7 +380,8 @@ extension Strings {
             String(
                 localized: "import.rows_skipped",
                 defaultValue: "\(count) rows that use them will be skipped",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -382,7 +389,8 @@ extension Strings {
             String(
                 localized: "import.duplicates_found",
                 defaultValue: "\(count) look like transactions you already have",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -390,7 +398,8 @@ extension Strings {
             String(
                 localized: "import.review_duplicates",
                 defaultValue: "Review \(count) duplicates",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -398,7 +407,8 @@ extension Strings {
             String(
                 localized: "import.rows_cant_import",
                 defaultValue: "\(count) rows can't be imported",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -406,7 +416,8 @@ extension Strings {
             String(
                 localized: "import.button",
                 defaultValue: "Import \(count) transactions",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -414,7 +425,8 @@ extension Strings {
             String(
                 localized: "import.transactions_added",
                 defaultValue: "\(count) transactions added",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -422,7 +434,8 @@ extension Strings {
             String(
                 localized: "import.issues_footnote",
                 defaultValue: "Save these rows as a new file, fix them and import it. The file has only these \(count) rows, so nothing gets added twice.",
-                bundle: .module
+                bundle: .module,
+                locale: .app
             )
         }
 
@@ -432,7 +445,7 @@ extension Strings {
                 defaultValue: "Row %lld",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, count)
+            return String(format: format, locale: .app, count)
         }
 
         public static func inYourFile(row: Int) -> String {
@@ -441,7 +454,7 @@ extension Strings {
                 defaultValue: "In your file · row %lld",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, row)
+            return String(format: format, locale: .app, row)
         }
 
         // MARK: - Composed
@@ -460,7 +473,7 @@ extension Strings {
                 defaultValue: "%1$lld will be imported, %2$lld skipped",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, imported, skipped)
+            return String(format: format, locale: .app, imported, skipped)
         }
 
         public static func progressCount(current: Int, total: Int) -> String {
@@ -469,7 +482,7 @@ extension Strings {
                 defaultValue: "%1$lld of %2$lld",
                 bundle: .module
             )
-            return String.localizedStringWithFormat(format, current, total)
+            return String(format: format, locale: .app, current, total)
         }
 
         public static func fromFile(_ name: String) -> String {

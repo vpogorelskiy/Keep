@@ -73,8 +73,8 @@ public final class RecurringRulesViewModel {
     /// - Parameter now: today, for the next and end dates' year (tests pass a fixed day).
     public init(
         deps: Deps,
-        calendar: Calendar = .current,
-        locale: Locale = .current,
+        calendar: Calendar = .app,
+        locale: Locale = .app,
         now: @escaping () -> Date = Date.init
     ) {
         self.deps = deps

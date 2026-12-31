@@ -21,6 +21,10 @@ Status: Accepted (KEEP-146). Part of the Android plan (ADR 0080, milestone m-8).
 - **Android has a category list of its own** with the initializer of the UIKit one. Reordering is one flat `ForEach` with
   `onMove`: SkipUI moves rows only within one `ForEach`. `CategoryRowMove` turns a drop into the move of a section or of a
   child. A child dropped outside its section stops at the section's edge, and a section lands between sections.
+- **Arrays and dictionaries in preferences are JSON text on Android.** Skip backs `UserDefaults` with SharedPreferences,
+  which drops them without an error (category order, pinned currencies). `UserDefaultsStorage` encodes them there; iOS
+  keeps its format.
+- **Each app lists the libraries it links** under About: `Resources/Licenses` and `Resources/LicensesAndroid`.
 
 **Why:** Settings and About import only the donation entry points, not StoreKit. Everything else in them is the same on both
 platforms, and an absent service says "not on this platform" where it is wired, not in each screen.

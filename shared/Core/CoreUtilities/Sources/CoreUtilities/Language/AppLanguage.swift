@@ -60,6 +60,27 @@ public struct AppLanguage: Identifiable, Hashable {
         "sr-Latn"
     ].map { AppLanguage(id: $0, locale: Locale(identifier: $0)) }
 
+    // MARK: - Translations
+
+    /// The translation that an app running in `locale` shows, named as in the string catalogs: `"de"`, `"pt-BR"`,
+    /// `"sr-Latn"`. English for a language the app isn't translated into.
+    ///
+    /// Android only: on Apple platforms the bundle's `preferredLocalizations` has it.
+    public static func translation(for locale: Locale = .app) -> String {
+        let code = locale.language.languageCode?.identifier ?? Constants.fallback
+        let candidates = [locale.language.region.map { "\(code)-\($0.identifier)" }, code, "\(code)-Latn"]
+        return candidates.compactMap { $0 }.first(where: Constants.translations.contains) ?? Constants.fallback
+    }
+
+    private enum Constants {
+        static let fallback = "en"
+        /// `regional` ones keep their region or script in the catalogs, the other languages are there without it.
+        static let regional: Set<String> = ["en-GB", "pt-BR", "sr-Latn"]
+        static let translations = regional.union(
+            curated.map(\.id).filter { !regional.contains($0) }.map { String($0.prefix(2)) }
+        )
+    }
+
     // MARK: - Runtime filtering
 
     /// Locales from ``curated`` that are actually available in the main app bundle.

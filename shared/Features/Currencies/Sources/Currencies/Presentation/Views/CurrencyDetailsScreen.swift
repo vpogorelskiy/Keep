@@ -1,5 +1,6 @@
 import Assets
 import CoreUI
+import CoreUtilities
 import CurrenciesApi
 import SwiftUI
 
@@ -178,7 +179,7 @@ public struct CurrencyDetailsScreen: View {
                     HStack {
                         iconLabel(account.name, icon: Icons.Currencies.account)
                         Spacer(minLength: Spacing.xs)
-                        Text(account.totalBalance.decimal.formatted(.currency(code: account.currencyCode)))
+                        Text(account.totalBalance.decimal.formatted(.currency(code: account.currencyCode).locale(.app)))
                             .font(AppFonts.body)
                             .monospacedDigit()
                             .foregroundStyle(AppColors.Text.secondary)

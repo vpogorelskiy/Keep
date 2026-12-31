@@ -1,5 +1,6 @@
 import Assets
 import CoreDomain
+import CoreUtilities
 import Foundation
 import RecurringApi
 
@@ -29,8 +30,8 @@ extension RepeatFormatting {
         schedule: RecurrenceSchedule,
         next: CalendarDay?,
         today: CalendarDay,
-        calendar: Calendar = .current,
-        locale: Locale = .current
+        calendar: Calendar = .app,
+        locale: Locale = .app
     ) -> String? {
         guard let cadence = cadenceText(schedule.frequency, interval: schedule.interval) else { return nil }
         let start = schedule.startDate.startDate(in: calendar)
@@ -61,8 +62,8 @@ extension RepeatFormatting {
     public static func shortDate(
         _ day: CalendarDay,
         today: CalendarDay,
-        calendar: Calendar = .current,
-        locale: Locale = .current
+        calendar: Calendar = .app,
+        locale: Locale = .app
     ) -> String {
         let template = day.year == today.year ? Constants.shortDayMonthTemplate : Constants.shortDayMonthYearTemplate
         return formatter(template: template, calendar: calendar, locale: locale).string(from: day.startDate(in: calendar))

@@ -1,4 +1,5 @@
 import Assets
+import CoreUtilities
 import Foundation
 
 /// Every address the About screen opens.
@@ -15,7 +16,11 @@ enum AboutLinks {
 
     /// The privacy policy in the app's current language.
     static var privacyPolicy: URL {
+        #if os(Android)
+        AppLinks.privacyPolicy(language: AppLanguage.translation())
+        #else
         AppLinks.privacyPolicy
+        #endif
     }
 
     // MARK: - Public Methods

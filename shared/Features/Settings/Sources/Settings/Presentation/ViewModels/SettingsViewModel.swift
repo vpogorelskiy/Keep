@@ -130,7 +130,7 @@ public final class SettingsViewModel {
               !identifier.isEmpty else {
             return Strings.Common.voiceRecognitionLanguageDefault
         }
-        return Locale.current.localizedString(forIdentifier: identifier) ?? identifier
+        return Locale.app.localizedString(forIdentifier: identifier) ?? identifier
     }
 
     // MARK: - Constructors
@@ -212,7 +212,7 @@ public final class SettingsViewModel {
 
     /// System default, then the seven days from the device's first weekday.
     public var firstWeekdayOptions: [FirstWeekday] {
-        [.system] + FirstWeekday.weekdays(in: Calendar.current)
+        [.system] + FirstWeekday.weekdays(in: Calendar.app)
     }
 
     /// The row's value: "System", or the chosen day.
@@ -229,13 +229,13 @@ public final class SettingsViewModel {
 
     /// "System default" or the day's name in the device language.
     public func firstWeekdayTitle(_ option: FirstWeekday) -> String {
-        option == .system ? Strings.Settings.firstWeekdaySystem : option.name(in: Calendar.current) ?? ""
+        option == .system ? Strings.Settings.firstWeekdaySystem : option.name(in: Calendar.app) ?? ""
     }
 
     /// Under System default: the device's own first day, e.g. "Monday".
     public func firstWeekdaySubtitle(_ option: FirstWeekday) -> String? {
         guard option == .system else { return nil }
-        return FirstWeekday(rawValue: Calendar.current.firstWeekday)?.name(in: Calendar.current)
+        return FirstWeekday(rawValue: Calendar.app.firstWeekday)?.name(in: Calendar.app)
     }
 
     // MARK: - UI Language
@@ -250,7 +250,7 @@ public final class SettingsViewModel {
         guard let id = userDefaultsStorage.appUILanguage, !id.isEmpty else {
             return Strings.Settings.uiLanguageSystemDefault
         }
-        return Locale.current.localizedString(forIdentifier: id) ?? id
+        return Locale.app.localizedString(forIdentifier: id) ?? id
     }
 
     public func selectUILanguage(_ language: AppLanguage) {

@@ -207,13 +207,15 @@ public final class CurrencyDetailsViewModel {
         makesDefault || !isCustomRateEnabled || draftBasePerUnit != nil
     }
 
-    private static let dayFormatter: DateFormatter = {
+    /// Made for each use: the app language can change while the app runs.
+    private static var dayFormatter: DateFormatter {
         let formatter = DateFormatter()
+        formatter.locale = .app
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         formatter.doesRelativeDateFormatting = true
         return formatter
-    }()
+    }
 
     // MARK: - Constants
 

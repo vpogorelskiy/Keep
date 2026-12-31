@@ -197,8 +197,8 @@ public final class RepeatSettingsViewModel: Identifiable {
         allowsNever: Bool = true,
         showsKeepSection: Bool = true,
         startIsOccurrence: Bool = false,
-        calendar: Calendar = .current,
-        locale: Locale = .current,
+        calendar: Calendar = .app,
+        locale: Locale = .app,
         now: @escaping () -> Date = Date.init
     ) {
         self.reminders = reminders
