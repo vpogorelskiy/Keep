@@ -1,11 +1,11 @@
 ---
 id: KEEP-202
 title: 'Android: add and edit favorites form'
-status: In Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-28T18:55:00Z'
-updated_date: '2026-12-31T02:27:00Z'
+updated_date: '2026-12-31T02:49:00Z'
 labels:
   - android
   - skip
